@@ -9,5 +9,17 @@
         "repo": "Yeachan-Heo/oh-my-claudecode"
       }
     }
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/install-omc.sh"
+          }
+        ]
+      }
+    ]
   }
 }

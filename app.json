@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "Comparador de Juegos",
+    "slug": "app-comparador-juegos",
+    "scheme": "comparadorjuegos",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "plugins": ["expo-router"]
+  }
+}
