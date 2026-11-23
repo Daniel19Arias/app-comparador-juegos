@@ -1,3 +1,4 @@
+import { storeFetch } from '../lib/http';
 import type { StoreAdapter, Offer } from './types';
 
 // Endpoint GraphQL público no oficial de la tienda de Epic. Formato asumido (no verificado con red real).
@@ -16,7 +17,7 @@ export const epic: StoreAdapter = {
   name: 'Epic Games',
   async search(query, country = 'ES') {
     try {
-      const res = await fetch('https://store.epicgames.com/graphql', {
+      const res = await storeFetch('https://store.epicgames.com/graphql', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({

@@ -1,3 +1,4 @@
+import { storeFetch } from '../lib/http';
 import type { StoreAdapter, Offer } from './types';
 
 export const steam: StoreAdapter = {
@@ -5,7 +6,7 @@ export const steam: StoreAdapter = {
   name: 'Steam',
   async search(query, country = 'ES') {
     const url = `https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(query)}&cc=${country}&l=spanish`;
-    const res = await fetch(url);
+    const res = await storeFetch(url);
     if (!res.ok) return [];
     const data = await res.json();
     return (data.items ?? []).map((i: any): Offer => ({

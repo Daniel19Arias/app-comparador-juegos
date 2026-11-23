@@ -1,3 +1,4 @@
+import { storeFetch } from '../lib/http';
 import type { StoreAdapter, Offer } from './types';
 
 // Sin API oficial: se lee el estado embebido (__NEXT_DATA__) de la página de búsqueda de PS Store.
@@ -26,7 +27,7 @@ export const playstation: StoreAdapter = {
   async search(query, country = 'ES') {
     try {
       const locale = `${country === 'US' ? 'en' : 'es'}-${country.toLowerCase()}`;
-      const res = await fetch(`https://store.playstation.com/${locale}/search/${encodeURIComponent(query)}`);
+      const res = await storeFetch(`https://store.playstation.com/${locale}/search/${encodeURIComponent(query)}`);
       if (!res.ok) return [];
       const html = await res.text();
       const m = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);

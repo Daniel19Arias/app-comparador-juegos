@@ -1,3 +1,4 @@
+import { storeFetch } from '../lib/http';
 import type { StoreAdapter, Offer } from './types';
 
 // Endpoint público no oficial de GOG. Formato asumido (no verificado con red real):
@@ -10,7 +11,7 @@ export const gog: StoreAdapter = {
       const url =
         'https://embed.gog.com/games/ajax/filtered?mediaType=game' +
         `&search=${encodeURIComponent(query)}&countryCode=${country}&currencyCode=EUR`;
-      const res = await fetch(url);
+      const res = await storeFetch(url);
       if (!res.ok) return [];
       const data = await res.json();
       const now = new Date().toISOString();

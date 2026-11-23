@@ -1,3 +1,4 @@
+import { storeFetch } from '../lib/http';
 import type { StoreAdapter, Offer } from './types';
 
 // Endpoints públicos de Microsoft (sin clave). Dos pasos: autosuggest -> detalle con precio.
@@ -9,7 +10,7 @@ export const xbox: StoreAdapter = {
   async search(query, country = 'ES') {
     try {
       const locale = `es-${country}`;
-      const sugRes = await fetch(
+      const sugRes = await storeFetch(
         `${BASE}/productFamilies/autosuggest?market=${country}&languages=${locale}&query=${encodeURIComponent(query)}&mediaType=games`,
       );
       if (!sugRes.ok) return [];
@@ -21,7 +22,7 @@ export const xbox: StoreAdapter = {
         .slice(0, 10);
       if (ids.length === 0) return [];
 
-      const res = await fetch(
+      const res = await storeFetch(
         `${BASE}/products?bigIds=${ids.join(',')}&market=${country}&languages=${locale}&MS-CV=DGU1mcuYo0WMMp+F.1`,
       );
       if (!res.ok) return [];
