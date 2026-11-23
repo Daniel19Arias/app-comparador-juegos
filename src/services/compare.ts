@@ -34,6 +34,21 @@ export function normalizeTitle(title: string): string {
 
 const byPrice = (a: Offer, b: Offer) => (a.price ?? Infinity) - (b.price ?? Infinity);
 
+const EXTRA_RE =
+  /\b(soundtrack|ost|artbook|art book|dlc|season pass|expansion pass|cosmetic|cosmetics|cosmeticos)\b/;
+
+/** Heurística: banda sonora / DLC / complemento. */
+const isExtra = (title: string): boolean => EXTRA_RE.test(normalizeTitle(title));
+
+/** 0 = igual, 1 = empieza por la query, 2 = contiene como palabra, 3 = resto. */
+function relevance(key: string, q: string): number {
+  if (!q) return 3;
+  if (key === q) return 0;
+  if (key.startsWith(`${q} `)) return 1;
+  if (` ${key} `.includes(` ${q} `)) return 2;
+  return 3;
+}
+
 function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
   return new Promise<T>((resolve, reject) => {
     const t = setTimeout(() => reject(new Error('Tiempo de espera agotado')), ms);
@@ -78,7 +93,16 @@ export async function compareGame(query: string): Promise<CompareResult> {
       best: offers.find((o) => o.price != null) ?? null,
     };
   });
-  games.sort((a, b) => (a.best?.price ?? Infinity) - (b.best?.price ?? Infinity));
+  const q = normalizeTitle(query);
+  games.sort((a, b) => {
+    const ex = Number(isExtra(a.title)) - Number(isExtra(b.title));
+    if (ex) return ex;
+    const rel = relevance(a.key, q) - relevance(b.key, q);
+    if (rel) return rel;
+    const stores = new Set(b.offers.map((o) => o.store)).size - new Set(a.offers.map((o) => o.store)).size;
+    if (stores) return stores;
+    return (a.best?.price ?? Infinity) - (b.best?.price ?? Infinity);
+  });
 
   return { games, failed };
 }
