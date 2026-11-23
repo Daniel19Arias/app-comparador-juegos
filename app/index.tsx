@@ -1,36 +1,55 @@
 import { useState } from 'react';
-import { View, TextInput, FlatList, Text, Pressable, ActivityIndicator, StyleSheet, Linking } from 'react-native';
-import { compareGame } from '../src/services/compare';
-import type { Offer } from '../src/stores/types';
+import { View, TextInput, FlatList, Text, ActivityIndicator, StyleSheet } from 'react-native';
+import { compareGame, type CompareResult } from '../src/services/compare';
+import { GameCard } from '../src/components/GameCard';
 
 export default function Search() {
   const [q, setQ] = useState('');
-  const [offers, setOffers] = useState<Offer[]>([]);
+  const [result, setResult] = useState<CompareResult | null>(null);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   async function run() {
-    if (!q.trim()) return;
+    const query = q.trim();
+    if (!query) return;
     setLoading(true);
-    setOffers(await compareGame(q.trim()));
-    setLoading(false);
+    setError(null);
+    try {
+      setResult(await compareGame(query));
+    } catch {
+      setResult(null);
+      setError('No se pudo completar la búsqueda. Inténtalo de nuevo.');
+    } finally {
+      setLoading(false);
+    }
   }
+
+  const allFailed = result && result.games.length === 0 && result.failed.length > 0;
 
   return (
     <View style={s.c}>
-      <TextInput style={s.input} placeholder="Buscar juego…" value={q} onChangeText={setQ} onSubmitEditing={run} returnKeyType="search" />
-      {loading && <ActivityIndicator />}
+      <TextInput
+        style={s.input}
+        placeholder="Buscar juego…"
+        value={q}
+        onChangeText={setQ}
+        onSubmitEditing={run}
+        returnKeyType="search"
+      />
+      {loading && <ActivityIndicator style={s.gap} />}
+      {error && <Text style={s.error}>{error}</Text>}
+      {allFailed && <Text style={s.error}>Ninguna tienda respondió. Revisa tu conexión.</Text>}
+      {result && result.failed.length > 0 && !allFailed && (
+        <Text style={s.warn}>Sin respuesta de: {result.failed.map((f) => f.name).join(', ')}</Text>
+      )}
+      {result && !loading && result.games.length === 0 && !allFailed && (
+        <Text style={s.empty}>No se encontraron juegos.</Text>
+      )}
       <FlatList
-        data={offers}
-        keyExtractor={(o) => `${o.store}-${o.storeGameId}`}
-        renderItem={({ item }) => (
-          <Pressable style={s.row} onPress={() => Linking.openURL(item.url)}>
-            <View style={{ flex: 1 }}>
-              <Text style={s.title}>{item.gameTitle}</Text>
-              <Text style={s.store}>{item.store}</Text>
-            </View>
-            <Text style={s.price}>{item.price == null ? '—' : `${item.price.toFixed(2)} ${item.currency}`}</Text>
-          </Pressable>
-        )}
+        data={result?.games ?? []}
+        keyExtractor={(g) => g.key}
+        renderItem={({ item }) => <GameCard game={item} />}
+        keyboardShouldPersistTaps="handled"
       />
     </View>
   );
@@ -39,8 +58,8 @@ export default function Search() {
 const s = StyleSheet.create({
   c: { flex: 1, padding: 16 },
   input: { borderWidth: 1, borderColor: '#999', borderRadius: 8, padding: 12, marginBottom: 12 },
-  row: { flexDirection: 'row', paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth },
-  title: { fontWeight: '600' },
-  store: { color: '#666', textTransform: 'capitalize' },
-  price: { fontWeight: '700' },
+  gap: { marginVertical: 8 },
+  error: { color: '#b00020', marginVertical: 8 },
+  warn: { color: '#8a6d00', marginBottom: 8 },
+  empty: { color: '#666', textAlign: 'center', marginTop: 24 },
 });
