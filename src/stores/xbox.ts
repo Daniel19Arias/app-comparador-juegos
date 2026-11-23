@@ -1,10 +1,49 @@
-import type { StoreAdapter } from './types';
+import type { StoreAdapter, Offer } from './types';
 
-// TODO: implementar. Fuente sugerida: ver CLAUDE.md (sección "Fuentes de datos").
+// Endpoints públicos de Microsoft (sin clave). Dos pasos: autosuggest -> detalle con precio.
+const BASE = 'https://displaycatalog.mp.microsoft.com/v7.0';
+
 export const xbox: StoreAdapter = {
   id: 'xbox',
   name: 'Xbox',
-  async search() {
-    return [];
+  async search(query, country = 'ES') {
+    try {
+      const locale = `es-${country}`;
+      const sugRes = await fetch(
+        `${BASE}/productFamilies/autosuggest?market=${country}&languages=${locale}&query=${encodeURIComponent(query)}&mediaType=games`,
+      );
+      if (!sugRes.ok) return [];
+      const sug = await sugRes.json();
+      const ids: string[] = (sug.ResultSets ?? [])
+        .flatMap((r: any) => r.Suggests ?? [])
+        .filter((s: any) => s.Source === 'Games' && s.ProductId)
+        .map((s: any) => s.ProductId)
+        .slice(0, 10);
+      if (ids.length === 0) return [];
+
+      const res = await fetch(
+        `${BASE}/products?bigIds=${ids.join(',')}&market=${country}&languages=${locale}&MS-CV=DGU1mcuYo0WMMp+F.1`,
+      );
+      if (!res.ok) return [];
+      const data = await res.json();
+      return (data.Products ?? []).map((p: any): Offer => {
+        const loc = p.LocalizedProperties?.[0];
+        const price = p.DisplaySkuAvailabilities?.[0]?.Availabilities?.[0]?.OrderManagementData?.Price;
+        const value = price?.ListPrice ?? price?.MSRP;
+        const img = (loc?.Images ?? []).find((i: any) => i.ImagePurpose === 'Poster' || i.ImagePurpose === 'BoxArt');
+        return {
+          store: 'xbox',
+          gameTitle: loc?.ProductTitle ?? '',
+          storeGameId: p.ProductId,
+          price: typeof value === 'number' && value > 0 ? value : null,
+          currency: price?.CurrencyCode ?? 'EUR',
+          url: `https://www.xbox.com/${locale.toLowerCase()}/games/store/-/${p.ProductId}`,
+          imageUrl: img?.Uri ? (img.Uri.startsWith('//') ? `https:${img.Uri}` : img.Uri) : undefined,
+          fetchedAt: new Date().toISOString(),
+        };
+      });
+    } catch {
+      return []; // una tienda caída no debe romper la comparación
+    }
   },
 };
