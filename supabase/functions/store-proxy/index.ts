@@ -16,9 +16,6 @@ const CORS = {
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
 };
 
-// TEMPORAL (diagnóstico): registra el inicio de la respuesta de tiendas aún sin verificar.
-const DEBUG_HOSTS = new Set(["catalog.gog.com"]);
-
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
 
@@ -41,10 +38,5 @@ Deno.serve(async (req: Request) => {
   const headers = new Headers(CORS);
   headers.set("content-type", upstream.headers.get("content-type") ?? "application/json");
 
-  if (DEBUG_HOSTS.has(url.hostname)) {
-    const text = await upstream.text();
-    console.log(`[DEBUG] ${url.hostname} status=${upstream.status} len=${text.length} head=${text.slice(0, 1200).replace(/\s+/g, " ")}`);
-    return new Response(text, { status: upstream.status, headers });
-  }
   return new Response(upstream.body, { status: upstream.status, headers });
 });
