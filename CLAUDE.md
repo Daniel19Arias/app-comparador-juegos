@@ -15,7 +15,9 @@ Steam, Epic, GOG, PlayStation, Xbox. Futuro: Instant Gaming, G2A, etc.
 ## Fuentes de datos
 - Steam: `store.steampowered.com/api/storesearch` (implementado).
 - Epic / GOG: endpoints públicos no oficiales (pendiente).
-- PlayStation / Xbox: sin API oficial; usar agregador (IsThereAnyDeal/CheapShark) o scraping controlado (pendiente).
+- Xbox: endpoints públicos de `displaycatalog.mp.microsoft.com` (implementado y verificado; el autosuggest busca por inicio de título).
+- PlayStation: sin API oficial; su web carga resultados con JS, así que leer el HTML no sirve (adaptador desactivado en `futureAdapters`). Pendiente: agregador con clave o su GraphQL.
+- Web: la app se despliega como web en Vercel y las tiendas se consultan vía la Edge Function `store-proxy` (CORS, lista blanca de hosts) en `supabase/functions/`.
 - Instant Gaming / G2A: probable afiliación o scraping; mantener tras el adaptador.
 
 ## Comandos

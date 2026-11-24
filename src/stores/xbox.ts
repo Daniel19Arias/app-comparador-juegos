@@ -10,17 +10,27 @@ export const xbox: StoreAdapter = {
   async search(query, country = 'ES') {
     try {
       const locale = `es-${country}`;
-      const sugRes = await storeFetch(
-        `${BASE}/productFamilies/autosuggest?market=${country}&languages=${locale}&query=${encodeURIComponent(query)}&mediaType=games&productFamilyNames=Games`,
+      // El autosuggest de Xbox busca por inicio de título: "witcher" no encuentra "The Witcher".
+      // Se prueban variantes de la consulta en paralelo y se unen los resultados sin repetir.
+      const variants = /^the\s/i.test(query) ? [query] : [query, `the ${query}`];
+      const suggestions = await Promise.all(
+        variants.map(async (q) => {
+          const r = await storeFetch(
+            `${BASE}/productFamilies/autosuggest?market=${country}&languages=${locale}&query=${encodeURIComponent(q)}&mediaType=games&productFamilyNames=Games`,
+          );
+          return r.ok ? r.json() : { Results: [] };
+        }),
       );
-      if (!sugRes.ok) return [];
-      const sug = await sugRes.json();
       // Formato real verificado: { Results: [{ ProductFamilyName, Products: [{ ProductId, Type, Title }] }] }
-      const ids: string[] = (sug.Results ?? [])
-        .flatMap((r: any) => r.Products ?? [])
-        .filter((p: any) => p.Type === 'Game' && p.ProductId)
-        .map((p: any) => p.ProductId)
-        .slice(0, 10);
+      const ids: string[] = [
+        ...new Set<string>(
+          suggestions
+            .flatMap((sug: any) => sug.Results ?? [])
+            .flatMap((r: any) => r.Products ?? [])
+            .filter((p: any) => p.Type === 'Game' && p.ProductId)
+            .map((p: any) => p.ProductId as string),
+        ),
+      ].slice(0, 10);
       if (ids.length === 0) return [];
 
       const res = await storeFetch(
