@@ -47,10 +47,11 @@ export function parseEpic(json: unknown, now = new Date().toISOString()): Offer[
 export const epic: StoreAdapter = {
   id: 'epic',
   name: 'Epic Games',
-  async search(query, country = 'ES') {
+  async search(query, country = 'ES', signal) {
     return parseEpic(
       await storeFetchJson('epic', 'https://store.epicgames.com/graphql', {
         method: 'POST',
+        signal,
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ query: QUERY, variables: { q: query, country, locale: 'es-ES' } }),
       }),

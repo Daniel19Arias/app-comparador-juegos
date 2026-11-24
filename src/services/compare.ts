@@ -1,11 +1,20 @@
 import { adapters } from '../stores';
 import { StoreError, STORE_ERROR_MESSAGES } from '../stores/errors';
-import type { Offer, StoreId } from '../stores/types';
+import type { Offer, StoreAdapter, StoreId } from '../stores/types';
+import { combineSignals, createAbortError } from '../lib/abort';
+import { cacheKey, LruCache } from './cache';
 import { groupOffers, type GameResult } from './grouping';
 
 export { normalizeTitle, type GameResult } from './grouping';
 
 const STORE_TIMEOUT_MS = 8000;
+
+const compareCache = new LruCache<CompareResult>();
+
+/** Vacía la caché en memoria (tests). */
+export function clearCompareCache(): void {
+  compareCache.clear();
+}
 
 export interface StoreFailure {
   store: StoreId;
@@ -18,12 +27,21 @@ export interface CompareResult {
   failed: StoreFailure[];
 }
 
-function withTimeout<T>(p: Promise<T>, ms: number, store: StoreId): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
-    const t = setTimeout(() => reject(new StoreError('timeout', store)), ms);
-    p.then(
-      (v) => { clearTimeout(t); resolve(v); },
-      (e) => { clearTimeout(t); reject(e); },
+/** Ejecuta la búsqueda de una tienda con timeout; al vencer aborta también el fetch. */
+function searchWithTimeout(a: StoreAdapter, query: string, country: string, parent: AbortSignal | undefined, ms: number): Promise<Offer[]> {
+  const timeout = new AbortController();
+  const { signal, cleanup } = combineSignals(parent, timeout.signal);
+  return new Promise<Offer[]>((resolve, reject) => {
+    const t = setTimeout(() => {
+      timeout.abort();
+      reject(new StoreError('timeout', a.id));
+    }, ms);
+    const onAbort = () => reject(createAbortError());
+    parent?.addEventListener('abort', onAbort, { once: true });
+    const done = () => { clearTimeout(t); parent?.removeEventListener('abort', onAbort); cleanup(); };
+    a.search(query, country, signal).then(
+      (v) => { done(); resolve(v); },
+      (e) => { done(); reject(e); },
     );
   });
 }
@@ -33,21 +51,35 @@ function reasonOf(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
 }
 
-/** Consulta todas las tiendas en paralelo; una tienda caída no rompe el resto. */
-export async function compareGame(query: string, country = 'ES'): Promise<CompareResult> {
+/** Consulta todas las tiendas en paralelo; una tienda caída no rompe el resto. Rechaza con AbortError si se cancela. */
+export async function compareGame(
+  query: string,
+  country = 'ES',
+  signal?: AbortSignal,
+  storeAdapters: StoreAdapter[] = adapters,
+  timeoutMs = STORE_TIMEOUT_MS,
+): Promise<CompareResult> {
+  if (signal?.aborted) throw createAbortError();
+  const key = cacheKey(query, country);
+  const cached = compareCache.get(key);
+  if (cached) return cached;
+
   const settled = await Promise.allSettled(
-    adapters.map((a) => withTimeout(a.search(query, country), STORE_TIMEOUT_MS, a.id)),
+    storeAdapters.map((a) => searchWithTimeout(a, query, country, signal, timeoutMs)),
   );
+  if (signal?.aborted) throw createAbortError();
 
   const failed: StoreFailure[] = [];
   const all: Offer[] = [];
   settled.forEach((r, i) => {
     if (r.status === 'rejected') {
-      failed.push({ store: adapters[i].id, name: adapters[i].name, reason: reasonOf(r.reason) });
+      failed.push({ store: storeAdapters[i].id, name: storeAdapters[i].name, reason: reasonOf(r.reason) });
       return;
     }
     all.push(...r.value);
   });
 
-  return { games: groupOffers(all, query), failed };
+  const result: CompareResult = { games: groupOffers(all, query), failed };
+  if (failed.length === 0) compareCache.set(key, result); // no se cachean errores
+  return result;
 }

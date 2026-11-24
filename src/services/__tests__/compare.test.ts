@@ -1,0 +1,115 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { clearCompareCache, compareGame } from '../compare';
+import { LruCache, cacheKey } from '../cache';
+import { combineSignals, isAbortError } from '../../lib/abort';
+import type { Offer, StoreAdapter } from '../../stores/types';
+
+const offer = (title: string): Offer => ({
+  store: 'steam', gameTitle: title, storeGameId: title, price: 10, currency: 'EUR', url: 'u', fetchedAt: 'now',
+});
+const ok = (title = 'Hades'): StoreAdapter => ({ id: 'steam', name: 'Steam', search: vi.fn(async () => [offer(title)]) });
+const failing: StoreAdapter = { id: 'gog', name: 'GOG', search: vi.fn(async () => { throw new Error('boom'); }) };
+const hanging = (seen: { signal?: AbortSignal }): StoreAdapter => ({
+  id: 'epic', name: 'Epic',
+  search: (_q, _c, signal) => { seen.signal = signal; return new Promise(() => {}); },
+});
+
+beforeEach(() => clearCompareCache());
+afterEach(() => vi.useRealTimers());
+
+describe('cancelación', () => {
+  it('signal ya abortado rechaza con AbortError sin llamar a las tiendas', async () => {
+    const a = ok();
+    const c = new AbortController(); c.abort();
+    const err = await compareGame('hades', 'ES', c.signal, [a]).catch((e) => e);
+    expect(isAbortError(err)).toBe(true);
+    expect(a.search).not.toHaveBeenCalled();
+  });
+
+  it('abortar durante la búsqueda rechaza con AbortError, no como fallo, y no cachea', async () => {
+    const seen: { signal?: AbortSignal } = {};
+    const c = new AbortController();
+    const p = compareGame('hades', 'ES', c.signal, [hanging(seen)]);
+    c.abort();
+    expect(isAbortError(await p.catch((e) => e))).toBe(true);
+    expect(seen.signal?.aborted).toBe(true);
+  });
+
+  it('timeout aborta el fetch y cuenta como fallo de la tienda', async () => {
+    vi.useFakeTimers();
+    const seen: { signal?: AbortSignal } = {};
+    const p = compareGame('hades', 'ES', undefined, [hanging(seen)]);
+    await vi.advanceTimersByTimeAsync(8000);
+    const r = await p;
+    expect(seen.signal?.aborted).toBe(true);
+    expect(r.failed).toHaveLength(1);
+    expect(r.failed[0].reason).toBe('Tiempo de espera agotado');
+  });
+});
+
+describe('caché', () => {
+  it('hit: segunda llamada no consulta tiendas; clave normalizada', async () => {
+    const a = ok();
+    await compareGame('Hades', 'ES', undefined, [a]);
+    await compareGame('  HADES ', 'ES', undefined, [a]);
+    expect(a.search).toHaveBeenCalledTimes(1);
+    await compareGame('Hades', 'US', undefined, [a]);
+    expect(a.search).toHaveBeenCalledTimes(2);
+    expect(cacheKey('Hades', 'ES')).toBe(cacheKey(' hades', 'ES'));
+  });
+
+  it('no devuelve datos cacheados si el signal está abortado', async () => {
+    const a = ok();
+    await compareGame('hades', 'ES', undefined, [a]);
+    const c = new AbortController(); c.abort();
+    expect(isAbortError(await compareGame('hades', 'ES', c.signal, [a]).catch((e) => e))).toBe(true);
+  });
+
+  it('no cachea si falla alguna tienda', async () => {
+    const a = ok();
+    const r = await compareGame('hades', 'ES', undefined, [a, failing]);
+    expect(r.failed).toHaveLength(1);
+    await compareGame('hades', 'ES', undefined, [a, failing]);
+    expect(a.search).toHaveBeenCalledTimes(2);
+  });
+
+  it('TTL de 5 min', async () => {
+    vi.useFakeTimers();
+    const a = ok();
+    await compareGame('hades', 'ES', undefined, [a]);
+    vi.advanceTimersByTime(4 * 60 * 1000);
+    await compareGame('hades', 'ES', undefined, [a]);
+    expect(a.search).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(61 * 1000);
+    await compareGame('hades', 'ES', undefined, [a]);
+    expect(a.search).toHaveBeenCalledTimes(2);
+  });
+
+  it('LRU: expulsa la menos usada al superar 30', () => {
+    const c = new LruCache<number>();
+    for (let i = 0; i < 30; i++) c.set(`k${i}`, i);
+    c.get('k0'); // k0 pasa a ser la más reciente
+    c.set('k30', 30);
+    expect(c.size).toBe(30);
+    expect(c.get('k1')).toBeUndefined();
+    expect(c.get('k0')).toBe(0);
+  });
+});
+
+describe('combineSignals', () => {
+  it('aborta si cualquiera aborta', () => {
+    const a = new AbortController(); const b = new AbortController();
+    const { signal } = combineSignals(a.signal, b.signal, undefined);
+    expect(signal.aborted).toBe(false);
+    b.abort();
+    expect(signal.aborted).toBe(true);
+  });
+  it('nace abortada si alguna lo está y cleanup quita listeners', () => {
+    const a = new AbortController(); a.abort();
+    expect(combineSignals(a.signal).signal.aborted).toBe(true);
+    const b = new AbortController();
+    const { signal, cleanup } = combineSignals(b.signal);
+    cleanup(); b.abort();
+    expect(signal.aborted).toBe(false);
+  });
+});

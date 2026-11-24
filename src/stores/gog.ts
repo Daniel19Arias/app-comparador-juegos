@@ -40,10 +40,10 @@ export function parseGog(json: unknown, now = new Date().toISOString()): Offer[]
 export const gog: StoreAdapter = {
   id: 'gog',
   name: 'GOG',
-  async search(query, country = 'ES') {
+  async search(query, country = 'ES', signal) {
     const url =
       'https://catalog.gog.com/v1/catalog?limit=20&order=desc%3Ascore&productType=in%3Agame%2Cpack' +
       `&query=like%3A${encodeURIComponent(query)}&countryCode=${country}&locale=es-ES&currencyCode=${gogCurrency(country)}`;
-    return parseGog(await storeFetchJson('gog', url));
+    return parseGog(await storeFetchJson('gog', url, { signal }));
   },
 };

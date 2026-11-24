@@ -24,10 +24,10 @@ function parsePrice(raw: unknown): number | null {
 export const playstation: StoreAdapter = {
   id: 'playstation',
   name: 'PlayStation',
-  async search(query, country = 'ES') {
+  async search(query, country = 'ES', signal) {
     try {
       const locale = `${country === 'US' ? 'en' : 'es'}-${country.toLowerCase()}`;
-      const res = await storeFetch(`https://store.playstation.com/${locale}/search/${encodeURIComponent(query)}`);
+      const res = await storeFetch(`https://store.playstation.com/${locale}/search/${encodeURIComponent(query)}`, { signal });
       if (!res.ok) return [];
       const html = await res.text();
       const m = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
