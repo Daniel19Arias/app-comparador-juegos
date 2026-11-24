@@ -7,7 +7,9 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check:stores": "tsx --tsconfig scripts/tsconfig.json scripts/check-stores.ts",
+    "ingest": "tsx --tsconfig scripts/tsconfig.json scripts/ingest.ts"
   },
   "dependencies": {
     "@expo/metro-runtime": "~4.0.1",
@@ -27,6 +29,7 @@
   },
   "devDependencies": {
     "@types/react": "~18.3.12",
+    "tsx": "^4.23.15",
     "typescript": "~5.3.3",
     "vitest": "^5.1.1"
   }

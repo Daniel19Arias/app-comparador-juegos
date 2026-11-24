@@ -18,6 +18,7 @@ export function parseSteam(json: unknown, now = new Date().toISOString()): Offer
       gameTitle: i.name,
       storeGameId: String(i.id),
       price: p ? (p.final as number) / 100 : null,
+      regularPrice: p && typeof p.initial === 'number' ? p.initial / 100 : null,
       currency: p ? (p.currency as string) : 'EUR',
       url: `https://store.steampowered.com/app/${i.id}`,
       imageUrl: `https://cdn.cloudflare.steamstatic.com/steam/apps/${i.id}/header.jpg`,

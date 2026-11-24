@@ -7,6 +7,7 @@ export interface Offer {
   gameTitle: string;
   storeGameId: string;
   price: number | null; // null = no disponible / gratis sin precio
+  regularPrice?: number | null; // precio original sin descuento; null/ausente si la tienda no lo informa
   currency: string;
   url: string;
   imageUrl?: string;

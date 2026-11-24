@@ -60,3 +60,31 @@ describe('parseSteam / parseEpic', () => {
     expect(() => parseEpic({ data: {} })).toThrow(StoreError);
   });
 });
+
+describe('regularPrice', () => {
+  it('steam: initial/100; ausente -> null', () => {
+    const [a, b] = parseSteam({ items: [
+      { id: 1, name: 'A', price: { initial: 3999, final: 1999, currency: 'EUR' } },
+      { id: 2, name: 'B', price: { final: 500, currency: 'EUR' } },
+    ] });
+    expect(a.regularPrice).toBe(39.99);
+    expect(b.regularPrice).toBeNull();
+  });
+  it('gog: baseMoney.amount; ausente -> null', () => {
+    const mk = (extra: object) => ({ products: [{ id: '1', title: 'X', price: { finalMoney: { amount: '5.00', currency: 'EUR' }, ...extra } }] });
+    expect(parseGog(mk({ baseMoney: { amount: '20.00', currency: 'EUR' } }))[0].regularPrice).toBe(20);
+    expect(parseGog(mk({}))[0].regularPrice).toBeNull();
+  });
+  it('epic: originalPrice / 10**decimals; ausente -> null', () => {
+    const mk = (tp: object) => ({ data: { Catalog: { searchStore: { elements: [{ id: 'e', title: 'T', price: { totalPrice: { discountPrice: 500, currencyCode: 'EUR', currencyInfo: { decimals: 2 }, ...tp } } }] } } } });
+    expect(parseEpic(mk({ originalPrice: 2000 }))[0].regularPrice).toBe(20);
+    expect(parseEpic(mk({}))[0].regularPrice).toBeNull();
+  });
+  it('xbox: regular = MSRP; ausente -> null', () => {
+    const mk = (price: object) => ({ Products: [{ ProductId: 'A', LocalizedProperties: [{ ProductTitle: 'H' }], DisplaySkuAvailabilities: [{ Availabilities: [{ OrderManagementData: { Price: price } }] }] }] });
+    const [o] = parseXboxProducts(mk({ ListPrice: 29.99, MSRP: 59.99, CurrencyCode: 'EUR' }));
+    expect(o.price).toBe(29.99);
+    expect(o.regularPrice).toBe(59.99);
+    expect(parseXboxProducts(mk({ ListPrice: 10, CurrencyCode: 'EUR' }))[0].regularPrice).toBeNull();
+  });
+});

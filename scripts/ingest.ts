@@ -1,0 +1,172 @@
+/**
+ * Ingesta de precios: consulta las tiendas para cada título de data/tracked-games.json y
+ * escribe en Supabase (PostgREST con la service_role key) juegos, ofertas y price_points.
+ *
+ * Uso (desde la raíz del repo):  npm run ingest -- --dry-run [--limit=5]
+ * Env:  SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (no necesarias con --dry-run),
+ *       INGEST_DELAY_MS (pausa entre peticiones, 800 por defecto).
+ * La clave nunca se imprime. Requiere aplicar antes la migración 0002.
+ */
+import { readFileSync } from 'node:fs';
+import { adapters } from '../src/stores';
+import { StoreError } from '../src/stores/errors';
+import type { Offer } from '../src/stores/types';
+import { groupOffers, isExtra, relevance, normalizeTitle } from '../src/services/grouping';
+import {
+  buildGameRow, buildOfferRow, offerKey, parseTrackedGames, shouldInsertPricePoint, withRetry,
+  type OfferRow, type PriceSnapshot,
+} from '../src/lib/ingest';
+
+const COUNTRIES = ['ES']; // luego US, GB, MX
+const SEARCH_TIMEOUT_MS = 20000;
+const MAX_GAMES_PER_QUERY = 3; // "elden ring" puede traer también "elden ring nightreign"
+
+const args = process.argv.slice(2);
+const dryRun = args.includes('--dry-run');
+const limitArg = args.find((a) => a.startsWith('--limit='));
+const limit = limitArg ? Number(limitArg.split('=')[1]) : Infinity;
+const delayMs = Number(process.env.INGEST_DELAY_MS ?? 800);
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+const baseUrl = process.env.SUPABASE_URL?.replace(/\/+$/, '') ?? '';
+const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? '';
+if (!dryRun && (!baseUrl || !serviceKey)) {
+  console.error('Faltan SUPABASE_URL y/o SUPABASE_SERVICE_ROLE_KEY (o usa --dry-run).');
+  process.exit(1);
+}
+
+/** Llamada a PostgREST. En errores solo se muestra estado y cuerpo, nunca las cabeceras. */
+async function rest<T>(method: 'GET' | 'POST', path: string, body?: unknown, prefer?: string): Promise<T> {
+  const res = await fetch(`${baseUrl}/rest/v1/${path}`, {
+    method,
+    headers: {
+      apikey: serviceKey,
+      authorization: `Bearer ${serviceKey}`,
+      'content-type': 'application/json',
+      ...(prefer ? { prefer } : {}),
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const text = await res.text();
+  if (!res.ok) throw new Error(`PostgREST ${method} ${path.split('?')[0]} -> HTTP ${res.status}: ${text.slice(0, 300)}`);
+  return (text ? JSON.parse(text) : []) as T;
+}
+
+/** Ofertas con precio de un juego en un país, una consulta por tienda (con pausa y reintentos). */
+async function fetchOffers(query: string, country: string): Promise<Offer[]> {
+  const all: Offer[] = [];
+  for (const a of adapters) {
+    try {
+      const offers = await withRetry(() => a.search(query, country, AbortSignal.timeout(SEARCH_TIMEOUT_MS)), {
+        // Un cambio de formato no se arregla reintentando.
+        shouldRetry: (e) => !(e instanceof StoreError && e.kind === 'parse'),
+      });
+      all.push(...offers);
+    } catch (e) {
+      console.warn(`  [${a.id}] "${query}" ${country}: ${e instanceof Error ? e.message : String(e)} (se omite esta tienda)`);
+    }
+    await sleep(delayMs);
+  }
+  return all;
+}
+
+interface IdRow { id: string; slug: string }
+interface ExistingOffer extends PriceSnapshot { id: string; store_id: string; store_game_id: string; country: string }
+
+const inList = (vals: string[]) => `in.(${vals.map((v) => `"${v.replace(/"/g, '')}"`).join(',')})`;
+
+const stats = { games: 0, offers: 0, pricePoints: 0, failedTitles: 0 };
+
+async function ingestTitle(title: string, country: string): Promise<void> {
+  const offers = await fetchOffers(title, country);
+  const q = normalizeTitle(title);
+  const groups = groupOffers(offers, title)
+    .filter((g) => !isExtra(g.title) && relevance(g.key, q) <= 1)
+    .slice(0, MAX_GAMES_PER_QUERY);
+  if (groups.length === 0) {
+    console.log(`  sin resultados relevantes para "${title}" (${country})`);
+    return;
+  }
+  const now = new Date().toISOString();
+
+  if (dryRun) {
+    for (const g of groups) {
+      const slug = buildGameRow(g.title).slug;
+      for (const o of g.offers) {
+        const row = buildOfferRow(o, '<game_id>', country, now);
+        console.log(`  [dry-run] ${slug} | ${row.store_id} | ${row.price ?? '-'} ${row.currency} (antes ${row.regular_price ?? '-'}, -${row.discount_pct ?? '?'}%)`);
+      }
+    }
+    return;
+  }
+
+  // 1) Juegos (merge por slug). Se piden los ids de vuelta.
+  const gameRows = groups.map((g) => buildGameRow(g.title));
+  const saved = await rest<IdRow[]>('POST', 'games?on_conflict=slug', gameRows, 'resolution=merge-duplicates,return=representation');
+  const idBySlug = new Map(saved.map((r) => [r.slug, r.id]));
+  stats.games += saved.length;
+
+  const rows: OfferRow[] = [];
+  groups.forEach((g, i) => {
+    const gameId = idBySlug.get(gameRows[i].slug);
+    if (!gameId) return;
+    for (const o of g.offers) rows.push(buildOfferRow(o, gameId, country, now));
+  });
+  if (rows.length === 0) return;
+
+  // 2) Último valor guardado de esas ofertas (antes del upsert, que lo sobrescribe).
+  const existing = await rest<ExistingOffer[]>(
+    'GET',
+    `offers?select=id,store_id,store_game_id,country,price,regular_price&country=eq.${country}` +
+      `&store_id=${inList([...new Set(rows.map((r) => r.store_id))])}&store_game_id=${inList(rows.map((r) => r.store_game_id))}`,
+  );
+  const lastByKey = new Map(existing.map((e) => [offerKey(e), e]));
+
+  // 3) Upsert de ofertas.
+  const upserted = await rest<(ExistingOffer)[]>(
+    'POST',
+    'offers?on_conflict=store_id,store_game_id,country',
+    rows,
+    'resolution=merge-duplicates,return=representation',
+  );
+  stats.offers += upserted.length;
+
+  // 4) price_points solo si el precio o el precio original cambió (o la oferta es nueva).
+  const points = upserted
+    .filter((u) => {
+      const row = rows.find((r) => offerKey(r) === offerKey(u));
+      return row && shouldInsertPricePoint(lastByKey.get(offerKey(u)), row);
+    })
+    .map((u) => {
+      const row = rows.find((r) => offerKey(r) === offerKey(u))!;
+      return { offer_id: u.id, price: row.price, regular_price: row.regular_price };
+    });
+  if (points.length > 0) {
+    await rest('POST', 'price_points', points, 'return=minimal');
+    stats.pricePoints += points.length;
+  }
+  console.log(`  ${groups.map((g) => g.title).join(' / ')}: ${upserted.length} ofertas, ${points.length} cambios de precio`);
+}
+
+async function main(): Promise<void> {
+  const titles = parseTrackedGames(JSON.parse(readFileSync('data/tracked-games.json', 'utf8'))).slice(0, limit);
+  console.log(`Ingesta${dryRun ? ' (dry-run)' : ''}: ${titles.length} títulos x ${COUNTRIES.join(',')}`);
+  for (const title of titles) {
+    for (const country of COUNTRIES) {
+      console.log(`- ${title} (${country})`);
+      try {
+        await ingestTitle(title, country);
+      } catch (e) {
+        // Un título que falla no aborta el resto.
+        stats.failedTitles++;
+        console.error(`  ERROR: ${e instanceof Error ? e.message : String(e)}`);
+      }
+    }
+  }
+  console.log(`\nResumen: ${stats.games} juegos, ${stats.offers} ofertas, ${stats.pricePoints} price_points, ${stats.failedTitles} títulos con error`);
+  // Si TODO falló (p. ej. migración no aplicada o clave inválida) se marca el job como fallido.
+  if (!dryRun && stats.failedTitles === titles.length * COUNTRIES.length && titles.length > 0) process.exit(1);
+}
+
+void main();
