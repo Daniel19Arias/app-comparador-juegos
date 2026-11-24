@@ -1,7 +1,8 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 // Proxy CORS para las APIs de las tiendas. Solo reenvía a hosts de la lista blanca
-// (no es un proxy abierto).
+// (no es un proxy abierto). Además exige la clave anónima del proyecto en la cabecera `apikey`:
+// frena el uso casual por terceros, aunque la clave sea pública (va en el bundle web).
 const ALLOWED_HOSTS = new Set([
   "store.steampowered.com",
   "catalog.gog.com",
@@ -12,12 +13,17 @@ const ALLOWED_HOSTS = new Set([
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "content-type",
+  "Access-Control-Allow-Headers": "content-type, apikey",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
 };
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
+
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  if (!anonKey || req.headers.get("apikey") !== anonKey) {
+    return new Response("no autorizado", { status: 401, headers: CORS });
+  }
 
   const target = new URL(req.url).searchParams.get("url");
   let url: URL;
