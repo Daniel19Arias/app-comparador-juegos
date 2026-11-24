@@ -23,7 +23,9 @@ export async function storeFetchJson(store: StoreId, url: string, init?: Request
   let res: Response;
   try {
     res = await storeFetch(url, init);
-  } catch {
+  } catch (e) {
+    // Una cancelación no es un fallo de la tienda: se propaga tal cual.
+    if (init?.signal?.aborted) throw e;
     throw new StoreError('network', store);
   }
   if (!res.ok) throw new StoreError('http', store, `${store}: HTTP ${res.status}`);

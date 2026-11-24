@@ -1,0 +1,92 @@
+import { describe, expect, it } from 'vitest';
+import { applyFilters, availableStores, DEFAULT_FILTERS, restrictToStores, savingsPercent, toggleStore } from '../filters';
+import { groupOffers } from '../../services/grouping';
+import type { Offer, StoreId } from '../../stores/types';
+
+const offer = (store: StoreId, gameTitle: string, price: number | null, currency = 'EUR'): Offer => ({
+  store, gameTitle, storeGameId: `${store}-${gameTitle}`, price, currency,
+  url: 'https://example.com', fetchedAt: '2025-01-01T00:00:00.000Z',
+});
+
+const games = groupOffers(
+  [
+    offer('steam', 'Alpha', 60), offer('epic', 'Alpha', 30), offer('gog', 'Alpha', 45),
+    offer('steam', 'Beta', 10), offer('gog', 'Beta', 9.5),
+    offer('steam', 'Gamma', 20), offer('xbox', 'Gamma', 10),
+    offer('steam', 'Gamma Soundtrack', 5),
+    offer('epic', 'Delta', null),
+  ],
+  'zzz', // sin coincidencias: el orden de entrada queda por orden de aparición
+);
+const titles = (gs: { title: string }[]) => gs.map((g) => g.title);
+
+describe('availableStores', () => {
+  it('lista solo tiendas presentes', () => {
+    expect(availableStores(games).sort()).toEqual(['epic', 'gog', 'steam', 'xbox']);
+  });
+});
+
+describe('applyFilters: orden', () => {
+  it('relevancia conserva el orden de entrada', () => {
+    expect(titles(applyFilters(games, DEFAULT_FILTERS))).toEqual(titles(games));
+  });
+  it('precio más bajo: por mejor precio, sin precio al final', () => {
+    const out = titles(applyFilters(games, { ...DEFAULT_FILTERS, sort: 'price' }));
+    expect(out[0]).toBe('Gamma Soundtrack');
+    expect(out[out.length - 1]).toBe('Delta');
+    expect(out.indexOf('Beta')).toBeLessThan(out.indexOf('Alpha'));
+  });
+  it('mayor ahorro: Alpha (50%) antes que Gamma (50%) por orden estable, Beta (5%) después', () => {
+    const out = titles(applyFilters(games, { ...DEFAULT_FILTERS, sort: 'savings' }));
+    expect(out.slice(0, 3)).toEqual(['Alpha', 'Gamma', 'Beta']);
+  });
+  it('no modifica el array de entrada', () => {
+    const copy = [...games];
+    applyFilters(games, { ...DEFAULT_FILTERS, sort: 'price' });
+    expect(games).toEqual(copy);
+  });
+});
+
+describe('applyFilters: tiendas', () => {
+  it('conserva solo ofertas de las tiendas elegidas y quita juegos sin ofertas', () => {
+    const out = applyFilters(games, { ...DEFAULT_FILTERS, stores: ['gog'] });
+    expect(titles(out).sort()).toEqual(['Alpha', 'Beta']);
+    expect(out.every((g) => g.offers.every((o) => o.store === 'gog'))).toBe(true);
+  });
+  it('recalcula best solo con lo visible', () => {
+    const alpha = restrictToStores(games.find((g) => g.title === 'Alpha')!, ['steam', 'gog'])!;
+    expect(alpha.best?.store).toBe('gog');
+    expect(alpha.best?.price).toBe(45);
+  });
+  it('recalcula el ahorro con lo visible (una sola oferta = sin ahorro)', () => {
+    const alpha = restrictToStores(games.find((g) => g.title === 'Alpha')!, ['epic'])!;
+    expect(alpha.best?.price).toBe(30);
+    expect(savingsPercent(alpha)).toBeNull();
+  });
+  it('recalcula mixedCurrency', () => {
+    const mixed = groupOffers([offer('steam', 'M', 10), offer('epic', 'M', 12), offer('gog', 'M', 9, 'USD')], 'm')[0];
+    expect(mixed.mixedCurrency).toBe(true);
+    expect(restrictToStores(mixed, ['steam', 'epic'])!.mixedCurrency).toBe(false);
+    const onlyUsd = restrictToStores(mixed, ['gog'])!;
+    expect(onlyUsd.best?.currency).toBe('USD');
+  });
+  it('sin tiendas seleccionadas no filtra', () => {
+    expect(applyFilters(games, DEFAULT_FILTERS)).toHaveLength(games.length);
+  });
+  it('toggleStore añade y quita', () => {
+    expect(toggleStore([], 'steam')).toEqual(['steam']);
+    expect(toggleStore(['steam', 'gog'], 'steam')).toEqual(['gog']);
+  });
+});
+
+describe('applyFilters: extras', () => {
+  it('oculta bandas sonoras y DLC', () => {
+    const out = applyFilters(games, { ...DEFAULT_FILTERS, hideExtras: true });
+    expect(titles(out)).not.toContain('Gamma Soundtrack');
+    expect(out).toHaveLength(games.length - 1);
+  });
+  it('se combina con tienda y orden', () => {
+    const out = applyFilters(games, { sort: 'price', stores: ['steam'], hideExtras: true });
+    expect(titles(out)).toEqual(['Beta', 'Gamma', 'Alpha']);
+  });
+});

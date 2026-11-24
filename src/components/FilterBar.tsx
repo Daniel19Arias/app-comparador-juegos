@@ -1,0 +1,202 @@
+import { useState, type ReactNode } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type PressableStateCallbackType } from 'react-native';
+import { useTheme, fonts, fontSize, focusRing, focusVisible } from '../theme/tokens';
+import { STORE_NAMES, STORE_COLORS } from '../theme/stores';
+import { GRID_MAX_WIDTH, GRID_PADDING } from './useGrid';
+import { BookmarkIcon, toggleProps } from './FavoriteButton';
+import { SORT_LABELS, toggleStore, type FilterState, type SortMode } from '../features/filters';
+import type { StoreId } from '../stores/types';
+
+type PressState = PressableStateCallbackType & { hovered?: boolean };
+const SORTS: SortMode[] = ['relevance', 'price', 'savings'];
+
+/** Hook de foco compartido por los controles de la barra. */
+function useFocus() {
+  const [focused, setFocused] = useState(false);
+  return { focused, handlers: { onFocus: (e: unknown) => setFocused(focusVisible(e)), onBlur: () => setFocused(false) } };
+}
+
+function Chip({
+  label, selected, onPress, dot, count, icon, a11yLabel,
+}: {
+  label: string;
+  selected: boolean;
+  onPress: () => void;
+  dot?: string;
+  count?: number;
+  icon?: (bg: string, color: string) => ReactNode;
+  a11yLabel?: string;
+}) {
+  const { colors, radius } = useTheme();
+  const { focused, handlers } = useFocus();
+  const bg = selected ? colors.surfaceAlt : colors.bg;
+  return (
+    <Pressable
+      onPress={onPress}
+      {...handlers}
+      accessibilityRole="button"
+      accessibilityLabel={a11yLabel ?? label}
+      {...toggleProps(selected)}
+      style={(st: PressState) => [
+        s.chip,
+        {
+          borderRadius: radius.plate,
+          backgroundColor: bg,
+          borderColor: selected ? colors.text : st.hovered || st.pressed ? colors.textMuted : colors.border,
+        },
+        focusRing(colors.focus, focused),
+      ]}
+    >
+      {icon?.(bg, selected ? colors.text : colors.textMuted)}
+      {dot && <View style={[s.dot, { backgroundColor: dot }]} />}
+      <Text style={[s.chipText, { color: colors.text, fontFamily: fonts.body, fontWeight: selected ? '700' : '400' }]}>{label}</Text>
+      {count != null && count > 0 && (
+        <Text style={[s.count, { color: colors.textMuted, fontFamily: fonts.body }]}>{count}</Text>
+      )}
+    </Pressable>
+  );
+}
+
+function Segment({ label, selected, first, onPress }: { label: string; selected: boolean; first: boolean; onPress: () => void }) {
+  const { colors } = useTheme();
+  const { focused, handlers } = useFocus();
+  return (
+    <Pressable
+      onPress={onPress}
+      {...handlers}
+      accessibilityRole="radio"
+      accessibilityState={{ checked: selected }}
+      accessibilityLabel={label}
+      style={(st: PressState) => [
+        s.segment,
+        { borderLeftWidth: first ? 0 : 1, borderLeftColor: colors.border },
+        (selected || st.hovered || st.pressed) && { backgroundColor: colors.surfaceAlt },
+        focusRing(colors.focus, focused),
+      ]}
+    >
+      <Text style={[s.chipText, { color: selected ? colors.text : colors.textMuted, fontFamily: fonts.body, fontWeight: selected ? '700' : '400' }]}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
+function Switch({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
+  const { colors } = useTheme();
+  const { focused, handlers } = useFocus();
+  return (
+    <Pressable
+      onPress={() => onChange(!value)}
+      {...handlers}
+      accessibilityRole="switch"
+      accessibilityState={{ checked: value }}
+      accessibilityLabel={label}
+      style={[s.switchRow, focusRing(colors.focus, focused)]}
+    >
+      <View style={[s.track, { backgroundColor: value ? colors.text : colors.surfaceAlt, borderColor: value ? colors.text : colors.border }]}>
+        <View style={[s.thumb, { backgroundColor: value ? colors.bg : colors.textMuted, left: value ? 18 : 2 }]} />
+      </View>
+      <Text style={[s.chipText, { color: colors.text, fontFamily: fonts.body }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+export interface FilterBarProps {
+  filters: FilterState;
+  onChange: (f: FilterState) => void;
+  /** Tiendas presentes en los resultados actuales. */
+  stores: StoreId[];
+  /** Hay resultados que ordenar/filtrar (y no estamos en la vista de favoritos). */
+  showResultFilters: boolean;
+  favoritesView: boolean;
+  favoritesCount: number;
+  onToggleFavorites: () => void;
+}
+
+/** Barra discreta bajo el buscador: favoritos, orden, tiendas y ocultar extras. */
+export function FilterBar(p: FilterBarProps) {
+  const { colors } = useTheme();
+  const { width } = useWindowDimensions();
+  const wide = width >= 1024;
+  const { filters: f } = p;
+
+  const content = (
+    <>
+      <Chip
+        label="Favoritos"
+        selected={p.favoritesView}
+        count={p.favoritesCount}
+        onPress={p.onToggleFavorites}
+        a11yLabel={`Favoritos, ${p.favoritesCount} guardados`}
+        icon={(bg, color) => <BookmarkIcon color={color} notch={bg} filled={p.favoritesView} />}
+      />
+      {p.showResultFilters && (
+        <>
+          <View style={[s.divider, { backgroundColor: colors.border }]} />
+          <View
+            accessibilityRole="radiogroup"
+            accessibilityLabel="Ordenar por"
+            style={[s.segmented, { borderColor: colors.border, backgroundColor: colors.bg }]}
+          >
+            {SORTS.map((m, i) => (
+              <Segment key={m} label={SORT_LABELS[m]} first={i === 0} selected={f.sort === m} onPress={() => p.onChange({ ...f, sort: m })} />
+            ))}
+          </View>
+          {p.stores.length > 1 && (
+            <>
+              <View style={[s.divider, { backgroundColor: colors.border }]} />
+              <View accessibilityRole="toolbar" accessibilityLabel="Filtrar por tienda" style={s.group}>
+                {p.stores.map((id) => (
+                  <Chip
+                    key={id}
+                    label={STORE_NAMES[id]}
+                    dot={STORE_COLORS[id]}
+                    selected={f.stores.includes(id)}
+                    onPress={() => p.onChange({ ...f, stores: toggleStore(f.stores, id) })}
+                  />
+                ))}
+              </View>
+            </>
+          )}
+          <View style={[s.divider, { backgroundColor: colors.border }]} />
+          <Switch label="Ocultar bandas sonoras y DLC" value={f.hideExtras} onChange={(v) => p.onChange({ ...f, hideExtras: v })} />
+        </>
+      )}
+    </>
+  );
+
+  return (
+    <View style={s.outer}>
+      {wide ? (
+        <View style={[s.row, s.wrapRow, s.inner]}>{content}</View>
+      ) : (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={[s.row, { paddingHorizontal: GRID_PADDING }]}
+        >
+          {content}
+        </ScrollView>
+      )}
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  outer: { width: '100%', paddingTop: 16 },
+  inner: { width: '100%', maxWidth: GRID_MAX_WIDTH, alignSelf: 'center', paddingHorizontal: GRID_PADDING },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  wrapRow: { flexWrap: 'wrap', rowGap: 4 },
+  group: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  divider: { width: 1, height: 24, marginHorizontal: 4 },
+  chip: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, borderWidth: 1 },
+  chipText: { fontSize: fontSize.sm },
+  count: { fontSize: fontSize.xs, fontVariant: ['tabular-nums'] },
+  dot: { width: 8, height: 8, borderRadius: 4 },
+  segmented: { flexDirection: 'row', borderWidth: 1, borderRadius: 6, overflow: 'hidden' },
+  segment: { minHeight: 42, justifyContent: 'center', paddingHorizontal: 14 },
+  switchRow: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 4, borderRadius: 4 },
+  track: { width: 36, height: 20, borderRadius: 10, borderWidth: 1, justifyContent: 'center' },
+  thumb: { position: 'absolute', top: 2, width: 14, height: 14, borderRadius: 7 },
+});

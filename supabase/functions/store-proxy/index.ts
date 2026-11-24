@@ -3,13 +3,18 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 // Proxy CORS para las APIs de las tiendas. Solo reenvía a hosts de la lista blanca
 // (no es un proxy abierto). Además exige la clave anónima del proyecto en la cabecera `apikey`:
 // frena el uso casual por terceros, aunque la clave sea pública (va en el bundle web).
+// store.playstation.com se quitó: su adaptador está desactivado (futureAdapters); reañadirlo al activarlo.
 const ALLOWED_HOSTS = new Set([
   "store.steampowered.com",
   "catalog.gog.com",
   "store.epicgames.com",
-  "store.playstation.com",
   "displaycatalog.mp.microsoft.com",
 ]);
+
+// Solo Epic usa POST (GraphQL); el resto de hosts solo acepta GET.
+const POST_HOSTS = new Set(["store.epicgames.com"]);
+const MAX_POST_BYTES = 64 * 1024;
+const UPSTREAM_TIMEOUT_MS = 7000;
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -36,13 +41,29 @@ Deno.serve(async (req: Request) => {
     return new Response("host no permitido", { status: 403, headers: CORS });
   }
 
-  const upstream = await fetch(url, {
-    method: req.method,
-    headers: { "content-type": req.headers.get("content-type") ?? "application/json" },
-    body: req.method === "POST" ? await req.text() : undefined,
-  });
-  const headers = new Headers(CORS);
-  headers.set("content-type", upstream.headers.get("content-type") ?? "application/json");
+  const allowed = req.method === "GET" || (req.method === "POST" && POST_HOSTS.has(url.hostname));
+  if (!allowed) return new Response("método no permitido", { status: 405, headers: CORS });
 
-  return new Response(upstream.body, { status: upstream.status, headers });
+  let body: string | undefined;
+  if (req.method === "POST") {
+    body = await req.text();
+    if (new TextEncoder().encode(body).length > MAX_POST_BYTES) {
+      return new Response("cuerpo demasiado grande", { status: 413, headers: CORS });
+    }
+  }
+
+  try {
+    const upstream = await fetch(url, {
+      method: req.method,
+      headers: { "content-type": req.headers.get("content-type") ?? "application/json" },
+      body,
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+    });
+    const headers = new Headers(CORS);
+    headers.set("content-type", upstream.headers.get("content-type") ?? "application/json");
+    if (req.method === "GET" && upstream.status === 200) headers.set("Cache-Control", "public, max-age=60");
+    return new Response(upstream.body, { status: upstream.status, headers });
+  } catch {
+    return new Response("error al contactar con la tienda", { status: 502, headers: CORS });
+  }
 });

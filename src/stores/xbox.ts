@@ -56,7 +56,7 @@ export function parseXboxProducts(json: unknown, country = 'ES', now = new Date(
 export const xbox: StoreAdapter = {
   id: 'xbox',
   name: 'Xbox',
-  async search(query, country = 'ES') {
+  async search(query, country = 'ES', signal) {
     const locale = `es-${country}`;
     // El autosuggest de Xbox busca por inicio de título: "witcher" no encuentra "The Witcher".
     // Se prueban variantes de la consulta en paralelo y se unen los resultados sin repetir.
@@ -66,6 +66,7 @@ export const xbox: StoreAdapter = {
         storeFetchJson(
           'xbox',
           `${BASE}/productFamilies/autosuggest?market=${country}&languages=${locale}&query=${encodeURIComponent(q)}&mediaType=games&productFamilyNames=Games`,
+          { signal },
         ),
       ),
     );
@@ -74,6 +75,7 @@ export const xbox: StoreAdapter = {
     const data = await storeFetchJson(
       'xbox',
       `${BASE}/products?bigIds=${ids.join(',')}&market=${country}&languages=${locale}&MS-CV=DGU1mcuYo0WMMp+F.1`,
+      { signal },
     );
     return parseXboxProducts(data, country);
   },

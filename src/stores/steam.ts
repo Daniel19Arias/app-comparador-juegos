@@ -29,8 +29,8 @@ export function parseSteam(json: unknown, now = new Date().toISOString()): Offer
 export const steam: StoreAdapter = {
   id: 'steam',
   name: 'Steam',
-  async search(query, country = 'ES') {
+  async search(query, country = 'ES', signal) {
     const url = `https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(query)}&cc=${country}&l=spanish`;
-    return parseSteam(await storeFetchJson('steam', url));
+    return parseSteam(await storeFetchJson('steam', url, { signal }));
   },
 };

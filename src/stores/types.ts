@@ -17,5 +17,5 @@ export interface Offer {
 export interface StoreAdapter {
   id: StoreId;
   name: string;
-  search(query: string, country?: string): Promise<Offer[]>;
+  search(query: string, country?: string, signal?: AbortSignal): Promise<Offer[]>;
 }
