@@ -5,8 +5,10 @@ import type { Offer } from '../stores/types';
 import { useTheme, fonts, fontSize, focusRing, cutCorner } from '../theme/tokens';
 import { STORE_NAMES, STORE_COLORS } from '../theme/stores';
 import { useGrid } from './useGrid';
+import { FavoriteButton } from './FavoriteButton';
+import { savingsPercent } from '../features/filters';
 
-export { STORE_NAMES };
+export { STORE_NAMES, savingsPercent };
 
 type PressState = PressableStateCallbackType & { hovered?: boolean };
 
@@ -24,20 +26,6 @@ const spokenPrice = (o: Offer) => {
   const n = o.price.toFixed(2).replace('.', ',');
   return o.currency === 'EUR' ? `${n} euros` : `${n} ${o.currency}`;
 };
-
-/** Ahorro % entre la oferta más cara y la mejor (solo misma moneda). null si no aplica. */
-export function savingsPercent(game: GameResult): number | null {
-  const best = game.best;
-  if (!best || best.price == null) return null;
-  const prices = game.offers
-    .filter((o) => o.price != null && o.currency === best.currency)
-    .map((o) => o.price as number);
-  if (prices.length < 2) return null;
-  const max = Math.max(...prices);
-  if (max <= 0) return null;
-  const pct = Math.round(((max - best.price) / max) * 100);
-  return pct >= 5 ? pct : null;
-}
 
 // Scrim funcional: oscurece la parte baja de la portada para que placa y chip se lean sobre cualquier imagen.
 const scrimStyle: object =
@@ -137,7 +125,7 @@ function OtherOffer({ offer }: { offer: Offer }) {
   );
 }
 
-export function GameCard({ game }: { game: GameResult }) {
+export function GameCard({ game, favorite, onToggleFavorite }: { game: GameResult; favorite: boolean; onToggleFavorite: (g: GameResult) => void }) {
   const { colors, radius } = useTheme();
   const { cellWidth } = useGrid();
   const [focused, setFocused] = useState(false);
@@ -160,6 +148,8 @@ export function GameCard({ game }: { game: GameResult }) {
     </>
   );
 
+  // El botón de favorito va fuera del enlace (no se anidan elementos interactivos) y se coloca sobre la fila del título.
+  const coverHeight = Math.round((cellWidth * 215) / 460);
   return (
     <View>
       {best ? (
@@ -176,6 +166,10 @@ export function GameCard({ game }: { game: GameResult }) {
       ) : (
         <View style={s.main}>{mainBody}</View>
       )}
+
+      <View style={[s.fav, { top: coverHeight + 1 }]}>
+        <FavoriteButton active={favorite} onPress={() => onToggleFavorite(game)} />
+      </View>
 
       {others.length > 0 && (
         <View style={[s.others, { borderTopColor: colors.border }]}>
@@ -213,7 +207,8 @@ const s = StyleSheet.create({
   plateNarrow: { fontSize: 20, lineHeight: 26 },
   storeChipText: { color: '#E8ECF5', fontSize: fontSize.xs, fontWeight: '600' },
   dot: { width: 8, height: 8, borderRadius: 4 },
-  title: { fontSize: fontSize.md, fontWeight: '600', lineHeight: 22, height: 44, marginTop: 8, paddingHorizontal: 4 },
+  title: { fontSize: fontSize.md, fontWeight: '600', lineHeight: 22, height: 44, marginTop: 8, paddingLeft: 4, paddingRight: 44 },
+  fav: { position: 'absolute', right: 0 },
   others: { flexDirection: 'row', flexWrap: 'wrap', borderTopWidth: 1, marginTop: 4, paddingTop: 4 },
   other: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingHorizontal: 4 },
   otherFull: { width: '100%' },

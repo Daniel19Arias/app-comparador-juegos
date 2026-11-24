@@ -74,6 +74,20 @@ export function focusRing(color: string, focused: boolean): object {
     : {};
 }
 
+/**
+ * ¿Debe mostrarse el anillo de foco? En web solo con teclado (:focus-visible), no al hacer clic;
+ * en nativo y si el navegador no lo soporta, siempre.
+ */
+export function focusVisible(e: unknown): boolean {
+  if (Platform.OS !== 'web') return true;
+  try {
+    const el = (e as { target?: { matches?: (s: string) => boolean } })?.target;
+    return el?.matches ? el.matches(':focus-visible') : true;
+  } catch {
+    return true;
+  }
+}
+
 export interface Theme {
   colors: Palette;
   spacing: typeof spacing;
