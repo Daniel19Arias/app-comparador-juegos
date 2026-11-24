@@ -15,10 +15,11 @@ export const xbox: StoreAdapter = {
       );
       if (!sugRes.ok) return [];
       const sug = await sugRes.json();
-      const ids: string[] = (sug.ResultSets ?? [])
-        .flatMap((r: any) => r.Suggests ?? [])
-        .filter((s: any) => s.Source === 'Games' && s.ProductId)
-        .map((s: any) => s.ProductId)
+      // Formato real verificado: { Results: [{ ProductFamilyName, Products: [{ ProductId, Type, Title }] }] }
+      const ids: string[] = (sug.Results ?? [])
+        .flatMap((r: any) => r.Products ?? [])
+        .filter((p: any) => p.Type === 'Game' && p.ProductId)
+        .map((p: any) => p.ProductId)
         .slice(0, 10);
       if (ids.length === 0) return [];
 

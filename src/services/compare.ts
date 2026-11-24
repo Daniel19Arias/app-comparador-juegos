@@ -84,7 +84,14 @@ export async function compareGame(query: string): Promise<CompareResult> {
   });
 
   const games: GameResult[] = [...groups.entries()].map(([key, list]) => {
-    const offers = [...list].sort(byPrice);
+    // Una sola oferta por tienda (p. ej. Epic devuelve varias entradas con el mismo título):
+    // se conserva la más barata con precio; ordenar primero deja esa oferta como la primera de su tienda.
+    const seen = new Set<StoreId>();
+    const offers = [...list].sort(byPrice).filter((o) => {
+      if (seen.has(o.store)) return false;
+      seen.add(o.store);
+      return true;
+    });
     return {
       key,
       title: offers[0].gameTitle,
