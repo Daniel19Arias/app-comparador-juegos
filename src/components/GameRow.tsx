@@ -1,0 +1,106 @@
+import { useState } from 'react';
+import { View, Text, Pressable, Image, StyleSheet, Linking, useWindowDimensions, type PressableStateCallbackType } from 'react-native';
+import type { GameResult } from '../services/compare';
+import { useTheme, fonts, fontSize, focusRing, focusVisible, cutCorner } from '../theme/tokens';
+import { STORE_NAMES } from '../theme/stores';
+import { FavoriteButton } from './FavoriteButton';
+import { formatMoney, spokenBestPrice } from '../features/money';
+import { savingsPercent } from '../features/filters';
+import { GRID_MAX_WIDTH } from './useGrid';
+
+type PressState = PressableStateCallbackType & { hovered?: boolean };
+
+/** Ancho máximo de la lista: más ancho separa demasiado el título del precio. */
+export const LIST_MAX_WIDTH = Math.min(GRID_MAX_WIDTH, 880);
+
+/** Variante compacta de GameCard: miniatura, título, otras tiendas en una línea y mejor precio a la derecha. */
+export function GameRow({ game, favorite, onToggleFavorite }: { game: GameResult; favorite: boolean; onToggleFavorite: (g: GameResult) => void }) {
+  const { colors, radius } = useTheme();
+  const { width } = useWindowDimensions();
+  const [focused, setFocused] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const best = game.best;
+  const saving = savingsPercent(game);
+  const thumbW = width >= 640 ? 112 : 64;
+  const others = game.offers.filter((o) => o !== best && o.price != null);
+  const othersLine = others.map((o) => `${STORE_NAMES[o.store]} ${formatMoney(o.price as number, o.currency)}`).join(' · ');
+  const showImage = !!game.imageUrl && !failed;
+
+  const body = (
+    <>
+      <View style={[s.thumb, { width: thumbW, height: Math.round((thumbW * 215) / 460), borderRadius: radius.row, backgroundColor: colors.surfaceAlt }]}>
+        {showImage ? (
+          <Image source={{ uri: game.imageUrl }} style={s.fill} resizeMode="cover" onError={() => setFailed(true)} accessibilityIgnoresInvertColors />
+        ) : (
+          <View style={[s.fill, s.center]}>
+            <Text style={{ color: colors.textMuted, fontFamily: fonts.display, fontSize: fontSize.md, fontWeight: '700' }}>
+              {game.title.trim().charAt(0).toUpperCase() || '?'}
+            </Text>
+          </View>
+        )}
+      </View>
+      <View style={s.info}>
+        <Text style={[s.title, { color: colors.text, fontFamily: fonts.body }]} numberOfLines={2}>{game.title}</Text>
+        {othersLine !== '' && (
+          <Text style={[s.others, { color: colors.textMuted, fontFamily: fonts.body }]} numberOfLines={2}>{othersLine}</Text>
+        )}
+      </View>
+      {best && best.price != null ? (
+        <View style={s.priceCol}>
+          <View
+            accessible
+            accessibilityLabel={spokenBestPrice(best.price, best.currency, STORE_NAMES[best.store], saving)}
+            style={[s.plate, cutCorner, { backgroundColor: colors.signal }]}
+          >
+            <Text style={[s.plateText, { color: colors.onSignal, fontFamily: fonts.display }]}>{formatMoney(best.price, best.currency)}</Text>
+          </View>
+          <Text style={[s.meta, { color: colors.textMuted, fontFamily: fonts.body }]} numberOfLines={1}>
+            {STORE_NAMES[best.store]}
+          </Text>
+        </View>
+      ) : (
+        <Text style={[s.meta, { color: colors.textMuted, fontFamily: fonts.body }]}>No disponible</Text>
+      )}
+    </>
+  );
+
+  return (
+    <View style={[s.row, { borderBottomColor: colors.border }]}>
+      {best && best.price != null ? (
+        <Pressable
+          onPress={() => Linking.openURL(best.url)}
+          onFocus={(e) => setFocused(focusVisible(e))}
+          onBlur={() => setFocused(false)}
+          accessibilityRole="link"
+          accessibilityLabel={`${game.title}. ${spokenBestPrice(best.price, best.currency, STORE_NAMES[best.store], saving)}. Abre la tienda`}
+          style={(st: PressState) => [
+            s.link,
+            { borderRadius: radius.row },
+            (st.hovered || st.pressed) && { backgroundColor: colors.surfaceAlt },
+            focusRing(colors.focus, focused),
+          ]}
+        >
+          {body}
+        </Pressable>
+      ) : (
+        <View style={s.link}>{body}</View>
+      )}
+      <FavoriteButton active={favorite} onPress={() => onToggleFavorite(game)} />
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 64, paddingVertical: 8, borderBottomWidth: 1, width: '100%', maxWidth: LIST_MAX_WIDTH },
+  link: { flex: 1, minWidth: 0, minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 4, paddingHorizontal: 4 },
+  thumb: { overflow: 'hidden' },
+  fill: { width: '100%', height: '100%' },
+  center: { alignItems: 'center', justifyContent: 'center' },
+  info: { flex: 1, minWidth: 0, gap: 2 },
+  title: { fontSize: fontSize.sm, fontWeight: '600', lineHeight: 20 },
+  others: { fontSize: fontSize.xs },
+  priceCol: { alignItems: 'flex-end', gap: 2 },
+  plate: { paddingLeft: 10, paddingRight: 14, paddingVertical: 2 },
+  plateText: { fontSize: fontSize.md, lineHeight: 22, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  meta: { fontSize: fontSize.xs },
+});

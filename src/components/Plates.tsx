@@ -1,0 +1,55 @@
+import { View, Text, Platform, StyleSheet } from 'react-native';
+import { useTheme, fonts, fontSize, cutCorner } from '../theme/tokens';
+
+// Scrim funcional: oscurece la parte baja de la portada para que placa y chip se lean sobre cualquier imagen.
+const scrimStyle: object =
+  Platform.OS === 'web'
+    ? { backgroundImage: 'linear-gradient(to top, rgba(8,11,20,0.82), rgba(8,11,20,0))' }
+    : { backgroundColor: 'rgba(8,11,20,0.45)' };
+
+export function Scrim() {
+  return <View pointerEvents="none" style={[s.scrim, scrimStyle]} />;
+}
+
+/** "-40%": amarillo porque significa ahorro. */
+export function SavingTag({ pct }: { pct: number }) {
+  const { colors } = useTheme();
+  return (
+    <View style={[s.saving, cutCorner, { backgroundColor: colors.signal }]}>
+      <Text style={[s.savingText, { color: colors.onSignal, fontFamily: fonts.display }]}>-{pct}%</Text>
+    </View>
+  );
+}
+
+/** Placa de precio sobre la portada. `label` es lo que lee el lector de pantalla. */
+export function PricePlate({ text, label, narrow }: { text: string; label: string; narrow: boolean }) {
+  const { colors } = useTheme();
+  return (
+    <View accessible accessibilityLabel={label} style={[s.plate, cutCorner, { backgroundColor: colors.signal }]}>
+      <Text style={[s.plateText, narrow && s.plateNarrow, { color: colors.onSignal, fontFamily: fonts.display }]}>{text}</Text>
+    </View>
+  );
+}
+
+export function StoreChip({ name, top }: { name: string; top: boolean }) {
+  return (
+    <View style={[s.storeChip, top && s.chipTop]}>
+      <Text style={[s.storeChipText, { fontFamily: fonts.body }]}>{name}</Text>
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  scrim: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '55%' },
+  saving: { position: 'absolute', top: 8, left: 0, paddingLeft: 8, paddingRight: 12, paddingVertical: 2 },
+  savingText: { fontSize: fontSize.md, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  plate: { position: 'absolute', left: 0, bottom: 8, paddingLeft: 8, paddingRight: 16, paddingVertical: 4 },
+  plateText: { fontSize: fontSize.price, lineHeight: 30, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  plateNarrow: { fontSize: 20, lineHeight: 26 },
+  storeChip: {
+    position: 'absolute', right: 8, bottom: 8, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 4,
+    backgroundColor: 'rgba(8,11,20,0.78)',
+  },
+  chipTop: { bottom: 'auto', top: 8 },
+  storeChipText: { color: '#E8ECF5', fontSize: fontSize.xs, fontWeight: '600' },
+});

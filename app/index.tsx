@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { View, TextInput, FlatList, ScrollView, Text, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
 import { compareGame, type CompareResult } from '../src/services/compare';
 import { GameCard } from '../src/components/GameCard';
+import { GameRow } from '../src/components/GameRow';
 import { GameCardSkeleton } from '../src/components/GameCardSkeleton';
 import { EmptyState, StateMessage } from '../src/components/EmptyState';
 import { Brand, SearchIcon } from '../src/components/Brand';
@@ -9,9 +10,34 @@ import { CountrySelect } from '../src/components/CountrySelect';
 import { FilterBar } from '../src/components/FilterBar';
 import { FavoritesGrid } from '../src/components/FavoriteCard';
 import { useGrid, GRID_MAX_WIDTH, GRID_PADDING } from '../src/components/useGrid';
-import { useTheme, fonts, fontSize } from '../src/theme/tokens';
+import { useTheme, fonts, fontSize, focusRing, focusVisible } from '../src/theme/tokens';
 import { applyFilters, availableStores, DEFAULT_FILTERS, hasActiveFilters, type FilterState } from '../src/features/filters';
-import { useCountry, useFavorites } from '../src/features/useStoredState';
+import { useCountry, useFavorites, useFeaturedDeals, useViewMode } from '../src/features/useStoredState';
+import { describeFailures } from '../src/features/failures';
+
+/** Aviso discreto de tiendas caídas: qué falló y reintento de la búsqueda actual (los fallos no se cachean). */
+function FailedStores({ summary, detail, onRetry }: { summary: string; detail: string; onRetry: () => void }) {
+  const { colors, radius } = useTheme();
+  const [focused, setFocused] = useState(false);
+  return (
+    <View style={[s.failed, { borderColor: colors.border, borderRadius: radius.plate }]}>
+      <View style={s.failedText}>
+        <Text style={[s.failedTitle, { color: colors.text, fontFamily: fonts.body }]}>{summary}</Text>
+        <Text style={[s.failedDetail, { color: colors.textMuted, fontFamily: fonts.body }]}>{detail}</Text>
+      </View>
+      <Pressable
+        onPress={onRetry}
+        onFocus={(e) => setFocused(focusVisible(e))}
+        onBlur={() => setFocused(false)}
+        accessibilityRole="button"
+        accessibilityLabel="Reintentar la búsqueda"
+        style={[s.failedBtn, { borderColor: colors.border, borderRadius: radius.row }, focusRing(colors.focus, focused)]}
+      >
+        <Text style={{ color: colors.focus, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Reintentar</Text>
+      </Pressable>
+    </View>
+  );
+}
 
 const isAbort = (e: unknown) => !!e && typeof e === 'object' && (e as { name?: string }).name === 'AbortError';
 
@@ -29,7 +55,9 @@ export default function Search() {
   const [favView, setFavView] = useState(false);
   const [countryOpen, setCountryOpen] = useState(false);
   const [country, setCountry] = useCountry();
+  const [viewMode, setViewMode] = useViewMode();
   const { favorites, toggleGame, remove, has } = useFavorites();
+  const deals = useFeaturedDeals(country);
 
   // Búsqueda mientras se escribe: espera a que el usuario deje de teclear (debounce) y cancela con
   // un AbortController la búsqueda anterior para que un resultado lento no pise a uno más reciente.
@@ -119,6 +147,8 @@ export default function Search() {
   const trimmed = q.trim();
   const retry = () => run(trimmed);
 
+  const failure = result ? describeFailures(result.failed) : null;
+  const listMode = viewMode === 'list';
   const filtered = hasResults && visible.length === 0;
 
   return (
@@ -189,6 +219,8 @@ export default function Search() {
           favoritesView={favView}
           favoritesCount={favorites.length}
           onToggleFavorites={() => setFavView((v) => !v)}
+          viewMode={viewMode}
+          onViewModeChange={setViewMode}
         />
       )}
 
@@ -212,30 +244,30 @@ export default function Search() {
           </View>
         ) : (
           <FlatList
-            key={numColumns}
-            numColumns={numColumns}
-            columnWrapperStyle={numColumns > 1 ? { gap } : undefined}
+            key={listMode ? 'list' : numColumns}
+            numColumns={listMode ? 1 : numColumns}
+            columnWrapperStyle={!listMode && numColumns > 1 ? { gap } : undefined}
             data={visible}
             keyExtractor={(g) => g.key}
-            renderItem={({ item }) => (
-              <View style={{ width: cellWidth, marginBottom: 32 }}>
-                <GameCard game={item} favorite={has(item.key)} onToggleFavorite={toggleGame} />
-              </View>
-            )}
+            renderItem={({ item }) =>
+              listMode ? (
+                <GameRow game={item} favorite={has(item.key)} onToggleFavorite={toggleGame} />
+              ) : (
+                <View style={{ width: cellWidth, marginBottom: 32 }}>
+                  <GameCard game={item} favorite={has(item.key)} onToggleFavorite={toggleGame} />
+                </View>
+              )
+            }
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={s.inner}
             ListHeaderComponent={
               <View accessibilityLiveRegion="polite">
                 {allFailed ? (
-                  <StateMessage tone="danger" text="Ninguna tienda respondió" detail="Revisa tu conexión." onRetry={retry} />
+                  <StateMessage tone="danger" text="Ninguna tienda respondió" detail={failure?.detail ?? 'Revisa tu conexión.'} onRetry={retry} />
                 ) : error ? (
                   <StateMessage tone="danger" text={error} onRetry={retry} />
                 ) : null}
-                {result && result.failed.length > 0 && !allFailed && (
-                  <Text style={[s.warn, { color: colors.textMuted, fontFamily: fonts.body }]}>
-                    Sin respuesta de {result.failed.map((f) => f.name).join(', ')}
-                  </Text>
-                )}
+                {failure && !allFailed && <FailedStores summary={failure.summary} detail={failure.detail} onRetry={retry} />}
               </View>
             }
             ListEmptyComponent={
@@ -251,6 +283,7 @@ export default function Search() {
               ) : (
                 <EmptyState
                   onPick={pick}
+                  deals={deals}
                   favorites={favorites}
                   onRemoveFavorite={remove}
                   onShowFavorites={() => setFavView(true)}
@@ -282,6 +315,10 @@ const s = StyleSheet.create({
   body: { flex: 1 },
   inner: { width: '100%', maxWidth: GRID_MAX_WIDTH, alignSelf: 'center', padding: GRID_PADDING, paddingTop: 20 },
   list: { flex: 1 },
-  warn: { fontSize: fontSize.sm, marginBottom: 16 },
+  failed: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, borderWidth: 1, paddingLeft: 12, paddingVertical: 4, paddingRight: 4, marginBottom: 20, maxWidth: 640 },
+  failedText: { flex: 1, minWidth: 200, paddingVertical: 4 },
+  failedTitle: { fontSize: fontSize.sm, fontWeight: '600' },
+  failedDetail: { fontSize: fontSize.xs, marginTop: 2 },
+  failedBtn: { minHeight: 44, paddingHorizontal: 16, justifyContent: 'center', borderWidth: 1 },
   favNote: { fontSize: fontSize.sm, marginBottom: 20 },
 });

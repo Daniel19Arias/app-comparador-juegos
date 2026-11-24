@@ -5,6 +5,7 @@ import { STORE_NAMES, STORE_COLORS } from '../theme/stores';
 import { GRID_MAX_WIDTH, GRID_PADDING } from './useGrid';
 import { BookmarkIcon, toggleProps } from './FavoriteButton';
 import { SORT_LABELS, toggleStore, type FilterState, type SortMode } from '../features/filters';
+import type { ViewMode } from '../features/viewMode';
 import type { StoreId } from '../stores/types';
 
 type PressState = PressableStateCallbackType & { hovered?: boolean };
@@ -81,6 +82,40 @@ function Segment({ label, selected, first, onPress }: { label: string; selected:
   );
 }
 
+function ViewToggle({ value, onChange }: { value: ViewMode; onChange: (m: ViewMode) => void }) {
+  const { colors } = useTheme();
+  const items: { mode: ViewMode; label: string }[] = [{ mode: 'grid', label: 'Rejilla' }, { mode: 'list', label: 'Lista' }];
+  return (
+    <View accessibilityRole="toolbar" accessibilityLabel="Vista de resultados" style={[s.segmented, { borderColor: colors.border, backgroundColor: colors.bg }]}>
+      {items.map((it, i) => (
+        <ViewSegment key={it.mode} label={it.label} selected={value === it.mode} first={i === 0} onPress={() => onChange(it.mode)} />
+      ))}
+    </View>
+  );
+}
+
+function ViewSegment({ label, selected, first, onPress }: { label: string; selected: boolean; first: boolean; onPress: () => void }) {
+  const { colors } = useTheme();
+  const { focused, handlers } = useFocus();
+  return (
+    <Pressable
+      onPress={onPress}
+      {...handlers}
+      accessibilityRole="button"
+      accessibilityLabel={`Vista en ${label.toLowerCase()}`}
+      {...toggleProps(selected)}
+      style={(st: PressState) => [
+        s.segment,
+        { borderLeftWidth: first ? 0 : 1, borderLeftColor: colors.border },
+        (selected || st.hovered || st.pressed) && { backgroundColor: colors.surfaceAlt },
+        focusRing(colors.focus, focused),
+      ]}
+    >
+      <Text style={[s.chipText, { color: selected ? colors.text : colors.textMuted, fontFamily: fonts.body, fontWeight: selected ? '700' : '400' }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
 function Switch({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
   const { colors } = useTheme();
   const { focused, handlers } = useFocus();
@@ -111,6 +146,8 @@ export interface FilterBarProps {
   favoritesView: boolean;
   favoritesCount: number;
   onToggleFavorites: () => void;
+  viewMode: ViewMode;
+  onViewModeChange: (m: ViewMode) => void;
 }
 
 /** Barra discreta bajo el buscador: favoritos, orden, tiendas y ocultar extras. */
@@ -132,6 +169,8 @@ export function FilterBar(p: FilterBarProps) {
       />
       {p.showResultFilters && (
         <>
+          <View style={[s.divider, { backgroundColor: colors.border }]} />
+          <ViewToggle value={p.viewMode} onChange={p.onViewModeChange} />
           <View style={[s.divider, { backgroundColor: colors.border }]} />
           <View
             accessibilityRole="radiogroup"
