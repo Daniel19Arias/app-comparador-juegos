@@ -20,7 +20,7 @@ export function parseSteam(json: unknown, now = new Date().toISOString()): Offer
       price: p ? (p.final as number) / 100 : null,
       currency: p ? (p.currency as string) : 'EUR',
       url: `https://store.steampowered.com/app/${i.id}`,
-      imageUrl: typeof i.tiny_image === 'string' ? i.tiny_image : undefined,
+      imageUrl: `https://cdn.cloudflare.steamstatic.com/steam/apps/${i.id}/header.jpg`,
       fetchedAt: now,
     };
   });

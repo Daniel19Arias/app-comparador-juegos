@@ -4,12 +4,16 @@ import { compareGame, type CompareResult } from '../src/services/compare';
 import { GameCard } from '../src/components/GameCard';
 import { GameCardSkeleton } from '../src/components/GameCardSkeleton';
 import { EmptyState, StateMessage } from '../src/components/EmptyState';
-import { useTheme } from '../src/theme/tokens';
+import { Brand, SearchIcon } from '../src/components/Brand';
+import { useGrid, GRID_MAX_WIDTH, GRID_PADDING } from '../src/components/useGrid';
+import { useTheme, fonts, fontSize } from '../src/theme/tokens';
 
 export default function Search() {
-  const { colors, spacing, radius } = useTheme();
+  const { colors, radius } = useTheme();
   const { width } = useWindowDimensions();
-  const numColumns = width >= 1024 ? 3 : width >= 640 ? 2 : 1;
+  const { numColumns, cellWidth, gap } = useGrid();
+  const wide = width >= 640;
+  const [inputFocused, setInputFocused] = useState(false);
   const [q, setQ] = useState('');
   const [result, setResult] = useState<CompareResult | null>(null);
   const [loading, setLoading] = useState(false);
@@ -54,71 +58,84 @@ export default function Search() {
   const allFailed = result && result.games.length === 0 && result.failed.length > 0;
   const trimmed = q.trim();
   const retry = () => run(trimmed);
-  const showSkeleton = loading;
 
   return (
     <View style={[s.c, { backgroundColor: colors.bg }]}>
-      <View style={[s.inner, { padding: spacing.lg }]}>
-        <View
-          style={[
-            s.inputWrap,
-            { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.md },
-          ]}
-        >
-          <TextInput
-            style={[s.input, { color: colors.text }]}
-            placeholder="Buscar juego…"
-            placeholderTextColor={colors.textMuted}
-            value={q}
-            onChangeText={setQ}
-            onSubmitEditing={() => trimmed.length >= MIN_CHARS && run(trimmed)}
-            returnKeyType="search"
-            accessibilityLabel="Buscar juego"
-            autoCorrect={false}
-          />
-          {q.length > 0 && (
-            <Pressable
-              onPress={() => setQ('')}
-              accessibilityRole="button"
-              accessibilityLabel="Borrar búsqueda"
-              hitSlop={8}
-              style={s.clear}
-            >
-              <Text style={{ color: colors.textMuted, fontSize: 18 }}>✕</Text>
-            </Pressable>
-          )}
+      <View style={[s.header, { borderBottomColor: colors.border, backgroundColor: colors.bg }]}>
+        <View style={[s.headerInner, wide && s.headerWide]}>
+          <Brand />
+          <View
+            style={[
+              s.inputWrap,
+              { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.plate },
+              wide && s.inputWide,
+            ]}
+          >
+            <SearchIcon color={colors.textMuted} />
+            <TextInput
+              style={[s.input, { color: colors.text, fontFamily: fonts.body, outlineStyle: 'none' } as object]}
+              placeholder="Buscar un juego"
+              placeholderTextColor={colors.textMuted}
+              value={q}
+              onChangeText={setQ}
+              onFocus={() => setInputFocused(true)}
+              onBlur={() => setInputFocused(false)}
+              onSubmitEditing={() => trimmed.length >= MIN_CHARS && run(trimmed)}
+              returnKeyType="search"
+              accessibilityLabel="Buscar juego"
+              autoCorrect={false}
+            />
+            {q.length > 0 && (
+              <Pressable
+                onPress={() => setQ('')}
+                accessibilityRole="button"
+                accessibilityLabel="Borrar búsqueda"
+                style={s.clear}
+              >
+                <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.sm }}>Borrar</Text>
+              </Pressable>
+            )}
+            <View pointerEvents="none" style={[s.line, { backgroundColor: inputFocused ? colors.focus : 'transparent' }]} />
+          </View>
         </View>
+      </View>
 
-        {allFailed ? (
-          <StateMessage tone="danger" text="Ninguna tienda respondió. Revisa tu conexión." onRetry={retry} />
-        ) : error ? (
-          <StateMessage tone="danger" text={error} onRetry={retry} />
-        ) : null}
-
-        {result && result.failed.length > 0 && !allFailed && (
-          <Text style={[s.warn, { color: colors.warn }]} accessibilityLiveRegion="polite">
-            ⚠ Sin respuesta de: {result.failed.map((f) => f.name).join(', ')}
-          </Text>
-        )}
-
-        {showSkeleton ? (
-          <GameCardSkeleton />
+      <View style={s.body}>
+        {loading ? (
+          <View style={s.inner}>
+            <GameCardSkeleton count={numColumns * 2} />
+          </View>
         ) : (
           <FlatList
             key={numColumns}
             numColumns={numColumns}
-            columnWrapperStyle={numColumns > 1 ? { gap: spacing.md } : undefined}
+            columnWrapperStyle={numColumns > 1 ? { gap } : undefined}
             data={result?.games ?? []}
             keyExtractor={(g) => g.key}
             renderItem={({ item }) => (
-              <View style={s.cell}>
+              <View style={{ width: cellWidth, marginBottom: 32 }}>
                 <GameCard game={item} />
               </View>
             )}
             keyboardShouldPersistTaps="handled"
+            contentContainerStyle={s.inner}
+            ListHeaderComponent={
+              <View accessibilityLiveRegion="polite">
+                {allFailed ? (
+                  <StateMessage tone="danger" text="Ninguna tienda respondió" detail="Revisa tu conexión." onRetry={retry} />
+                ) : error ? (
+                  <StateMessage tone="danger" text={error} onRetry={retry} />
+                ) : null}
+                {result && result.failed.length > 0 && !allFailed && (
+                  <Text style={[s.warn, { color: colors.textMuted, fontFamily: fonts.body }]}>
+                    Sin respuesta de {result.failed.map((f) => f.name).join(', ')}
+                  </Text>
+                )}
+              </View>
+            }
             ListEmptyComponent={
-              loading || error || allFailed ? null : result ? (
-                <StateMessage text="No se encontraron juegos." />
+              error || allFailed ? null : result ? (
+                <StateMessage text="No se encontraron juegos" detail="Prueba con otro título o revisa la ortografía." />
               ) : (
                 <EmptyState onPick={setQ} />
               )
@@ -133,11 +150,16 @@ export default function Search() {
 
 const s = StyleSheet.create({
   c: { flex: 1 },
-  inner: { flex: 1, width: '100%', maxWidth: 1120, alignSelf: 'center' },
-  inputWrap: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, marginBottom: 12, paddingHorizontal: 12 },
-  input: { flex: 1, minHeight: 48, fontSize: 16 },
-  clear: { minWidth: 32, minHeight: 32, alignItems: 'center', justifyContent: 'center' },
+  header: { borderBottomWidth: 1, paddingVertical: 16 },
+  headerInner: { width: '100%', maxWidth: GRID_MAX_WIDTH, alignSelf: 'center', gap: 12, paddingHorizontal: GRID_PADDING },
+  headerWide: { flexDirection: 'row', alignItems: 'center', gap: 32 },
+  inputWrap: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, paddingHorizontal: 16, overflow: 'hidden' },
+  line: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 2 },
+  inputWide: { flex: 1, maxWidth: 560 },
+  input: { flex: 1, minWidth: 0, minHeight: 50, fontSize: fontSize.md },
+  clear: { minHeight: 44, paddingLeft: 8, justifyContent: 'center' },
+  body: { flex: 1 },
+  inner: { width: '100%', maxWidth: GRID_MAX_WIDTH, alignSelf: 'center', padding: GRID_PADDING, paddingTop: 20 },
   list: { flex: 1 },
-  cell: { flex: 1 },
-  warn: { marginBottom: 8, fontWeight: '600' },
+  warn: { fontSize: fontSize.sm, marginBottom: 16 },
 });

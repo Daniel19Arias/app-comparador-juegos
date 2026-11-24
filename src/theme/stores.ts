@@ -10,13 +10,13 @@ export const STORE_NAMES: Record<StoreId, string> = {
   g2a: 'G2A',
 };
 
-/** Colores de marca: solo para la insignia de tienda. */
+/** Colores de marca, ajustados para verse sobre fondo claro y oscuro: solo la barra fina de cada fila. */
 export const STORE_COLORS: Record<StoreId, string> = {
-  steam: '#1B2838',
-  epic: '#2A2A2A',
-  gog: '#8A2BE2',
-  playstation: '#0070D1',
-  xbox: '#107C10',
-  instantgaming: '#FF5400',
-  g2a: '#F05F00',
+  steam: '#4A9BD1',
+  epic: '#8C93A3',
+  gog: '#A855E0',
+  playstation: '#2F7FD6',
+  xbox: '#2FA82F',
+  instantgaming: '#E8743A',
+  g2a: '#E8743A',
 };
