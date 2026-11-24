@@ -15,7 +15,9 @@ Steam, Epic, GOG, PlayStation, Xbox. Futuro: Instant Gaming, G2A, etc.
 ## Fuentes de datos
 - Steam: `store.steampowered.com/api/storesearch` (implementado).
 - Epic / GOG: endpoints públicos no oficiales (pendiente).
-- PlayStation / Xbox: sin API oficial; usar agregador (IsThereAnyDeal/CheapShark) o scraping controlado (pendiente).
+- Xbox: endpoints públicos de `displaycatalog.mp.microsoft.com` (implementado y verificado; el autosuggest busca por inicio de título).
+- PlayStation: sin API oficial; su web carga resultados con JS, así que leer el HTML no sirve (adaptador desactivado en `futureAdapters`). Pendiente: agregador con clave o su GraphQL.
+- Web: la app se despliega como web en Vercel y las tiendas se consultan vía la Edge Function `store-proxy` (CORS, lista blanca de hosts) en `supabase/functions/`.
 - Instant Gaming / G2A: probable afiliación o scraping; mantener tras el adaptador.
 
 ## Comandos
@@ -25,3 +27,12 @@ Steam, Epic, GOG, PlayStation, Xbox. Futuro: Instant Gaming, G2A, etc.
 - Idioma de la UI y comentarios: español. Código e identificadores: inglés.
 - Precios en número + código de moneda ISO; `null` si no disponible.
 - Commits pequeños, estilo `feat:`/`fix:`/`chore:`.
+
+## Pendientes y decisiones aplazadas
+- **Proxy `store-proxy` sin proteger (decisión: dejarlo así de momento).** La versión DESPLEGADA en Supabase (v8) deja pasar todo y solo registra `[AUTH] mismatch`. El archivo del repo (`supabase/functions/store-proxy/index.ts`) exige la cabecera `apikey`; no coinciden a propósito. Para activarla: desplegar el archivo del repo. Ya verificado en logs: la función compara con `SUPABASE_ANON_KEY`, que en este proyecto es la clave nueva `sb_publishable_…`, y la web ya envía esa clave (`.env.production`). Aviso: la clave es pública (va en el bundle), así que solo frena el uso casual; el límite real es la lista blanca de hosts. Tras desplegarla, comprobar una búsqueda en la web y, si falla, volver a una versión permisiva.
+- **PlayStation desactivado (`futureAdapters`).** La web de Sony carga los resultados con JS y no hay API pública; el JS de la página no expone rutas ni hashes (revisado, ronda inútil). Opciones: agregador de precios con clave de API (ninguno verificado aún) o dejarlo fuera.
+- **Instant Gaming / G2A:** a decidir entre afiliación y scraping.
+- **App nativa sin probar:** en móvil nativo las peticiones van directas a las tiendas (sin proxy); probar con `npm start` + Expo Go.
+- **Función `ps-discover` en Supabase:** stub inerte (410) que no se pudo borrar con las herramientas; borrar a mano desde el panel.
+- **Xbox:** el autosuggest busca por inicio de título; el adaptador prueba "q" y "the q". Podría ampliarse con más variantes.
+- **Agrupación entre tiendas:** los títulos distintos entre tiendas ("… Complete Edition") salen en tarjetas separadas; unirlos mezclaría ediciones con precios distintos.
