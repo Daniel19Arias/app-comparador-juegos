@@ -1,0 +1,60 @@
+import { describe, expect, it } from 'vitest';
+import { groupOffers, normalizeTitle, isExtra } from '../grouping';
+import type { Offer, StoreId } from '../../stores/types';
+
+const offer = (store: StoreId, gameTitle: string, price: number | null, currency = 'EUR'): Offer => ({
+  store, gameTitle, storeGameId: `${store}-${gameTitle}-${price}`, price, currency,
+  url: 'https://example.com', fetchedAt: '2025-01-01T00:00:00.000Z',
+});
+
+describe('normalizeTitle', () => {
+  it('quita acentos, marcas y signos', () => {
+    expect(normalizeTitle('Pokémon™: Edición  Épica®!')).toBe('pokemon edicion epica');
+  });
+  it('es insensible a mayúsculas', () => {
+    expect(normalizeTitle('THE Witcher 3')).toBe('the witcher 3');
+  });
+});
+
+describe('groupOffers', () => {
+  it('deja una oferta por tienda (la más barata)', () => {
+    const [g] = groupOffers(
+      [offer('epic', 'Hades', 25), offer('epic', 'Hades', 20), offer('steam', 'Hades', 24)],
+      'hades',
+    );
+    expect(g.offers.filter((o) => o.store === 'epic')).toHaveLength(1);
+    expect(g.offers.find((o) => o.store === 'epic')?.price).toBe(20);
+    expect(g.best?.store).toBe('epic');
+  });
+
+  it('pone los extras al final y ordena por relevancia', () => {
+    const games = groupOffers(
+      [offer('steam', 'Hades Soundtrack', 5), offer('steam', 'Super Hades Bros', 5), offer('steam', 'Hades II', 5), offer('steam', 'Hades', 5)],
+      'hades',
+    );
+    expect(games.map((g) => g.title)).toEqual(['Hades', 'Hades II', 'Super Hades Bros', 'Hades Soundtrack']);
+    expect(isExtra('Hades Soundtrack')).toBe(true);
+  });
+
+  it('nunca compara monedas distintas', () => {
+    const [g] = groupOffers(
+      [offer('steam', 'Game', 50, 'EUR'), offer('gog', 'Game', 40, 'EUR'), offer('epic', 'Game', 1, 'USD')],
+      'game',
+    );
+    expect(g.best?.store).toBe('gog');
+    expect(g.mixedCurrency).toBe(true);
+    expect(g.offers[2].currency).toBe('USD');
+  });
+
+  it('empate de moneda -> gana la primera por orden de tienda', () => {
+    const [g] = groupOffers([offer('steam', 'Game', 50, 'USD'), offer('gog', 'Game', 10, 'EUR')], 'game');
+    expect(g.best?.currency).toBe('USD');
+    expect(g.mixedCurrency).toBe(true);
+  });
+
+  it('una sola moneda -> mixedCurrency false', () => {
+    const [g] = groupOffers([offer('steam', 'Game', 50), offer('gog', 'Game', null)], 'game');
+    expect(g.mixedCurrency).toBe(false);
+    expect(g.best?.store).toBe('steam');
+  });
+});

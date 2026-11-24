@@ -1,4 +1,6 @@
 import { Platform } from 'react-native';
+import { StoreError } from '../stores/errors';
+import type { StoreId } from '../stores/types';
 
 // En la versión web el navegador bloquea (CORS) las APIs de las tiendas.
 // Si hay URL de proxy configurada, las peticiones web pasan por la Edge Function `store-proxy`.
@@ -14,4 +16,20 @@ export function storeFetch(url: string, init?: RequestInit): Promise<Response> {
     return fetch(`${PROXY_URL}?url=${encodeURIComponent(url)}`, { ...init, headers });
   }
   return fetch(url, init);
+}
+
+/** Como storeFetch pero lanza StoreError: network si falla la conexión, http si !res.ok, parse si el JSON es inválido. */
+export async function storeFetchJson(store: StoreId, url: string, init?: RequestInit): Promise<unknown> {
+  let res: Response;
+  try {
+    res = await storeFetch(url, init);
+  } catch {
+    throw new StoreError('network', store);
+  }
+  if (!res.ok) throw new StoreError('http', store, `${store}: HTTP ${res.status}`);
+  try {
+    return await res.json();
+  } catch {
+    throw new StoreError('parse', store, `${store}: JSON inválido`);
+  }
 }

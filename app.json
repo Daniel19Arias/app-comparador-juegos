@@ -12,7 +12,15 @@
     ],
     "web": {
       "bundler": "metro",
-      "output": "single"
+      "output": "single",
+      "themeColor": "#FFC531",
+      "backgroundColor": "#F3F4F7"
+    },
+    "splash": {
+      "backgroundColor": "#F3F4F7",
+      "dark": {
+        "backgroundColor": "#0F1422"
+      }
     }
   }
 }

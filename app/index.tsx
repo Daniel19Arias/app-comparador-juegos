@@ -1,9 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
-import { View, TextInput, FlatList, Text, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, TextInput, FlatList, Text, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
 import { compareGame, type CompareResult } from '../src/services/compare';
 import { GameCard } from '../src/components/GameCard';
+import { GameCardSkeleton } from '../src/components/GameCardSkeleton';
+import { EmptyState, StateMessage } from '../src/components/EmptyState';
+import { Brand, SearchIcon } from '../src/components/Brand';
+import { useGrid, GRID_MAX_WIDTH, GRID_PADDING } from '../src/components/useGrid';
+import { useTheme, fonts, fontSize } from '../src/theme/tokens';
 
 export default function Search() {
+  const { colors, radius } = useTheme();
+  const { width } = useWindowDimensions();
+  const { numColumns, cellWidth, gap } = useGrid();
+  const wide = width >= 640;
+  const [inputFocused, setInputFocused] = useState(false);
   const [q, setQ] = useState('');
   const [result, setResult] = useState<CompareResult | null>(null);
   const [loading, setLoading] = useState(false);
@@ -46,41 +56,110 @@ export default function Search() {
   }, [q]);
 
   const allFailed = result && result.games.length === 0 && result.failed.length > 0;
+  const trimmed = q.trim();
+  const retry = () => run(trimmed);
 
   return (
-    <View style={s.c}>
-      <TextInput
-        style={s.input}
-        placeholder="Buscar juego…"
-        value={q}
-        onChangeText={setQ}
-        onSubmitEditing={() => q.trim().length >= MIN_CHARS && run(q.trim())}
-        returnKeyType="search"
-      />
-      {loading && <ActivityIndicator style={s.gap} />}
-      {error && <Text style={s.error}>{error}</Text>}
-      {allFailed && <Text style={s.error}>Ninguna tienda respondió. Revisa tu conexión.</Text>}
-      {result && result.failed.length > 0 && !allFailed && (
-        <Text style={s.warn}>Sin respuesta de: {result.failed.map((f) => f.name).join(', ')}</Text>
-      )}
-      {result && !loading && result.games.length === 0 && !allFailed && (
-        <Text style={s.empty}>No se encontraron juegos.</Text>
-      )}
-      <FlatList
-        data={result?.games ?? []}
-        keyExtractor={(g) => g.key}
-        renderItem={({ item }) => <GameCard game={item} />}
-        keyboardShouldPersistTaps="handled"
-      />
+    <View style={[s.c, { backgroundColor: colors.bg }]}>
+      <View style={[s.header, { borderBottomColor: colors.border, backgroundColor: colors.bg }]}>
+        <View style={[s.headerInner, wide && s.headerWide]}>
+          <Brand />
+          <View
+            style={[
+              s.inputWrap,
+              { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.plate },
+              wide && s.inputWide,
+            ]}
+          >
+            <SearchIcon color={colors.textMuted} />
+            <TextInput
+              style={[s.input, { color: colors.text, fontFamily: fonts.body, outlineStyle: 'none' } as object]}
+              placeholder="Buscar un juego"
+              placeholderTextColor={colors.textMuted}
+              value={q}
+              onChangeText={setQ}
+              onFocus={() => setInputFocused(true)}
+              onBlur={() => setInputFocused(false)}
+              onSubmitEditing={() => trimmed.length >= MIN_CHARS && run(trimmed)}
+              returnKeyType="search"
+              accessibilityLabel="Buscar juego"
+              autoCorrect={false}
+            />
+            {q.length > 0 && (
+              <Pressable
+                onPress={() => setQ('')}
+                accessibilityRole="button"
+                accessibilityLabel="Borrar búsqueda"
+                style={s.clear}
+              >
+                <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.sm }}>Borrar</Text>
+              </Pressable>
+            )}
+            <View pointerEvents="none" style={[s.line, { backgroundColor: inputFocused ? colors.focus : 'transparent' }]} />
+          </View>
+        </View>
+      </View>
+
+      <View style={s.body}>
+        {loading ? (
+          <View style={s.inner}>
+            <GameCardSkeleton count={numColumns * 2} />
+          </View>
+        ) : (
+          <FlatList
+            key={numColumns}
+            numColumns={numColumns}
+            columnWrapperStyle={numColumns > 1 ? { gap } : undefined}
+            data={result?.games ?? []}
+            keyExtractor={(g) => g.key}
+            renderItem={({ item }) => (
+              <View style={{ width: cellWidth, marginBottom: 32 }}>
+                <GameCard game={item} />
+              </View>
+            )}
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={s.inner}
+            ListHeaderComponent={
+              <View accessibilityLiveRegion="polite">
+                {allFailed ? (
+                  <StateMessage tone="danger" text="Ninguna tienda respondió" detail="Revisa tu conexión." onRetry={retry} />
+                ) : error ? (
+                  <StateMessage tone="danger" text={error} onRetry={retry} />
+                ) : null}
+                {result && result.failed.length > 0 && !allFailed && (
+                  <Text style={[s.warn, { color: colors.textMuted, fontFamily: fonts.body }]}>
+                    Sin respuesta de {result.failed.map((f) => f.name).join(', ')}
+                  </Text>
+                )}
+              </View>
+            }
+            ListEmptyComponent={
+              error || allFailed ? null : result ? (
+                <StateMessage text="No se encontraron juegos" detail="Prueba con otro título o revisa la ortografía." />
+              ) : (
+                <EmptyState onPick={setQ} />
+              )
+            }
+            style={s.list}
+          />
+        )}
+      </View>
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  c: { flex: 1, padding: 16 },
-  input: { borderWidth: 1, borderColor: '#999', borderRadius: 8, padding: 12, marginBottom: 12 },
-  gap: { marginVertical: 8 },
-  error: { color: '#b00020', marginVertical: 8 },
-  warn: { color: '#8a6d00', marginBottom: 8 },
-  empty: { color: '#666', textAlign: 'center', marginTop: 24 },
+  c: { flex: 1 },
+  header: { borderBottomWidth: 1, paddingVertical: 16 },
+  headerInner: { width: '100%', maxWidth: GRID_MAX_WIDTH, alignSelf: 'center', gap: 12, paddingHorizontal: GRID_PADDING },
+  headerWide: { flexDirection: 'row', alignItems: 'center', gap: 32 },
+  inputWrap: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, paddingHorizontal: 16, overflow: 'hidden' },
+  line: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 2 },
+  inputWide: { flex: 1, maxWidth: 560 },
+  input: { flex: 1, minWidth: 0, minHeight: 50, fontSize: fontSize.md },
+  clear: { minHeight: 44, paddingLeft: 8, justifyContent: 'center' },
+  body: { flex: 1 },
+  inner: { width: '100%', maxWidth: GRID_MAX_WIDTH, alignSelf: 'center', padding: GRID_PADDING, paddingTop: 20 },
+  list: { flex: 1 },
+  warn: { fontSize: fontSize.sm, marginBottom: 16 },
 });
