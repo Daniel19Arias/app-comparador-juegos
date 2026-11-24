@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { View, TextInput, FlatList, Text, ActivityIndicator, StyleSheet } from 'react-native';
 import { compareGame, type CompareResult } from '../src/services/compare';
 import { GameCard } from '../src/components/GameCard';
@@ -9,20 +9,41 @@ export default function Search() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function run() {
-    const query = q.trim();
-    if (!query) return;
+  // Búsqueda mientras se escribe: espera a que el usuario deje de teclear (debounce) y descarta
+  // respuestas de búsquedas antiguas para que un resultado lento no pise a uno más reciente.
+  const DEBOUNCE_MS = 400;
+  const MIN_CHARS = 2;
+  const requestId = useRef(0);
+
+  async function run(query: string) {
+    const id = ++requestId.current;
     setLoading(true);
     setError(null);
     try {
-      setResult(await compareGame(query));
+      const res = await compareGame(query);
+      if (id === requestId.current) setResult(res);
     } catch {
-      setResult(null);
-      setError('No se pudo completar la búsqueda. Inténtalo de nuevo.');
+      if (id === requestId.current) {
+        setResult(null);
+        setError('No se pudo completar la búsqueda. Inténtalo de nuevo.');
+      }
     } finally {
-      setLoading(false);
+      if (id === requestId.current) setLoading(false);
     }
   }
+
+  useEffect(() => {
+    const query = q.trim();
+    if (query.length < MIN_CHARS) {
+      requestId.current++; // invalida cualquier búsqueda en curso
+      setResult(null);
+      setError(null);
+      setLoading(false);
+      return;
+    }
+    const t = setTimeout(() => run(query), DEBOUNCE_MS);
+    return () => clearTimeout(t);
+  }, [q]);
 
   const allFailed = result && result.games.length === 0 && result.failed.length > 0;
 
@@ -33,7 +54,7 @@ export default function Search() {
         placeholder="Buscar juego…"
         value={q}
         onChangeText={setQ}
-        onSubmitEditing={run}
+        onSubmitEditing={() => q.trim().length >= MIN_CHARS && run(q.trim())}
         returnKeyType="search"
       />
       {loading && <ActivityIndicator style={s.gap} />}
