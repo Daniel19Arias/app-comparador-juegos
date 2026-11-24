@@ -11,7 +11,7 @@ export const xbox: StoreAdapter = {
     try {
       const locale = `es-${country}`;
       const sugRes = await storeFetch(
-        `${BASE}/productFamilies/autosuggest?market=${country}&languages=${locale}&query=${encodeURIComponent(query)}&mediaType=games`,
+        `${BASE}/productFamilies/autosuggest?market=${country}&languages=${locale}&query=${encodeURIComponent(query)}&mediaType=games&productFamilyNames=Games`,
       );
       if (!sugRes.ok) return [];
       const sug = await sugRes.json();
