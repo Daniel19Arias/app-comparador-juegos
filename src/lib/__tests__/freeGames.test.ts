@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { StoreError } from '../../stores/errors';
-import { buildFreeGameRow, epicStoreUrl, parseEpicFreeGames } from '../freeGames';
+import { buildFreeGameRow, epicSearchUrl, epicSlug, epicStoreUrl, parseEpicFreeGames } from '../freeGames';
 import { runFreeIngest } from '../freeGamesIngest';
 
 // Fixtures inventados con la forma descrita (no verificada contra la red real).
@@ -97,5 +97,25 @@ describe('runFreeIngest', () => {
     const upsert = vi.fn();
     await expect(runFreeIngest({ fetchJson: async () => ({}), upsert, dryRun: false, now: NOW, log: () => {} })).rejects.toBeInstanceOf(StoreError);
     expect(upsert).not.toHaveBeenCalled();
+  });
+});
+
+describe('epicSlug (el urlSlug de Epic a veces es un identificador)', () => {
+  const HEX = '2fd257a6cd80405a833f9004ff07993a';
+  it('prefiere el mapeo productHome sobre un urlSlug que es un id', () => {
+    expect(epicSlug({ urlSlug: HEX, catalogNs: { mappings: [{ pageSlug: 'mark-of-the-deep-a1b2c3', pageType: 'productHome' }] } })).toBe('mark-of-the-deep-a1b2c3');
+  });
+  it('productHome gana a otros mapeos y quita /home', () => {
+    expect(epicSlug({ offerMappings: [{ pageSlug: 'otro', pageType: 'addon' }, { pageSlug: 'bueno/home', pageType: 'productHome' }] })).toBe('bueno');
+  });
+  it('descarta ids hexadecimales y "[]"', () => {
+    expect(epicSlug({ productSlug: '[]', urlSlug: HEX })).toBeNull();
+    expect(epicSlug({ productSlug: HEX, urlSlug: 'nombre-real' })).toBe('nombre-real');
+  });
+  it('sin slug fiable enlaza a la búsqueda de la tienda, no a una URL rota', () => {
+    const el = { ...free, productSlug: undefined, urlSlug: HEX, offerMappings: undefined };
+    const g = parseEpicFreeGames({ data: { Catalog: { searchStore: { elements: [el] } } } }, NOW);
+    expect(g[0].url).toBe(epicSearchUrl('Juego Gratis'));
+    expect(g[0].url).toContain('browse?q=Juego%20Gratis');
   });
 });
