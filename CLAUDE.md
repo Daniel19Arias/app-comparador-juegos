@@ -36,7 +36,7 @@ Steam, Epic, GOG, PlayStation, Xbox. Futuro: Instant Gaming, G2A, etc.
 - **App nativa sin probar:** en móvil nativo las peticiones van directas a las tiendas (sin proxy); probar con `npm start` + Expo Go.
 - **Función `ps-discover` en Supabase:** stub inerte (410) que no se pudo borrar con las herramientas; borrar a mano desde el panel.
 - **Xbox:** el autosuggest busca por inicio de título; el adaptador prueba "q" y "the q". Podría ampliarse con más variantes.
-- **Agrupación entre tiendas:** los títulos distintos entre tiendas ("… Complete Edition") salen en tarjetas separadas; unirlos mezclaría ediciones con precios distintos.
+- **Agrupación entre tiendas:** las ediciones equivalentes (Deluxe, Ultimate, Complete, GOTY) se unen entre tiendas; ediciones distintas siguen en tarjetas separadas porque sus precios no son comparables (`splitEdition` en `grouping.ts`).
 
 ## Operación de precios
 - **Orden:** 1) aplicar a mano `supabase/migrations/0002_catalog_prices.sql` (reemplaza el esquema de 0001, que nunca se aplicó); 2) crear los secretos; 3) lanzar "Ingest prices" con `workflow_dispatch`.

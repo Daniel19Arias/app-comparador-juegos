@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { groupOffers, normalizeTitle, isExtra } from '../grouping';
+import { groupOffers, normalizeTitle, isExtra, splitEdition } from '../grouping';
 import type { Offer, StoreId } from '../../stores/types';
 
 const offer = (store: StoreId, gameTitle: string, price: number | null, currency = 'EUR'): Offer => ({
@@ -56,5 +56,25 @@ describe('groupOffers', () => {
     const [g] = groupOffers([offer('steam', 'Game', 50), offer('gog', 'Game', null)], 'game');
     expect(g.mixedCurrency).toBe(false);
     expect(g.best?.store).toBe('steam');
+  });
+});
+
+describe('ediciones', () => {
+  const mk = (store: string, title: string, price: number) =>
+    ({ store, gameTitle: title, storeGameId: `${store}${title}`, price, regularPrice: null, currency: 'EUR', url: 'https://x.test', fetchedAt: '' }) as never;
+
+  it('une ediciones equivalentes entre tiendas', () => {
+    expect(splitEdition('x digital deluxe edition')).toEqual({ base: 'x', edition: 'deluxe' });
+    expect(splitEdition('x deluxe')).toEqual({ base: 'x', edition: 'deluxe' });
+    const g = groupOffers([mk('steam', 'Game Deluxe Edition', 40), mk('gog', 'Game - Digital Deluxe Edition', 35)], 'game');
+    expect(g).toHaveLength(1);
+    expect(g[0].offers).toHaveLength(2);
+  });
+  it('no mezcla estándar con otras ediciones', () => {
+    const g = groupOffers([mk('steam', 'Game', 20), mk('gog', 'Game Ultimate Edition', 50), mk('epic', 'Game Complete Edition', 45)], 'game');
+    expect(g).toHaveLength(3);
+  });
+  it('el título que es solo la edición no se vacía', () => {
+    expect(splitEdition('deluxe edition').edition).toBe('standard');
   });
 });
