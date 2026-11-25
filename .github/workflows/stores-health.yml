@@ -1,0 +1,50 @@
+name: Stores health
+# Comprueba cada día que las APIs de las tiendas siguen devolviendo el formato esperado.
+# OJO: algunas tiendas pueden bloquear las IP de los runners de GitHub; un fallo aquí no implica
+# necesariamente un cambio de formato (probar en local con `npm run check:stores`).
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Comprobar tiendas
+        id: check
+        run: npm run check:stores 2>&1 | tee check-output.txt; exit "${PIPESTATUS[0]}"
+      - name: Abrir o actualizar la incidencia
+        if: failure() && steps.check.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          TITLE='Una tienda ha cambiado su formato'
+          {
+            echo "El monitor diario de tiendas ha fallado. Ejecución: $RUN_URL"
+            echo
+            echo 'Nota: las IP de GitHub pueden estar bloqueadas por alguna tienda; comprobar en local con `npm run check:stores`.'
+            echo
+            echo '```'
+            cat check-output.txt
+            echo '```'
+          } > body.md
+          NUMBER=$(gh issue list --state open --search "\"$TITLE\" in:title" --json number,title \
+            --jq "[.[] | select(.title == \"$TITLE\")][0].number // empty")
+          if [ -n "$NUMBER" ]; then
+            gh issue comment "$NUMBER" --body-file body.md
+          else
+            gh issue create --title "$TITLE" --body-file body.md
+          fi

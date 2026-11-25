@@ -3,6 +3,9 @@ import { DEFAULT_COUNTRY, loadCountry, saveCountry } from './country';
 import { addFavorite, isFavorite, loadFavorites, removeFavorite, saveFavorites, snapshotOf, type Favorite } from './favorites';
 import type { GameResult } from '../services/grouping';
 import { getAppStorage } from './storage';
+import { DEFAULT_VIEW_MODE, loadViewMode, saveViewMode, type ViewMode } from './viewMode';
+import { fetchFeaturedDeals } from '../services/deals';
+import type { Deal } from './deals';
 
 /** Favoritos locales: carga al montar y guarda en cada cambio (si falla, sigue en memoria). */
 export function useFavorites() {
@@ -63,4 +66,39 @@ export function useCountry() {
     void saveCountry(getAppStorage(), code);
   }, []);
   return [country, setCountry] as const;
+}
+
+/** Modo de vista de resultados (rejilla / lista), persistido igual que el país. */
+export function useViewMode() {
+  const [mode, setModeState] = useState<ViewMode>(DEFAULT_VIEW_MODE);
+  const touched = useRef(false);
+  useEffect(() => {
+    let alive = true;
+    loadViewMode(getAppStorage()).then((m) => {
+      if (alive && !touched.current) setModeState(m);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const setMode = useCallback((m: ViewMode) => {
+    touched.current = true;
+    setModeState(m);
+    void saveViewMode(getAppStorage(), m);
+  }, []);
+  return [mode, setMode] as const;
+}
+
+/** Ofertas destacadas: una carga al abrir y otra al cambiar de país; [] si no hay datos (la sección no se muestra). */
+export function useFeaturedDeals(country: string): Deal[] {
+  const [deals, setDeals] = useState<Deal[]>([]);
+  useEffect(() => {
+    const ctrl = new AbortController();
+    setDeals([]);
+    fetchFeaturedDeals(country, ctrl.signal).then((d) => {
+      if (!ctrl.signal.aborted) setDeals(d);
+    });
+    return () => ctrl.abort();
+  }, [country]);
+  return deals;
 }

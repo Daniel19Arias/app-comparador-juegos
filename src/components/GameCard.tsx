@@ -1,37 +1,25 @@
 import { useState } from 'react';
-import { View, Text, Pressable, Image, StyleSheet, Linking, Platform, type PressableStateCallbackType } from 'react-native';
+import { View, Text, Pressable, Image, StyleSheet, Linking, type PressableStateCallbackType } from 'react-native';
 import type { GameResult } from '../services/compare';
 import type { Offer } from '../stores/types';
-import { useTheme, fonts, fontSize, focusRing, cutCorner } from '../theme/tokens';
+import { useTheme, fonts, fontSize, focusRing } from '../theme/tokens';
 import { STORE_NAMES, STORE_COLORS } from '../theme/stores';
 import { useGrid } from './useGrid';
 import { FavoriteButton } from './FavoriteButton';
 import { savingsPercent } from '../features/filters';
+import { formatMoney, spokenMoney, spokenBestPrice } from '../features/money';
+import { savingsLine } from '../features/savings';
+import { Scrim, SavingTag, PricePlate, StoreChip } from './Plates';
 
 export { STORE_NAMES, savingsPercent };
 
 type PressState = PressableStateCallbackType & { hovered?: boolean };
 
-function formatPrice(o: Offer): string {
-  if (o.price == null) return 'No disponible';
-  try {
-    return new Intl.NumberFormat('es-ES', { style: 'currency', currency: o.currency }).format(o.price);
-  } catch {
-    return `${o.price.toFixed(2)} ${o.currency}`;
-  }
+export function formatPrice(o: Offer): string {
+  return o.price == null ? 'No disponible' : formatMoney(o.price, o.currency);
 }
 
-const spokenPrice = (o: Offer) => {
-  if (o.price == null) return 'precio no disponible';
-  const n = o.price.toFixed(2).replace('.', ',');
-  return o.currency === 'EUR' ? `${n} euros` : `${n} ${o.currency}`;
-};
-
-// Scrim funcional: oscurece la parte baja de la portada para que placa y chip se lean sobre cualquier imagen.
-const scrimStyle: object =
-  Platform.OS === 'web'
-    ? { backgroundImage: 'linear-gradient(to top, rgba(8,11,20,0.82), rgba(8,11,20,0))' }
-    : { backgroundColor: 'rgba(8,11,20,0.45)' };
+export const spokenPrice = (o: Offer) => (o.price == null ? 'precio no disponible' : spokenMoney(o.price, o.currency));
 
 function Cover({ game, best, saving, narrow }: { game: GameResult; best: Offer | null; saving: number | null; narrow: boolean }) {
   const { colors, radius } = useTheme();
@@ -54,20 +42,12 @@ function Cover({ game, best, saving, narrow }: { game: GameResult; best: Offer |
           </Text>
         </View>
       )}
-      {best && <View pointerEvents="none" style={[s.scrim, scrimStyle]} />}
-      {saving != null && (
-        <View style={[s.saving, cutCorner, { backgroundColor: colors.signal }]}>
-          <Text style={[s.savingText, { color: colors.onSignal, fontFamily: fonts.display }]}>-{saving}%</Text>
-        </View>
-      )}
-      {best && (
+      {best && <Scrim />}
+      {saving != null && <SavingTag pct={saving} />}
+      {best && best.price != null && (
         <>
-          <View style={[s.plate, cutCorner, { backgroundColor: colors.signal }]}>
-            <Text style={[s.plateText, narrow && s.plateNarrow, { color: colors.onSignal, fontFamily: fonts.display }]}>{formatPrice(best)}</Text>
-          </View>
-          <View style={[s.storeChip, narrow && s.chipTop]}>
-            <Text style={[s.storeChipText, { fontFamily: fonts.body }]}>{STORE_NAMES[best.store]}</Text>
-          </View>
+          <PricePlate text={formatPrice(best)} label={spokenBestPrice(best.price, best.currency, STORE_NAMES[best.store], saving)} narrow={narrow} />
+          <StoreChip name={STORE_NAMES[best.store]} top={narrow} />
         </>
       )}
     </View>
@@ -133,6 +113,7 @@ export function GameCard({ game, favorite, onToggleFavorite }: { game: GameResul
   const best = game.best;
   const others = game.offers.filter((o) => o !== best);
   const narrow = cellWidth < 240;
+  const saveText = savingsLine(game);
 
   const main = (st: PressState) => [
     s.main,
@@ -158,7 +139,7 @@ export function GameCard({ game, favorite, onToggleFavorite }: { game: GameResul
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           accessibilityRole="link"
-          accessibilityLabel={`${game.title}. ${STORE_NAMES[best.store]}, ${spokenPrice(best)}, mejor precio. Abre la tienda`}
+          accessibilityLabel={`${game.title}. ${best.price != null ? spokenBestPrice(best.price, best.currency, STORE_NAMES[best.store], saving) : STORE_NAMES[best.store]}. Abre la tienda`}
           style={main}
         >
           {mainBody}
@@ -166,6 +147,8 @@ export function GameCard({ game, favorite, onToggleFavorite }: { game: GameResul
       ) : (
         <View style={s.main}>{mainBody}</View>
       )}
+
+      {saveText && <Text style={[s.saveLine, { color: colors.text, fontFamily: fonts.body }]}>{saveText}</Text>}
 
       <View style={[s.fav, { top: coverHeight + 1 }]}>
         <FavoriteButton active={favorite} onPress={() => onToggleFavorite(game)} />
@@ -194,18 +177,6 @@ const s = StyleSheet.create({
   fill: { width: '100%', height: '100%' },
   center: { alignItems: 'center', justifyContent: 'center' },
   initial: { fontSize: fontSize.xl, fontWeight: '700' },
-  scrim: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '55%' },
-  saving: { position: 'absolute', top: 8, left: 0, paddingLeft: 8, paddingRight: 12, paddingVertical: 2 },
-  savingText: { fontSize: fontSize.md, fontWeight: '700', fontVariant: ['tabular-nums'] },
-  plate: { position: 'absolute', left: 0, bottom: 8, paddingLeft: 8, paddingRight: 16, paddingVertical: 4 },
-  plateText: { fontSize: fontSize.price, lineHeight: 30, fontWeight: '700', fontVariant: ['tabular-nums'] },
-  storeChip: {
-    position: 'absolute', right: 8, bottom: 8, flexDirection: 'row', alignItems: 'center', gap: 6,
-    paddingHorizontal: 8, paddingVertical: 3, borderRadius: 4, backgroundColor: 'rgba(8,11,20,0.78)',
-  },
-  chipTop: { bottom: 'auto', top: 8 },
-  plateNarrow: { fontSize: 20, lineHeight: 26 },
-  storeChipText: { color: '#E8ECF5', fontSize: fontSize.xs, fontWeight: '600' },
   dot: { width: 8, height: 8, borderRadius: 4 },
   title: { fontSize: fontSize.md, fontWeight: '600', lineHeight: 22, height: 44, marginTop: 8, paddingLeft: 4, paddingRight: 44 },
   fav: { position: 'absolute', right: 0 },
@@ -216,5 +187,6 @@ const s = StyleSheet.create({
   otherNameText: { fontSize: fontSize.xs },
   otherPrice: { fontSize: fontSize.sm, fontWeight: '600', fontVariant: ['tabular-nums'] },
   otherNoPrice: { fontSize: fontSize.xs },
+  saveLine: { fontSize: fontSize.xs, paddingHorizontal: 4, paddingTop: 4, paddingBottom: 4 },
   note: { fontSize: fontSize.xs, paddingHorizontal: 4, paddingTop: 4 },
 });

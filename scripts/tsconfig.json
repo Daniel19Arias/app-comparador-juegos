@@ -1,0 +1,8 @@
+{
+  // Solo para tsx: en Node no existe 'react-native' (lo importa src/lib/http.ts), se sustituye por el mismo stub que vitest.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": { "react-native": ["../src/lib/__tests__/react-native-stub.ts"] }
+  }
+}

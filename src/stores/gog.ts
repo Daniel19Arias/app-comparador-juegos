@@ -19,11 +19,13 @@ export function parseGog(json: unknown, now = new Date().toISOString()): Offer[]
     if (!money) throw new StoreError('parse', 'gog');
     const raw = Number(money.amount);
     if (!Number.isFinite(raw) || typeof money.currency !== 'string') throw new StoreError('parse', 'gog');
+    const base = isObj(p.price) && isObj(p.price.baseMoney) ? Number(p.price.baseMoney.amount) : NaN;
     return {
       store: 'gog',
       gameTitle: p.title,
       storeGameId: String(p.id),
       price: raw, // 0 = gratis
+      regularPrice: Number.isFinite(base) ? base : null,
       currency: money.currency,
       url: typeof p.storeLink === 'string' ? p.storeLink : `https://www.gog.com/es/game/${String(p.slug)}`,
       imageUrl:

@@ -45,6 +45,7 @@ export function parseXboxProducts(json: unknown, country = 'ES', now = new Date(
       gameTitle: loc.ProductTitle,
       storeGameId: p.ProductId,
       price: typeof value === 'number' && value > 0 ? value : null,
+      regularPrice: typeof price?.MSRP === 'number' && price.MSRP > 0 ? price.MSRP : null,
       currency: typeof price?.CurrencyCode === 'string' ? price.CurrencyCode : 'EUR',
       url: `https://www.xbox.com/${locale.toLowerCase()}/games/store/-/${p.ProductId}`,
       imageUrl: uri ? (uri.startsWith('//') ? `https:${uri}` : uri) : undefined,

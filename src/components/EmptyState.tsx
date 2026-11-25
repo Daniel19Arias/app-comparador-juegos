@@ -4,7 +4,9 @@ import { useTheme, fonts, fontSize, focusRing, focusVisible } from '../theme/tok
 import { STORE_NAMES, STORE_COLORS } from '../theme/stores';
 import { useGrid } from './useGrid';
 import { FavoritesGrid } from './FavoriteCard';
+import { DealsSection } from './DealsSection';
 import type { Favorite } from '../features/favorites';
+import type { Deal } from '../features/deals';
 import type { StoreId } from '../stores/types';
 
 export const SUGGESTED_SEARCHES = ['Elden Ring', 'Hades', 'The Witcher', 'FIFA'];
@@ -41,12 +43,14 @@ function Tile({ q, width, height, onPick }: { q: string; width: number; height: 
 
 /** Estado vacío inicial: titular, favoritos guardados (si hay), sugerencias en baldosas y tiendas comparadas. */
 export function EmptyState({
-  onPick, favorites, onRemoveFavorite, onShowFavorites,
+  onPick, favorites, onRemoveFavorite, onShowFavorites, deals = [],
 }: {
   onPick: (q: string) => void;
   favorites: Favorite[];
   onRemoveFavorite: (key: string) => void;
   onShowFavorites: () => void;
+  /** Ofertas reales de Supabase; vacío = la sección no se muestra. */
+  deals?: Deal[];
 }) {
   const { colors, radius } = useTheme();
   const { width, inner, cellWidth, numColumns } = useGrid();
@@ -91,11 +95,13 @@ export function EmptyState({
         </View>
       )}
 
+      <DealsSection deals={deals} />
+
       <View style={s.block}>
-        {shown.length > 0 && <Text style={label}>Prueba con</Text>}
+        {(shown.length > 0 || deals.length > 0) && <Text style={label}>Prueba con</Text>}
         <View style={[s.tiles, { gap }]}>
           {SUGGESTED_SEARCHES.map((q) => (
-            <Tile key={q} q={q} width={tileWidth} height={shown.length > 0 ? 88 : wide ? 144 : 112} onPick={onPick} />
+            <Tile key={q} q={q} width={tileWidth} height={shown.length > 0 || deals.length > 0 ? 88 : wide ? 144 : 112} onPick={onPick} />
           ))}
         </View>
       </View>

@@ -8,7 +8,7 @@ const QUERY = `query($q:String!,$country:String!,$locale:String!){
     elements{
       title id productSlug urlSlug
       keyImages{type url}
-      price(country:$country){totalPrice{discountPrice currencyCode currencyInfo{decimals}}}
+      price(country:$country){totalPrice{discountPrice originalPrice currencyCode currencyInfo{decimals}}}
     }
   }}
 }`;
@@ -36,6 +36,7 @@ export function parseEpic(json: unknown, now = new Date().toISOString()): Offer[
       storeGameId: String(e.id),
       // Precio en unidades menores (céntimos) -> número
       price: total && typeof total.discountPrice === 'number' ? total.discountPrice / 10 ** decimals : null,
+      regularPrice: total && typeof total.originalPrice === 'number' ? total.originalPrice / 10 ** decimals : null,
       currency: typeof total?.currencyCode === 'string' && total.currencyCode ? total.currencyCode : 'EUR',
       url: slug ? `https://store.epicgames.com/es-ES/p/${slug}` : 'https://store.epicgames.com/',
       imageUrl: typeof image?.url === 'string' ? image.url : undefined,

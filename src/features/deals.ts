@@ -1,0 +1,75 @@
+import type { StoreId } from '../stores/types';
+import { STORE_NAMES } from '../theme/stores';
+
+/** Oferta destacada ya validada (vista pública `featured_deals`). */
+export interface Deal {
+  key: string;
+  title: string;
+  store: StoreId;
+  price: number;
+  regularPrice: number | null;
+  discountPct: number;
+  currency: string;
+  url: string;
+  imageUrl?: string;
+}
+
+const isStoreId = (v: unknown): v is StoreId => typeof v === 'string' && Object.prototype.hasOwnProperty.call(STORE_NAMES, v);
+
+/** PostgREST puede devolver numeric como cadena. */
+function num(v: unknown): number | null {
+  const n = typeof v === 'string' && v.trim() !== '' ? Number(v) : v;
+  return typeof n === 'number' && Number.isFinite(n) ? n : null;
+}
+
+const isHttpUrl = (v: unknown): v is string => {
+  if (typeof v !== 'string') return false;
+  try {
+    const u = new URL(v);
+    return u.protocol === 'https:' || u.protocol === 'http:';
+  } catch {
+    return false;
+  }
+};
+
+/** Valida una fila; null si no sirve (sin título, tienda desconocida, precio o descuento absurdos, URL no http). */
+export function parseDeal(row: unknown): Deal | null {
+  if (!row || typeof row !== 'object') return null;
+  const r = row as Record<string, unknown>;
+  const title = typeof r.game_title === 'string' ? r.game_title.trim() : '';
+  const price = num(r.price);
+  const discount = num(r.discount_pct);
+  const regular = num(r.regular_price);
+  const currency = typeof r.currency === 'string' ? r.currency.trim().toUpperCase() : '';
+  if (!title || !isStoreId(r.store) || price == null || price < 0 || discount == null) return null;
+  if (discount < 1 || discount > 100 || !/^[A-Z]{3}$/.test(currency) || !isHttpUrl(r.url)) return null;
+  return {
+    key: `${r.store}|${title.toLowerCase()}`,
+    title,
+    store: r.store,
+    price,
+    regularPrice: regular != null && regular > price ? regular : null,
+    discountPct: Math.round(discount),
+    currency,
+    url: r.url,
+    imageUrl: isHttpUrl(r.image_url) ? r.image_url : undefined,
+  };
+}
+
+/** Valida la respuesta completa: descarta filas inválidas y duplicados; [] si no es una lista. */
+export function parseDeals(body: unknown, max = 12): Deal[] {
+  if (!Array.isArray(body)) return [];
+  const seen = new Set<string>();
+  const out: Deal[] = [];
+  for (const row of body) {
+    const d = parseDeal(row);
+    if (!d || seen.has(d.key)) continue;
+    seen.add(d.key);
+    out.push(d);
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
+/** Etiqueta de la placa de una oferta destacada. */
+export const dealSavingLabel = (d: Deal): string => `${d.discountPct} % menos`;

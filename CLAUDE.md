@@ -37,3 +37,10 @@ Steam, Epic, GOG, PlayStation, Xbox. Futuro: Instant Gaming, G2A, etc.
 - **Función `ps-discover` en Supabase:** stub inerte (410) que no se pudo borrar con las herramientas; borrar a mano desde el panel.
 - **Xbox:** el autosuggest busca por inicio de título; el adaptador prueba "q" y "the q". Podría ampliarse con más variantes.
 - **Agrupación entre tiendas:** los títulos distintos entre tiendas ("… Complete Edition") salen en tarjetas separadas; unirlos mezclaría ediciones con precios distintos.
+
+## Operación de precios
+- **Orden:** 1) aplicar a mano `supabase/migrations/0002_catalog_prices.sql` (reemplaza el esquema de 0001, que nunca se aplicó); 2) crear los secretos; 3) lanzar "Ingest prices" con `workflow_dispatch`.
+- **Secretos de GitHub** (Settings > Secrets and variables > Actions): `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` (clave service_role: solo ahí, nunca en el repo ni en `.env`). El monitor de tiendas no necesita secretos.
+- `npm run ingest -- --dry-run [--limit=5]` muestra qué escribiría sin tocar nada (no necesita claves). Los títulos seguidos están en `data/tracked-games.json` (editable). Cron cada 6 h; solo guarda en `price_points` cuando cambia el precio.
+- `npm run check:stores` consulta cada tienda activa con búsquedas conocidas; el workflow "Stores health" (diario) abre/actualiza la incidencia "Una tienda ha cambiado su formato". Las IP de GitHub pueden estar bloqueadas por alguna tienda: confirmar en local.
+- Los scripts de `scripts/` corren con `tsx` y `scripts/tsconfig.json`, que sustituye `react-native` por el stub de tests (en Node no hay CORS, van directos sin proxy).
