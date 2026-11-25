@@ -109,3 +109,26 @@ export function createWebStorage(getStore: () => WebStorageLike | undefined): Fa
     },
   };
 }
+
+/** Subconjunto de AsyncStorage que usamos (mismas firmas que @react-native-async-storage). */
+export interface AsyncStorageLike {
+  getItem(key: string): Promise<string | null>;
+  setItem(key: string, value: string): Promise<void>;
+}
+
+/**
+ * Persistencia nativa: delega en AsyncStorage. Si una lectura falla se comporta como "vacío";
+ * si una escritura falla, lanza (los `save*` ya lo capturan y la UI sigue en memoria).
+ */
+export function createAsyncStorageAdapter(as: AsyncStorageLike): FavoritesStorage {
+  return {
+    getItem: async (k) => {
+      try {
+        return await as.getItem(k);
+      } catch {
+        return null;
+      }
+    },
+    setItem: (k, v) => as.setItem(k, v),
+  };
+}
