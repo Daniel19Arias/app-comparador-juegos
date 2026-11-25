@@ -1,4 +1,4 @@
-import { parseSteamDetailsDate, parseSteamFeatured, type ReleaseRow } from './releases';
+import { isReleaseNoise, parseSteamDetailsDate, parseSteamFeatured, type ReleaseRow } from './releases';
 
 export interface ReleasesIngestDeps {
   fetchFeatured: () => Promise<unknown>;
@@ -20,7 +20,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
  * rompe la ingesta: ese juego queda con fecha por anunciar.
  */
 export async function runReleasesIngest(d: ReleasesIngestDeps): Promise<number> {
-  const rows = parseSteamFeatured(await d.fetchFeatured(), d.now);
+  const rows = parseSteamFeatured(await d.fetchFeatured(), d.now).filter((r) => !isReleaseNoise(r.title));
   let fetched = 0;
   for (const r of rows) {
     if (r.kind !== 'upcoming' || fetched >= (d.maxDetails ?? 20)) continue;
@@ -32,6 +32,8 @@ export async function runReleasesIngest(d: ReleasesIngestDeps): Promise<number> 
     }
     if (d.delayMs) await sleep(d.delayMs);
   }
+  // Un próximo sin fecha completa no aporta (casi siempre es relleno): solo se guardan los que tienen fecha.
+  for (let i = rows.length - 1; i >= 0; i--) if (rows[i].kind === 'upcoming' && !rows[i].release_date) rows.splice(i, 1);
   for (const r of rows) d.log(`  ${d.dryRun ? '[dry-run] ' : ''}${r.kind} | ${r.title} | ${r.release_date ?? 's/f'} | ${r.price ?? '-'} ${r.currency ?? ''}`);
   if (!d.dryRun && rows.length > 0) await d.upsert(rows);
   return rows.length;
