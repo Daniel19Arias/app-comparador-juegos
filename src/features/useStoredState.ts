@@ -6,6 +6,8 @@ import { getAppStorage } from './storage';
 import { DEFAULT_VIEW_MODE, loadViewMode, saveViewMode, type ViewMode } from './viewMode';
 import { fetchFeaturedDeals } from '../services/deals';
 import type { Deal } from './deals';
+import { fetchFreeGames } from '../services/freeGames';
+import type { FreeGame } from './freeGames';
 
 /** Favoritos locales: carga al montar y guarda en cada cambio (si falla, sigue en memoria). */
 export function useFavorites() {
@@ -101,4 +103,17 @@ export function useFeaturedDeals(country: string): Deal[] {
     return () => ctrl.abort();
   }, [country]);
   return deals;
+}
+
+/** Juegos gratis vigentes: una sola carga al abrir (no dependen del país); [] si no hay datos (la sección no se muestra). */
+export function useFreeGames(): FreeGame[] {
+  const [games, setGames] = useState<FreeGame[]>([]);
+  useEffect(() => {
+    const ctrl = new AbortController();
+    fetchFreeGames(ctrl.signal).then((g) => {
+      if (!ctrl.signal.aborted) setGames(g);
+    });
+    return () => ctrl.abort();
+  }, []);
+  return games;
 }
