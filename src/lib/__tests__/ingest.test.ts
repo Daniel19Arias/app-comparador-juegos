@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { StoreError } from '../../stores/errors';
 import type { Offer } from '../../stores/types';
-import { buildGameRow, buildOfferRow, discountPct, offerKey, parseTrackedGames, shouldInsertPricePoint, slugify, withRetry } from '../ingest';
+import { buildGameRow, buildOfferRow, discountPct, mergeTracked, offerKey, parseTrackedGames, shouldInsertPricePoint, slugify, withRetry } from '../ingest';
 import { evaluateStore, formatReport } from '../storeHealth';
 
 const offer = (p: Partial<Offer> = {}): Offer => ({
@@ -102,5 +102,19 @@ describe('check-stores (evaluateStore)', () => {
     const txt = formatReport(r, ['a']);
     expect(txt).toContain('FALLO');
     expect(txt).toContain('gog: 0 ofertas');
+  });
+});
+
+describe('mergeTracked', () => {
+  it('la lista fija va primero y se suman los pedidos sin duplicar (ignora mayúsculas y signos)', () => {
+    expect(mergeTracked(['Hades', 'Elden Ring'], ['hades!', 'Celeste', 'ELDEN RING', 'Hollow Knight'], 10)).toEqual([
+      'Hades', 'Elden Ring', 'Celeste', 'Hollow Knight',
+    ]);
+  });
+  it('respeta el máximo de pedidos y descarta vacíos', () => {
+    expect(mergeTracked(['A'], ['B', '  ', 'C', 'D'], 2)).toEqual(['A', 'B', 'C']);
+  });
+  it('sin pedidos devuelve la lista fija', () => {
+    expect(mergeTracked(['A', 'B'], [], 5)).toEqual(['A', 'B']);
   });
 });

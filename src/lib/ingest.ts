@@ -46,6 +46,26 @@ export function parseTrackedGames(json: unknown): string[] {
   return out;
 }
 
+/**
+ * Une la lista fija con los títulos pedidos por usuarios (ya ordenados por interés). Sin duplicados
+ * (insensible a mayúsculas y signos) y como mucho `maxRequested` títulos pedidos; la lista fija va primero.
+ */
+export function mergeTracked(fixed: string[], requested: string[], maxRequested: number): string[] {
+  const seen = new Set(fixed.map((t) => normalizeTitle(t)));
+  const out = [...fixed];
+  let added = 0;
+  for (const raw of requested) {
+    const t = raw.trim();
+    const k = normalizeTitle(t);
+    if (!t || !k || seen.has(k)) continue;
+    if (added >= maxRequested) break;
+    seen.add(k);
+    out.push(t);
+    added++;
+  }
+  return out;
+}
+
 /** Slug estable a partir del título normalizado ("The Witcher® 3" -> "the-witcher-3"). */
 export const slugify = (title: string): string => normalizeTitle(title).replace(/ /g, '-');
 
