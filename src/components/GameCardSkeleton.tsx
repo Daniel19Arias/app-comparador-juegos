@@ -1,29 +1,13 @@
-import { useEffect, useRef } from 'react';
 import { Animated, View, StyleSheet } from 'react-native';
-import { useTheme, useReducedMotion } from '../theme/tokens';
+import { useTheme } from '../theme/tokens';
 import { useGrid } from './useGrid';
+import { usePulse } from './usePulse';
 
 /** Rejilla de tarjetas fantasma con la misma forma que GameCard; pulso simple, quieto si reduceMotion. */
 export function GameCardSkeleton({ count = 8 }: { count?: number }) {
   const { colors, radius } = useTheme();
-  const reduced = useReducedMotion();
   const { cellWidth, gap } = useGrid();
-  const opacity = useRef(new Animated.Value(1)).current;
-
-  useEffect(() => {
-    if (reduced) {
-      opacity.setValue(0.7);
-      return;
-    }
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(opacity, { toValue: 0.5, duration: 800, useNativeDriver: true }),
-        Animated.timing(opacity, { toValue: 1, duration: 800, useNativeDriver: true }),
-      ]),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [reduced, opacity]);
+  const opacity = usePulse();
 
   const block = { backgroundColor: colors.surfaceAlt };
   return (
