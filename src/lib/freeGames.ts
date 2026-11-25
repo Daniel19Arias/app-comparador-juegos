@@ -30,23 +30,39 @@ const str = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? 
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const first = (v: unknown): unknown => (Array.isArray(v) ? v[0] : undefined);
 
-/** Slug de la página del producto; se prueban varios campos porque Epic no es consistente. */
+const HEX_ID = /^[0-9a-f]{32}$/i;
+
+/** Limpia un slug candidato: descarta vacíos, "[]" e identificadores hexadecimales (no son páginas); quita "/home". */
+function cleanSlug(v: unknown): string | null {
+  const s = str(v);
+  if (!s || s === '[]') return null;
+  const slug = s.replace(/\/home$/, '');
+  return slug && !HEX_ID.test(slug) ? slug : null;
+}
+
+const mappingSlugs = (v: unknown): { slug: string | null; home: boolean }[] =>
+  (Array.isArray(v) ? v : []).filter(isObj).map((m) => ({ slug: cleanSlug(m.pageSlug), home: m.pageType === 'productHome' }));
+
+/**
+ * Slug de la página del producto. Epic no es consistente: `urlSlug` a veces es un identificador, así que
+ * primero van los mapeos de página `productHome` (los que usa la propia tienda), luego `productSlug`,
+ * después cualquier otro mapeo y por último `urlSlug`.
+ */
 export function epicSlug(el: Obj): string | null {
-  const candidates = [
-    el.productSlug,
-    el.urlSlug,
-    (first(el.offerMappings) as Obj | undefined)?.pageSlug,
-    (first((el.catalogNs as Obj | undefined)?.mappings) as Obj | undefined)?.pageSlug,
-  ];
-  for (const c of candidates) {
-    const s = str(c);
-    // Algunos slugs vienen como "[]" o con "/home" al final.
-    if (s && s !== '[]') return s.replace(/\/home$/, '');
-  }
-  return null;
+  const mappings = [...mappingSlugs((el.catalogNs as Obj | undefined)?.mappings), ...mappingSlugs(el.offerMappings)].filter((m) => m.slug);
+  return (
+    mappings.find((m) => m.home)?.slug ??
+    cleanSlug(el.productSlug) ??
+    mappings[0]?.slug ??
+    cleanSlug(el.urlSlug) ??
+    null
+  );
 }
 
 export const epicStoreUrl = (slug: string): string => `https://store.epicgames.com/es-ES/p/${slug}`;
+
+/** Sin slug fiable se enlaza a la búsqueda de la tienda: peor que la página, pero nunca una URL rota. */
+export const epicSearchUrl = (title: string): string => `https://store.epicgames.com/es-ES/browse?q=${encodeURIComponent(title)}`;
 
 /** ¿Hay una promoción vigente (ahora) con descuento del 100 %? Devuelve sus fechas, o null. */
 function activeFreePromo(el: Obj, now: Date): { start: string | null; end: string | null } | null {
@@ -82,8 +98,8 @@ export function parseEpicFreeGames(json: unknown, now: Date = new Date()): FreeG
     if (!isObj(el)) continue;
     const title = str(el.title);
     const id = str(el.id);
+    if (!title || !id) continue;
     const slug = epicSlug(el);
-    if (!title || !id || !slug) continue;
 
     const total = (el.price as Obj | undefined)?.totalPrice as Obj | undefined;
     const promo = activeFreePromo(el, now);
@@ -98,7 +114,7 @@ export function parseEpicFreeGames(json: unknown, now: Date = new Date()): FreeG
       storeGameId: id,
       title,
       imageUrl: str(img?.url),
-      url: epicStoreUrl(slug),
+      url: slug ? epicStoreUrl(slug) : epicSearchUrl(title),
       startsAt: promo?.start ?? null,
       endsAt: promo?.end ?? null,
     });
