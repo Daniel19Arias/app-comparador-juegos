@@ -5,7 +5,8 @@ import { compareGame } from '../../src/services/compare';
 import type { GameResult } from '../../src/services/grouping';
 import { fetchPriceHistory } from '../../src/services/priceHistory';
 import { bestOverTime, historyCurrency, historyStats, historyVerdict, type HistoryPoint } from '../../src/features/priceHistory';
-import { useCountry } from '../../src/features/useStoredState';
+import { PriceAlertBox } from '../../src/components/PriceAlertBox';
+import { useAlerts, useCountry } from '../../src/features/useStoredState';
 import { formatMoney, spokenMoney } from '../../src/features/money';
 import { STORE_NAMES } from '../../src/theme/stores';
 import { useTheme, fonts, fontSize, focusRing, focusVisible } from '../../src/theme/tokens';
@@ -44,6 +45,7 @@ export default function GameDetail() {
   const { colors, radius } = useTheme();
   const router = useRouter();
   const [country] = useCountry();
+  const alerts = useAlerts(country);
   const [game, setGame] = useState<GameResult | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'missing'>('loading');
   const [history, setHistory] = useState<HistoryPoint[]>([]);
@@ -93,6 +95,8 @@ export default function GameDetail() {
             <Image source={{ uri: game.imageUrl }} style={[s.cover, { borderRadius: radius.cover }]} resizeMode="cover" accessibilityIgnoresInvertColors />
           )}
           <Text accessibilityRole="header" style={[s.title, { color: colors.text, fontFamily: fonts.display }]}>{game.title}</Text>
+
+          <PriceAlertBox game={game} current={alerts.get(game.key)} onSet={alerts.set} onClear={() => alerts.clear(game.key)} />
 
           <Text accessibilityRole="header" style={[s.h2, text]}>Dónde comprarlo</Text>
           {game.offers.map((o) => (
