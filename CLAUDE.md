@@ -34,6 +34,7 @@ Steam, Epic, GOG, PlayStation, Xbox. Futuro: Instant Gaming, G2A, etc.
 - **PlayStation desactivado (`futureAdapters`).** La web de Sony carga los resultados con JS y no hay API pública; el JS de la página no expone rutas ni hashes (revisado, ronda inútil). Opciones: agregador de precios con clave de API (ninguno verificado aún) o dejarlo fuera.
 - **Instant Gaming / G2A:** a decidir entre afiliación y scraping.
 - **Alertas de precio:** solo locales (`alerts.v1`), se comprueban al abrir la app; sin notificaciones push ni cuentas. En nativo el almacenamiento es provisional (memoria), igual que favoritos.
+- **SEO limitado:** la web es una sola página (`output: single`): hay metadatos, `robots.txt` y título dinámico en `/juego/[key]`, pero NO sitemap ni páginas prerenderizadas (falta dominio definitivo y datos de juegos en build). Siguiente paso real: `output: "static"` + `generateStaticParams` con los juegos de `tracked-games.json`.
 - **App nativa sin probar:** en móvil nativo las peticiones van directas a las tiendas (sin proxy); probar con `npm start` + Expo Go.
 - **Función `ps-discover` en Supabase:** stub inerte (410) que no se pudo borrar con las herramientas; borrar a mano desde el panel.
 - **Xbox:** el autosuggest busca por inicio de título; el adaptador prueba "q" y "the q". Podría ampliarse con más variantes.
