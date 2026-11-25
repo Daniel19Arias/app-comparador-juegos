@@ -13,12 +13,13 @@ import { StoreError } from '../src/stores/errors';
 import type { Offer } from '../src/stores/types';
 import { groupOffers, isExtra, relevance, normalizeTitle } from '../src/services/grouping';
 import {
-  buildGameRow, buildOfferRow, offerKey, parseTrackedGames, shouldInsertPricePoint, withRetry,
+  buildGameRow, buildOfferRow, mergeTracked, offerKey, parseTrackedGames, shouldInsertPricePoint, withRetry,
   type OfferRow, type PriceSnapshot,
 } from '../src/lib/ingest';
 
 const COUNTRIES = ['ES']; // luego US, GB, MX
 const SEARCH_TIMEOUT_MS = 20000;
+const MAX_REQUESTED_TITLES = 30; // títulos pedidos por usuarios que se suman a la lista fija
 const MAX_GAMES_PER_QUERY = 3; // "elden ring" puede traer también "elden ring nightreign"
 
 const args = process.argv.slice(2);
@@ -150,8 +151,19 @@ async function ingestTitle(title: string, country: string): Promise<void> {
 }
 
 async function main(): Promise<void> {
-  const titles = parseTrackedGames(JSON.parse(readFileSync('data/tracked-games.json', 'utf8'))).slice(0, limit);
-  console.log(`Ingesta${dryRun ? ' (dry-run)' : ''}: ${titles.length} títulos x ${COUNTRIES.join(',')}`);
+  const fixed = parseTrackedGames(JSON.parse(readFileSync('data/tracked-games.json', 'utf8')));
+  let requested: string[] = [];
+  if (!dryRun) {
+    try {
+      const rows = await rest<{ title: unknown }[]>('GET', `tracking_requests?select=title&order=requests.desc,last_requested_at.desc&limit=${MAX_REQUESTED_TITLES * 2}`);
+      requested = rows.map((r) => r.title).filter((t): t is string => typeof t === 'string');
+    } catch (e) {
+      // Sin la migración 0005 (o con un fallo puntual) se sigue solo con la lista fija.
+      console.warn(`  no se pudieron leer las peticiones de seguimiento: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  const titles = mergeTracked(fixed, requested, MAX_REQUESTED_TITLES).slice(0, limit);
+  console.log(`Ingesta${dryRun ? ' (dry-run)' : ''}: ${titles.length} títulos (${fixed.length} fijos + ${titles.length - Math.min(fixed.length, titles.length)} pedidos) x ${COUNTRIES.join(',')}`);
   for (const title of titles) {
     for (const country of COUNTRIES) {
       console.log(`- ${title} (${country})`);

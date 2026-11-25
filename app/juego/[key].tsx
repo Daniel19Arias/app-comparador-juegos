@@ -7,6 +7,7 @@ import type { GameResult } from '../../src/services/grouping';
 import { fetchPriceHistory } from '../../src/services/priceHistory';
 import { bestOverTime, historyCurrency, historyStats, historyVerdict, type HistoryPoint } from '../../src/features/priceHistory';
 import { gameTitleTag } from '../../src/features/seo';
+import { TrackButton } from '../../src/components/TrackButton';
 import { PriceAlertBox } from '../../src/components/PriceAlertBox';
 import { useAlerts, useCountry } from '../../src/features/useStoredState';
 import { formatMoney, spokenMoney } from '../../src/features/money';
@@ -175,7 +176,10 @@ export default function GameDetail() {
               </Text>
             </>
           ) : (
-            <Text style={[s.note, muted]}>Aún no hay historial suficiente de este juego. Solo seguimos los títulos de nuestra lista y guardamos un punto cuando cambia el precio.</Text>
+            <>
+              <Text style={[s.note, muted]}>Aún no hay historial suficiente de este juego. Guardamos un punto cada vez que cambia el precio, solo de los juegos que seguimos.</Text>
+              <TrackButton gameKey={game.key} title={game.title} />
+            </>
           )}
         </>
       )}
