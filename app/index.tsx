@@ -6,6 +6,7 @@ import { GameRow } from '../src/components/GameRow';
 import { GameCardSkeleton } from '../src/components/GameCardSkeleton';
 import { EmptyState, StateMessage } from '../src/components/EmptyState';
 import { Brand, SearchIcon } from '../src/components/Brand';
+import { NewsLink } from '../src/components/NewsLink';
 import { CountrySelect } from '../src/components/CountrySelect';
 import { FilterBar } from '../src/components/FilterBar';
 import { AlertsBanner } from '../src/components/AlertsBanner';
@@ -158,7 +159,14 @@ export default function Search() {
     <View style={[s.c, { backgroundColor: colors.bg }]}>
       <View style={[s.header, { borderBottomColor: colors.border, backgroundColor: colors.bg }]}>
         <View style={[s.headerInner, wide && s.headerWide]}>
-          <Brand />
+          {wide ? (
+            <View style={s.brandRow}>
+              <Brand />
+              <NewsLink />
+            </View>
+          ) : (
+            <Brand />
+          )}
           <View style={[s.searchRow, wide && s.searchRowWide]}>
             <View
               style={[
@@ -285,6 +293,11 @@ export default function Search() {
                 <StateMessage text="No se encontraron juegos" detail="Prueba con otro título o revisa la ortografía." />
               ) : (
                 <>
+                  {!wide && (
+                    <View style={s.newsRow}>
+                      <NewsLink />
+                    </View>
+                  )}
                   <AlertsBanner hits={alertHits} onDismiss={clearAlert} />
                   <EmptyState
                     onPick={pick}
@@ -309,6 +322,8 @@ const s = StyleSheet.create({
   c: { flex: 1 },
   header: { borderBottomWidth: 1, paddingVertical: 16, zIndex: 10 },
   headerInner: { width: '100%', maxWidth: GRID_MAX_WIDTH, alignSelf: 'center', gap: 12, paddingHorizontal: GRID_PADDING },
+  newsRow: { marginBottom: 16, alignItems: 'flex-start' },
+  brandRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   headerWide: { flexDirection: 'row', alignItems: 'center', gap: 32 },
   searchRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   searchRowWide: { flex: 1 },

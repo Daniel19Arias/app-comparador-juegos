@@ -10,7 +10,8 @@
     "test": "vitest run",
     "check:stores": "tsx --tsconfig scripts/tsconfig.json scripts/check-stores.ts",
     "ingest": "tsx --tsconfig scripts/tsconfig.json scripts/ingest.ts",
-    "ingest:free": "tsx --tsconfig scripts/tsconfig.json scripts/ingest-free.ts"
+    "ingest:free": "tsx --tsconfig scripts/tsconfig.json scripts/ingest-free.ts",
+    "ingest:releases": "tsx --tsconfig scripts/tsconfig.json scripts/ingest-releases.ts"
   },
   "dependencies": {
     "@expo/metro-runtime": "~4.0.1",
