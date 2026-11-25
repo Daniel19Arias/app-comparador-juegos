@@ -1,0 +1,117 @@
+import { useEffect, useMemo, useState } from 'react';
+import { View, Text, Image, Pressable, ScrollView, StyleSheet, Linking, type PressableStateCallbackType } from 'react-native';
+import { useRouter } from 'expo-router';
+import upcomingJson from '../data/upcoming.json';
+import { fetchReleases } from '../src/services/releases';
+import { dedupeNew, mergeUpcoming, parseUpcomingList, releaseStatus, type Release } from '../src/features/releases';
+import { formatMoney } from '../src/features/money';
+import { STORE_NAMES } from '../src/theme/stores';
+import { useTheme, fonts, fontSize, focusRing, focusVisible } from '../src/theme/tokens';
+import { GRID_MAX_WIDTH, GRID_PADDING } from '../src/components/useGrid';
+
+const MANUAL = parseUpcomingList(upcomingJson);
+
+function Item({ r }: { r: Release }) {
+  const { colors, radius } = useTheme();
+  const [failed, setFailed] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const store = r.store ? STORE_NAMES[r.store] : null;
+  const status = r.kind === 'upcoming' ? releaseStatus(r) : null;
+  const sub = [status, r.platforms.join(', ') || null, store].filter(Boolean).join(' · ');
+  const price = r.price != null && r.currency ? formatMoney(r.price, r.currency) : null;
+  const body = (
+    <>
+      <View style={[s.thumb, { borderRadius: radius.row, backgroundColor: colors.surfaceAlt }]}>
+        {r.imageUrl && !failed ? (
+          <Image source={{ uri: r.imageUrl }} style={s.fill} resizeMode="cover" onError={() => setFailed(true)} accessibilityIgnoresInvertColors />
+        ) : (
+          <View style={[s.fill, s.center]}>
+            <Text style={{ color: colors.textMuted, fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: '700' }}>{r.title.trim().charAt(0).toUpperCase() || '?'}</Text>
+          </View>
+        )}
+      </View>
+      <View style={s.text}>
+        <Text numberOfLines={2} style={{ color: colors.text, fontFamily: fonts.body, fontSize: fontSize.md, fontWeight: '600' }}>{r.title}</Text>
+        {sub ? <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs, lineHeight: 18 }}>{sub}</Text> : null}
+        {r.note ? <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs, lineHeight: 18 }}>{r.note}</Text> : null}
+      </View>
+      {price && <Text style={{ color: colors.text, fontFamily: fonts.display, fontSize: fontSize.md, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{price}</Text>}
+    </>
+  );
+  if (!r.url) return <View style={[s.item, { borderColor: colors.border, borderRadius: radius.row }]}>{body}</View>;
+  const url = r.url;
+  return (
+    <Pressable
+      onPress={() => Linking.openURL(url)}
+      onFocus={(e) => setFocused(focusVisible(e))}
+      onBlur={() => setFocused(false)}
+      accessibilityRole="link"
+      accessibilityLabel={`${r.title}${sub ? `. ${sub}` : ''}${price ? `. ${price}` : ''}. Abre la tienda`}
+      style={(st: PressableStateCallbackType & { hovered?: boolean }) => [
+        s.item,
+        { borderColor: st.hovered || st.pressed || focused ? colors.focus : colors.border, borderRadius: radius.row },
+        focusRing(colors.focus, focused),
+      ]}
+    >
+      {body}
+    </Pressable>
+  );
+}
+
+export default function News() {
+  const { colors } = useTheme();
+  const router = useRouter();
+  const [stores, setStores] = useState<Release[] | null>(null);
+  const [backFocused, setBackFocused] = useState(false);
+
+  useEffect(() => {
+    const ctrl = new AbortController();
+    fetchReleases(ctrl.signal).then((r) => { if (!ctrl.signal.aborted) setStores(r); });
+    return () => ctrl.abort();
+  }, []);
+
+  const upcoming = useMemo(() => mergeUpcoming(MANUAL, stores ?? []), [stores]);
+  const recent = useMemo(() => dedupeNew(stores ?? []), [stores]);
+  const muted = { color: colors.textMuted, fontFamily: fonts.body };
+
+  return (
+    <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={s.page}>
+      <Pressable
+        onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+        onFocus={(e) => setBackFocused(focusVisible(e))}
+        onBlur={() => setBackFocused(false)}
+        accessibilityRole="button"
+        accessibilityLabel="Volver a la búsqueda"
+        style={[s.back, focusRing(colors.focus, backFocused)]}
+      >
+        <Text style={{ color: colors.focus, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>‹ Volver</Text>
+      </Pressable>
+      <Text accessibilityRole="header" style={[s.title, { color: colors.text, fontFamily: fonts.display }]}>Novedades</Text>
+
+      <Text accessibilityRole="header" style={[s.h2, { color: colors.text, fontFamily: fonts.body }]}>Próximos lanzamientos</Text>
+      {upcoming.length === 0 ? <Text style={[s.note, muted]}>No hay próximos lanzamientos por ahora.</Text> : upcoming.map((r) => <Item key={r.key} r={r} />)}
+
+      <Text accessibilityRole="header" style={[s.h2, { color: colors.text, fontFamily: fonts.body }]}>Recién salidos</Text>
+      {stores === null ? (
+        <Text style={[s.note, muted]}>Cargando…</Text>
+      ) : recent.length === 0 ? (
+        <Text style={[s.note, muted]}>Todavía no hay datos de nuevos lanzamientos. Se actualizan una vez al día.</Text>
+      ) : (
+        recent.map((r) => <Item key={r.key} r={r} />)
+      )}
+    </ScrollView>
+  );
+}
+
+const s = StyleSheet.create({
+  page: { width: '100%', maxWidth: GRID_MAX_WIDTH, alignSelf: 'center', padding: GRID_PADDING, paddingBottom: 48 },
+  back: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
+  title: { fontSize: fontSize.xl, fontWeight: '700', marginTop: 8 },
+  h2: { fontSize: fontSize.lg, fontWeight: '700', marginTop: 24, marginBottom: 8 },
+  note: { fontSize: fontSize.sm, lineHeight: 20, marginTop: 4 },
+  item: { minHeight: 64, borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 8, marginBottom: 8 },
+  thumb: { width: 112, aspectRatio: 460 / 215, overflow: 'hidden' },
+  fill: { width: '100%', height: '100%' },
+  center: { alignItems: 'center', justifyContent: 'center' },
+  text: { flex: 1, gap: 2 },
+});
