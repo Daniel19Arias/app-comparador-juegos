@@ -31,6 +31,16 @@ export function PricePlate({ text, label, narrow }: { text: string; label: strin
   );
 }
 
+/** "Gratis": placa neutra (superficie de contraste, no amarillo: el amarillo solo significa ahorro). */
+export function FreePlate({ label }: { label: string }) {
+  const { colors } = useTheme();
+  return (
+    <View accessible accessibilityLabel={label} style={[s.plate, s.freePlate, cutCorner, { backgroundColor: colors.surfaceAlt, borderColor: colors.border }]}>
+      <Text style={[s.freeText, { color: colors.text, fontFamily: fonts.display }]}>Gratis</Text>
+    </View>
+  );
+}
+
 export function StoreChip({ name, top }: { name: string; top: boolean }) {
   return (
     <View style={[s.storeChip, top && s.chipTop]}>
@@ -44,6 +54,8 @@ const s = StyleSheet.create({
   saving: { position: 'absolute', top: 8, left: 0, paddingLeft: 8, paddingRight: 12, paddingVertical: 2 },
   savingText: { fontSize: fontSize.md, fontWeight: '700', fontVariant: ['tabular-nums'] },
   plate: { position: 'absolute', left: 0, bottom: 8, paddingLeft: 8, paddingRight: 16, paddingVertical: 4 },
+  freePlate: { borderWidth: 1, borderLeftWidth: 0, paddingVertical: 2, paddingLeft: 8, paddingRight: 14 },
+  freeText: { fontSize: fontSize.md, lineHeight: 22, fontWeight: '700' },
   plateText: { fontSize: fontSize.price, lineHeight: 30, fontWeight: '700', fontVariant: ['tabular-nums'] },
   plateNarrow: { fontSize: 20, lineHeight: 26 },
   storeChip: {

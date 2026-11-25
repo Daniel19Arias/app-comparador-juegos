@@ -14,7 +14,7 @@ export interface Deal {
   imageUrl?: string;
 }
 
-const isStoreId = (v: unknown): v is StoreId => typeof v === 'string' && Object.prototype.hasOwnProperty.call(STORE_NAMES, v);
+export const isStoreId = (v: unknown): v is StoreId => typeof v === 'string' && Object.prototype.hasOwnProperty.call(STORE_NAMES, v);
 
 /** PostgREST puede devolver numeric como cadena. */
 function num(v: unknown): number | null {
@@ -22,7 +22,7 @@ function num(v: unknown): number | null {
   return typeof n === 'number' && Number.isFinite(n) ? n : null;
 }
 
-const isHttpUrl = (v: unknown): v is string => {
+export const isHttpUrl = (v: unknown): v is string => {
   if (typeof v !== 'string') return false;
   try {
     const u = new URL(v);

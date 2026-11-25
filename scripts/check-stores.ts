@@ -5,6 +5,8 @@
  * 'react-native' se resuelve al stub con scripts/tsconfig.json (ver el script npm).
  */
 import { adapters } from '../src/stores';
+import { StoreError } from '../src/stores/errors';
+import { EPIC_FREE_URL, parseEpicFreeGames } from '../src/lib/freeGames';
 import { evaluateStore, formatReport, type QueryOutcome } from '../src/lib/storeHealth';
 
 const QUERIES = ['the witcher 3', 'hades', 'elden ring'];
@@ -31,7 +33,18 @@ async function main(): Promise<void> {
   );
   console.log('Ofertas con precio por consulta:\n');
   console.log(formatReport(results, QUERIES));
-  if (results.some((r) => !r.ok)) {
+  // Juegos gratis (opcional): solo avisa si cambia la forma del JSON; 0 juegos gratis es normal.
+  let freeBroken = false;
+  try {
+    const res = await fetch(EPIC_FREE_URL, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+    if (!res.ok) throw new StoreError('http', 'epic', `HTTP ${res.status}`);
+    console.log(`\nJuegos gratis de Epic ahora: ${parseEpicFreeGames(await res.json()).length}`);
+  } catch (error) {
+    // Red/timeout aislados no cuentan; sí un cambio de formato (parse) o de endpoint (http).
+    freeBroken = error instanceof StoreError && (error.kind === 'parse' || error.kind === 'http');
+    console.error(`\nJuegos gratis de Epic: ${error instanceof Error ? error.message : String(error)}`);
+  }
+  if (results.some((r) => !r.ok) || freeBroken) {
     console.error('\nAlguna tienda falla: revisar su adaptador (o comprobar que no bloquea las IP del runner).');
     process.exit(1);
   }

@@ -5,6 +5,8 @@ import { STORE_NAMES, STORE_COLORS } from '../theme/stores';
 import { useGrid } from './useGrid';
 import { FavoritesGrid } from './FavoriteCard';
 import { DealsSection } from './DealsSection';
+import { FreeGamesSection } from './FreeGamesSection';
+import type { FreeGame } from '../features/freeGames';
 import type { Favorite } from '../features/favorites';
 import type { Deal } from '../features/deals';
 import type { StoreId } from '../stores/types';
@@ -43,7 +45,7 @@ function Tile({ q, width, height, onPick }: { q: string; width: number; height: 
 
 /** Estado vacío inicial: titular, favoritos guardados (si hay), sugerencias en baldosas y tiendas comparadas. */
 export function EmptyState({
-  onPick, favorites, onRemoveFavorite, onShowFavorites, deals = [],
+  onPick, favorites, onRemoveFavorite, onShowFavorites, deals = [], freeGames = [],
 }: {
   onPick: (q: string) => void;
   favorites: Favorite[];
@@ -51,6 +53,8 @@ export function EmptyState({
   onShowFavorites: () => void;
   /** Ofertas reales de Supabase; vacío = la sección no se muestra. */
   deals?: Deal[];
+  /** Juegos gratis vigentes; vacío = la sección no se muestra. */
+  freeGames?: FreeGame[];
 }) {
   const { colors, radius } = useTheme();
   const { width, inner, cellWidth, numColumns } = useGrid();
@@ -95,13 +99,15 @@ export function EmptyState({
         </View>
       )}
 
+      <FreeGamesSection games={freeGames} />
+
       <DealsSection deals={deals} />
 
       <View style={s.block}>
-        {(shown.length > 0 || deals.length > 0) && <Text style={label}>Prueba con</Text>}
+        {(shown.length > 0 || deals.length > 0 || freeGames.length > 0) && <Text style={label}>Prueba con</Text>}
         <View style={[s.tiles, { gap }]}>
           {SUGGESTED_SEARCHES.map((q) => (
-            <Tile key={q} q={q} width={tileWidth} height={shown.length > 0 || deals.length > 0 ? 88 : wide ? 144 : 112} onPick={onPick} />
+            <Tile key={q} q={q} width={tileWidth} height={shown.length > 0 || deals.length > 0 || freeGames.length > 0 ? 88 : wide ? 144 : 112} onPick={onPick} />
           ))}
         </View>
       </View>
