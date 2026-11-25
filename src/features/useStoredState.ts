@@ -8,6 +8,8 @@ import { fetchFeaturedDeals } from '../services/deals';
 import type { Deal } from './deals';
 import { fetchFreeGames } from '../services/freeGames';
 import type { FreeGame } from './freeGames';
+import { loadAlerts, removeAlert, saveAlerts, upsertAlert, type AlertHit, type PriceAlert } from './alerts';
+import { checkAlerts } from '../services/alerts';
 
 /** Favoritos locales: carga al montar y guarda en cada cambio (si falla, sigue en memoria). */
 export function useFavorites() {
@@ -116,4 +118,48 @@ export function useFreeGames(): FreeGame[] {
     return () => ctrl.abort();
   }, []);
   return games;
+}
+
+/** Alertas de precio locales + las ya cumplidas (se comprueban una vez al abrir y al cambiar de país). */
+export function useAlerts(country: string) {
+  const [list, setList] = useState<PriceAlert[]>([]);
+  const [hits, setHits] = useState<AlertHit[]>([]);
+  const listRef = useRef<PriceAlert[]>([]);
+  const touched = useRef(false);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    loadAlerts(getAppStorage()).then((saved) => {
+      if (!alive) return;
+      if (!touched.current) { listRef.current = saved; setList(saved); }
+      setLoaded(true);
+    });
+    return () => { alive = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!loaded) return;
+    const ctrl = new AbortController();
+    checkAlerts(listRef.current, country, ctrl.signal).then((h) => { if (!ctrl.signal.aborted) setHits(h); });
+    return () => ctrl.abort();
+  }, [loaded, country]);
+
+  const set = useCallback((a: PriceAlert) => {
+    touched.current = true;
+    const next = upsertAlert(listRef.current, a);
+    listRef.current = next;
+    setList(next);
+    void saveAlerts(getAppStorage(), next);
+  }, []);
+  const clear = useCallback((key: string) => {
+    touched.current = true;
+    const next = removeAlert(listRef.current, key);
+    listRef.current = next;
+    setList(next);
+    setHits((h) => h.filter((x) => x.alert.key !== key));
+    void saveAlerts(getAppStorage(), next);
+  }, []);
+
+  return { alerts: list, hits, set, clear, get: (key: string) => list.find((a) => a.key === key) };
 }
