@@ -45,7 +45,8 @@ function FreeCard({ game, width }: { game: FreeGame; width: number }) {
         <FreePlate label="Gratis" />
       </View>
       <Text style={[s.title, { color: colors.text, fontFamily: fonts.body }]} numberOfLines={1}>{game.title}</Text>
-      <Text style={[s.ends, { color: colors.textMuted, fontFamily: fonts.body }]} numberOfLines={1}>{ends ? `${store} · ${ends}` : store}</Text>
+      <Text style={[s.ends, { color: colors.textMuted, fontFamily: fonts.body }]} numberOfLines={1}>{store}</Text>
+      {ends && <Text style={[s.ends, { color: colors.textMuted, fontFamily: fonts.body }]} numberOfLines={1}>{ends}</Text>}
     </Pressable>
   );
 }
