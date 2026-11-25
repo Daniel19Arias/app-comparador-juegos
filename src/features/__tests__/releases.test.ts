@@ -32,16 +32,23 @@ describe('filtro de ruido al mostrar', () => {
 
 describe('data/upcoming.json', () => {
   const list = parseUpcomingList(upcomingJson);
-  it('incluye GTA VI y NO lo da por confirmado', () => {
+  it('GTA VI figura como ya disponible (kind new), sin inventar fecha', () => {
     const gta = list.find((r) => /grand theft auto vi/i.test(r.title));
-    expect(gta).toBeDefined();
-    expect(gta!.confirmed).toBe(false);
-    expect(releaseStatus(gta!, '2026-11-25')).toBe('Fecha anunciada: 19 nov 2026 (sin confirmar)');
+    expect(gta).toMatchObject({ kind: 'new', releaseDate: null, store: null });
+    expect(releaseStatus(gta!, '2026-11-25')).toBe('Ya disponible');
+  });
+  it('sale en Recién salidos (primero) y no en Próximos', () => {
+    expect(dedupeNew([], list)[0].title).toMatch(/grand theft auto vi/i);
+    expect(mergeUpcoming(list, []).some((r) => /grand theft auto vi/i.test(r.title))).toBe(false);
   });
 });
 
 describe('releaseStatus', () => {
   const base = parseUpcomingList({ games: [{ title: 'X', releaseDate: '2026-12-01', confirmed: true }] })[0];
+  it('una fecha sin confirmar nunca se presenta como segura', () => {
+    const r = parseUpcomingList({ games: [{ title: 'Y', releaseDate: '2026-12-01', confirmed: false }] })[0];
+    expect(releaseStatus(r, '2026-11-25')).toBe('Fecha anunciada: 1 dic 2026 (sin confirmar)');
+  });
   it('futuro / pasado / sin fecha', () => {
     expect(releaseStatus(base, '2026-11-25')).toBe('Sale el 1 dic 2026');
     expect(releaseStatus(base, '2026-12-05')).toBe('Salió el 1 dic 2026');

@@ -16,7 +16,7 @@ function Item({ r }: { r: Release }) {
   const [failed, setFailed] = useState(false);
   const [focused, setFocused] = useState(false);
   const store = r.store ? STORE_NAMES[r.store] : null;
-  const status = r.kind === 'upcoming' ? releaseStatus(r) : null;
+  const status = r.kind === 'upcoming' || r.store === null ? releaseStatus(r) : null;
   const sub = [status, r.platforms.join(', ') || null, store].filter(Boolean).join(' · ');
   const price = r.price != null && r.currency ? formatMoney(r.price, r.currency) : null;
   const body = (
@@ -71,7 +71,7 @@ export default function News() {
   }, []);
 
   const upcoming = useMemo(() => mergeUpcoming(MANUAL, stores ?? []), [stores]);
-  const recent = useMemo(() => dedupeNew(stores ?? []), [stores]);
+  const recent = useMemo(() => dedupeNew(stores ?? [], MANUAL), [stores]);
   const muted = { color: colors.textMuted, fontFamily: fonts.body };
 
   return (
@@ -92,7 +92,7 @@ export default function News() {
       {upcoming.length === 0 ? <Text style={[s.note, muted]}>No hay próximos lanzamientos por ahora.</Text> : upcoming.map((r) => <Item key={r.key} r={r} />)}
 
       <Text accessibilityRole="header" style={[s.h2, { color: colors.text, fontFamily: fonts.body }]}>Recién salidos</Text>
-      {stores === null ? (
+      {stores === null && recent.length === 0 ? (
         <Text style={[s.note, muted]}>Cargando…</Text>
       ) : recent.length === 0 ? (
         <Text style={[s.note, muted]}>Todavía no hay datos de nuevos lanzamientos. Se actualizan una vez al día.</Text>
