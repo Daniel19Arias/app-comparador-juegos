@@ -1,12 +1,13 @@
 {
-  "_nota": "Lanzamientos destacados que se muestran siempre en Novedades > Próximos, aunque ninguna tienda de PC los liste (p. ej. juegos solo de consola). Edita 'games': title, releaseDate (AAAA-MM-DD o null), confirmed (true solo si la fecha es oficial y vigente), platforms, url (opcional) y note (opcional). Cuando un juego salga, quítalo de aquí o pon confirmed true. Requiere redesplegar la web.",
+  "_nota": "Lanzamientos destacados que se muestran siempre en Novedades > Próximos, aunque ninguna tienda de PC los liste (p. ej. juegos solo de consola). Edita 'games': title, releaseDate (AAAA-MM-DD o null), confirmed (true solo si la fecha es oficial y vigente), platforms, url (opcional) y note (opcional). Si ya salió, pon kind \"new\" (sale en Recién salidos como «Ya disponible», o con la fecha si la pones en releaseDate y confirmed true); por defecto kind es \"upcoming\". Requiere redesplegar la web.",
   "games": [
     {
       "title": "Grand Theft Auto VI",
-      "releaseDate": "2026-11-19",
+      "kind": "new",
+      "releaseDate": null,
       "confirmed": false,
       "platforms": ["PlayStation 5", "Xbox Series X|S"],
-      "note": "Última fecha anunciada por Rockstar (nov. 2025). No verificado si salió o se retrasó: confirma y edita este archivo."
+      "note": "Solo consola: no está en Steam, Epic ni GOG."
     }
   ]
 }

@@ -75,11 +75,11 @@ export function parseUpcomingList(json: unknown): Release[] {
     const title = typeof r.title === 'string' ? r.title.trim() : '';
     if (!title) continue;
     out.push({
-      key: `manual|upcoming|${normalizeTitle(title)}`,
+      key: `manual|${r.kind === 'new' ? 'new' : 'upcoming'}|${normalizeTitle(title)}`,
       title,
       store: null,
       url: isHttpUrl(r.url) ? r.url : undefined,
-      kind: 'upcoming',
+      kind: r.kind === 'new' ? 'new' : 'upcoming',
       releaseDate: isDate(r.releaseDate) ? r.releaseDate : null,
       confirmed: r.confirmed === true && isDate(r.releaseDate),
       price: null,
@@ -93,8 +93,9 @@ export function parseUpcomingList(json: unknown): Release[] {
 }
 
 /** Próximos: lista manual + los de tiendas, sin repetir título (gana la manual); con fecha primero y por fecha. */
-export function mergeUpcoming(manual: Release[], fromStores: Release[]): Release[] {
-  const seen = new Set(manual.map((r) => normalizeTitle(r.title)));
+export function mergeUpcoming(manualAll: Release[], fromStores: Release[]): Release[] {
+  const manual = manualAll.filter((r) => r.kind === 'upcoming');
+  const seen = new Set(manualAll.map((r) => normalizeTitle(r.title))); // un juego manual ya salido tampoco vuelve como próximo
   const merged = [...manual];
   for (const r of fromStores) {
     if (r.kind !== 'upcoming') continue;
@@ -111,10 +112,10 @@ export function mergeUpcoming(manual: Release[], fromStores: Release[]): Release
   });
 }
 
-/** Recién salidos: solo de tiendas, sin repetir título. */
-export function dedupeNew(fromStores: Release[]): Release[] {
+/** Recién salidos: primero los de la lista manual (p. ej. solo consola), luego los de tiendas; sin repetir título. */
+export function dedupeNew(fromStores: Release[], manual: Release[] = []): Release[] {
   const seen = new Set<string>();
-  return fromStores.filter((r) => {
+  return [...manual.filter((r) => r.kind === 'new'), ...fromStores].filter((r) => {
     if (r.kind !== 'new') return false;
     const k = normalizeTitle(r.title);
     if (seen.has(k)) return false;
@@ -129,7 +130,7 @@ export function formatReleaseDate(date: string): string {
 
 /** Texto de fecha honesto: una fecha sin confirmar nunca se presenta como segura. */
 export function releaseStatus(r: Release, today: string = new Date().toISOString().slice(0, 10)): string {
-  if (!r.releaseDate) return 'Fecha por anunciar';
+  if (!r.releaseDate) return r.kind === 'new' ? 'Ya disponible' : 'Fecha por anunciar';
   const d = formatReleaseDate(r.releaseDate);
   if (!r.confirmed) return `Fecha anunciada: ${d} (sin confirmar)`;
   return r.releaseDate > today ? `Sale el ${d}` : `Salió el ${d}`;
