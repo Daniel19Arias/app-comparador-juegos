@@ -19,6 +19,29 @@ export function normalizeTitle(title: string): string {
     .trim();
 }
 
+export type Edition = 'standard' | 'deluxe' | 'ultimate' | 'complete' | 'goty';
+
+const EDITION_RULES: [Edition, RegExp][] = [
+  ['goty', /\b(goty|game of the year)( edition)?\b/],
+  ['ultimate', /\bultimate( edition| bundle)?\b/],
+  ['deluxe', /\b(digital )?(deluxe|premium)( edition)?\b/],
+  ['complete', /\b(complete|gold|definitive)( edition| collection)?\b/],
+];
+
+/**
+ * Separa título base y edición ("x digital deluxe edition" y "x deluxe" -> base "x", edición deluxe).
+ * Ediciones distintas NO se unen: sus precios no son comparables.
+ */
+export function splitEdition(normalized: string): { base: string; edition: Edition } {
+  for (const [edition, re] of EDITION_RULES) {
+    if (re.test(normalized)) {
+      const base = normalized.replace(re, ' ').replace(/\s+/g, ' ').trim();
+      if (base) return { base, edition };
+    }
+  }
+  return { base: normalized, edition: 'standard' };
+}
+
 export const byPrice = (a: Offer, b: Offer) => (a.price ?? Infinity) - (b.price ?? Infinity);
 
 const EXTRA_RE =
@@ -59,14 +82,18 @@ export function dominantCurrency(offers: Offer[]): string | null {
 export function groupOffers(all: Offer[], query: string): GameResult[] {
   const groups = new Map<string, Offer[]>();
   for (const o of all) {
-    const key = normalizeTitle(o.gameTitle);
-    if (!key) continue;
-    const list = groups.get(key);
+    const norm = normalizeTitle(o.gameTitle);
+    if (!norm) continue;
+    const { base, edition } = splitEdition(norm);
+    const gk = `${base}|${edition}`;
+    const list = groups.get(gk);
     if (list) list.push(o);
-    else groups.set(key, [o]);
+    else groups.set(gk, [o]);
   }
 
-  const games: GameResult[] = [...groups.entries()].map(([key, list]) => {
+  const games: GameResult[] = [...groups.values()].map((list) => {
+    // Clave estable (favoritos y rutas): el título normalizado más corto del grupo.
+    const key = list.map((o) => normalizeTitle(o.gameTitle)).sort((a, b) => a.length - b.length || a.localeCompare(b))[0];
     const deduped = dedupeByStore(list);
     const dom = dominantCurrency(deduped);
     const inDom = (o: Offer) => o.currency === dom;
