@@ -78,7 +78,7 @@ const s = StyleSheet.create({
   box: { borderWidth: 1, padding: 12, marginTop: 16 },
   line: { fontSize: fontSize.md, fontWeight: '600' },
   form: { flexDirection: 'row', gap: 8, marginTop: 8, alignItems: 'center' },
-  input: { flex: 1, minHeight: 44, borderWidth: 1, paddingHorizontal: 10, fontSize: fontSize.md },
-  btn: { minHeight: 44, borderWidth: 1, paddingHorizontal: 14, justifyContent: 'center', alignSelf: 'flex-start', marginTop: 0 },
+  input: { flex: 1, minWidth: 0, minHeight: 44, borderWidth: 1, paddingHorizontal: 10, fontSize: fontSize.md },
+  btn: { minHeight: 44, borderWidth: 1, paddingHorizontal: 14, flexShrink: 0, justifyContent: 'center', alignSelf: 'flex-start', marginTop: 0 },
   hint: { fontSize: fontSize.xs, lineHeight: 18, marginTop: 8 },
 });

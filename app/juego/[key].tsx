@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { View, Text, Image, Pressable, ScrollView, StyleSheet, Linking, Platform } from 'react-native';
+import { View, Text, Image, Pressable, ScrollView, StyleSheet, Linking, Platform, type PressableStateCallbackType } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import type { Offer } from '../../src/stores/types';
 import { compareGame } from '../../src/services/compare';
 import type { GameResult } from '../../src/services/grouping';
 import { fetchPriceHistory } from '../../src/services/priceHistory';
@@ -19,24 +20,75 @@ function PriceChart({ series, currency }: { series: { at: number; price: number 
   const { colors } = useTheme();
   const max = Math.max(...series.map((p) => p.price));
   const min = Math.min(...series.map((p) => p.price));
+  const date = (at: number) => new Date(at).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: '2-digit' });
+  const muted = { color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs, fontVariant: ['tabular-nums' as const] };
   return (
     <View
-      style={[s.chart, { borderColor: colors.border }]}
       accessible
-      accessibilityLabel={`Historial del mejor precio: de ${spokenMoney(series[0].price, currency)} a ${spokenMoney(series[series.length - 1].price, currency)}, mínimo ${spokenMoney(min, currency)}`}
+      accessibilityLabel={`Historial del mejor precio, del ${date(series[0].at)} al ${date(series[series.length - 1].at)}: de ${spokenMoney(series[0].price, currency)} a ${spokenMoney(series[series.length - 1].price, currency)}, máximo ${spokenMoney(max, currency)}, mínimo ${spokenMoney(min, currency)}`}
     >
-      {series.map((p, i) => (
-        <View
-          key={`${p.at}-${i}`}
-          style={{
-            flex: 1,
-            marginHorizontal: 1,
-            height: Math.max(6, Math.round((p.price / max) * BAR_H)),
-            backgroundColor: p.price === min ? colors.signal : colors.border,
-          }}
-        />
-      ))}
+      <View style={s.axis}>
+        <Text style={muted}>Máx. {formatMoney(max, currency)}</Text>
+        <Text style={[muted, { color: colors.text, fontWeight: '600' }]}>Mín. {formatMoney(min, currency)}</Text>
+      </View>
+      <View style={[s.chart, { borderColor: colors.textMuted }]}>
+        {series.map((p, i) => (
+          <View
+            key={`${p.at}-${i}`}
+            style={{
+              flex: 1,
+              marginHorizontal: 1,
+              height: Math.max(6, Math.round((p.price / max) * BAR_H)),
+              backgroundColor: p.price === min ? colors.signal : colors.textMuted,
+              opacity: p.price === min ? 1 : 0.45,
+              borderWidth: p.price === min ? 1 : 0,
+              borderColor: colors.text,
+            }}
+          />
+        ))}
+      </View>
+      <View style={s.axis}>
+        <Text style={muted}>{date(series[0].at)}</Text>
+        <Text style={muted}>{date(series[series.length - 1].at)}</Text>
+      </View>
     </View>
+  );
+}
+
+function OfferRow({ offer, best }: { offer: Offer; best: boolean }) {
+  const { colors, radius } = useTheme();
+  const [focused, setFocused] = useState(false);
+  const store = STORE_NAMES[offer.store];
+  const priced = offer.price != null;
+  const fg = best ? colors.onSignal : colors.text;
+  return (
+    <Pressable
+      onPress={() => Linking.openURL(offer.url)}
+      onFocus={(e) => setFocused(focusVisible(e))}
+      onBlur={() => setFocused(false)}
+      accessibilityRole="link"
+      accessibilityLabel={`${store}${best ? ', mejor precio' : ''}, ${priced ? spokenMoney(offer.price as number, offer.currency) : 'precio no disponible'}. Abre la tienda`}
+      style={(st: PressableStateCallbackType & { hovered?: boolean }) => [
+        s.row,
+        {
+          borderColor: st.hovered || st.pressed || focused ? colors.focus : colors.border,
+          borderRadius: radius.row,
+          backgroundColor: best ? colors.signal : 'transparent',
+        },
+        focusRing(colors.focus, focused),
+      ]}
+    >
+      <View style={s.rowName}>
+        <Text style={{ color: fg, fontFamily: fonts.body, fontSize: fontSize.md, fontWeight: '600' }}>{store}</Text>
+        {best && <Text style={{ color: fg, fontFamily: fonts.body, fontSize: fontSize.xs, fontWeight: '700' }}>MEJOR PRECIO</Text>}
+      </View>
+      <View style={s.rowEnd}>
+        <Text style={{ color: fg, fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: '700', fontVariant: ['tabular-nums'], textAlign: 'right' }}>
+          {priced ? formatMoney(offer.price as number, offer.currency) : 'No disponible'}
+        </Text>
+        <Text style={{ color: best ? colors.onSignal : colors.focus, fontFamily: fonts.body, fontSize: fontSize.xs, fontWeight: '600' }}>Abrir ›</Text>
+      </View>
+    </Pressable>
   );
 }
 
@@ -109,18 +161,7 @@ export default function GameDetail() {
 
           <Text accessibilityRole="header" style={[s.h2, text]}>Dónde comprarlo</Text>
           {game.offers.map((o) => (
-            <Pressable
-              key={`${o.store}-${o.storeGameId}`}
-              onPress={() => Linking.openURL(o.url)}
-              accessibilityRole="link"
-              accessibilityLabel={`${STORE_NAMES[o.store]}, ${o.price == null ? 'precio no disponible' : spokenMoney(o.price, o.currency)}. Abre la tienda`}
-              style={[s.row, { borderColor: colors.border, borderRadius: radius.row }]}
-            >
-              <Text style={[s.rowName, text]}>{STORE_NAMES[o.store]}{o === game.best ? '  · mejor precio' : ''}</Text>
-              <Text style={[s.rowPrice, { color: o === game.best ? colors.signal : colors.text, fontFamily: fonts.body }]}>
-                {o.price == null ? 'No disponible' : formatMoney(o.price, o.currency)}
-              </Text>
-            </Pressable>
+            <OfferRow key={`${o.store}-${o.storeGameId}`} offer={o} best={o === game.best} />
           ))}
 
           <Text accessibilityRole="header" style={[s.h2, text]}>Historial de precios</Text>
@@ -148,9 +189,10 @@ const s = StyleSheet.create({
   cover: { width: '100%', aspectRatio: 460 / 215, marginTop: 8 },
   title: { fontSize: fontSize.xl, fontWeight: '700', marginTop: 16 },
   h2: { fontSize: fontSize.lg, fontWeight: '700', marginTop: 24, marginBottom: 8 },
-  row: { minHeight: 48, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, marginBottom: 6 },
-  rowName: { fontSize: fontSize.md },
-  rowPrice: { fontSize: fontSize.md, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  row: { minHeight: 56, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, marginBottom: 6, gap: 8 },
+  rowName: { flexShrink: 1, gap: 2 },
+  rowEnd: { alignItems: 'flex-end', gap: 2 },
+  axis: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4 },
   chart: { height: BAR_H + 2, borderBottomWidth: 1, flexDirection: 'row', alignItems: 'flex-end' },
   note: { fontSize: fontSize.sm, lineHeight: 20, marginTop: 8 },
 });
