@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { StoreError } from '../../stores/errors';
-import { parseSteamDetailsDate, parseSteamFeatured, parseSteamReleaseDate, type ReleaseRow } from '../releases';
+import { isReleaseNoise, parseSteamDetailsDate, parseSteamFeatured, parseSteamReleaseDate, type ReleaseRow } from '../releases';
 import { runReleasesIngest } from '../releasesIngest';
 
 const NOW = new Date('2026-11-25T12:00:00Z');
@@ -70,14 +70,36 @@ describe('runReleasesIngest', () => {
     await runReleasesIngest(d);
     expect(d.upsert).not.toHaveBeenCalled();
   });
-  it('un fallo al pedir una fecha no rompe la ingesta', async () => {
+  it('un fallo al pedir una fecha no rompe la ingesta; ese próximo (sin fecha) no se guarda', async () => {
     const d = deps({ fetchDetails: async () => { throw new Error('429'); } });
-    expect(await runReleasesIngest(d)).toBe(3);
-    expect(d.upsert.mock.calls[0][0].find((r) => r.kind === 'upcoming')?.release_date).toBeNull();
+    expect(await runReleasesIngest(d)).toBe(2);
+    expect(d.upsert.mock.calls[0][0].every((r) => r.kind === 'new')).toBe(true);
   });
   it('un fallo de la lista principal se propaga y no escribe', async () => {
     const d = deps({ fetchFeatured: async () => { throw new StoreError('http', 'steam'); } });
     await expect(runReleasesIngest(d)).rejects.toThrow();
     expect(d.upsert).not.toHaveBeenCalled();
+  });
+});
+
+describe('isReleaseNoise', () => {
+  it('detecta demos, DLC y packs', () => {
+    for (const t of ['Clocks Sleep at Zero Demo', 'DPS - Character Pack : Geumeum', 'Traymon World - Tamer Set II', 'Game Soundtrack', 'Game - Season Pass', 'Hades Playtest', 'Starter Pack']) {
+      expect(isReleaseNoise(t)).toBe(true);
+    }
+  });
+  it('no marca juegos normales', () => {
+    for (const t of ['Hades II', 'Pocket Dynasty', 'Company of Heroes 3: Operation Torch', 'Pack Rat Adventures', 'Grand Theft Auto VI']) {
+      expect(isReleaseNoise(t)).toBe(false);
+    }
+  });
+  it('la ingesta descarta ruido y próximos sin fecha', async () => {
+    const upsert = vi.fn(async (_rows: ReleaseRow[]) => {});
+    const feat = { new_releases: { items: [{ id: 1, name: 'Juego Bueno' }, { id: 2, name: 'Algo Demo' }] },
+      coming_soon: { items: [{ id: 3, name: 'Futuro Con Fecha' }, { id: 4, name: 'Futuro Sin Fecha' }] } };
+    const details = async (id: string) => (id === '3' ? { '3': { success: true, data: { release_date: { date: 'Dec 2, 2026' } } } } : { [id]: { success: false } });
+    const n = await runReleasesIngest({ fetchFeatured: async () => feat, fetchDetails: details, upsert, dryRun: false, now: NOW, log: () => {} });
+    expect(n).toBe(2);
+    expect(upsert.mock.calls[0][0].map((r) => r.title)).toEqual(['Juego Bueno', 'Futuro Con Fecha']);
   });
 });

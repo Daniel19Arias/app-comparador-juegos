@@ -19,6 +19,17 @@ describe('parseReleases', () => {
   });
 });
 
+describe('filtro de ruido al mostrar', () => {
+  it('descarta demos y próximos sin fecha de tiendas', () => {
+    const out = parseReleases([
+      row({ title: 'Algo Demo', url: 'https://store.steampowered.com/app/7' }),
+      row({ title: 'Futuro Sin Fecha', kind: 'upcoming', url: 'https://store.steampowered.com/app/8' }),
+      row({ title: 'Futuro Con Fecha', kind: 'upcoming', release_date: '2026-12-02', url: 'https://store.steampowered.com/app/9' }),
+    ]);
+    expect(out.map((r) => r.title)).toEqual(['Futuro Con Fecha']);
+  });
+});
+
 describe('data/upcoming.json', () => {
   const list = parseUpcomingList(upcomingJson);
   it('incluye GTA VI y NO lo da por confirmado', () => {

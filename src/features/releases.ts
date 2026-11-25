@@ -1,6 +1,7 @@
 import type { StoreId } from '../stores/types';
 import { normalizeTitle } from '../services/grouping';
 import { isHttpUrl, isStoreId } from './deals';
+import { isReleaseNoise } from '../lib/releases';
 
 export interface Release {
   key: string;
@@ -30,6 +31,8 @@ export function parseRelease(row: unknown): Release | null {
   const r = row as Record<string, unknown>;
   const title = typeof r.title === 'string' ? r.title.trim() : '';
   if (!title || !isStoreId(r.store) || !isHttpUrl(r.url) || (r.kind !== 'new' && r.kind !== 'upcoming')) return null;
+  if (isReleaseNoise(title)) return null;
+  if (r.kind === 'upcoming' && !isDate(r.release_date)) return null; // próximo sin fecha: relleno
   const price = num(r.price);
   const currency = typeof r.currency === 'string' && /^[A-Z]{3}$/.test(r.currency) ? r.currency : null;
   return {

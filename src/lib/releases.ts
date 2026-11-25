@@ -23,6 +23,13 @@ const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !
 const str = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? v.trim() : null);
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 
+// Contenido que no es un juego por sí mismo: demos, DLC, packs, bandas sonoras...
+const NOISE_RE =
+  /\b(demo|playtest|beta|soundtrack|ost|artbook|dlc|season pass|expansion pass|upgrade|bonus content)\b|\b(character|costume|skin|starter|supporter|booster|cosmetic|item|weapon) (pack|set|bundle)\b|\b(tamer|hero|outfit) set\b/i;
+
+/** Heurística: ¿el título parece contenido adicional (demo, DLC, pack) y no un juego? */
+export const isReleaseNoise = (title: string): boolean => NOISE_RE.test(title);
+
 const MONTHS: Record<string, number> = {
   jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12,
 };
