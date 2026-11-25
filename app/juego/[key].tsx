@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { View, Text, Image, Pressable, ScrollView, StyleSheet, Linking } from 'react-native';
+import { View, Text, Image, Pressable, ScrollView, StyleSheet, Linking, Platform } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { compareGame } from '../../src/services/compare';
 import type { GameResult } from '../../src/services/grouping';
 import { fetchPriceHistory } from '../../src/services/priceHistory';
 import { bestOverTime, historyCurrency, historyStats, historyVerdict, type HistoryPoint } from '../../src/features/priceHistory';
+import { gameTitleTag } from '../../src/features/seo';
 import { PriceAlertBox } from '../../src/components/PriceAlertBox';
 import { useAlerts, useCountry } from '../../src/features/useStoredState';
 import { formatMoney, spokenMoney } from '../../src/features/money';
@@ -65,6 +66,14 @@ export default function GameDetail() {
       .catch(() => { if (!ctrl.signal.aborted) setState('missing'); });
     return () => ctrl.abort();
   }, [key, country]);
+
+  // Título de la pestaña (y de lo que indexan los buscadores que ejecutan JS) según el juego.
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    const prev = document.title;
+    if (game) document.title = gameTitleTag(game.title, game.best?.price != null ? formatMoney(game.best.price, game.best.currency) : null);
+    return () => { document.title = prev; };
+  }, [game]);
 
   const currency = useMemo(() => historyCurrency(history), [history]);
   const series = useMemo(() => (currency ? bestOverTime(history, currency) : []), [history, currency]);
