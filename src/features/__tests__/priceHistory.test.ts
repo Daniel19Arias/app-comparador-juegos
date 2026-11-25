@@ -1,0 +1,41 @@
+import { describe, it, expect } from 'vitest';
+import { parseHistory, bestOverTime, historyStats, historyCurrency, historyVerdict } from '../priceHistory';
+
+const row = (store: string, price: unknown, day: number, currency = 'EUR') => ({
+  store, price, currency, valid_from: new Date(Date.UTC(2026, 0, day)).toISOString(),
+});
+
+describe('parseHistory', () => {
+  it('valida, convierte numeric-string y ordena', () => {
+    const out = parseHistory([row('gog', '10.5', 3), row('steam', 20, 1), row('nope', 1, 1), row('gog', null, 2), { x: 1 }, null]);
+    expect(out.map((p) => [p.store, p.price])).toEqual([['steam', 20], ['gog', 10.5]]);
+  });
+  it('no lista -> []', () => expect(parseHistory({})).toEqual([]));
+});
+
+describe('bestOverTime', () => {
+  it('toma el mínimo de los últimos precios por tienda y omite repetidos', () => {
+    const pts = parseHistory([row('steam', 30, 1), row('gog', 25, 2), row('steam', 20, 3), row('gog', 26, 4), row('epic', 40, 5)]);
+    expect(bestOverTime(pts, 'EUR').map((p) => p.price)).toEqual([30, 25, 20]);
+  });
+  it('ignora otras monedas', () => {
+    const pts = parseHistory([row('steam', 30, 1), row('gog', 5, 2, 'USD')]);
+    expect(bestOverTime(pts, 'EUR')).toHaveLength(1);
+  });
+});
+
+describe('historyStats', () => {
+  it('null con menos de 2 puntos', () => expect(historyStats([{ at: 1, price: 5 }])).toBeNull());
+  it('calcula mínimo, máximo y actual', () => {
+    const s = historyStats([{ at: 1, price: 30 }, { at: 2, price: 10 }, { at: 3, price: 20 }])!;
+    expect(s).toEqual({ current: 20, lowest: 10, lowestAt: 2, highest: 30 });
+    expect(historyVerdict(s)).toBe('above-low');
+    expect(historyVerdict({ ...s, current: 10 })).toBe('at-low');
+  });
+});
+
+describe('historyCurrency', () => {
+  it('elige la más frecuente', () => {
+    expect(historyCurrency(parseHistory([row('a', 1, 1), row('steam', 1, 2), row('steam', 2, 3, 'USD')]))).toBe('EUR');
+  });
+});

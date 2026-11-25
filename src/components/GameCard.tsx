@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { View, Text, Pressable, Image, StyleSheet, Linking, type PressableStateCallbackType } from 'react-native';
+import { useRouter } from 'expo-router';
 import type { GameResult } from '../services/compare';
 import type { Offer } from '../stores/types';
 import { useTheme, fonts, fontSize, focusRing } from '../theme/tokens';
@@ -109,6 +110,7 @@ export function GameCard({ game, favorite, onToggleFavorite }: { game: GameResul
   const { colors, radius } = useTheme();
   const { cellWidth } = useGrid();
   const [focused, setFocused] = useState(false);
+  const router = useRouter();
   const saving = savingsPercent(game);
   const best = game.best;
   const others = game.offers.filter((o) => o !== best);
@@ -147,6 +149,15 @@ export function GameCard({ game, favorite, onToggleFavorite }: { game: GameResul
       ) : (
         <View style={s.main}>{mainBody}</View>
       )}
+
+      <Pressable
+        onPress={() => router.push({ pathname: '/juego/[key]', params: { key: game.key } })}
+        accessibilityRole="link"
+        accessibilityLabel={`Ver historial de precios de ${game.title}`}
+        style={s.detail}
+      >
+        <Text style={{ color: colors.focus, fontFamily: fonts.body, fontSize: fontSize.xs, fontWeight: '600' }}>Ver historial</Text>
+      </Pressable>
 
       {saveText && <Text style={[s.saveLine, { color: colors.text, fontFamily: fonts.body }]}>{saveText}</Text>}
 
@@ -189,4 +200,5 @@ const s = StyleSheet.create({
   otherNoPrice: { fontSize: fontSize.xs },
   saveLine: { fontSize: fontSize.xs, paddingHorizontal: 4, paddingTop: 4, paddingBottom: 4 },
   note: { fontSize: fontSize.xs, paddingHorizontal: 4, paddingTop: 4 },
+  detail: { minHeight: 32, justifyContent: 'center', paddingHorizontal: 4 },
 });

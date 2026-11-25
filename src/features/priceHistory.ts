@@ -1,0 +1,84 @@
+import type { StoreId } from '../stores/types';
+import { isStoreId } from './deals';
+
+/** Un cambio de precio de una tienda (vista pública `price_history`). */
+export interface HistoryPoint {
+  store: StoreId;
+  price: number;
+  currency: string;
+  at: number; // ms epoch
+}
+
+export interface BestPoint {
+  at: number;
+  price: number;
+}
+
+export interface HistoryStats {
+  current: number;
+  lowest: number;
+  lowestAt: number;
+  highest: number;
+}
+
+function num(v: unknown): number | null {
+  const n = typeof v === 'string' && v.trim() !== '' ? Number(v) : v;
+  return typeof n === 'number' && Number.isFinite(n) ? n : null;
+}
+
+/** Valida filas; descarta las inválidas. Devuelve [] si no es una lista. Orden cronológico. */
+export function parseHistory(body: unknown): HistoryPoint[] {
+  if (!Array.isArray(body)) return [];
+  const out: HistoryPoint[] = [];
+  for (const row of body) {
+    if (!row || typeof row !== 'object') continue;
+    const r = row as Record<string, unknown>;
+    const price = num(r.price);
+    const at = typeof r.valid_from === 'string' ? Date.parse(r.valid_from) : NaN;
+    const currency = typeof r.currency === 'string' ? r.currency.trim().toUpperCase() : '';
+    if (!isStoreId(r.store) || price == null || price < 0 || !Number.isFinite(at) || !/^[A-Z]{3}$/.test(currency)) continue;
+    out.push({ store: r.store, price, currency, at });
+  }
+  return out.sort((a, b) => a.at - b.at);
+}
+
+/** Moneda con más puntos (la del historial que se muestra). */
+export function historyCurrency(points: HistoryPoint[]): string | null {
+  const counts = new Map<string, number>();
+  for (const p of points) counts.set(p.currency, (counts.get(p.currency) ?? 0) + 1);
+  let best: string | null = null;
+  let max = 0;
+  for (const [c, n] of counts) if (n > max) { best = c; max = n; }
+  return best;
+}
+
+/** Mejor precio entre tiendas a lo largo del tiempo: en cada cambio, el mínimo de los últimos precios por tienda. */
+export function bestOverTime(points: HistoryPoint[], currency: string): BestPoint[] {
+  const latest = new Map<StoreId, number>();
+  const out: BestPoint[] = [];
+  for (const p of points.filter((x) => x.currency === currency).sort((a, b) => a.at - b.at)) {
+    latest.set(p.store, p.price);
+    const price = Math.min(...latest.values());
+    const last = out[out.length - 1];
+    if (last && last.at === p.at) last.price = price;
+    else if (!last || last.price !== price) out.push({ at: p.at, price });
+  }
+  return out;
+}
+
+/** Mínimo, máximo y precio actual del mejor precio; null si hay menos de 2 puntos (no hay historia que contar). */
+export function historyStats(series: BestPoint[]): HistoryStats | null {
+  if (series.length < 2) return null;
+  let low = series[0];
+  let high = series[0].price;
+  for (const p of series) {
+    if (p.price < low.price) low = p;
+    if (p.price > high) high = p.price;
+  }
+  return { current: series[series.length - 1].price, lowest: low.price, lowestAt: low.at, highest: high };
+}
+
+/** Frase corta: "En su mínimo histórico" / "12,00 € por encima del mínimo". */
+export function historyVerdict(stats: HistoryStats): 'at-low' | 'above-low' {
+  return stats.current <= stats.lowest ? 'at-low' : 'above-low';
+}
