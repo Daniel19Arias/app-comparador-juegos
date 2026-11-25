@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { View, Text, Image, Pressable, ScrollView, StyleSheet, Linking, Platform, type PressableStateCallbackType } from 'react-native';
+import { View, Text, Pressable, ScrollView, StyleSheet, Linking, Platform, type PressableStateCallbackType } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import type { Offer } from '../../src/stores/types';
 import { compareGame } from '../../src/services/compare';
@@ -8,6 +8,8 @@ import { fetchPriceHistory } from '../../src/services/priceHistory';
 import { bestOverTime, historyCurrency, historyStats, historyVerdict, type HistoryPoint } from '../../src/features/priceHistory';
 import { gameTitleTag } from '../../src/features/seo';
 import { TrackButton } from '../../src/components/TrackButton';
+import { DetailSkeleton } from '../../src/components/DetailSkeleton';
+import { GameHero } from '../../src/components/GameHero';
 import { PriceAlertBox } from '../../src/components/PriceAlertBox';
 import { useAlerts, useCountry } from '../../src/features/useStoredState';
 import { formatMoney, spokenMoney } from '../../src/features/money';
@@ -148,14 +150,24 @@ export default function GameDetail() {
         <Text style={{ color: colors.focus, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>‹ Volver</Text>
       </Pressable>
 
-      {state === 'loading' && <Text style={[s.note, muted]}>Cargando…</Text>}
-      {state === 'missing' && <Text style={[s.note, muted]}>No hemos podido cargar este juego. Vuelve a buscarlo.</Text>}
+      {state === 'loading' && <DetailSkeleton />}
+      {state === 'missing' && (
+        <View>
+          <Text style={[s.note, muted]}>No hemos podido cargar este juego. Puede ser un fallo de conexión o que ya no esté disponible.</Text>
+          <Pressable
+            onPress={() => router.replace('/')}
+            accessibilityRole="button"
+            accessibilityLabel="Volver a buscar"
+            style={[s.retry, { borderColor: colors.border, borderRadius: radius.row }]}
+          >
+            <Text style={{ color: colors.focus, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Volver a buscar</Text>
+          </Pressable>
+        </View>
+      )}
 
       {game && state === 'ready' && (
         <>
-          {game.imageUrl && (
-            <Image source={{ uri: game.imageUrl }} style={[s.cover, { borderRadius: radius.cover }]} resizeMode="cover" accessibilityIgnoresInvertColors />
-          )}
+          <GameHero game={game} />
           <Text accessibilityRole="header" style={[s.title, { color: colors.text, fontFamily: fonts.display }]}>{game.title}</Text>
 
           <PriceAlertBox game={game} current={alerts.get(game.key)} onSet={alerts.set} onClear={() => alerts.clear(game.key)} />
@@ -189,8 +201,8 @@ export default function GameDetail() {
 
 const s = StyleSheet.create({
   page: { width: '100%', maxWidth: GRID_MAX_WIDTH, alignSelf: 'center', padding: GRID_PADDING, paddingBottom: 48 },
+  retry: { minHeight: 44, borderWidth: 1, paddingHorizontal: 14, justifyContent: 'center', alignSelf: 'flex-start', marginTop: 12 },
   back: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
-  cover: { width: '100%', aspectRatio: 460 / 215, marginTop: 8 },
   title: { fontSize: fontSize.xl, fontWeight: '700', marginTop: 16 },
   h2: { fontSize: fontSize.lg, fontWeight: '700', marginTop: 24, marginBottom: 8 },
   row: { minHeight: 56, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, marginBottom: 6, gap: 8 },
