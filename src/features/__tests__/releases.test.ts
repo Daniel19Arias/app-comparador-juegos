@@ -32,10 +32,16 @@ describe('filtro de ruido al mostrar', () => {
 
 describe('data/upcoming.json', () => {
   const list = parseUpcomingList(upcomingJson);
-  it('GTA VI figura como ya disponible (kind new), sin inventar fecha', () => {
+  it('GTA VI salió el 19-nov-2026 (confirmado) y enlaza a PlayStation y Xbox', () => {
     const gta = list.find((r) => /grand theft auto vi/i.test(r.title));
-    expect(gta).toMatchObject({ kind: 'new', releaseDate: null, store: null });
-    expect(releaseStatus(gta!, '2026-11-25')).toBe('Ya disponible');
+    expect(gta).toMatchObject({ kind: 'new', releaseDate: '2026-11-19', confirmed: true, store: null });
+    expect(releaseStatus(gta!, '2026-11-25')).toBe('Salió el 19 nov 2026');
+    expect(gta!.links?.map((l) => l.label)).toEqual(['PlayStation Store', 'Xbox']);
+    expect(gta!.links?.every((l) => l.url.startsWith('https://'))).toBe(true);
+  });
+  it('los enlaces inválidos se descartan', () => {
+    const r = parseUpcomingList({ games: [{ title: 'X', links: [{ label: 'Ok', url: 'https://a.test' }, { label: 'Mal', url: 'javascript:x' }, { url: 'https://b.test' }] }] })[0];
+    expect(r.links).toEqual([{ label: 'Ok', url: 'https://a.test' }]);
   });
   it('sale en Recién salidos (primero) y no en Próximos', () => {
     expect(dedupeNew([], list)[0].title).toMatch(/grand theft auto vi/i);

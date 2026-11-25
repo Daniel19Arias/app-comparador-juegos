@@ -17,6 +17,7 @@ export interface Release {
   discountPct: number | null;
   platforms: string[];
   note?: string;
+  links?: { label: string; url: string }[]; // varias tiendas (lista manual)
 }
 
 const isDate = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && Number.isFinite(Date.parse(v));
@@ -64,6 +65,17 @@ export function parseReleases(body: unknown): Release[] {
   return out;
 }
 
+/** Enlaces de tienda de una entrada manual: [{ label, url }] con url http(s); descarta lo inválido. */
+function parseLinks(v: unknown): { label: string; url: string }[] | undefined {
+  if (!Array.isArray(v)) return undefined;
+  const out = v.flatMap((l) => {
+    const o = l && typeof l === 'object' ? (l as Record<string, unknown>) : {};
+    const label = typeof o.label === 'string' ? o.label.trim() : '';
+    return label && isHttpUrl(o.url) ? [{ label, url: o.url as string }] : [];
+  });
+  return out.length ? out : undefined;
+}
+
 /** Valida data/upcoming.json ({ games: [...] }); ignora entradas inválidas. */
 export function parseUpcomingList(json: unknown): Release[] {
   const list = typeof json === 'object' && json !== null ? (json as { games?: unknown }).games : undefined;
@@ -87,6 +99,7 @@ export function parseUpcomingList(json: unknown): Release[] {
       discountPct: null,
       platforms: Array.isArray(r.platforms) ? r.platforms.filter((p): p is string => typeof p === 'string' && p.trim() !== '') : [],
       note: typeof r.note === 'string' && r.note.trim() ? r.note.trim() : undefined,
+      links: parseLinks(r.links),
     });
   }
   return out;
