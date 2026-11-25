@@ -38,6 +38,26 @@ function Item({ r }: { r: Release }) {
       {price && <Text style={{ color: colors.text, fontFamily: fonts.display, fontSize: fontSize.md, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{price}</Text>}
     </>
   );
+  if (r.links?.length) {
+    return (
+      <View style={[s.itemCol, { borderColor: colors.border, borderRadius: radius.row }]}>
+        <View style={s.itemRow}>{body}</View>
+        <View style={s.links}>
+          {r.links.map((l) => (
+            <Pressable
+              key={l.url}
+              onPress={() => Linking.openURL(l.url)}
+              accessibilityRole="link"
+              accessibilityLabel={`${r.title} en ${l.label}. Abre la tienda`}
+              style={[s.linkBtn, { borderColor: colors.border, borderRadius: radius.row }]}
+            >
+              <Text style={{ color: colors.focus, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>{l.label} ›</Text>
+            </Pressable>
+          ))}
+        </View>
+      </View>
+    );
+  }
   if (!r.url) return <View style={[s.item, { borderColor: colors.border, borderRadius: radius.row }]}>{body}</View>;
   const url = r.url;
   return (
@@ -110,6 +130,10 @@ const s = StyleSheet.create({
   h2: { fontSize: fontSize.lg, fontWeight: '700', marginTop: 24, marginBottom: 8 },
   note: { fontSize: fontSize.sm, lineHeight: 20, marginTop: 4 },
   item: { minHeight: 64, borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 8, marginBottom: 8 },
+  itemCol: { borderWidth: 1, padding: 8, marginBottom: 8, gap: 8 },
+  itemRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  links: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  linkBtn: { minHeight: 44, borderWidth: 1, paddingHorizontal: 12, justifyContent: 'center' },
   thumb: { width: 112, aspectRatio: 460 / 215, overflow: 'hidden' },
   fill: { width: '100%', height: '100%' },
   center: { alignItems: 'center', justifyContent: 'center' },
