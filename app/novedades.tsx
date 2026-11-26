@@ -190,7 +190,7 @@ const s = StyleSheet.create({
   itemRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   links: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   hero: { borderWidth: 1, marginTop: 16, overflow: 'hidden' },
-  heroImg: { width: '100%', aspectRatio: 2.4, maxHeight: 190 },
+  heroImg: { width: '100%', aspectRatio: 2.1, maxHeight: 200 },
   heroBody: { padding: 12, gap: 4 },
   linkBtn: { minHeight: 44, borderWidth: 1, paddingHorizontal: 12, justifyContent: 'center' },
   thumb: { width: 112, aspectRatio: 460 / 215, overflow: 'hidden' },
