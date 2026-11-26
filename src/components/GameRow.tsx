@@ -14,7 +14,7 @@ type PressState = PressableStateCallbackType & { hovered?: boolean };
 export const LIST_MAX_WIDTH = Math.min(GRID_MAX_WIDTH, 880);
 
 /** Variante compacta de GameCard: miniatura, título, otras tiendas en una línea y mejor precio a la derecha. */
-export function GameRow({ game, favorite, onToggleFavorite }: { game: GameResult; favorite: boolean; onToggleFavorite: (g: GameResult) => void }) {
+export function GameRow({ game, favorite, onToggleFavorite, historicLow = false }: { game: GameResult; favorite: boolean; onToggleFavorite: (g: GameResult) => void; historicLow?: boolean }) {
   const { colors, radius } = useTheme();
   const { width } = useWindowDimensions();
   const [focused, setFocused] = useState(false);
@@ -41,6 +41,11 @@ export function GameRow({ game, favorite, onToggleFavorite }: { game: GameResult
       </View>
       <View style={s.info}>
         <Text style={[s.title, { color: colors.text, fontFamily: fonts.body }]} numberOfLines={2}>{game.title}</Text>
+        {historicLow && (
+          <View style={[s.lowPill, { backgroundColor: colors.signal }]}>
+            <Text style={{ color: colors.onSignal, fontFamily: fonts.display, fontSize: fontSize.xs, fontWeight: '700', textTransform: 'uppercase' }}>Mínimo histórico</Text>
+          </View>
+        )}
         {othersLine !== '' && (
           <Text style={[s.others, { color: colors.textMuted, fontFamily: fonts.body }]} numberOfLines={2}>{othersLine}</Text>
         )}
@@ -72,7 +77,7 @@ export function GameRow({ game, favorite, onToggleFavorite }: { game: GameResult
           onFocus={(e) => setFocused(focusVisible(e))}
           onBlur={() => setFocused(false)}
           accessibilityRole="link"
-          accessibilityLabel={`${game.title}. ${spokenBestPrice(best.price, best.currency, STORE_NAMES[best.store], saving)}. Abre la tienda`}
+          accessibilityLabel={`${game.title}. ${spokenBestPrice(best.price, best.currency, STORE_NAMES[best.store], saving)}.${historicLow ? ' En su mínimo histórico.' : ''} Abre la tienda`}
           style={(st: PressState) => [
             s.link,
             { borderRadius: radius.row },
@@ -91,6 +96,7 @@ export function GameRow({ game, favorite, onToggleFavorite }: { game: GameResult
 }
 
 const s = StyleSheet.create({
+  lowPill: { alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 4, marginTop: 4 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 64, paddingVertical: 8, borderBottomWidth: 1, width: '100%', maxWidth: LIST_MAX_WIDTH },
   link: { flex: 1, minWidth: 0, minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 4, paddingHorizontal: 4 },
   thumb: { overflow: 'hidden' },

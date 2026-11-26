@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { View, TextInput, FlatList, ScrollView, Text, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
 import { compareGame, type CompareResult } from '../src/services/compare';
+import { fetchHistoricLows } from '../src/services/priceHistory';
 import { GameCard } from '../src/components/GameCard';
 import { GameRow } from '../src/components/GameRow';
 import { GameCardSkeleton } from '../src/components/GameCardSkeleton';
@@ -66,6 +67,7 @@ export default function Search() {
   const freeGames = useFreeGames();
   const { hits: alertHits, clear: clearAlert } = useAlerts(country);
   const recordSearch = useRecentSearches();
+  const [lows, setLows] = useState<Set<string>>(new Set());
 
   // Búsqueda mientras se escribe: espera a que el usuario deje de teclear (debounce) y cancela con
   // un AbortController la búsqueda anterior para que un resultado lento no pise a uno más reciente.
@@ -145,6 +147,15 @@ export default function Search() {
     if (timerRef.current) clearTimeout(timerRef.current);
     run(trimmed);
   }
+
+  // Mínimos históricos de lo que se ve: una petición por búsqueda; sin ella, simplemente no hay insignia.
+  useEffect(() => {
+    setLows(new Set());
+    if (!result || result.games.length === 0) return;
+    const ctrl = new AbortController();
+    fetchHistoricLows(result.games, country, ctrl.signal).then((set) => { if (!ctrl.signal.aborted) setLows(set); });
+    return () => ctrl.abort();
+  }, [result, country]);
 
   const games = result?.games ?? [];
   const visible = useMemo(() => applyFilters(games, filters), [result, filters]);
@@ -264,13 +275,14 @@ export default function Search() {
             numColumns={listMode ? 1 : numColumns}
             columnWrapperStyle={!listMode && numColumns > 1 ? { gap } : undefined}
             data={visible}
+            extraData={lows}
             keyExtractor={(g) => g.key}
             renderItem={({ item }) =>
               listMode ? (
-                <GameRow game={item} favorite={has(item.key)} onToggleFavorite={toggleGame} />
+                <GameRow game={item} favorite={has(item.key)} onToggleFavorite={toggleGame} historicLow={lows.has(item.key)} />
               ) : (
                 <View style={{ width: cellWidth, marginBottom: 32 }}>
-                  <GameCard game={item} favorite={has(item.key)} onToggleFavorite={toggleGame} />
+                  <GameCard game={item} favorite={has(item.key)} onToggleFavorite={toggleGame} historicLow={lows.has(item.key)} />
                 </View>
               )
             }

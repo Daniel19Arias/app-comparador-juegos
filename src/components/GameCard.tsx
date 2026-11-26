@@ -106,7 +106,7 @@ function OtherOffer({ offer }: { offer: Offer }) {
   );
 }
 
-export function GameCard({ game, favorite, onToggleFavorite }: { game: GameResult; favorite: boolean; onToggleFavorite: (g: GameResult) => void }) {
+export function GameCard({ game, favorite, onToggleFavorite, historicLow = false }: { game: GameResult; favorite: boolean; onToggleFavorite: (g: GameResult) => void; historicLow?: boolean }) {
   const { colors, radius } = useTheme();
   const { cellWidth } = useGrid();
   const [focused, setFocused] = useState(false);
@@ -125,6 +125,11 @@ export function GameCard({ game, favorite, onToggleFavorite }: { game: GameResul
   const mainBody = (
     <>
       <Cover game={game} best={best} saving={saving} narrow={narrow} />
+      {historicLow && (
+        <View style={[s.lowBand, { backgroundColor: colors.signal }]}>
+          <Text style={{ color: colors.onSignal, fontFamily: fonts.display, fontSize: fontSize.xs, fontWeight: '700', textTransform: 'uppercase' }} numberOfLines={1}>Mínimo histórico</Text>
+        </View>
+      )}
       <Text style={[s.title, { color: colors.text, fontFamily: fonts.body }]} numberOfLines={2}>
         {game.title}
       </Text>
@@ -141,7 +146,7 @@ export function GameCard({ game, favorite, onToggleFavorite }: { game: GameResul
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           accessibilityRole="link"
-          accessibilityLabel={`${game.title}. ${best.price != null ? spokenBestPrice(best.price, best.currency, STORE_NAMES[best.store], saving) : STORE_NAMES[best.store]}. Abre la tienda`}
+          accessibilityLabel={`${game.title}. ${best.price != null ? spokenBestPrice(best.price, best.currency, STORE_NAMES[best.store], saving) : STORE_NAMES[best.store]}.${historicLow ? ' En su mínimo histórico.' : ''} Abre la tienda`}
           style={main}
         >
           {mainBody}
@@ -161,7 +166,7 @@ export function GameCard({ game, favorite, onToggleFavorite }: { game: GameResul
 
       {saveText && <Text style={[s.saveLine, { color: colors.text, fontFamily: fonts.body }]}>{saveText}</Text>}
 
-      <View style={[s.fav, { top: coverHeight + 1 }]}>
+      <View style={[s.fav, { top: coverHeight + 1 + (historicLow ? LOW_BAND_H : 0) }]}>
         <FavoriteButton active={favorite} onPress={() => onToggleFavorite(game)} />
       </View>
 
@@ -182,7 +187,10 @@ export function GameCard({ game, favorite, onToggleFavorite }: { game: GameResul
   );
 }
 
+const LOW_BAND_H = 24;
+
 const s = StyleSheet.create({
+  lowBand: { height: LOW_BAND_H, justifyContent: 'center', paddingHorizontal: 8 },
   main: { borderWidth: 1, borderColor: 'transparent' },
   cover: { width: '100%', aspectRatio: 460 / 215, overflow: 'hidden' },
   fill: { width: '100%', height: '100%' },

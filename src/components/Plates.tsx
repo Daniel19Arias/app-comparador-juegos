@@ -22,11 +22,11 @@ export function SavingTag({ pct }: { pct: number }) {
 }
 
 /** «Mínimo histórico»: amarillo porque es ahorro máximo. Arriba a la derecha de la portada. */
-export function LowTag() {
+export function LowTag({ small = false, below = false }: { small?: boolean; below?: boolean }) {
   const { colors } = useTheme();
   return (
-    <View style={[s.low, cutCorner, { backgroundColor: colors.signal }]}>
-      <Text style={[s.lowText, { color: colors.onSignal, fontFamily: fonts.display }]}>Mínimo histórico</Text>
+    <View style={[s.low, below && s.lowBelow, cutCorner, { backgroundColor: colors.signal }]}>
+      <Text style={[s.lowText, small && s.lowSmall, { color: colors.onSignal, fontFamily: fonts.display }]}>Mínimo histórico</Text>
     </View>
   );
 }
@@ -73,6 +73,8 @@ const s = StyleSheet.create({
     backgroundColor: 'rgba(8,11,20,0.78)',
   },
   low: { position: 'absolute', top: 8, right: 0, paddingLeft: 12, paddingRight: 10, paddingTop: 4, paddingBottom: 8 },
+  lowBelow: { top: 36 },
+  lowSmall: { fontSize: fontSize.xs },
   lowText: { fontSize: fontSize.md, fontWeight: '700', textTransform: 'uppercase' },
   chipTop: { bottom: 'auto', top: 8 },
   storeChipText: { color: '#E8ECF5', fontSize: fontSize.xs, fontWeight: '600' },
