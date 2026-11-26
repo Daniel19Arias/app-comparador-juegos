@@ -31,7 +31,7 @@ export function TrackButton({ gameKey, title }: { gameKey: string; title: string
   };
 
   const msg =
-    state === 'done' ? 'Pedido. Empezaremos a guardar su historial en la próxima actualización (cada 6 horas).'
+    state === 'done' ? 'Pedido. Empezaremos a guardar su historial en la próxima actualización (cada 12 horas).'
     : state === 'full' ? 'Ahora mismo no aceptamos más juegos nuevos. Inténtalo más adelante.'
     : state === 'error' ? 'No se pudo enviar. Inténtalo de nuevo.'
     : null;
