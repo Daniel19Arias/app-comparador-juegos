@@ -1,9 +1,11 @@
-import { isReleaseNoise, parseSteamDetailsDate, parseSteamFeatured, type ReleaseRow } from './releases';
+import { isReleaseNoise, parseGogCatalog, parseSteamDetailsDate, parseSteamFeatured, type ReleaseRow } from './releases';
 
 export interface ReleasesIngestDeps {
   fetchFeatured: () => Promise<unknown>;
   /** Detalle de un app de Steam (para la fecha de los próximos lanzamientos). Puede lanzar: esa fecha queda en null. */
   fetchDetails: (id: string) => Promise<unknown>;
+  /** Catálogo de GOG (opcional). Si falla, solo se registra: no impide guardar lo de Steam. */
+  fetchGog?: () => Promise<unknown>;
   upsert: (rows: ReleaseRow[]) => Promise<void>;
   dryRun: boolean;
   now: Date;
@@ -34,7 +36,14 @@ export async function runReleasesIngest(d: ReleasesIngestDeps): Promise<number> 
   }
   // Un próximo sin fecha completa no aporta (casi siempre es relleno): solo se guardan los que tienen fecha.
   for (let i = rows.length - 1; i >= 0; i--) if (rows[i].kind === 'upcoming' && !rows[i].release_date) rows.splice(i, 1);
-  for (const r of rows) d.log(`  ${d.dryRun ? '[dry-run] ' : ''}${r.kind} | ${r.title} | ${r.release_date ?? 's/f'} | ${r.price ?? '-'} ${r.currency ?? ''}`);
+  if (d.fetchGog) {
+    try {
+      rows.push(...parseGogCatalog(await d.fetchGog(), d.now).filter((r) => !isReleaseNoise(r.title)));
+    } catch (e) {
+      d.log(`  GOG no disponible: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  for (const r of rows) d.log(`  ${d.dryRun ? '[dry-run] ' : ''}${r.store_id} | ${r.kind} | ${r.title} | ${r.release_date ?? 's/f'} | ${r.price ?? '-'} ${r.currency ?? ''}`);
   if (!d.dryRun && rows.length > 0) await d.upsert(rows);
   return rows.length;
 }

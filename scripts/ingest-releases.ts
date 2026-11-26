@@ -1,5 +1,5 @@
 /**
- * Ingesta de novedades: lee las listas de nuevos lanzamientos y próximos de Steam (sin proxy: en Node
+ * Ingesta de novedades: lee las listas de nuevos lanzamientos y próximos de Steam y GOG (sin proxy: en Node
  * no hay CORS) y hace upsert en `releases` (PostgREST con la service_role key).
  *
  * Uso (desde la raíz del repo):  npm run ingest:releases -- [--dry-run]
@@ -7,20 +7,20 @@
  * Un fallo de red o de formato no borra nada y sale con código 1. Requiere la migración 0006.
  */
 import { StoreError } from '../src/stores/errors';
-import { STEAM_FEATURED_URL, steamDetailsUrl, type ReleaseRow } from '../src/lib/releases';
+import { GOG_RELEASES_URL, STEAM_FEATURED_URL, steamDetailsUrl, type ReleaseRow } from '../src/lib/releases';
 import { runReleasesIngest } from '../src/lib/releasesIngest';
 
 const dryRun = process.argv.includes('--dry-run');
 const baseUrl = process.env.SUPABASE_URL?.replace(/\/+$/, '') ?? '';
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? '';
 
-async function getJson(url: string): Promise<unknown> {
+async function getJson(url: string, store: 'steam' | 'gog' = 'steam'): Promise<unknown> {
   const res = await fetch(url, { signal: AbortSignal.timeout(20000), headers: { accept: 'application/json' } });
-  if (!res.ok) throw new StoreError('http', 'steam', `steam: HTTP ${res.status}`);
+  if (!res.ok) throw new StoreError('http', store, `${store}: HTTP ${res.status}`);
   try {
     return await res.json();
   } catch {
-    throw new StoreError('parse', 'steam', 'steam: la respuesta no es JSON');
+    throw new StoreError('parse', store, `${store}: la respuesta no es JSON`);
   }
 }
 
@@ -48,6 +48,7 @@ async function main(): Promise<void> {
     const n = await runReleasesIngest({
       fetchFeatured: () => getJson(STEAM_FEATURED_URL),
       fetchDetails: (id) => getJson(steamDetailsUrl(id)),
+      fetchGog: () => getJson(GOG_RELEASES_URL, 'gog'),
       upsert,
       dryRun,
       now: new Date(),
