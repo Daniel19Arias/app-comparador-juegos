@@ -14,7 +14,7 @@ import { FavoritesGrid } from '../src/components/FavoriteCard';
 import { useGrid, GRID_MAX_WIDTH, GRID_PADDING } from '../src/components/useGrid';
 import { useTheme, fonts, fontSize, focusRing, focusVisible } from '../src/theme/tokens';
 import { applyFilters, availableStores, DEFAULT_FILTERS, hasActiveFilters, type FilterState } from '../src/features/filters';
-import { useCountry, useFavorites, useAlerts, useFeaturedDeals, useFreeGames, useViewMode } from '../src/features/useStoredState';
+import { useCountry, useFavorites, useAlerts, useFeaturedDeals, useFreeGames, useViewMode, useRecentSearches } from '../src/features/useStoredState';
 import { describeFailures } from '../src/features/failures';
 
 /** Aviso discreto de tiendas caídas: qué falló y reintento de la búsqueda actual (los fallos no se cachean). */
@@ -65,6 +65,7 @@ export default function Search() {
   const deals = useFeaturedDeals(country);
   const freeGames = useFreeGames();
   const { hits: alertHits, clear: clearAlert } = useAlerts(country);
+  const recordSearch = useRecentSearches();
 
   // Búsqueda mientras se escribe: espera a que el usuario deje de teclear (debounce) y cancela con
   // un AbortController la búsqueda anterior para que un resultado lento no pise a uno más reciente.
@@ -86,6 +87,7 @@ export default function Search() {
       const res = await compareGame(query, cc, ctrl.signal);
       if (ctrl.signal.aborted) return;
       setResult(res);
+      if (res.games.length > 0) recordSearch(query);
       // Las tiendas elegidas pertenecían a la búsqueda anterior.
       setFilters((f) => (f.stores.length ? { ...f, stores: [] } : f));
     } catch (e) {

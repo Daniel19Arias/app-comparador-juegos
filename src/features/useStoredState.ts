@@ -10,6 +10,8 @@ import { fetchFreeGames } from '../services/freeGames';
 import type { FreeGame } from './freeGames';
 import { loadAlerts, removeAlert, saveAlerts, upsertAlert, type AlertHit, type PriceAlert } from './alerts';
 import { checkAlerts } from '../services/alerts';
+import { addSearch, loadSearches, saveSearches } from './searches';
+import type { Profile } from './featured';
 
 /** Favoritos locales: carga al montar y guarda en cada cambio (si falla, sigue en memoria). */
 export function useFavorites() {
@@ -162,4 +164,38 @@ export function useAlerts(country: string) {
   }, []);
 
   return { alerts: list, hits, set, clear, get: (key: string) => list.find((a) => a.key === key) };
+}
+
+/** Historial de búsquedas local (solo este dispositivo): se usa para elegir el juego destacado en Novedades. */
+export function useRecentSearches() {
+  const listRef = useRef<string[]>([]);
+  const touched = useRef(false);
+  useEffect(() => {
+    let alive = true;
+    loadSearches(getAppStorage()).then((saved) => {
+      if (alive && !touched.current) listRef.current = saved;
+    });
+    return () => { alive = false; };
+  }, []);
+  return useCallback((query: string) => {
+    touched.current = true;
+    const next = addSearch(listRef.current, query);
+    if (next === listRef.current) return;
+    listRef.current = next;
+    void saveSearches(getAppStorage(), next);
+  }, []);
+}
+
+/** Lo que el usuario ha guardado o buscado (favoritos, avisos, búsquedas), leído una vez; null mientras carga. */
+export function useProfile(): Profile | null {
+  const [profile, setProfile] = useState<Profile | null>(null);
+  useEffect(() => {
+    let alive = true;
+    const storage = getAppStorage();
+    Promise.all([loadFavorites(storage), loadAlerts(storage), loadSearches(storage)]).then(([f, a, q]) => {
+      if (alive) setProfile({ favorites: f.map((x) => x.title), alerts: a.map((x) => x.title), searches: q });
+    });
+    return () => { alive = false; };
+  }, []);
+  return profile;
 }

@@ -18,6 +18,8 @@ export interface Release {
   platforms: string[];
   note?: string;
   links?: { label: string; url: string }[]; // varias tiendas (lista manual)
+  aliases?: string[]; // otros nombres con los que lo busca la gente (lista manual)
+  hype?: number; // 0-100, criterio editorial (lista manual); no es una medida real
 }
 
 const isDate = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && Number.isFinite(Date.parse(v));
@@ -100,6 +102,9 @@ export function parseUpcomingList(json: unknown): Release[] {
       platforms: Array.isArray(r.platforms) ? r.platforms.filter((p): p is string => typeof p === 'string' && p.trim() !== '') : [],
       note: typeof r.note === 'string' && r.note.trim() ? r.note.trim() : undefined,
       links: parseLinks(r.links),
+      aliases: Array.isArray(r.aliases) ? r.aliases.filter((a): a is string => typeof a === 'string' && a.trim() !== '') : undefined,
+      hype: typeof r.hype === 'number' && Number.isFinite(r.hype) ? Math.max(0, Math.min(100, r.hype)) : undefined,
+      imageUrl: isHttpUrl(r.imageUrl) ? r.imageUrl : undefined,
     });
   }
   return out;
