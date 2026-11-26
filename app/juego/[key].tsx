@@ -51,7 +51,7 @@ function PriceChart({ series, currency, atLow }: { series: { at: number; price: 
         </View>
       </View>
       <View style={[s.chart, { height: CHART_H }]}>
-        <View pointerEvents="none" style={guide(max, colors.border)} />
+        <View pointerEvents="none" style={guide(max, colors.textMuted)} />
         <View pointerEvents="none" style={guide(min, colors.signal)} />
         {series.map((p, i) => {
           const isMin = p.price === min;
@@ -60,11 +60,14 @@ function PriceChart({ series, currency, atLow }: { series: { at: number; price: 
               <View
                 style={{
                   height: y(p.price) * CHART_H,
-                  backgroundColor: isMin ? colors.signal : colors.textMuted,
-                  opacity: isMin ? 0.35 : 0.18,
+                  backgroundColor: isMin ? colors.signal : colors.surfaceAlt,
+                  borderTopWidth: 0,
                 }}
               />
-              <View style={{ position: 'absolute', left: 0, right: 0, bottom: y(p.price) * CHART_H - 2, height: 3, backgroundColor: isMin ? colors.signal : colors.textMuted }} />
+              <View style={{ position: 'absolute', left: 0, right: 0, bottom: y(p.price) * CHART_H - 2, height: 3, backgroundColor: isMin ? colors.signal : colors.text }} />
+              <Text numberOfLines={1} style={{ position: 'absolute', left: 6, bottom: 8, color: isMin ? colors.onSignal : colors.text, fontFamily: fonts.display, fontSize: fontSize.sm, fontWeight: '700', fontVariant: ['tabular-nums'] }}>
+                {formatMoney(p.price, currency)}
+              </Text>
             </View>
           );
         })}

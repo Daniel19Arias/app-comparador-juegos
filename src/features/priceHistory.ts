@@ -7,6 +7,7 @@ export interface HistoryPoint {
   price: number;
   currency: string;
   at: number; // ms epoch
+  title?: string; // game_title de la fila (para agrupar por juego)
 }
 
 export interface BestPoint {
@@ -37,7 +38,7 @@ export function parseHistory(body: unknown): HistoryPoint[] {
     const at = typeof r.valid_from === 'string' ? Date.parse(r.valid_from) : NaN;
     const currency = typeof r.currency === 'string' ? r.currency.trim().toUpperCase() : '';
     if (!isStoreId(r.store) || price == null || price < 0 || !Number.isFinite(at) || !/^[A-Z]{3}$/.test(currency)) continue;
-    out.push({ store: r.store, price, currency, at });
+    out.push({ store: r.store, price, currency, at, title: typeof r.game_title === 'string' ? r.game_title : undefined });
   }
   return out.sort((a, b) => a.at - b.at);
 }
@@ -86,4 +87,32 @@ export function historyVerdict(stats: HistoryStats): 'at-low' | 'above-low' {
 /** ¿El precio vivo iguala o mejora el mínimo registrado? Solo si hay historia y la moneda coincide. */
 export function isHistoricLow(stats: HistoryStats | null, price: number | null, currency: string, historyCurrency: string | null): boolean {
   return stats != null && price != null && currency === historyCurrency && price <= stats.lowest;
+}
+
+/**
+ * Claves de los juegos cuyo mejor precio vivo iguala el mínimo de su historial.
+ * `games`: clave (título normalizado) + mejor precio vivo; `normalize` iguala títulos entre tiendas.
+ */
+export function historicLowKeys(
+  games: { key: string; price: number | null; currency: string }[],
+  points: HistoryPoint[],
+  normalize: (title: string) => string,
+): Set<string> {
+  const byGame = new Map<string, HistoryPoint[]>();
+  for (const p of points) {
+    if (!p.title) continue;
+    const k = normalize(p.title);
+    const list = byGame.get(k);
+    if (list) list.push(p);
+    else byGame.set(k, [p]);
+  }
+  const out = new Set<string>();
+  for (const g of games) {
+    const pts = byGame.get(g.key);
+    if (!pts) continue;
+    const currency = historyCurrency(pts);
+    if (!currency) continue;
+    if (isHistoricLow(historyStats(bestOverTime(pts, currency)), g.price, g.currency, currency)) out.add(g.key);
+  }
+  return out;
 }
