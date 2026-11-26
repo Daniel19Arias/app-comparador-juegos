@@ -40,4 +40,31 @@ test.describe('novedades', () => {
     await expect(page.getByText('Grand Theft Auto VI')).toBeVisible();
     await expect(page.getByText(/Todavía no hay datos de nuevos lanzamientos/)).toBeVisible();
   });
+
+  test('el destacado por defecto es el más esperado y no se repite en las listas', async ({ page }) => {
+    await mockBackend(page, { releases: [row({ title: 'Juego Nuevo' })] });
+    await page.goto('/novedades');
+    const hero = page.getByLabel('Destacado: Grand Theft Auto VI');
+    await expect(hero).toBeVisible();
+    await expect(hero.getByText(/UNO DE LOS MÁS ESPERADOS/)).toBeVisible();
+    await expect(page.getByText('Grand Theft Auto VI')).toHaveCount(1);
+    await expect(page.getByText('Juego Nuevo')).toBeVisible();
+  });
+
+  test('un favorito pasa por delante del hype', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('favorites.v1', JSON.stringify([{ key: 'juego nuevo', title: 'Juego Nuevo' }])));
+    await mockBackend(page, { releases: [row({ title: 'Juego Nuevo' })] });
+    await page.goto('/novedades');
+    const hero = page.getByLabel('Destacado: Juego Nuevo');
+    await expect(hero).toBeVisible();
+    await expect(hero.getByText(/FAVORITOS/)).toBeVisible();
+    await expect(page.getByText('Grand Theft Auto VI')).toBeVisible(); // pasa a la lista
+  });
+
+  test('lo buscado se guarda y sube un juego (GTA por su alias)', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('searches.v1', JSON.stringify(['gta'])));
+    await mockBackend(page, { releases: [row({ title: 'Juego Nuevo' })] });
+    await page.goto('/novedades');
+    await expect(page.getByLabel('Destacado: Grand Theft Auto VI').getByText(/LO HAS BUSCADO: «GTA»/)).toBeVisible();
+  });
 });

@@ -4,6 +4,8 @@ import { useRouter } from 'expo-router';
 import upcomingJson from '../data/upcoming.json';
 import { fetchReleases } from '../src/services/releases';
 import { dedupeNew, mergeUpcoming, parseUpcomingList, releaseStatus, type Release } from '../src/features/releases';
+import { pickFeatured, reasonText, type Profile } from '../src/features/featured';
+import { useProfile } from '../src/features/useStoredState';
 import { formatMoney } from '../src/features/money';
 import { STORE_NAMES } from '../src/theme/stores';
 import { useTheme, fonts, fontSize, focusRing, focusVisible } from '../src/theme/tokens';
@@ -78,11 +80,57 @@ function Item({ r }: { r: Release }) {
   );
 }
 
+const EMPTY_PROFILE: Profile = { favorites: [], alerts: [], searches: [] };
+
+/** Juego destacado: el que más encaja con lo que el usuario guarda o busca; si no, el más esperado. */
+function Hero({ r, reason }: { r: Release; reason: string }) {
+  const { colors, radius } = useTheme();
+  const [failed, setFailed] = useState(false);
+  const status = r.kind === 'upcoming' || r.store === null ? releaseStatus(r) : null;
+  const sub = [status, r.platforms.join(', ') || null, r.store ? STORE_NAMES[r.store] : null].filter(Boolean).join(' · ');
+  const price = r.price != null && r.currency ? formatMoney(r.price, r.currency) : null;
+  const links = r.links?.length ? r.links : r.url ? [{ label: r.store ? STORE_NAMES[r.store] : 'Ver tienda', url: r.url }] : [];
+  return (
+    <View accessibilityLabel={`Destacado: ${r.title}`} style={[s.hero, { borderColor: colors.focus, borderRadius: radius.row, backgroundColor: colors.surface }]}>
+      <View style={[s.heroImg, { backgroundColor: colors.surfaceAlt }]}>
+        {r.imageUrl && !failed ? (
+          <Image source={{ uri: r.imageUrl }} style={s.fill} resizeMode="cover" onError={() => setFailed(true)} accessibilityIgnoresInvertColors />
+        ) : (
+          <View style={[s.fill, s.center]}>
+            <Text style={{ color: colors.textMuted, fontFamily: fonts.display, fontSize: 64, fontWeight: '700' }}>{r.title.trim().charAt(0).toUpperCase() || '?'}</Text>
+          </View>
+        )}
+      </View>
+      <View style={s.heroBody}>
+        <Text style={{ color: colors.focus, fontFamily: fonts.display, fontSize: fontSize.xs, fontWeight: '700', letterSpacing: 1 }}>DESTACADO · {reason.toUpperCase()}</Text>
+        <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: fonts.display, fontSize: fontSize.xl, fontWeight: '700' }}>{r.title}</Text>
+        {sub ? <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.sm, lineHeight: 20 }}>{sub}</Text> : null}
+        {r.note ? <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.sm, lineHeight: 20 }}>{r.note}</Text> : null}
+        {price ? <Text style={{ color: colors.text, fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{price}</Text> : null}
+        <View style={s.links}>
+          {links.map((l) => (
+            <Pressable
+              key={l.url}
+              onPress={() => Linking.openURL(l.url)}
+              accessibilityRole="link"
+              accessibilityLabel={`${r.title} en ${l.label}. Abre la tienda`}
+              style={[s.linkBtn, { borderColor: colors.focus, borderRadius: radius.row }]}
+            >
+              <Text style={{ color: colors.focus, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>{l.label} ›</Text>
+            </Pressable>
+          ))}
+        </View>
+      </View>
+    </View>
+  );
+}
+
 export default function News() {
   const { colors } = useTheme();
   const router = useRouter();
   const [stores, setStores] = useState<Release[] | null>(null);
   const [backFocused, setBackFocused] = useState(false);
+  const profile = useProfile();
 
   useEffect(() => {
     const ctrl = new AbortController();
@@ -90,8 +138,15 @@ export default function News() {
     return () => ctrl.abort();
   }, []);
 
-  const upcoming = useMemo(() => mergeUpcoming(MANUAL, stores ?? []), [stores]);
-  const recent = useMemo(() => dedupeNew(stores ?? [], MANUAL), [stores]);
+  const allUpcoming = useMemo(() => mergeUpcoming(MANUAL, stores ?? []), [stores]);
+  const allRecent = useMemo(() => dedupeNew(stores ?? [], MANUAL), [stores]);
+  // El destacado espera a tener tiendas y perfil para no cambiar de juego al cargar; no se repite en las listas.
+  const featured = useMemo(
+    () => (stores === null || profile === null ? null : pickFeatured([...allUpcoming, ...allRecent], profile ?? EMPTY_PROFILE)),
+    [stores, profile, allUpcoming, allRecent],
+  );
+  const upcoming = useMemo(() => allUpcoming.filter((r) => r.key !== featured?.release.key), [allUpcoming, featured]);
+  const recent = useMemo(() => allRecent.filter((r) => r.key !== featured?.release.key), [allRecent, featured]);
   const storeNewCount = useMemo(() => dedupeNew(stores ?? []).length, [stores]);
   const muted = { color: colors.textMuted, fontFamily: fonts.body };
 
@@ -108,6 +163,7 @@ export default function News() {
         <Text style={{ color: colors.focus, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>‹ Volver</Text>
       </Pressable>
       <Text accessibilityRole="header" style={[s.title, { color: colors.text, fontFamily: fonts.display }]}>Novedades</Text>
+      {featured && profile && <Hero r={featured.release} reason={reasonText(featured, profile)} />}
 
       <Text accessibilityRole="header" style={[s.h2, { color: colors.text, fontFamily: fonts.body }]}>Próximos lanzamientos</Text>
       {upcoming.length === 0 ? <Text style={[s.note, muted]}>No hay próximos lanzamientos por ahora.</Text> : upcoming.map((r) => <Item key={r.key} r={r} />)}
@@ -133,6 +189,9 @@ const s = StyleSheet.create({
   itemCol: { borderWidth: 1, padding: 8, marginBottom: 8, gap: 8 },
   itemRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   links: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  hero: { borderWidth: 1, marginTop: 16, overflow: 'hidden' },
+  heroImg: { width: '100%', aspectRatio: 460 / 215, maxHeight: 280 },
+  heroBody: { padding: 16, gap: 6 },
   linkBtn: { minHeight: 44, borderWidth: 1, paddingHorizontal: 12, justifyContent: 'center' },
   thumb: { width: 112, aspectRatio: 460 / 215, overflow: 'hidden' },
   fill: { width: '100%', height: '100%' },
