@@ -68,3 +68,17 @@ test.describe('novedades', () => {
     await expect(page.getByLabel('Destacado: Grand Theft Auto VI').getByText(/LO HAS BUSCADO: «GTA»/)).toBeVisible();
   });
 });
+
+test.describe('destacado en pantalla ancha', () => {
+  test('en ordenador la imagen va a la izquierda y no se estira a tira fina', async ({ page }) => {
+    await page.setViewportSize({ width: 1400, height: 900 });
+    await mockBackend(page, { releases: [] });
+    await page.goto('/novedades');
+    const hero = page.getByLabel('Destacado: Grand Theft Auto VI');
+    await expect(hero).toBeVisible();
+    const box = (await hero.boundingBox())!;
+    const link = (await hero.getByRole('link', { name: /Xbox/ }).boundingBox())!;
+    expect(box.height).toBeGreaterThan(150); // no es una tira
+    expect(link.x).toBeGreaterThan(box.x + box.width * 0.4); // el texto queda a la derecha de la imagen
+  });
+});
