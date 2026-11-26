@@ -47,7 +47,10 @@ export default function Search() {
   const { colors, radius } = useTheme();
   const { width } = useWindowDimensions();
   const { numColumns, cellWidth, gap } = useGrid();
-  const wide = width >= 640;
+  // La cabecera pasa a una sola fila (marca | buscador | país) desde 800 px; antes, a 640 px, el buscador se quedaba en ~50-90 px.
+  const wide = width >= 800;
+  // El botón Novedades solo cabe en la cabecera con holgura desde ~960 px; por debajo el buscador se encogería.
+  const newsInHeader = width >= 960;
   const [inputFocused, setInputFocused] = useState(false);
   const [q, setQ] = useState('');
   const [result, setResult] = useState<CompareResult | null>(null);
@@ -159,7 +162,7 @@ export default function Search() {
     <View style={[s.c, { backgroundColor: colors.bg }]}>
       <View style={[s.header, { borderBottomColor: colors.border, backgroundColor: colors.bg }]}>
         <View style={[s.headerInner, wide && s.headerWide]}>
-          {wide ? (
+          {newsInHeader ? (
             <View style={s.brandRow}>
               <Brand />
               <NewsLink />
@@ -293,7 +296,7 @@ export default function Search() {
                 <StateMessage text="No se encontraron juegos" detail="Prueba con otro título o revisa la ortografía." />
               ) : (
                 <>
-                  {!wide && (
+                  {!newsInHeader && (
                     <View style={s.newsRow}>
                       <NewsLink />
                     </View>
