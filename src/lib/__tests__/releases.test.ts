@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { StoreError } from '../../stores/errors';
-import { isReleaseNoise, parseSteamDetailsDate, parseSteamFeatured, parseSteamReleaseDate, type ReleaseRow } from '../releases';
+import { isReleaseNoise, parseGogCatalog, parseSteamDetailsDate, parseSteamFeatured, parseSteamReleaseDate, type ReleaseRow } from '../releases';
 import { runReleasesIngest } from '../releasesIngest';
 
 const NOW = new Date('2026-11-25T12:00:00Z');
@@ -101,5 +101,70 @@ describe('isReleaseNoise', () => {
     const n = await runReleasesIngest({ fetchFeatured: async () => feat, fetchDetails: details, upsert, dryRun: false, now: NOW, log: () => {} });
     expect(n).toBe(2);
     expect(upsert.mock.calls[0][0].map((r) => r.title)).toEqual(['Juego Bueno', 'Futuro Con Fecha']);
+  });
+});
+
+// Productos recortados de una respuesta REAL de catalog.gog.com (nov 2026).
+const gogProduct = (o: Record<string, unknown>) => ({
+  id: '1', productType: 'game', title: 'X', storeLink: 'https://www.gog.com/en/game/x', coverHorizontal: 'https://images.gog-statics.com/a.png',
+  releaseDate: '2026.11.20', storeReleaseDate: '2026.11.20', price: null, ...o,
+});
+const money = (amount: string, discount: string | null = null) => ({ final: `${amount} €`, discount, finalMoney: { amount, currency: 'EUR', discount: '0.00' } });
+const GOG_NOW = new Date('2026-11-25T12:00:00Z');
+
+describe('parseGogCatalog', () => {
+  const json = { products: [
+    gogProduct({ id: '10', title: 'Soldiers at War', price: money('8.99', '-10%') }),
+    gogProduct({ id: '11', title: 'Thief: The Dark Project Remastered', releaseDate: '2026.12.03', storeReleaseDate: '2026.12.03', price: money('29.99') }),
+    gogProduct({ id: '12', title: 'Outward 2', releaseDate: '2027.02.08', storeReleaseDate: null }),
+    gogProduct({ id: '13', title: 'Blacksmith Master', releaseDate: '2026.11.19', storeReleaseDate: '2025.05.15', price: money('9.99', '-50%') }),
+    gogProduct({ id: '14', title: 'Shadow of the Road', releaseDate: '2027.03.10', storeReleaseDate: null }),
+    gogProduct({ id: '15', title: 'Sin enlace', storeLink: 'javascript:alert(1)' }),
+    gogProduct({ id: '16', title: 'Sin fecha', releaseDate: null, storeReleaseDate: null }),
+    'basura', null,
+  ] };
+  const rows = parseGogCatalog(json, GOG_NOW);
+  const by = (t: string) => rows.find((r) => r.title === t);
+
+  it('separa nuevos y próximos con la fecha, precio y descuento', () => {
+    expect(by('Soldiers at War')).toMatchObject({ store_id: 'gog', kind: 'new', release_date: '2026-11-20', price: 8.99, currency: 'EUR', discount_pct: 10, image_url: 'https://images.gog-statics.com/a.png' });
+    expect(by('Thief: The Dark Project Remastered')).toMatchObject({ kind: 'upcoming', release_date: '2026-12-03', price: 29.99 });
+    expect(by('Outward 2')).toMatchObject({ kind: 'upcoming', release_date: '2027-02-08', price: null, currency: null });
+  });
+  it('una reedición antigua (storeReleaseDate viejo) no es novedad', () => {
+    expect(by('Blacksmith Master')).toBeUndefined();
+  });
+  it('descarta lo muy lejano, sin enlace http(s), sin fecha o con forma rara', () => {
+    for (const t of ['Shadow of the Road', 'Sin enlace', 'Sin fecha']) expect(by(t)).toBeUndefined();
+    expect(rows).toHaveLength(3);
+  });
+  it('falla con StoreError si no hay products', () => {
+    expect(() => parseGogCatalog({}, GOG_NOW)).toThrow(StoreError);
+    expect(() => parseGogCatalog(null, GOG_NOW)).toThrow(StoreError);
+  });
+  it('limita cuántos devuelve y ordena (nuevos recientes primero, próximos cercanos primero)', () => {
+    const many = { products: Array.from({ length: 40 }, (_, i) => gogProduct({ id: `n${i}`, title: `Nuevo ${i}`, releaseDate: `2026.11.${String(1 + (i % 24)).padStart(2, '0')}`, storeReleaseDate: `2026.11.${String(1 + (i % 24)).padStart(2, '0')}` })) };
+    const out = parseGogCatalog(many, GOG_NOW);
+    expect(out).toHaveLength(12);
+    expect(out[0].release_date! >= out[11].release_date!).toBe(true);
+  });
+});
+
+describe('runReleasesIngest con GOG', () => {
+  const steam = { new_releases: { items: [{ id: 1, name: 'Juego Nuevo', final_price: 1999, currency: 'EUR' }] }, coming_soon: { items: [] } };
+  const base = { fetchFeatured: async () => steam, fetchDetails: async () => ({}), dryRun: false, now: GOG_NOW, log: () => {} };
+  it('guarda Steam y GOG juntos', async () => {
+    const upsert = vi.fn(async () => {});
+    const n = await runReleasesIngest({ ...base, upsert, fetchGog: async () => ({ products: [gogProduct({ id: '10', title: 'Soldiers at War' })] }) });
+    expect(n).toBe(2);
+    expect((upsert.mock.calls[0] as unknown as [ReleaseRow[]])[0].map((r) => r.store_id)).toEqual(['steam', 'gog']);
+  });
+  it('si GOG falla, Steam se guarda igual y se avisa en el registro', async () => {
+    const upsert = vi.fn(async () => {});
+    const log = vi.fn();
+    const n = await runReleasesIngest({ ...base, log, upsert, fetchGog: async () => { throw new Error('caído'); } });
+    expect(n).toBe(1);
+    expect(upsert).toHaveBeenCalledTimes(1);
+    expect(log.mock.calls.some((c) => String(c[0]).includes('GOG no disponible'))).toBe(true);
   });
 });

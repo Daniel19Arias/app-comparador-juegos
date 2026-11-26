@@ -5,7 +5,7 @@ export const steamDetailsUrl = (id: string): string =>
   `https://store.steampowered.com/api/appdetails?appids=${encodeURIComponent(id)}&filters=release_date&l=english`;
 
 export interface ReleaseRow {
-  store_id: 'steam';
+  store_id: 'steam' | 'gog';
   store_game_id: string;
   title: string;
   image_url: string | null;
@@ -95,4 +95,73 @@ export function parseSteamFeatured(json: unknown, now: Date = new Date()): Relea
   }
   const t = now.toISOString();
   return [...rowsOf(json.new_releases, 'new', t), ...rowsOf(json.coming_soon, 'upcoming', t)];
+}
+
+// --- GOG -----------------------------------------------------------------------------------------------------------
+// Catálogo público de GOG ordenado por fecha de lanzamiento (primero lo más lejano). Formato VERIFICADO con la red real
+// (nov 2026): products[{ id, title, releaseDate "AAAA.MM.DD", storeReleaseDate "AAAA.MM.DD"|null, storeLink, coverHorizontal,
+// price: { finalMoney: { amount: "29.99", currency: "EUR" }, discount: "-10%"|null } | null }].
+export const GOG_RELEASES_URL =
+  'https://catalog.gog.com/v1/catalog?limit=60&order=desc:releaseDate&productType=in:game&countryCode=ES&locale=es-ES&currencyCode=EUR';
+
+const GOG_NEW_DAYS = 30; // «recién salido»: hasta 30 días atrás
+const GOG_UPCOMING_DAYS = 90; // «próximo»: hasta 90 días por delante
+const GOG_MAX_NEW = 12;
+const GOG_MAX_UPCOMING = 15;
+const DAY_MS = 86_400_000;
+
+/** "2026.11.19" -> "2026-11-19"; null si no es una fecha completa válida. */
+function gogDate(v: unknown): string | null {
+  const m = typeof v === 'string' ? /^(\d{4})\.(\d{2})\.(\d{2})$/.exec(v) : null;
+  if (!m) return null;
+  const iso = `${m[1]}-${m[2]}-${m[3]}`;
+  return Number.isFinite(Date.parse(`${iso}T00:00:00Z`)) ? iso : null;
+}
+const daysBetween = (from: string, to: string) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS);
+
+/**
+ * Nuevos y próximos del catálogo de GOG. La fecha efectiva es `storeReleaseDate` (cuándo llegó a la tienda) y, si no hay,
+ * `releaseDate`: GOG reedita juegos antiguos con un `releaseDate` reciente, y esos no son novedad.
+ * Lanza StoreError('parse') si no hay `products`.
+ */
+export function parseGogCatalog(json: unknown, now: Date = new Date()): ReleaseRow[] {
+  const products = isObj(json) && Array.isArray(json.products) ? json.products : null;
+  if (!products) throw new StoreError('parse', 'gog', 'gog: falta products en el catálogo');
+  const today = now.toISOString().slice(0, 10);
+  const seen = now.toISOString();
+  const news: ReleaseRow[] = [];
+  const upcoming: ReleaseRow[] = [];
+  for (const p of products) {
+    if (!isObj(p)) continue;
+    const id = typeof p.id === 'string' || typeof p.id === 'number' ? String(p.id) : null;
+    const title = str(p.title);
+    const url = str(p.storeLink);
+    const date = gogDate(p.storeReleaseDate) ?? gogDate(p.releaseDate);
+    if (!id || !title || !url || !/^https?:\/\//.test(url) || !date) continue;
+    const away = daysBetween(today, date); // >0 futuro, <=0 ya salió
+    const kind: ReleaseRow['kind'] | null = away > 0 ? (away <= GOG_UPCOMING_DAYS ? 'upcoming' : null) : -away <= GOG_NEW_DAYS ? 'new' : null;
+    if (!kind) continue;
+    const money = isObj(p.price) && isObj(p.price.finalMoney) ? p.price.finalMoney : null;
+    const amount = money ? Number(money.amount) : NaN;
+    const currency = money ? str(money.currency) : null;
+    const disc = isObj(p.price) && typeof p.price.discount === 'string' ? /(\d{1,3})\s*%/.exec(p.price.discount) : null;
+    const row: ReleaseRow = {
+      store_id: 'gog',
+      store_game_id: id,
+      title,
+      image_url: str(p.coverHorizontal),
+      url,
+      kind,
+      release_date: date,
+      price: Number.isFinite(amount) && amount > 0 && currency ? amount : null,
+      currency: Number.isFinite(amount) && amount > 0 ? currency : null,
+      discount_pct: disc ? Number(disc[1]) : null,
+      last_seen_at: seen,
+    };
+    (kind === 'new' ? news : upcoming).push(row);
+  }
+  // El catálogo viene del más lejano al más reciente: los próximos se quedan con los más cercanos.
+  upcoming.sort((a, b) => (a.release_date ?? '').localeCompare(b.release_date ?? ''));
+  news.sort((a, b) => (b.release_date ?? '').localeCompare(a.release_date ?? ''));
+  return [...news.slice(0, GOG_MAX_NEW), ...upcoming.slice(0, GOG_MAX_UPCOMING)];
 }
