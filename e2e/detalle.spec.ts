@@ -15,6 +15,18 @@ test.describe('pantalla de juego', () => {
     expect(errors).toEqual([]);
   });
 
+  test('«Mínimo histórico» solo sale si el precio vivo iguala el mínimo registrado', async ({ page }) => {
+    const h = (price: number, d: number) => ({ game_title: 'Hades', store: 'gog', currency: 'EUR', price, valid_from: new Date(Date.UTC(2026, 0, d)).toISOString() });
+    await mockBackend(page, { history: [h(24.99, 1), h(12.49, 5)] });
+    await page.goto('/juego/hades');
+    await expect(page.getByText('Mínimo histórico')).toBeVisible();
+    await mockBackend(page, { history: [h(24.99, 1), h(9.99, 3), h(12.49, 5)] });
+    await page.goto('/juego/hades');
+    await expect(page.getByText('Dónde comprarlo')).toBeVisible();
+    await expect(page.getByText(/Mínimo registrado/)).toBeVisible();
+    await expect(page.getByText('Mínimo histórico')).toHaveCount(0);
+  });
+
   test('desde la búsqueda se llega a la pantalla de juego con «Ver historial»', async ({ page }) => {
     await mockBackend(page);
     await page.goto('/');

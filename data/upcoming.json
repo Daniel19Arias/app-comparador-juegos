@@ -10,7 +10,11 @@
         "PlayStation 5",
         "Xbox Series X|S"
       ],
-      "aliases": ["GTA", "GTA 6", "GTA VI"],
+      "aliases": [
+        "GTA",
+        "GTA 6",
+        "GTA VI"
+      ],
       "hype": 100,
       "imageUrl": "https://cms-assets.xboxservices.com/assets/0d/59/0d59c81b-b4a9-4256-8f54-d7da377cd99a.jpg?n=GTA-VI_GLP-Page-Hero-1084_1920x1080_01.jpg",
       "note": "Solo consola: no está en Steam, Epic ni GOG.",
@@ -24,6 +28,41 @@
           "url": "https://www.xbox.com/es-ES/games/grand-theft-auto-vi"
         }
       ]
+    },
+    {
+      "title": "Fable",
+      "kind": "upcoming",
+      "releaseDate": "2027-02-23",
+      "confirmed": true,
+      "platforms": [
+        "PC",
+        "PlayStation 5",
+        "Xbox Series X|S"
+      ],
+      "aliases": [
+        "Fable 4",
+        "Fable reboot"
+      ],
+      "hype": 80,
+      "note": "Fecha anunciada por Xbox en junio de 2026 (retrasado desde 2026). Salida en Steam, Microsoft Store, PS5 y Xbox."
+    },
+    {
+      "title": "The Witcher 4",
+      "kind": "upcoming",
+      "releaseDate": null,
+      "confirmed": false,
+      "platforms": [
+        "PC",
+        "PlayStation 5",
+        "Xbox Series X|S"
+      ],
+      "aliases": [
+        "Witcher 4",
+        "Witcher IV",
+        "El Brujo 4"
+      ],
+      "hype": 90,
+      "note": "CD Projekt aún no ha anunciado fecha."
     }
   ]
 }

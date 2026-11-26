@@ -5,10 +5,10 @@ import { savingsPercent } from '../features/filters';
 import { formatMoney, spokenBestPrice } from '../features/money';
 import { STORE_NAMES } from '../theme/stores';
 import { useTheme, fonts, fontSize, focusRing, focusVisible } from '../theme/tokens';
-import { Scrim, SavingTag, PricePlate, StoreChip } from './Plates';
+import { Scrim, SavingTag, PricePlate, StoreChip, LowTag } from './Plates';
 
 /** Portada con el mejor precio y la tienda encima, y un botón principal que abre esa tienda. */
-export function GameHero({ game }: { game: GameResult }) {
+export function GameHero({ game, historicLow = false }: { game: GameResult; historicLow?: boolean }) {
   const { colors, radius, isDark } = useTheme();
   const [failed, setFailed] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -42,6 +42,7 @@ export function GameHero({ game }: { game: GameResult }) {
               narrow={false}
             />
             <StoreChip name={store} top={false} />
+            {historicLow && <LowTag />}
           </>
         )}
       </View>
