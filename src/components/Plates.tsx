@@ -25,7 +25,7 @@ export function SavingTag({ pct }: { pct: number }) {
 export function LowTag() {
   const { colors } = useTheme();
   return (
-    <View style={[s.low, { backgroundColor: colors.signal }]}>
+    <View style={[s.low, cutCorner, { backgroundColor: colors.signal }]}>
       <Text style={[s.lowText, { color: colors.onSignal, fontFamily: fonts.display }]}>Mínimo histórico</Text>
     </View>
   );
@@ -72,8 +72,8 @@ const s = StyleSheet.create({
     position: 'absolute', right: 8, bottom: 8, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 4,
     backgroundColor: 'rgba(8,11,20,0.78)',
   },
-  low: { position: 'absolute', top: 8, right: 8, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 4 },
-  lowText: { fontSize: fontSize.xs, fontWeight: '700' },
+  low: { position: 'absolute', top: 8, right: 0, paddingLeft: 12, paddingRight: 10, paddingTop: 4, paddingBottom: 8 },
+  lowText: { fontSize: fontSize.md, fontWeight: '700', textTransform: 'uppercase' },
   chipTop: { bottom: 'auto', top: 8 },
   storeChipText: { color: '#E8ECF5', fontSize: fontSize.xs, fontWeight: '600' },
 });
