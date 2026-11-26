@@ -97,15 +97,15 @@ function Hero({ r, reason }: { r: Release; reason: string }) {
           <Image source={{ uri: r.imageUrl }} style={s.fill} resizeMode="cover" onError={() => setFailed(true)} accessibilityIgnoresInvertColors />
         ) : (
           <View style={[s.fill, s.center]}>
-            <Text style={{ color: colors.textMuted, fontFamily: fonts.display, fontSize: 64, fontWeight: '700' }}>{r.title.trim().charAt(0).toUpperCase() || '?'}</Text>
+            <Text style={{ color: colors.textMuted, fontFamily: fonts.display, fontSize: 40, fontWeight: '700' }}>{r.title.trim().charAt(0).toUpperCase() || '?'}</Text>
           </View>
         )}
       </View>
       <View style={s.heroBody}>
         <Text style={{ color: colors.focus, fontFamily: fonts.display, fontSize: fontSize.xs, fontWeight: '700', letterSpacing: 1 }}>DESTACADO · {reason.toUpperCase()}</Text>
-        <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: fonts.display, fontSize: fontSize.xl, fontWeight: '700' }}>{r.title}</Text>
-        {sub ? <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.sm, lineHeight: 20 }}>{sub}</Text> : null}
-        {r.note ? <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.sm, lineHeight: 20 }}>{r.note}</Text> : null}
+        <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: '700' }}>{r.title}</Text>
+        {sub ? <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs, lineHeight: 18 }}>{sub}</Text> : null}
+        {r.note ? <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs, lineHeight: 18 }}>{r.note}</Text> : null}
         {price ? <Text style={{ color: colors.text, fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{price}</Text> : null}
         <View style={s.links}>
           {links.map((l) => (
@@ -190,8 +190,8 @@ const s = StyleSheet.create({
   itemRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   links: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   hero: { borderWidth: 1, marginTop: 16, overflow: 'hidden' },
-  heroImg: { width: '100%', aspectRatio: 460 / 215, maxHeight: 280 },
-  heroBody: { padding: 16, gap: 6 },
+  heroImg: { width: '100%', aspectRatio: 2.4, maxHeight: 190 },
+  heroBody: { padding: 12, gap: 4 },
   linkBtn: { minHeight: 44, borderWidth: 1, paddingHorizontal: 12, justifyContent: 'center' },
   thumb: { width: 112, aspectRatio: 460 / 215, overflow: 'hidden' },
   fill: { width: '100%', height: '100%' },
