@@ -25,6 +25,7 @@ function PriceChart({ series, currency, atLow }: { series: { at: number; price: 
   const max = Math.max(...series.map((p) => p.price));
   const min = Math.min(...series.map((p) => p.price));
   const last = series[series.length - 1];
+  const drop = Math.round(((max - last.price) / max) * 100);
   const floor = min - (max - min) * 0.35;
   const y = (price: number) => Math.max(0.06, (price - floor) / (max - floor));
   // Ancho proporcional al tiempo que dura cada precio, con un mínimo para que los cambios seguidos se vean.
@@ -44,13 +45,21 @@ function PriceChart({ series, currency, atLow }: { series: { at: number; price: 
         <View>
           <Text style={label}>Ahora</Text>
           <Text style={{ color: colors.text, fontFamily: fonts.display, fontSize: fontSize.price, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{formatMoney(last.price, currency)}</Text>
+          {drop > 0 && (
+            <View style={[s.dropChip, { backgroundColor: colors.signal, borderColor: colors.onSignal }]}>
+              <Text style={{ color: colors.onSignal, fontFamily: fonts.display, fontSize: fontSize.xs, fontWeight: '700' }}>↓ {drop}% bajo el máximo</Text>
+            </View>
+          )}
         </View>
         <View style={s.chartRange}>
           <Text style={label}>Máx. {formatMoney(max, currency)}</Text>
           <Text style={[label, { color: colors.text, fontWeight: '700' }]}>Mín. {formatMoney(min, currency)}</Text>
         </View>
       </View>
-      <View style={[s.chart, { height: CHART_H }]}>
+      <View style={[s.chart, { height: CHART_H, backgroundColor: colors.bg, borderColor: colors.border }]}>
+        {[0.25, 0.5, 0.75].map((f) => (
+          <View key={f} pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: f * CHART_H, height: 1, backgroundColor: colors.border }} />
+        ))}
         <View pointerEvents="none" style={guide(max, colors.textMuted)} />
         <View pointerEvents="none" style={guide(min, colors.signal)} />
         {series.map((p, i) => {
@@ -61,10 +70,12 @@ function PriceChart({ series, currency, atLow }: { series: { at: number; price: 
                 style={{
                   height: y(p.price) * CHART_H,
                   backgroundColor: isMin ? colors.signal : colors.surfaceAlt,
-                  borderTopWidth: 0,
+                  borderWidth: 1,
+                  borderBottomWidth: 0,
+                  borderColor: isMin ? colors.onSignal : colors.textMuted,
                 }}
               />
-              <View style={{ position: 'absolute', left: 0, right: 0, bottom: y(p.price) * CHART_H - 2, height: 3, backgroundColor: isMin ? colors.signal : colors.text }} />
+              <View style={{ position: 'absolute', left: 0, right: 0, bottom: y(p.price) * CHART_H - 2, height: 4, backgroundColor: isMin ? colors.onSignal : colors.text }} />
               <Text numberOfLines={1} style={{ position: 'absolute', left: 6, bottom: 8, color: isMin ? colors.onSignal : colors.text, fontFamily: fonts.display, fontSize: fontSize.sm, fontWeight: '700', fontVariant: ['tabular-nums'] }}>
                 {formatMoney(p.price, currency)}
               </Text>
@@ -84,11 +95,16 @@ function PriceChart({ series, currency, atLow }: { series: { at: number; price: 
 function LowBanner({ since }: { since: number }) {
   const { colors, radius } = useTheme();
   return (
-    <View accessible accessibilityRole="summary" style={[s.lowBanner, { backgroundColor: colors.signal, borderRadius: radius.row }]}>
-      <Text style={{ color: colors.onSignal, fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: '700' }}>MÍNIMO HISTÓRICO</Text>
-      <Text style={{ color: colors.onSignal, fontFamily: fonts.body, fontSize: fontSize.sm, marginTop: 2 }}>
-        Nunca ha estado más barato desde que seguimos su precio ({new Date(since).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: '2-digit' })}).
-      </Text>
+    <View accessible accessibilityRole="summary" style={[s.lowBanner, { backgroundColor: colors.signal, borderColor: colors.onSignal, borderRadius: radius.row }]}>
+      <View style={[s.lowArrow, { backgroundColor: colors.onSignal }]}>
+        <Text style={{ color: colors.signal, fontFamily: fonts.display, fontSize: fontSize.xl, fontWeight: '700' }}>↓</Text>
+      </View>
+      <View style={s.lowBody}>
+        <Text style={{ color: colors.onSignal, fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: '700' }}>MÍNIMO HISTÓRICO</Text>
+        <Text style={{ color: colors.onSignal, fontFamily: fonts.body, fontSize: fontSize.sm, marginTop: 2 }}>
+          Nunca ha estado más barato desde que seguimos su precio ({new Date(since).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: '2-digit' })}).
+        </Text>
+      </View>
     </View>
   );
 }
@@ -249,8 +265,11 @@ const s = StyleSheet.create({
   axis: { flexDirection: 'row', justifyContent: 'space-between', paddingTop: 8 },
   chartBox: { borderRadius: 8, padding: 14 },
   chartHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 12, gap: 8 },
+  dropChip: { alignSelf: 'flex-start', borderWidth: 1, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 1, marginTop: 4 },
   chartRange: { alignItems: 'flex-end', gap: 2 },
-  chart: { flexDirection: 'row', alignItems: 'flex-end', gap: 2 },
-  lowBanner: { marginTop: 12, paddingHorizontal: 14, paddingVertical: 10 },
+  chart: { flexDirection: 'row', alignItems: 'flex-end', gap: 2, borderWidth: 1, paddingHorizontal: 2 },
+  lowBanner: { marginTop: 12, flexDirection: 'row', alignItems: 'stretch', borderWidth: 2, overflow: 'hidden' },
+  lowArrow: { width: 52, alignItems: 'center', justifyContent: 'center' },
+  lowBody: { flex: 1, paddingHorizontal: 14, paddingVertical: 10 },
   note: { fontSize: fontSize.sm, lineHeight: 20, marginTop: 8 },
 });

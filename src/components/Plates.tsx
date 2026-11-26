@@ -31,6 +31,19 @@ export function LowTag({ small = false, below = false }: { small?: boolean; belo
   );
 }
 
+/** Franja «Mínimo histórico»: bloque oscuro con flecha + amarillo, borde superior oscuro (contraste y relieve sin sombras). */
+export function LowBand({ height, large = false }: { height: number; large?: boolean }) {
+  const { colors } = useTheme();
+  return (
+    <View style={[s.band, { height, backgroundColor: colors.signal, borderTopColor: colors.onSignal }]}>
+      <View style={[s.bandArrow, { width: Math.round(height * 0.85), backgroundColor: colors.onSignal }]}>
+        <Text style={{ color: colors.signal, fontFamily: fonts.display, fontSize: large ? fontSize.lg : fontSize.md, fontWeight: '700' }}>↓</Text>
+      </View>
+      <Text numberOfLines={1} style={[s.bandText, large && s.bandTextLarge, { color: colors.onSignal, fontFamily: fonts.display }]}>Mínimo histórico</Text>
+    </View>
+  );
+}
+
 /** Placa de precio sobre la portada. `label` es lo que lee el lector de pantalla. */
 export function PricePlate({ text, label, narrow }: { text: string; label: string; narrow: boolean }) {
   const { colors } = useTheme();
@@ -73,6 +86,10 @@ const s = StyleSheet.create({
     backgroundColor: 'rgba(8,11,20,0.78)',
   },
   low: { position: 'absolute', top: 8, right: 0, paddingLeft: 12, paddingRight: 10, paddingTop: 4, paddingBottom: 8 },
+  band: { flexDirection: 'row', alignItems: 'center', borderTopWidth: 2 },
+  bandArrow: { height: '100%', alignItems: 'center', justifyContent: 'center' },
+  bandText: { flex: 1, paddingHorizontal: 8, fontSize: fontSize.xs, fontWeight: '700', textTransform: 'uppercase' },
+  bandTextLarge: { fontSize: fontSize.md, paddingHorizontal: 10, letterSpacing: 0.4 },
   lowBelow: { top: 36 },
   lowSmall: { fontSize: fontSize.xs },
   lowText: { fontSize: fontSize.md, fontWeight: '700', textTransform: 'uppercase' },

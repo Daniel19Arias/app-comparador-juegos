@@ -42,8 +42,8 @@ export function GameRow({ game, favorite, onToggleFavorite, historicLow = false 
       <View style={s.info}>
         <Text style={[s.title, { color: colors.text, fontFamily: fonts.body }]} numberOfLines={2}>{game.title}</Text>
         {historicLow && (
-          <View style={[s.lowPill, { backgroundColor: colors.signal }]}>
-            <Text style={{ color: colors.onSignal, fontFamily: fonts.display, fontSize: fontSize.xs, fontWeight: '700', textTransform: 'uppercase' }}>Mínimo histórico</Text>
+          <View style={[s.lowPill, { backgroundColor: colors.signal, borderColor: colors.onSignal }]}>
+            <Text style={{ color: colors.onSignal, fontFamily: fonts.display, fontSize: fontSize.xs, fontWeight: '700', textTransform: 'uppercase' }}>↓ Mínimo histórico</Text>
           </View>
         )}
         {othersLine !== '' && (
@@ -96,7 +96,7 @@ export function GameRow({ game, favorite, onToggleFavorite, historicLow = false 
 }
 
 const s = StyleSheet.create({
-  lowPill: { alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 4, marginTop: 4 },
+  lowPill: { alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 4, marginTop: 4, borderWidth: 2 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 64, paddingVertical: 8, borderBottomWidth: 1, width: '100%', maxWidth: LIST_MAX_WIDTH },
   link: { flex: 1, minWidth: 0, minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 4, paddingHorizontal: 4 },
   thumb: { overflow: 'hidden' },
