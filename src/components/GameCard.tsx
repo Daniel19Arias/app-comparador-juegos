@@ -119,7 +119,8 @@ export function GameCard({ game, favorite, onToggleFavorite, historicLow = false
 
   const main = (st: PressState) => [
     s.main,
-    { borderRadius: radius.cover, borderColor: st.hovered || st.pressed || focused ? colors.focus : 'transparent' },
+    { borderRadius: radius.cover, borderColor: st.hovered || st.pressed || focused ? colors.focus : historicLow ? colors.signal : 'transparent' },
+    historicLow && { borderWidth: 3, overflow: 'hidden' as const },
     focusRing(colors.focus, focused),
   ];
   const mainBody = (

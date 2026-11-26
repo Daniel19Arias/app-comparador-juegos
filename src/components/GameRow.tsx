@@ -70,7 +70,7 @@ export function GameRow({ game, favorite, onToggleFavorite, historicLow = false 
   );
 
   return (
-    <View style={[s.row, { borderBottomColor: colors.border }]}>
+    <View style={[s.row, { borderBottomColor: colors.border }, historicLow && { borderLeftWidth: 4, borderLeftColor: colors.signal, paddingLeft: 8 }]}>
       {best && best.price != null ? (
         <Pressable
           onPress={() => Linking.openURL(best.url)}
