@@ -23,6 +23,7 @@ Steam, Epic, GOG, PlayStation, Xbox. Futuro: Instant Gaming, G2A, etc.
 
 ## Comandos
 - `npm install`, `npm start` (Expo), `npm run typecheck`, `npm test` (vitest).
+- Pruebas en navegador (Playwright, job `e2e` de la CI): `npm run build:web:e2e` y `npm run test:e2e`. Toda la red se simula en `e2e/helpers.ts`; cubren rutas directas, navegación, desbordamiento horizontal (320-1100 px), novedades, avisos, favoritos y seguimiento. Localmente hace falta un Chromium: `npx playwright install chromium` (o `PW_CHROMIUM_PATH`). Al arreglar un fallo visible, añade su prueba en `e2e/`.
 
 ## Convenciones
 - Idioma de la UI y comentarios: español. Código e identificadores: inglés.
