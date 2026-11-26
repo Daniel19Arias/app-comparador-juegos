@@ -21,6 +21,16 @@ export function SavingTag({ pct }: { pct: number }) {
   );
 }
 
+/** «Mínimo histórico»: amarillo porque es ahorro máximo. Arriba a la derecha de la portada. */
+export function LowTag() {
+  const { colors } = useTheme();
+  return (
+    <View style={[s.low, { backgroundColor: colors.signal }]}>
+      <Text style={[s.lowText, { color: colors.onSignal, fontFamily: fonts.display }]}>Mínimo histórico</Text>
+    </View>
+  );
+}
+
 /** Placa de precio sobre la portada. `label` es lo que lee el lector de pantalla. */
 export function PricePlate({ text, label, narrow }: { text: string; label: string; narrow: boolean }) {
   const { colors } = useTheme();
@@ -62,6 +72,8 @@ const s = StyleSheet.create({
     position: 'absolute', right: 8, bottom: 8, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 4,
     backgroundColor: 'rgba(8,11,20,0.78)',
   },
+  low: { position: 'absolute', top: 8, right: 8, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 4 },
+  lowText: { fontSize: fontSize.xs, fontWeight: '700' },
   chipTop: { bottom: 'auto', top: 8 },
   storeChipText: { color: '#E8ECF5', fontSize: fontSize.xs, fontWeight: '600' },
 });

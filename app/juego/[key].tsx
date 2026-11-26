@@ -5,7 +5,7 @@ import type { Offer } from '../../src/stores/types';
 import { compareGame } from '../../src/services/compare';
 import type { GameResult } from '../../src/services/grouping';
 import { fetchPriceHistory } from '../../src/services/priceHistory';
-import { bestOverTime, historyCurrency, historyStats, historyVerdict, type HistoryPoint } from '../../src/features/priceHistory';
+import { bestOverTime, historyCurrency, historyStats, historyVerdict, isHistoricLow, type HistoryPoint } from '../../src/features/priceHistory';
 import { gameTitleTag } from '../../src/features/seo';
 import { TrackButton } from '../../src/components/TrackButton';
 import { DetailSkeleton } from '../../src/components/DetailSkeleton';
@@ -134,6 +134,8 @@ export default function GameDetail() {
   const series = useMemo(() => (currency ? bestOverTime(history, currency) : []), [history, currency]);
   const stats = useMemo(() => historyStats(series), [series]);
 
+  const historicLow = game?.best ? isHistoricLow(stats, game.best.price, game.best.currency, currency) : false;
+
   const text = { color: colors.text, fontFamily: fonts.body };
   const muted = { color: colors.textMuted, fontFamily: fonts.body };
 
@@ -167,7 +169,7 @@ export default function GameDetail() {
 
       {game && state === 'ready' && (
         <>
-          <GameHero game={game} />
+          <GameHero game={game} historicLow={historicLow} />
           <Text accessibilityRole="header" style={[s.title, { color: colors.text, fontFamily: fonts.display }]}>{game.title}</Text>
 
           <PriceAlertBox game={game} current={alerts.get(game.key)} onSet={alerts.set} onClear={() => alerts.clear(game.key)} />

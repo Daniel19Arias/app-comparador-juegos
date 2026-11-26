@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseHistory, bestOverTime, historyStats, historyCurrency, historyVerdict } from '../priceHistory';
+import { parseHistory, bestOverTime, historyStats, historyCurrency, historyVerdict, isHistoricLow } from '../priceHistory';
 
 const row = (store: string, price: unknown, day: number, currency = 'EUR') => ({
   store, price, currency, valid_from: new Date(Date.UTC(2026, 0, day)).toISOString(),
@@ -37,5 +37,19 @@ describe('historyStats', () => {
 describe('historyCurrency', () => {
   it('elige la más frecuente', () => {
     expect(historyCurrency(parseHistory([row('a', 1, 1), row('steam', 1, 2), row('steam', 2, 3, 'USD')]))).toBe('EUR');
+  });
+});
+
+describe('isHistoricLow', () => {
+  const st = { current: 20, lowest: 10, lowestAt: 2, highest: 30 };
+  it('igual o por debajo del mínimo, misma moneda', () => {
+    expect(isHistoricLow(st, 10, 'EUR', 'EUR')).toBe(true);
+    expect(isHistoricLow(st, 9.5, 'EUR', 'EUR')).toBe(true);
+  });
+  it('no si está por encima, cambia la moneda, no hay precio o no hay historia', () => {
+    expect(isHistoricLow(st, 10.01, 'EUR', 'EUR')).toBe(false);
+    expect(isHistoricLow(st, 5, 'USD', 'EUR')).toBe(false);
+    expect(isHistoricLow(st, null, 'EUR', 'EUR')).toBe(false);
+    expect(isHistoricLow(null, 5, 'EUR', 'EUR')).toBe(false);
   });
 });

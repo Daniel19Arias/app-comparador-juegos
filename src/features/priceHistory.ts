@@ -82,3 +82,8 @@ export function historyStats(series: BestPoint[]): HistoryStats | null {
 export function historyVerdict(stats: HistoryStats): 'at-low' | 'above-low' {
   return stats.current <= stats.lowest ? 'at-low' : 'above-low';
 }
+
+/** ¿El precio vivo iguala o mejora el mínimo registrado? Solo si hay historia y la moneda coincide. */
+export function isHistoricLow(stats: HistoryStats | null, price: number | null, currency: string, historyCurrency: string | null): boolean {
+  return stats != null && price != null && currency === historyCurrency && price <= stats.lowest;
+}
