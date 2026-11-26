@@ -10,7 +10,7 @@ import { FavoriteButton } from './FavoriteButton';
 import { savingsPercent } from '../features/filters';
 import { formatMoney, spokenMoney, spokenBestPrice } from '../features/money';
 import { savingsLine } from '../features/savings';
-import { Scrim, SavingTag, PricePlate, StoreChip } from './Plates';
+import { Scrim, SavingTag, PricePlate, StoreChip, LowBand } from './Plates';
 
 export { STORE_NAMES, savingsPercent };
 
@@ -119,17 +119,14 @@ export function GameCard({ game, favorite, onToggleFavorite, historicLow = false
 
   const main = (st: PressState) => [
     s.main,
-    { borderRadius: radius.cover, borderColor: st.hovered || st.pressed || focused ? colors.focus : 'transparent' },
+    { borderRadius: radius.cover, borderColor: st.hovered || st.pressed || focused ? colors.focus : historicLow ? colors.signal : 'transparent' },
+    historicLow && { borderWidth: 3, overflow: 'hidden' as const },
     focusRing(colors.focus, focused),
   ];
   const mainBody = (
     <>
       <Cover game={game} best={best} saving={saving} narrow={narrow} />
-      {historicLow && (
-        <View style={[s.lowBand, { backgroundColor: colors.signal }]}>
-          <Text style={{ color: colors.onSignal, fontFamily: fonts.display, fontSize: fontSize.xs, fontWeight: '700', textTransform: 'uppercase' }} numberOfLines={1}>Mínimo histórico</Text>
-        </View>
-      )}
+      {historicLow && <LowBand height={LOW_BAND_H} />}
       <Text style={[s.title, { color: colors.text, fontFamily: fonts.body }]} numberOfLines={2}>
         {game.title}
       </Text>
@@ -187,10 +184,9 @@ export function GameCard({ game, favorite, onToggleFavorite, historicLow = false
   );
 }
 
-const LOW_BAND_H = 24;
+const LOW_BAND_H = 30;
 
 const s = StyleSheet.create({
-  lowBand: { height: LOW_BAND_H, justifyContent: 'center', paddingHorizontal: 8 },
   main: { borderWidth: 1, borderColor: 'transparent' },
   cover: { width: '100%', aspectRatio: 460 / 215, overflow: 'hidden' },
   fill: { width: '100%', height: '100%' },
