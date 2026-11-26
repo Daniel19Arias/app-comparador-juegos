@@ -17,43 +17,75 @@ import { STORE_NAMES } from '../../src/theme/stores';
 import { useTheme, fonts, fontSize, focusRing, focusVisible } from '../../src/theme/tokens';
 import { GRID_MAX_WIDTH, GRID_PADDING } from '../../src/components/useGrid';
 
-const BAR_H = 96;
+const CHART_H = 132;
 
-function PriceChart({ series, currency }: { series: { at: number; price: number }[]; currency: string }) {
+/** Gráfico en escalones: el precio se mantiene hasta el siguiente cambio. Eje desde cerca del mínimo para que se vea la bajada. */
+function PriceChart({ series, currency, atLow }: { series: { at: number; price: number }[]; currency: string; atLow: boolean }) {
   const { colors } = useTheme();
   const max = Math.max(...series.map((p) => p.price));
   const min = Math.min(...series.map((p) => p.price));
+  const last = series[series.length - 1];
+  const floor = min - (max - min) * 0.35;
+  const y = (price: number) => Math.max(0.06, (price - floor) / (max - floor));
+  // Ancho proporcional al tiempo que dura cada precio, con un mínimo para que los cambios seguidos se vean.
+  const end = Math.max(Date.now(), last.at);
+  const total = Math.max(end - series[0].at, 1);
+  const weights = series.map((p, i) => Math.max(((series[i + 1]?.at ?? end) - p.at) / total, 0.1));
   const date = (at: number) => new Date(at).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: '2-digit' });
-  const muted = { color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs, fontVariant: ['tabular-nums' as const] };
+  const label = { color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs, fontVariant: ['tabular-nums' as const] };
+  const guide = (price: number, color: string) => ({ position: 'absolute' as const, left: 0, right: 0, bottom: y(price) * CHART_H, borderTopWidth: 1, borderStyle: 'dashed' as const, borderColor: color });
   return (
     <View
       accessible
-      accessibilityLabel={`Historial del mejor precio, del ${date(series[0].at)} al ${date(series[series.length - 1].at)}: de ${spokenMoney(series[0].price, currency)} a ${spokenMoney(series[series.length - 1].price, currency)}, máximo ${spokenMoney(max, currency)}, mínimo ${spokenMoney(min, currency)}`}
+      accessibilityLabel={`Historial del mejor precio, del ${date(series[0].at)} al ${date(last.at)}: de ${spokenMoney(series[0].price, currency)} a ${spokenMoney(last.price, currency)}, máximo ${spokenMoney(max, currency)}, mínimo ${spokenMoney(min, currency)}`}
+      style={[s.chartBox, { backgroundColor: colors.surface, borderColor: atLow ? colors.signal : colors.border, borderWidth: atLow ? 2 : 1 }]}
     >
+      <View style={s.chartHead}>
+        <View>
+          <Text style={label}>Ahora</Text>
+          <Text style={{ color: colors.text, fontFamily: fonts.display, fontSize: fontSize.price, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{formatMoney(last.price, currency)}</Text>
+        </View>
+        <View style={s.chartRange}>
+          <Text style={label}>Máx. {formatMoney(max, currency)}</Text>
+          <Text style={[label, { color: colors.text, fontWeight: '700' }]}>Mín. {formatMoney(min, currency)}</Text>
+        </View>
+      </View>
+      <View style={[s.chart, { height: CHART_H }]}>
+        <View pointerEvents="none" style={guide(max, colors.border)} />
+        <View pointerEvents="none" style={guide(min, colors.signal)} />
+        {series.map((p, i) => {
+          const isMin = p.price === min;
+          return (
+            <View key={`${p.at}-${i}`} style={{ flex: weights[i], height: '100%', justifyContent: 'flex-end' }}>
+              <View
+                style={{
+                  height: y(p.price) * CHART_H,
+                  backgroundColor: isMin ? colors.signal : colors.textMuted,
+                  opacity: isMin ? 0.35 : 0.18,
+                }}
+              />
+              <View style={{ position: 'absolute', left: 0, right: 0, bottom: y(p.price) * CHART_H - 2, height: 3, backgroundColor: isMin ? colors.signal : colors.textMuted }} />
+            </View>
+          );
+        })}
+      </View>
       <View style={s.axis}>
-        <Text style={muted}>Máx. {formatMoney(max, currency)}</Text>
-        <Text style={[muted, { color: colors.text, fontWeight: '600' }]}>Mín. {formatMoney(min, currency)}</Text>
+        <Text style={label}>{date(series[0].at)}</Text>
+        <Text style={label}>{date(last.at)}</Text>
       </View>
-      <View style={[s.chart, { borderColor: colors.textMuted }]}>
-        {series.map((p, i) => (
-          <View
-            key={`${p.at}-${i}`}
-            style={{
-              flex: 1,
-              marginHorizontal: 1,
-              height: Math.max(6, Math.round((p.price / max) * BAR_H)),
-              backgroundColor: p.price === min ? colors.signal : colors.textMuted,
-              opacity: p.price === min ? 1 : 0.45,
-              borderWidth: p.price === min ? 1 : 0,
-              borderColor: colors.text,
-            }}
-          />
-        ))}
-      </View>
-      <View style={s.axis}>
-        <Text style={muted}>{date(series[0].at)}</Text>
-        <Text style={muted}>{date(series[series.length - 1].at)}</Text>
-      </View>
+    </View>
+  );
+}
+
+/** Aviso destacado: el juego está en su precio más bajo registrado. */
+function LowBanner({ since }: { since: number }) {
+  const { colors, radius } = useTheme();
+  return (
+    <View accessible accessibilityRole="summary" style={[s.lowBanner, { backgroundColor: colors.signal, borderRadius: radius.row }]}>
+      <Text style={{ color: colors.onSignal, fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: '700' }}>MÍNIMO HISTÓRICO</Text>
+      <Text style={{ color: colors.onSignal, fontFamily: fonts.body, fontSize: fontSize.sm, marginTop: 2 }}>
+        Nunca ha estado más barato desde que seguimos su precio ({new Date(since).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: '2-digit' })}).
+      </Text>
     </View>
   );
 }
@@ -170,6 +202,7 @@ export default function GameDetail() {
       {game && state === 'ready' && (
         <>
           <GameHero game={game} historicLow={historicLow} />
+          {historicLow && stats && <LowBanner since={series[0].at} />}
           <Text accessibilityRole="header" style={[s.title, { color: colors.text, fontFamily: fonts.display }]}>{game.title}</Text>
 
           <PriceAlertBox game={game} current={alerts.get(game.key)} onSet={alerts.set} onClear={() => alerts.clear(game.key)} />
@@ -182,7 +215,7 @@ export default function GameDetail() {
           <Text accessibilityRole="header" style={[s.h2, text]}>Historial de precios</Text>
           {stats && currency ? (
             <>
-              <PriceChart series={series} currency={currency} />
+              <PriceChart series={series} currency={currency} atLow={historicLow} />
               <Text style={[s.note, text]}>
                 {historyVerdict(stats) === 'at-low'
                   ? 'Ahora está en su precio más bajo registrado.'
@@ -210,7 +243,11 @@ const s = StyleSheet.create({
   row: { minHeight: 56, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, marginBottom: 6, gap: 8 },
   rowName: { flexShrink: 1, gap: 2 },
   rowEnd: { alignItems: 'flex-end', gap: 2 },
-  axis: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4 },
-  chart: { height: BAR_H + 2, borderBottomWidth: 1, flexDirection: 'row', alignItems: 'flex-end' },
+  axis: { flexDirection: 'row', justifyContent: 'space-between', paddingTop: 8 },
+  chartBox: { borderRadius: 8, padding: 14 },
+  chartHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 12, gap: 8 },
+  chartRange: { alignItems: 'flex-end', gap: 2 },
+  chart: { flexDirection: 'row', alignItems: 'flex-end', gap: 2 },
+  lowBanner: { marginTop: 12, paddingHorizontal: 14, paddingVertical: 10 },
   note: { fontSize: fontSize.sm, lineHeight: 20, marginTop: 8 },
 });
