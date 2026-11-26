@@ -1,0 +1,44 @@
+import { expect, test } from '@playwright/test';
+import { mockBackend } from './helpers';
+
+test.describe('pantalla de juego', () => {
+  // Regresión: query-string 10 hacía que cualquier ruta distinta de la raíz diera "stringify is not a function".
+  test('una ruta directa /juego/hades carga ofertas y botón de tienda', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await mockBackend(page);
+    await page.goto('/juego/hades');
+    await expect(page.getByRole('heading', { name: 'Hades' })).toBeVisible();
+    await expect(page.getByText('MEJOR PRECIO')).toBeVisible();
+    await expect(page.getByRole('link', { name: /Ir a GOG/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: /GOG, mejor precio/ })).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('desde la búsqueda se llega a la pantalla de juego con «Ver historial»', async ({ page }) => {
+    await mockBackend(page);
+    await page.goto('/');
+    await page.getByLabel('Buscar juego').fill('hades');
+    await page.getByRole('link', { name: 'Ver historial de precios de Hades' }).click();
+    await expect(page).toHaveURL(/\/juego\/hades$/);
+    await expect(page.getByText('Dónde comprarlo')).toBeVisible();
+  });
+
+  test('si las tiendas fallan, hay mensaje y se puede volver a buscar', async ({ page }) => {
+    await mockBackend(page, { stores: 'fail' });
+    await page.goto('/juego/hades');
+    await expect(page.getByText(/No hemos podido cargar este juego/)).toBeVisible();
+    await page.getByRole('button', { name: 'Volver a buscar' }).click();
+    await expect(page.getByLabel('Buscar juego')).toBeVisible();
+  });
+
+  test('sin historial se puede pedir seguimiento y queda recordado tras recargar', async ({ page }) => {
+    await mockBackend(page, { history: [] });
+    await page.goto('/juego/hades');
+    await page.getByRole('button', { name: /Seguir el precio de Hades/ }).click();
+    await expect(page.getByText(/Pedido\. Empezaremos a guardar su historial/)).toBeVisible();
+    await page.reload();
+    await expect(page.getByText(/Pedido\. Empezaremos a guardar su historial/)).toBeVisible();
+    await expect(page.getByRole('button', { name: /Seguir el precio de Hades/ })).toHaveCount(0);
+  });
+});

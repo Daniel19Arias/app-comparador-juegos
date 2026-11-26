@@ -1,0 +1,43 @@
+import { expect, test } from '@playwright/test';
+import { mockBackend } from './helpers';
+
+const row = (o: Record<string, unknown>) => ({
+  store: 'steam', url: 'https://store.steampowered.com/app/1', image_url: null, kind: 'new',
+  release_date: null, price: null, currency: null, discount_pct: null, ...o,
+});
+
+test.describe('novedades', () => {
+  test('desde el inicio se abre Novedades con GTA VI disponible y enlaces de tienda', async ({ page }) => {
+    await mockBackend(page, {
+      releases: [
+        row({ title: 'Juego Nuevo', price: 19.99, currency: 'EUR' }),
+        row({ title: 'Algo Demo', url: 'https://store.steampowered.com/app/2' }),
+        row({ title: 'Juego Futuro', kind: 'upcoming', release_date: '2099-12-10', url: 'https://store.steampowered.com/app/3' }),
+        row({ title: 'Futuro Sin Fecha', kind: 'upcoming', url: 'https://store.steampowered.com/app/4' }),
+      ],
+    });
+    await page.goto('/');
+    await page.getByRole('link', { name: 'Novedades y próximos lanzamientos' }).click();
+    await expect(page).toHaveURL(/\/novedades$/);
+    await expect(page.getByRole('heading', { name: 'Novedades' })).toBeVisible();
+
+    // GTA VI: lista manual, ya disponible, con las dos tiendas.
+    await expect(page.getByText('Grand Theft Auto VI')).toBeVisible();
+    await expect(page.getByText(/Salió el 19 nov 2026/)).toBeVisible();
+    await expect(page.getByRole('link', { name: /Grand Theft Auto VI en PlayStation Store/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Grand Theft Auto VI en Xbox/ })).toBeVisible();
+
+    await expect(page.getByText('Juego Nuevo')).toBeVisible();
+    await expect(page.getByText(/Juego Futuro/)).toBeVisible();
+    // El filtro de ruido: demos y próximos sin fecha no se muestran.
+    await expect(page.getByText('Algo Demo')).toHaveCount(0);
+    await expect(page.getByText('Futuro Sin Fecha')).toHaveCount(0);
+  });
+
+  test('sin datos de tiendas sigue mostrando la lista manual', async ({ page }) => {
+    await mockBackend(page, { releases: [] });
+    await page.goto('/novedades');
+    await expect(page.getByText('Grand Theft Auto VI')).toBeVisible();
+    await expect(page.getByText(/Todavía no hay datos de nuevos lanzamientos/)).toBeVisible();
+  });
+});
