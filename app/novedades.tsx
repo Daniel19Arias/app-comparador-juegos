@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { View, Text, Image, Pressable, ScrollView, StyleSheet, Linking, type PressableStateCallbackType } from 'react-native';
+import { View, Text, Image, Pressable, ScrollView, StyleSheet, Linking, useWindowDimensions, type PressableStateCallbackType } from 'react-native';
 import { useRouter } from 'expo-router';
 import upcomingJson from '../data/upcoming.json';
 import { fetchReleases } from '../src/services/releases';
@@ -85,14 +85,16 @@ const EMPTY_PROFILE: Profile = { favorites: [], alerts: [], searches: [] };
 /** Juego destacado: el que más encaja con lo que el usuario guarda o busca; si no, el más esperado. */
 function Hero({ r, reason }: { r: Release; reason: string }) {
   const { colors, radius } = useTheme();
+  const { width } = useWindowDimensions();
+  const row = width >= 700; // pantalla ancha: imagen a la izquierda y texto a la derecha
   const [failed, setFailed] = useState(false);
   const status = r.kind === 'upcoming' || r.store === null ? releaseStatus(r) : null;
   const sub = [status, r.platforms.join(', ') || null, r.store ? STORE_NAMES[r.store] : null].filter(Boolean).join(' · ');
   const price = r.price != null && r.currency ? formatMoney(r.price, r.currency) : null;
   const links = r.links?.length ? r.links : r.url ? [{ label: r.store ? STORE_NAMES[r.store] : 'Ver tienda', url: r.url }] : [];
   return (
-    <View accessibilityLabel={`Destacado: ${r.title}`} style={[s.hero, { borderColor: colors.focus, borderRadius: radius.row, backgroundColor: colors.surface }]}>
-      <View style={[s.heroImg, { backgroundColor: colors.surfaceAlt }]}>
+    <View accessibilityLabel={`Destacado: ${r.title}`} style={[s.hero, row && s.heroRow, { borderColor: colors.focus, borderRadius: radius.row, backgroundColor: colors.surface }]}>
+      <View style={[s.heroImg, row && s.heroImgRow, { backgroundColor: colors.surfaceAlt }]}>
         {r.imageUrl && !failed ? (
           <Image source={{ uri: r.imageUrl }} style={s.fill} resizeMode="cover" onError={() => setFailed(true)} accessibilityIgnoresInvertColors />
         ) : (
@@ -101,7 +103,7 @@ function Hero({ r, reason }: { r: Release; reason: string }) {
           </View>
         )}
       </View>
-      <View style={s.heroBody}>
+      <View style={[s.heroBody, row && s.heroBodyRow]}>
         <Text style={{ color: colors.focus, fontFamily: fonts.display, fontSize: fontSize.xs, fontWeight: '700', letterSpacing: 1 }}>DESTACADO · {reason.toUpperCase()}</Text>
         <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: '700' }}>{r.title}</Text>
         {sub ? <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs, lineHeight: 18 }}>{sub}</Text> : null}
@@ -192,6 +194,9 @@ const s = StyleSheet.create({
   hero: { borderWidth: 1, marginTop: 16, overflow: 'hidden' },
   heroImg: { width: '100%', aspectRatio: 2.1, maxHeight: 200 },
   heroBody: { padding: 12, gap: 4 },
+  heroRow: { flexDirection: 'row', alignItems: 'stretch' },
+  heroImgRow: { width: '42%', aspectRatio: 16 / 9, maxHeight: undefined },
+  heroBodyRow: { flex: 1, padding: 20, gap: 8, justifyContent: 'center' },
   linkBtn: { minHeight: 44, borderWidth: 1, paddingHorizontal: 12, justifyContent: 'center' },
   thumb: { width: 112, aspectRatio: 460 / 215, overflow: 'hidden' },
   fill: { width: '100%', height: '100%' },
