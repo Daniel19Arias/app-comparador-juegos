@@ -1,4 +1,6 @@
 {
+  "autoCompactEnabled": true,
+  "autoCompactWindow": 520000,
   "enabledPlugins": {
     "oh-my-claudecode@omc": true
   },
