@@ -16,6 +16,7 @@ export default defineConfig({
     baseURL: `http://localhost:${PORT}`,
     ...devices['Desktop Chrome'],
     trace: 'off',
+    serviceWorkers: 'block',
     screenshot: 'only-on-failure',
     // En local se puede apuntar a otro Chromium (PW_CHROMIUM_PATH); en CI se usa el que instala Playwright.
     launchOptions: process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {},

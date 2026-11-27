@@ -55,7 +55,7 @@ export const cutCorner: object =
 /** Escala tipográfica. */
 export const fontSize = { xs: 13, sm: 14, md: 16, lg: 20, price: 24, xl: 32, xxl: 40 } as const;
 
-/** Chakra Petch (precios, ahorro, wordmark) y Figtree (resto): solo se cargan en web (app/+html.tsx). */
+/** Chakra Petch (precios, ahorro, wordmark) y Figtree (resto): solo se cargan en web (public/index.html). */
 export const fonts = {
   display: Platform.select({
     web: "'Chakra Petch', 'Segoe UI Semibold', system-ui, sans-serif",
