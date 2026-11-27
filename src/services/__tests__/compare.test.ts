@@ -113,3 +113,20 @@ describe('combineSignals', () => {
     expect(signal.aborted).toBe(false);
   });
 });
+
+describe('resultados progresivos', () => {
+  it('avisa con cada tienda que responde y el resultado final suma todas', async () => {
+    const fast = ok('Hades');
+    const slow: StoreAdapter = { id: 'gog', name: 'GOG', search: async () => { await new Promise((r) => setTimeout(r, 20)); return [{ ...offer('Hades'), store: 'gog' }]; } };
+    const partials: number[] = [];
+    const res = await compareGame('hades', 'ES', undefined, [fast, slow], 8000, (p) => partials.push(p.games[0].offers.length));
+    expect(partials).toEqual([1, 2]);
+    expect(res.games[0].offers).toHaveLength(2);
+  });
+
+  it('no avisa por tiendas caídas ni vacías', async () => {
+    const partials: unknown[] = [];
+    await compareGame('hades', 'ES', undefined, [failing], 8000, (p) => partials.push(p));
+    expect(partials).toHaveLength(0);
+  });
+});

@@ -1,3 +1,4 @@
+import { sizedImage } from '../lib/imageSize';
 import { storeFetchJson } from '../lib/http';
 import { StoreError } from './errors';
 import type { StoreAdapter, Offer } from './types';
@@ -39,7 +40,7 @@ export function parseEpic(json: unknown, now = new Date().toISOString()): Offer[
       regularPrice: total && typeof total.originalPrice === 'number' ? total.originalPrice / 10 ** decimals : null,
       currency: typeof total?.currencyCode === 'string' && total.currencyCode ? total.currencyCode : 'EUR',
       url: slug ? `https://store.epicgames.com/es-ES/p/${slug}` : 'https://store.epicgames.com/',
-      imageUrl: typeof image?.url === 'string' ? image.url : undefined,
+      imageUrl: typeof image?.url === 'string' ? sizedImage(image.url) : undefined,
       fetchedAt: now,
     };
   });

@@ -34,3 +34,18 @@ test.describe('inicio', () => {
     }
   }
 });
+
+test('los resultados salen según responde cada tienda, sin esperar a la más lenta', async ({ page }) => {
+  await mockBackend(page);
+  // GOG tarda 4 s; Steam responde al momento (este registro es el primero en consultarse).
+  await page.route('**/functions/v1/store-proxy*', async (r) => {
+    const target = decodeURIComponent(new URL(r.request().url()).searchParams.get('url') ?? '');
+    if (r.request().method() !== 'OPTIONS' && target.includes('catalog.gog.com')) await new Promise((res) => setTimeout(res, 4000));
+    await r.fallback();
+  });
+  await page.goto('/');
+  await page.getByLabel('Buscar juego').fill('hades');
+  await expect(page.getByText('Hades').first()).toBeVisible({ timeout: 3000 });
+  await expect(page.getByText('Buscando en más tiendas…')).toBeVisible();
+  await expect(page.getByText('Buscando en más tiendas…')).toBeHidden({ timeout: 8000 });
+});
