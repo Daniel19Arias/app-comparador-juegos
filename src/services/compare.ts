@@ -58,14 +58,25 @@ export async function compareGame(
   signal?: AbortSignal,
   storeAdapters: StoreAdapter[] = adapters,
   timeoutMs = STORE_TIMEOUT_MS,
+  onPartial?: (partial: CompareResult) => void,
 ): Promise<CompareResult> {
   if (signal?.aborted) throw createAbortError();
   const key = cacheKey(query, country);
   const cached = compareCache.get(key);
   if (cached) return cached;
 
+  // Resultados progresivos: cada tienda que responde con juegos dispara onPartial (sin fallos: esos solo salen al final).
+  const early: Offer[] = [];
   const settled = await Promise.allSettled(
-    storeAdapters.map((a) => searchWithTimeout(a, query, country, signal, timeoutMs)),
+    storeAdapters.map((a) =>
+      searchWithTimeout(a, query, country, signal, timeoutMs).then((offers) => {
+        if (onPartial && !signal?.aborted && offers.length > 0) {
+          early.push(...offers);
+          onPartial({ games: groupOffers([...early], query), failed: [] });
+        }
+        return offers;
+      }),
+    ),
   );
   if (signal?.aborted) throw createAbortError();
 

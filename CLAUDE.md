@@ -44,6 +44,11 @@ Steam, Epic, GOG, PlayStation, Xbox. Futuro: Instant Gaming, G2A, etc.
 ## PWA (instalable)
 - Con `output: "single"` Expo IGNORA `app/+html.tsx`; la cabecera real (manifest, iconos, fuentes de Google, metadatos iOS, registro del SW) está en `public/index.html`. `public/sw.js` guarda solo la página y `/_expo/*`; tiendas, Supabase y otros dominios no se tocan. Playwright bloquea service workers (`serviceWorkers: 'block'`). Instalar: abrir la web en el móvil > «Añadir a pantalla de inicio».
 
+## Rendimiento
+- Búsqueda progresiva: `compareGame(..., onPartial)` avisa con cada tienda que responde con juegos; la pantalla los muestra y pone «Buscando en más tiendas…» hasta el final (los fallos y el mínimo histórico solo se calculan al terminar).
+- `vercel.json`: `/_expo/*` y `/assets/*` con caché inmutable (nombres con hash). `public/index.html`: `preconnect` a Supabase y Steam, `dns-prefetch` a las CDN de imágenes.
+- `sizedImage` (`src/lib/imageSize.ts`) pide portadas de Epic (`?w=640&resize=1&quality=medium`) y Xbox (`?w=640&q=80`) más pequeñas; los parámetros NO están verificados contra la CDN real (si una portada deja de salir, quitar esto en `epic.ts`/`xbox.ts`). RN-web no tiene carga diferida nativa en `Image`; la lista ya se virtualiza con FlatList.
+
 ## Operación de precios
 - **Orden:** 1) aplicar a mano `supabase/migrations/0002_catalog_prices.sql` (reemplaza el esquema de 0001, que nunca se aplicó); 2) crear los secretos; 3) lanzar "Ingest prices" con `workflow_dispatch`.
 - **Secretos de GitHub** (Settings > Secrets and variables > Actions): `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` (clave service_role: solo ahí, nunca en el repo ni en `.env`). El monitor de tiendas no necesita secretos.

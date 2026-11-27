@@ -1,3 +1,4 @@
+import { sizedImage } from '../lib/imageSize';
 import { storeFetchJson } from '../lib/http';
 import { StoreError } from './errors';
 import type { StoreAdapter, Offer } from './types';
@@ -48,7 +49,7 @@ export function parseXboxProducts(json: unknown, country = 'ES', now = new Date(
       regularPrice: typeof price?.MSRP === 'number' && price.MSRP > 0 ? price.MSRP : null,
       currency: typeof price?.CurrencyCode === 'string' ? price.CurrencyCode : 'EUR',
       url: `https://www.xbox.com/${locale.toLowerCase()}/games/store/-/${p.ProductId}`,
-      imageUrl: uri ? (uri.startsWith('//') ? `https:${uri}` : uri) : undefined,
+      imageUrl: uri ? sizedImage(uri.startsWith('//') ? `https:${uri}` : uri) : undefined,
       fetchedAt: now,
     };
   });

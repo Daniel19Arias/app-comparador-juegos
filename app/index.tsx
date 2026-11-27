@@ -56,6 +56,7 @@ export default function Search() {
   const [q, setQ] = useState('');
   const [result, setResult] = useState<CompareResult | null>(null);
   const [loading, setLoading] = useState(false);
+  const [gotPartial, setGotPartial] = useState(false); // ya hay resultados de alguna tienda aunque falten otras
   const [error, setError] = useState<string | null>(null);
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
   const [favView, setFavView] = useState(false);
@@ -84,9 +85,14 @@ export default function Search() {
     const ctrl = new AbortController();
     abortRef.current = ctrl;
     setLoading(true);
+    setGotPartial(false);
     setError(null);
     try {
-      const res = await compareGame(query, cc, ctrl.signal);
+      const res = await compareGame(query, cc, ctrl.signal, undefined, undefined, (partial) => {
+        if (ctrl.signal.aborted) return;
+        setResult(partial);
+        setGotPartial(true);
+      });
       if (ctrl.signal.aborted) return;
       setResult(res);
       if (res.games.length > 0) recordSearch(query);
@@ -151,11 +157,11 @@ export default function Search() {
   // Mínimos históricos de lo que se ve: una petición por búsqueda; sin ella, simplemente no hay insignia.
   useEffect(() => {
     setLows(new Set());
-    if (!result || result.games.length === 0) return;
+    if (loading || !result || result.games.length === 0) return; // con la búsqueda a medias, esperar al final
     const ctrl = new AbortController();
     fetchHistoricLows(result.games, country, ctrl.signal).then((set) => { if (!ctrl.signal.aborted) setLows(set); });
     return () => ctrl.abort();
-  }, [result, country]);
+  }, [result, country, loading]);
 
   const games = result?.games ?? [];
   const visible = useMemo(() => applyFilters(games, filters), [result, filters]);
@@ -265,7 +271,7 @@ export default function Search() {
               </>
             )}
           </ScrollView>
-        ) : loading ? (
+        ) : loading && !gotPartial ? (
           <View style={s.inner}>
             <GameCardSkeleton count={numColumns * 2} />
           </View>
@@ -290,6 +296,9 @@ export default function Search() {
             contentContainerStyle={s.inner}
             ListHeaderComponent={
               <View accessibilityLiveRegion="polite">
+                {loading && (
+                  <Text style={[s.favNote, { color: colors.textMuted, fontFamily: fonts.body }]}>Buscando en más tiendas…</Text>
+                )}
                 {allFailed ? (
                   <StateMessage tone="danger" text="Ninguna tienda respondió" detail={failure?.detail ?? 'Revisa tu conexión.'} onRetry={retry} />
                 ) : error ? (
