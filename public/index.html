@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
     <title>Comparador de Juegos: compara precios en Steam, Epic, GOG y Xbox</title>
     <meta name="description" content="Busca un videojuego y compara su precio en Steam, Epic Games, GOG y Xbox. Ofertas del momento, juegos gratis e historial de precios." />
     <meta property="og:type" content="website" />
@@ -18,7 +18,7 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Comparador" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -28,7 +28,7 @@
     <style id="expo-reset">
       html,body{height:100%}
       body{overflow:hidden;background:#F3F4F7}
-      #root{display:flex;height:100%;flex:1}
+      #root{display:flex;height:100%;flex:1;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
       @media (prefers-color-scheme:dark){body{background:#0F1422}}
     </style>
   </head>
