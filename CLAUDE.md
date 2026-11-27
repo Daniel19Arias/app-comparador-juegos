@@ -41,6 +41,9 @@ Steam, Epic, GOG, PlayStation, Xbox. Futuro: Instant Gaming, G2A, etc.
 - **Xbox:** el autosuggest busca por inicio de título; el adaptador prueba "q" y "the q". Podría ampliarse con más variantes.
 - **Agrupación entre tiendas:** las ediciones equivalentes (Deluxe, Ultimate, Complete, GOTY) se unen entre tiendas; ediciones distintas siguen en tarjetas separadas porque sus precios no son comparables (`splitEdition` en `grouping.ts`).
 
+## PWA (instalable)
+- Con `output: "single"` Expo IGNORA `app/+html.tsx`; la cabecera real (manifest, iconos, fuentes de Google, metadatos iOS, registro del SW) está en `public/index.html`. `public/sw.js` guarda solo la página y `/_expo/*`; tiendas, Supabase y otros dominios no se tocan. Playwright bloquea service workers (`serviceWorkers: 'block'`). Instalar: abrir la web en el móvil > «Añadir a pantalla de inicio».
+
 ## Operación de precios
 - **Orden:** 1) aplicar a mano `supabase/migrations/0002_catalog_prices.sql` (reemplaza el esquema de 0001, que nunca se aplicó); 2) crear los secretos; 3) lanzar "Ingest prices" con `workflow_dispatch`.
 - **Secretos de GitHub** (Settings > Secrets and variables > Actions): `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` (clave service_role: solo ahí, nunca en el repo ni en `.env`). El monitor de tiendas no necesita secretos.
