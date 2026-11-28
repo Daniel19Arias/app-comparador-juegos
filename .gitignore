@@ -6,3 +6,6 @@ dist/
 dist-e2e/
 test-results/
 playwright-report/
+
+# Estado local del plugin oh-my-claudecode
+.omc/
