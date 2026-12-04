@@ -32,9 +32,10 @@ const noImage = {
 const wrap = (elements: unknown) => ({ data: { Catalog: { searchStore: { elements } } } });
 
 describe('parseEpicFreeGames', () => {
-  it('solo devuelve los gratis ahora (excluye futuros y rebajas parciales)', () => {
+  it('devuelve los gratis ahora y los anunciados (con starts_at futuro); excluye rebajas parciales', () => {
     const r = parseEpicFreeGames(wrap([free, upcoming, partial, noImage]), NOW);
-    expect(r.map((g) => g.title)).toEqual(['Juego Gratis', 'Sin Imagen']);
+    expect(r.map((g) => g.title)).toEqual(['Juego Gratis', upcoming.title, 'Sin Imagen']);
+    expect(r[1]).toMatchObject({ startsAt: '2026-12-01T16:00:00Z', endsAt: '2026-12-08T16:00:00Z' });
     expect(r[0]).toMatchObject({
       store: 'epic', storeGameId: 'a1', imageUrl: 'https://img/wide.jpg',
       url: 'https://store.epicgames.com/es-ES/p/juego-gratis', startsAt: '2026-11-20T16:00:00Z', endsAt: '2026-11-27T16:00:00Z',
@@ -79,7 +80,7 @@ describe('runFreeIngest', () => {
   it('dry-run no escribe', async () => {
     const upsert = vi.fn();
     const n = await runFreeIngest({ fetchJson, upsert, dryRun: true, now: NOW, log: () => {} });
-    expect(n).toBe(1);
+    expect(n).toBe(2);
     expect(upsert).not.toHaveBeenCalled();
   });
   it('escribe las filas con last_seen_at', async () => {
