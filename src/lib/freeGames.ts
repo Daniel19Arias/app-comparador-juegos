@@ -64,27 +64,35 @@ export const epicStoreUrl = (slug: string): string => `https://store.epicgames.c
 /** Sin slug fiable se enlaza a la búsqueda de la tienda: peor que la página, pero nunca una URL rota. */
 export const epicSearchUrl = (title: string): string => `https://store.epicgames.com/es-ES/browse?q=${encodeURIComponent(title)}`;
 
-/** ¿Hay una promoción vigente (ahora) con descuento del 100 %? Devuelve sus fechas, o null. */
-function activeFreePromo(el: Obj, now: Date): { start: string | null; end: string | null } | null {
-  const groups = (el.promotions as Obj | null | undefined)?.promotionalOffers;
-  if (!Array.isArray(groups)) return null;
-  for (const g of groups) {
-    const offers = isObj(g) ? g.promotionalOffers : undefined;
-    if (!Array.isArray(offers)) continue;
-    for (const o of offers) {
-      if (!isObj(o)) continue;
-      const start = str(o.startDate);
-      const end = str(o.endDate);
-      if (start && Date.parse(start) > now.getTime()) continue;
-      if (end && Date.parse(end) <= now.getTime()) continue;
-      if (num((o.discountSetting as Obj | undefined)?.discountPercentage) === 0) return { start, end };
+/**
+ * Promoción gratis (descuento 100 %) vigente ahora o, si no la hay, la próxima ya anunciada.
+ * Guardar la próxima permite que la vista `current_free_games` la muestre sola al llegar su `starts_at`
+ * (Epic rota los jueves a las 16:00 UTC y la ingesta solo corre una vez al día).
+ */
+function freePromo(el: Obj, now: Date): { start: string | null; end: string | null } | null {
+  const promos = el.promotions as Obj | null | undefined;
+  const scan = (groups: unknown, upcoming: boolean) => {
+    if (!Array.isArray(groups)) return null;
+    for (const g of groups) {
+      const offers = isObj(g) ? g.promotionalOffers : undefined;
+      if (!Array.isArray(offers)) continue;
+      for (const o of offers) {
+        if (!isObj(o)) continue;
+        const start = str(o.startDate);
+        const end = str(o.endDate);
+        const future = !!start && Date.parse(start) > now.getTime();
+        if (future !== upcoming) continue;
+        if (end && Date.parse(end) <= now.getTime()) continue;
+        if (num((o.discountSetting as Obj | undefined)?.discountPercentage) === 0) return { start, end };
+      }
     }
-  }
-  return null;
+    return null;
+  };
+  return scan(promos?.promotionalOffers, false) ?? scan(promos?.upcomingPromotionalOffers, true);
 }
 
 /**
- * Juegos de Epic gratis AHORA a partir del JSON de freeGamesPromotions.
+ * Juegos de Epic gratis ahora (o ya anunciados con fecha de inicio futura) a partir del JSON de freeGamesPromotions.
  * Pura. Lanza StoreError('epic','parse') si falta data.Catalog.searchStore.elements.
  * AVISO: la forma del JSON se escribió de memoria y NO está verificada contra la red real.
  */
@@ -102,7 +110,7 @@ export function parseEpicFreeGames(json: unknown, now: Date = new Date()): FreeG
     const slug = epicSlug(el);
 
     const total = (el.price as Obj | undefined)?.totalPrice as Obj | undefined;
-    const promo = activeFreePromo(el, now);
+    const promo = freePromo(el, now);
     // Gratis por promoción vigente; el precio a 0 solo cuenta si el original era > 0 (no los siempre gratis).
     const zeroPriced = num(total?.discountPrice) === 0 && (num(total?.originalPrice) ?? 0) > 0;
     if (!promo && !zeroPriced) continue;
