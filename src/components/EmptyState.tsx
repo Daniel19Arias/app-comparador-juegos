@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { View, Text, Pressable, StyleSheet, useWindowDimensions, type PressableStateCallbackType } from 'react-native';
 import { useTheme, fonts, fontSize, focusRing, focusVisible } from '../theme/tokens';
 import { STORE_NAMES, STORE_COLORS } from '../theme/stores';
+import { CoverArt } from './CoverArt';
 import { useGrid } from './useGrid';
 import { FavoritesGrid } from './FavoriteCard';
 import { DealsSection } from './DealsSection';
@@ -27,18 +28,11 @@ function Tile({ q, width, height, onPick }: { q: string; width: number; height: 
       accessibilityRole="button"
       accessibilityLabel={`Buscar ${q}`}
       style={(st: PressState) => [
-        s.tile,
-        {
-          width,
-          height,
-          backgroundColor: colors.surfaceAlt,
-          borderColor: st.hovered || st.pressed ? colors.focus : colors.border,
-          borderRadius: radius.plate,
-        },
+        { width, height, borderRadius: radius.plate, overflow: 'hidden' as const, opacity: st.hovered || st.pressed ? 0.85 : 1 },
         focusRing(colors.focus, focused),
       ]}
     >
-      <Text style={[s.tileText, { color: colors.text, fontFamily: fonts.display }]}>{q}</Text>
+      <CoverArt uri={null} title={q} size="md" />
     </Pressable>
   );
 }
@@ -65,17 +59,13 @@ export function EmptyState({
   const gap = wide ? 24 : 16;
   const tileWidth = wide ? cellWidth : Math.floor((inner - gap * (perRow - 1)) / perRow);
   const shown = favorites.slice(0, numColumns * 2);
-  const label = [s.section, { color: colors.textMuted, fontFamily: fonts.body }];
   return (
     <View style={[s.wrap, wide && s.wrapWide, width >= 640 && { minHeight: Math.max(0, height - 150) }]}>
       <Text
         accessibilityRole="header"
         style={[s.headline, { color: colors.text, fontFamily: fonts.display, fontSize: wide ? fontSize.xxl : fontSize.xl, lineHeight: wide ? 48 : 40 }]}
       >
-        {'Compara el precio\nde cualquier juego'}
-      </Text>
-      <Text style={[s.support, { color: colors.textMuted, fontFamily: fonts.body }]}>
-        Escribe un título arriba y mira dónde sale más barato.
+        ¿Qué juego buscas?
       </Text>
 
       {shown.length > 0 && (
@@ -91,7 +81,7 @@ export function EmptyState({
                 accessibilityLabel={`Ver los ${favorites.length} favoritos`}
                 style={[s.seeAll, { borderRadius: radius.row }, focusRing(colors.focus, focused)]}
               >
-                <Text style={{ color: colors.focus, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Ver todos ({favorites.length})</Text>
+                <Text style={{ color: colors.focus, textDecorationLine: 'underline', fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Ver todos ({favorites.length})</Text>
               </Pressable>
             )}
           </View>
@@ -104,7 +94,6 @@ export function EmptyState({
       <DealsSection deals={deals} />
 
       <View style={s.block}>
-        {(shown.length > 0 || deals.length > 0 || freeGames.length > 0) && <Text style={label}>Prueba con</Text>}
         <View style={[s.tiles, { gap }]}>
           {SUGGESTED_SEARCHES.map((q) => (
             <Tile key={q} q={q} width={tileWidth} height={shown.length > 0 || deals.length > 0 || freeGames.length > 0 ? 88 : wide ? 144 : 112} onPick={onPick} />
@@ -152,7 +141,7 @@ export function StateMessage({
           accessibilityLabel={actionLabel}
           style={[s.retry, { borderColor: colors.border, borderRadius: radius.row }, focusRing(colors.focus, focused)]}
         >
-          <Text style={{ color: colors.focus, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>{actionLabel}</Text>
+          <Text style={{ color: colors.focus, textDecorationLine: 'underline', fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>{actionLabel}</Text>
         </Pressable>
       )}
     </View>

@@ -11,58 +11,55 @@ export interface Palette {
   /** Amarillo señal: solo ahorro / mejor precio. */
   signal: string;
   onSignal: string;
-  /** Cian (oscuro) o azul (claro): solo foco y enlaces. */
+  /** Tinta (claro) o blanco (oscuro): foco y enlaces (los enlaces van subrayados). */
   focus: string;
   danger: string;
 }
 
 export const lightPalette: Palette = {
-  bg: '#F3F4F7',
+  bg: '#F2F2F0',
   surface: '#FFFFFF',
-  surfaceAlt: '#E9ECF3',
-  border: '#D8DDE9',
-  text: '#12151F',
-  textMuted: '#556078',
+  surfaceAlt: '#E6E6E3',
+  border: '#D3D3CF',
+  text: '#141414',
+  textMuted: '#5A5A58',
   signal: '#FFC531',
   onSignal: '#1A1400',
-  focus: '#0B6BCB',
+  focus: '#141414',
   danger: '#B3261E',
 };
 
 export const darkPalette: Palette = {
-  bg: '#0F1422',
-  surface: '#171D2E',
-  surfaceAlt: '#1E2538',
-  border: '#2A3350',
-  text: '#E8ECF5',
-  textMuted: '#98A3BD',
+  bg: '#111111',
+  surface: '#1A1A1A',
+  surfaceAlt: '#242424',
+  border: '#343434',
+  text: '#EDEDED',
+  textMuted: '#9C9C9C',
   signal: '#FFC531',
   onSignal: '#1A1400',
-  focus: '#3CC8F0',
+  focus: '#EDEDED',
   danger: '#FF8A80',
 };
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 } as const;
 /** Radios por jerarquía: portada, placa de precio, filas/insignias. */
-export const radius = { cover: 8, plate: 6, row: 4 } as const;
+export const radius = { cover: 2, plate: 2, row: 2 } as const;
 
-/** Esquina recortada (toque HUD): clip-path en web; en nativo queda esquina recta. */
-export const cutCorner: object =
-  Platform.OS === 'web'
-    ? { clipPath: 'polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%)' }
-    : {};
+/** Antes recortaba una esquina (toque HUD); se quitó por ser decoración. Se conserva para no tocar a los llamadores. */
+export const cutCorner: object = {};
 
 /** Escala tipográfica. */
 export const fontSize = { xs: 13, sm: 14, md: 16, lg: 20, price: 24, xl: 32, xxl: 40 } as const;
 
-/** Chakra Petch (precios, ahorro, wordmark) y Figtree (resto): solo se cargan en web (public/index.html). */
+/** Archivo (una sola familia; títulos y precios en 800): solo se carga en web (public/index.html). */
 export const fonts = {
   display: Platform.select({
-    web: "'Chakra Petch', 'Segoe UI Semibold', system-ui, sans-serif",
+    web: "'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif",
     default: undefined,
   }),
   body: Platform.select({
-    web: "'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif",
+    web: "'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif",
     default: undefined,
   }),
 };

@@ -200,7 +200,7 @@ export default function GameDetail() {
         accessibilityLabel="Volver a la búsqueda"
         style={[s.back, focusRing(colors.focus, backFocused)]}
       >
-        <Text style={{ color: colors.focus, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>‹ Volver</Text>
+        <Text style={{ color: colors.focus, textDecorationLine: 'underline', fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>‹ Volver</Text>
       </Pressable>
 
       {state === 'loading' && <DetailSkeleton />}
@@ -213,7 +213,7 @@ export default function GameDetail() {
             accessibilityLabel="Volver a buscar"
             style={[s.retry, { borderColor: colors.border, borderRadius: radius.row }]}
           >
-            <Text style={{ color: colors.focus, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Volver a buscar</Text>
+            <Text style={{ color: colors.focus, textDecorationLine: 'underline', fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Volver a buscar</Text>
           </Pressable>
         </View>
       )}

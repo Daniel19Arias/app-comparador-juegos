@@ -41,6 +41,11 @@ Steam, Epic, GOG, PlayStation, Xbox. Futuro: Instant Gaming, G2A, etc.
 - **Xbox:** el autosuggest busca por inicio de título; el adaptador prueba "q" y "the q". Podría ampliarse con más variantes.
 - **Agrupación entre tiendas:** las ediciones equivalentes (Deluxe, Ultimate, Complete, GOTY) se unen entre tiendas; ediciones distintas siguen en tarjetas separadas porque sus precios no son comparables (`splitEdition` en `grouping.ts`).
 
+## Diseño
+- «Estantería de juegos»: neutros sin tinte azul (`tokens.ts`), una sola familia (Archivo), portadas a sangre con el precio en texto blanco sobre la imagen, esquinas casi rectas (2 px), sin placas recortadas ni mayúsculas sostenidas. El amarillo `signal` solo significa ahorro/mínimo; los enlaces van en tinta y subrayados (`colors.focus` = tinta/blanco).
+- Sin imagen, `CoverArt` pone una portada tipográfica (color mate por título + el título). Con `label={false}` solo el color (cuando el título ya está al lado). En `GameCard` el título bajo la portada se omite si no hay imagen para no repetirlo.
+- Pendiente de la segunda fase: ficha `/juego/[key]` y gráfico (heredan paleta y fuente, pero conservan sus mayúsculas y bloques antiguos).
+
 ## PWA (instalable)
 - Con `output: "single"` Expo IGNORA `app/+html.tsx`; la cabecera real (manifest, iconos, fuentes de Google, metadatos iOS, registro del SW) está en `public/index.html`. `public/sw.js` guarda solo la página y `/_expo/*`; tiendas, Supabase y otros dominios no se tocan. Playwright bloquea service workers (`serviceWorkers: 'block'`). Instalar: abrir la web en el móvil > «Añadir a pantalla de inicio».
 

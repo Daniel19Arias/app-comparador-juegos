@@ -36,7 +36,7 @@ function FailedStores({ summary, detail, onRetry }: { summary: string; detail: s
         accessibilityLabel="Reintentar la búsqueda"
         style={[s.failedBtn, { borderColor: colors.border, borderRadius: radius.row }, focusRing(colors.focus, focused)]}
       >
-        <Text style={{ color: colors.focus, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Reintentar</Text>
+        <Text style={{ color: colors.focus, textDecorationLine: 'underline', fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Reintentar</Text>
       </Pressable>
     </View>
   );

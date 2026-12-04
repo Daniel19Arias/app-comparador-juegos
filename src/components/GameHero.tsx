@@ -1,37 +1,28 @@
 import { useState } from 'react';
-import { View, Text, Image, Pressable, Linking, StyleSheet, type PressableStateCallbackType } from 'react-native';
+import { View, Text, Pressable, Linking, StyleSheet, type PressableStateCallbackType } from 'react-native';
 import type { GameResult } from '../services/grouping';
 import { savingsPercent } from '../features/filters';
 import { formatMoney, spokenBestPrice } from '../features/money';
 import { STORE_NAMES } from '../theme/stores';
+import { CoverArt } from './CoverArt';
 import { useTheme, fonts, fontSize, focusRing, focusVisible } from '../theme/tokens';
 import { Scrim, SavingTag, PricePlate, StoreChip, LowTag } from './Plates';
 
 /** Portada con el mejor precio y la tienda encima, y un botón principal que abre esa tienda. */
 export function GameHero({ game, historicLow = false }: { game: GameResult; historicLow?: boolean }) {
   const { colors, radius, isDark } = useTheme();
-  const [failed, setFailed] = useState(false);
   const [focused, setFocused] = useState(false);
   const best = game.best;
   const saving = savingsPercent(game);
-  const showImage = !!game.imageUrl && !failed;
   const store = best ? STORE_NAMES[best.store] : '';
   const priced = best && best.price != null;
   // Texto sobre el color de foco: cian oscuro -> texto del fondo oscuro; azul claro -> blanco.
-  const onFocus = isDark ? '#0F1422' : '#FFFFFF';
+  const onFocus = isDark ? '#111111' : '#FFFFFF';
 
   return (
     <View>
       <View style={[s.cover, { borderRadius: radius.cover, backgroundColor: colors.surfaceAlt }, historicLow && { borderWidth: 3, borderColor: colors.signal }]}>
-        {showImage ? (
-          <Image source={{ uri: game.imageUrl }} style={s.fill} resizeMode="cover" onError={() => setFailed(true)} accessibilityIgnoresInvertColors />
-        ) : (
-          <View style={[s.fill, s.center]}>
-            <Text style={{ color: colors.textMuted, fontFamily: fonts.display, fontSize: fontSize.xxl, fontWeight: '700' }}>
-              {game.title.trim().charAt(0).toUpperCase() || '?'}
-            </Text>
-          </View>
-        )}
+        <CoverArt uri={game.imageUrl} title={game.title} size="lg" label={false} />
         {priced && (
           <>
             <Scrim />

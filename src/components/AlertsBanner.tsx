@@ -21,7 +21,7 @@ export function AlertsBanner({ hits, onDismiss }: { hits: AlertHit[]; onDismiss:
           >
             <Text style={[s.title, { color: colors.text, fontFamily: fonts.body }]} numberOfLines={1}>{h.alert.title}</Text>
             <Text style={[s.sub, { color: colors.signal, fontFamily: fonts.body }]}>
-              {formatMoney(h.price, h.alert.currency)} en {STORE_NAMES[h.store as StoreId] ?? h.store} · tu objetivo {formatMoney(h.alert.target, h.alert.currency)}
+              {formatMoney(h.price, h.alert.currency)} en {STORE_NAMES[h.store as StoreId] ?? h.store}, tu objetivo {formatMoney(h.alert.target, h.alert.currency)}
             </Text>
           </Pressable>
           <Pressable onPress={() => onDismiss(h.alert.key)} accessibilityRole="button" accessibilityLabel={`Descartar el aviso de ${h.alert.title}`} style={s.close}>

@@ -48,7 +48,7 @@ export function TrackButton({ gameKey, title }: { gameKey: string; title: string
           accessibilityLabel={`Seguir el precio de ${title}`}
           style={[s.btn, { borderColor: colors.border, borderRadius: radius.row, opacity: state === 'sending' ? 0.6 : 1 }, focusRing(colors.focus, focused)]}
         >
-          <Text style={{ color: colors.focus, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>
+          <Text style={{ color: colors.focus, textDecorationLine: 'underline', fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>
             {state === 'sending' ? 'Enviando…' : 'Seguir el precio'}
           </Text>
         </Pressable>
