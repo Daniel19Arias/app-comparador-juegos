@@ -9,7 +9,7 @@ test.describe('pantalla de juego', () => {
     await mockBackend(page);
     await page.goto('/juego/hades');
     await expect(page.getByRole('heading', { name: 'Hades' })).toBeVisible();
-    await expect(page.getByText('MEJOR PRECIO')).toBeVisible();
+    await expect(page.getByText('Mejor precio')).toBeVisible();
     await expect(page.getByRole('link', { name: /Ir a GOG/ })).toBeVisible();
     await expect(page.getByRole('link', { name: /GOG, mejor precio/ })).toBeVisible();
     expect(errors).toEqual([]);
@@ -20,7 +20,7 @@ test.describe('pantalla de juego', () => {
     await mockBackend(page, { history: [h(24.99, 1), h(12.49, 5)] });
     await page.goto('/juego/hades');
     await expect(page.getByText('Mínimo histórico', { exact: true })).toBeVisible();
-    await expect(page.getByText('MÍNIMO HISTÓRICO', { exact: true })).toBeVisible();
+    await expect(page.getByText(/Nunca ha estado más barato/)).toBeVisible();
     await expect(page.getByLabel(/Historial del mejor precio/)).toBeVisible();
     await mockBackend(page, { history: [h(24.99, 1), h(9.99, 3), h(12.49, 5)] });
     await page.goto('/juego/hades');
