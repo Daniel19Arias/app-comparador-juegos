@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { View, Text, Image, Pressable, StyleSheet, type PressableStateCallbackType } from 'react-native';
+import { View, Text, Pressable, StyleSheet, type PressableStateCallbackType } from 'react-native';
+import { CoverArt } from './CoverArt';
 import { useTheme, fonts, fontSize, focusRing, focusVisible } from '../theme/tokens';
 import { useGrid } from './useGrid';
 import { FavoriteButton } from './FavoriteButton';
@@ -10,19 +11,11 @@ type PressState = PressableStateCallbackType & { hovered?: boolean };
 /** Tarjeta ligera de un favorito guardado: portada, título y acción para buscar precios. */
 export function FavoriteCard({ fav, onSearch, onRemove }: { fav: Favorite; onSearch: (title: string) => void; onRemove: (key: string) => void }) {
   const { colors, radius } = useTheme();
-  const [failed, setFailed] = useState(false);
   const [focused, setFocused] = useState(false);
-  const showImage = !!fav.imageUrl && !failed;
   return (
     <View>
       <View style={[s.cover, { borderRadius: radius.cover, backgroundColor: colors.surfaceAlt }]}>
-        {showImage ? (
-          <Image source={{ uri: fav.imageUrl }} style={s.fill} resizeMode="cover" onError={() => setFailed(true)} accessibilityIgnoresInvertColors />
-        ) : (
-          <View style={[s.fill, s.center]}>
-            <Text style={[s.initial, { color: colors.textMuted, fontFamily: fonts.display }]}>{fav.title.trim().charAt(0).toUpperCase() || '?'}</Text>
-          </View>
-        )}
+        <CoverArt uri={fav.imageUrl} title={fav.title} size="md" label={false} />
       </View>
       <Text style={[s.title, { color: colors.text, fontFamily: fonts.body }]} numberOfLines={2}>
         {fav.title}
@@ -40,7 +33,7 @@ export function FavoriteCard({ fav, onSearch, onRemove }: { fav: Favorite; onSea
             focusRing(colors.focus, focused),
           ]}
         >
-          <Text style={[s.searchText, { color: colors.focus, fontFamily: fonts.body }]} numberOfLines={1}>Buscar precios</Text>
+          <Text style={[s.searchText, { color: colors.focus, textDecorationLine: 'underline', fontFamily: fonts.body }]} numberOfLines={1}>Buscar precios</Text>
         </Pressable>
         <FavoriteButton active onPress={() => onRemove(fav.key)} />
       </View>

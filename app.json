@@ -13,13 +13,13 @@
     "web": {
       "bundler": "metro",
       "output": "single",
-      "themeColor": "#0F1422",
-      "backgroundColor": "#F3F4F7"
+      "themeColor": "#111111",
+      "backgroundColor": "#F2F2F0"
     },
     "splash": {
-      "backgroundColor": "#F3F4F7",
+      "backgroundColor": "#F2F2F0",
       "dark": {
-        "backgroundColor": "#0F1422"
+        "backgroundColor": "#111111"
       }
     }
   }

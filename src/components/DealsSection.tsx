@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { View, Text, Pressable, Image, ScrollView, StyleSheet, Linking, type PressableStateCallbackType } from 'react-native';
+import { View, Text, Pressable, ScrollView, StyleSheet, Linking, type PressableStateCallbackType } from 'react-native';
 import type { Deal } from '../features/deals';
 import { formatMoney, spokenBestPrice } from '../features/money';
+import { CoverArt } from './CoverArt';
 import { useTheme, fonts, fontSize, focusRing, focusVisible } from '../theme/tokens';
 import { STORE_NAMES } from '../theme/stores';
 import { useGrid } from './useGrid';
@@ -13,9 +14,7 @@ const MOBILE_CARD_WIDTH = 224;
 
 function DealCard({ deal, width }: { deal: Deal; width: number }) {
   const { colors, radius } = useTheme();
-  const [failed, setFailed] = useState(false);
   const [focused, setFocused] = useState(false);
-  const showImage = !!deal.imageUrl && !failed;
   const store = STORE_NAMES[deal.store];
   const narrow = width < 240;
   return (
@@ -31,15 +30,7 @@ function DealCard({ deal, width }: { deal: Deal; width: number }) {
       ]}
     >
       <View style={[s.cover, { borderRadius: radius.cover, backgroundColor: colors.surfaceAlt }]}>
-        {showImage ? (
-          <Image source={{ uri: deal.imageUrl }} style={s.fill} resizeMode="cover" onError={() => setFailed(true)} accessibilityIgnoresInvertColors />
-        ) : (
-          <View style={[s.fill, s.center]}>
-            <Text style={{ color: colors.textMuted, fontFamily: fonts.display, fontSize: fontSize.xl, fontWeight: '700' }}>
-              {deal.title.trim().charAt(0).toUpperCase() || '?'}
-            </Text>
-          </View>
-        )}
+        <CoverArt uri={deal.imageUrl} title={deal.title} size="md" label={false} />
         <Scrim />
         <SavingTag pct={deal.discountPct} />
         <PricePlate text={formatMoney(deal.price, deal.currency)} label={spokenBestPrice(deal.price, deal.currency, store, deal.discountPct)} narrow={narrow} />

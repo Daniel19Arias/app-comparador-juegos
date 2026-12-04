@@ -37,7 +37,7 @@ export function PriceAlertBox({ game, current, onSet, onClear }: { game: GameRes
           accessibilityLabel="Quitar el aviso de precio"
           style={[s.btn, { borderColor: colors.border, borderRadius: radius.row }, focusRing(colors.focus, f2)]}
         >
-          <Text style={{ color: colors.focus, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Quitar aviso</Text>
+          <Text style={{ color: colors.focus, textDecorationLine: 'underline', fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Quitar aviso</Text>
         </Pressable>
       </View>
     );
@@ -65,7 +65,7 @@ export function PriceAlertBox({ game, current, onSet, onClear }: { game: GameRes
           accessibilityLabel="Crear aviso de precio"
           style={[s.btn, { borderColor: colors.border, borderRadius: radius.row }, focusRing(colors.focus, f1)]}
         >
-          <Text style={{ color: colors.focus, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Avisarme</Text>
+          <Text style={{ color: colors.focus, textDecorationLine: 'underline', fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Avisarme</Text>
         </Pressable>
       </View>
       {invalid && <Text style={[s.hint, { color: colors.danger, fontFamily: fonts.body }]}>Escribe un importe válido, por ejemplo 19,99.</Text>}

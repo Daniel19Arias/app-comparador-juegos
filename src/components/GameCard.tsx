@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { View, Text, Pressable, Image, StyleSheet, Linking, type PressableStateCallbackType } from 'react-native';
+import { View, Text, Pressable, StyleSheet, Linking, type PressableStateCallbackType } from 'react-native';
 import { useRouter } from 'expo-router';
 import type { GameResult } from '../services/compare';
 import type { Offer } from '../stores/types';
+import { CoverArt } from './CoverArt';
 import { useTheme, fonts, fontSize, focusRing } from '../theme/tokens';
 import { STORE_NAMES, STORE_COLORS } from '../theme/stores';
 import { useGrid } from './useGrid';
@@ -24,25 +25,9 @@ export const spokenPrice = (o: Offer) => (o.price == null ? 'precio no disponibl
 
 function Cover({ game, best, saving, narrow }: { game: GameResult; best: Offer | null; saving: number | null; narrow: boolean }) {
   const { colors, radius } = useTheme();
-  const [failed, setFailed] = useState(false);
-  const showImage = !!game.imageUrl && !failed;
   return (
     <View style={[s.cover, { borderRadius: radius.cover, backgroundColor: colors.surfaceAlt }]}>
-      {showImage ? (
-        <Image
-          source={{ uri: game.imageUrl }}
-          style={s.fill}
-          resizeMode="cover"
-          onError={() => setFailed(true)}
-          accessibilityIgnoresInvertColors
-        />
-      ) : (
-        <View style={[s.fill, s.center]}>
-          <Text style={[s.initial, { color: colors.textMuted, fontFamily: fonts.display }]}>
-            {game.title.trim().charAt(0).toUpperCase() || '?'}
-          </Text>
-        </View>
-      )}
+      <CoverArt uri={game.imageUrl} title={game.title} size="md" />
       {best && <Scrim />}
       {saving != null && <SavingTag pct={saving} />}
       {best && best.price != null && (
@@ -127,9 +112,13 @@ export function GameCard({ game, favorite, onToggleFavorite, historicLow = false
     <>
       <Cover game={game} best={best} saving={saving} narrow={narrow} />
       {historicLow && <LowBand height={LOW_BAND_H} />}
-      <Text style={[s.title, { color: colors.text, fontFamily: fonts.body }]} numberOfLines={2}>
-        {game.title}
-      </Text>
+      {game.imageUrl ? (
+        <Text style={[s.title, { color: colors.text, fontFamily: fonts.body }]} numberOfLines={2}>
+          {game.title}
+        </Text>
+      ) : (
+        <View style={s.title} />
+      )}
     </>
   );
 
@@ -158,7 +147,7 @@ export function GameCard({ game, favorite, onToggleFavorite, historicLow = false
         accessibilityLabel={`Ver historial de precios de ${game.title}`}
         style={s.detail}
       >
-        <Text style={{ color: colors.focus, fontFamily: fonts.body, fontSize: fontSize.xs, fontWeight: '600' }}>Ver historial</Text>
+        <Text style={{ color: colors.focus, textDecorationLine: 'underline', fontFamily: fonts.body, fontSize: fontSize.xs, fontWeight: '600' }}>Ver historial</Text>
       </Pressable>
 
       {saveText && <Text style={[s.saveLine, { color: colors.text, fontFamily: fonts.body }]}>{saveText}</Text>}
@@ -193,7 +182,7 @@ const s = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
   initial: { fontSize: fontSize.xl, fontWeight: '700' },
   dot: { width: 8, height: 8, borderRadius: 4 },
-  title: { fontSize: fontSize.md, fontWeight: '600', lineHeight: 22, height: 44, marginTop: 8, paddingLeft: 4, paddingRight: 44 },
+  title: { fontSize: fontSize.md, fontWeight: '800', lineHeight: 22, height: 44, marginTop: 8, paddingLeft: 4, paddingRight: 44 },
   fav: { position: 'absolute', right: 0 },
   others: { flexDirection: 'row', flexWrap: 'wrap', borderTopWidth: 1, marginTop: 4, paddingTop: 4 },
   other: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingHorizontal: 4 },

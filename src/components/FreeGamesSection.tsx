@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { View, Text, Pressable, Image, ScrollView, StyleSheet, Linking, type PressableStateCallbackType } from 'react-native';
+import { View, Text, Pressable, ScrollView, StyleSheet, Linking, type PressableStateCallbackType } from 'react-native';
 import { endsInText, spokenFreeGame, type FreeGame } from '../features/freeGames';
+import { CoverArt } from './CoverArt';
 import { useTheme, fonts, fontSize, focusRing, focusVisible } from '../theme/tokens';
 import { STORE_NAMES } from '../theme/stores';
 import { useGrid } from './useGrid';
@@ -13,9 +14,7 @@ const WIDE_CARD_WIDTH = 232;
 
 function FreeCard({ game, width }: { game: FreeGame; width: number }) {
   const { colors, radius } = useTheme();
-  const [failed, setFailed] = useState(false);
   const [focused, setFocused] = useState(false);
-  const showImage = !!game.imageUrl && !failed;
   const now = Date.now();
   const ends = endsInText(game.endsAt, now);
   const store = STORE_NAMES[game.store];
@@ -32,15 +31,7 @@ function FreeCard({ game, width }: { game: FreeGame; width: number }) {
       ]}
     >
       <View style={[s.cover, { borderRadius: radius.cover, backgroundColor: colors.surfaceAlt }]}>
-        {showImage ? (
-          <Image source={{ uri: game.imageUrl }} style={s.fill} resizeMode="cover" onError={() => setFailed(true)} accessibilityIgnoresInvertColors />
-        ) : (
-          <View style={[s.fill, s.center]}>
-            <Text style={{ color: colors.textMuted, fontFamily: fonts.display, fontSize: fontSize.xl, fontWeight: '700' }}>
-              {game.title.trim().charAt(0).toUpperCase() || '?'}
-            </Text>
-          </View>
-        )}
+        <CoverArt uri={game.imageUrl} title={game.title} size="md" label={false} />
         <Scrim />
         <FreePlate label="Gratis" />
       </View>

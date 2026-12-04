@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { View, Text, Pressable, Image, StyleSheet, Linking, useWindowDimensions, type PressableStateCallbackType } from 'react-native';
+import { View, Text, Pressable, StyleSheet, Linking, useWindowDimensions, type PressableStateCallbackType } from 'react-native';
 import type { GameResult } from '../services/compare';
+import { CoverArt } from './CoverArt';
 import { useTheme, fonts, fontSize, focusRing, focusVisible, cutCorner } from '../theme/tokens';
 import { STORE_NAMES } from '../theme/stores';
 import { FavoriteButton } from './FavoriteButton';
@@ -18,32 +19,22 @@ export function GameRow({ game, favorite, onToggleFavorite, historicLow = false 
   const { colors, radius } = useTheme();
   const { width } = useWindowDimensions();
   const [focused, setFocused] = useState(false);
-  const [failed, setFailed] = useState(false);
   const best = game.best;
   const saving = savingsPercent(game);
   const thumbW = width >= 640 ? 112 : 64;
   const others = game.offers.filter((o) => o !== best && o.price != null);
-  const othersLine = others.map((o) => `${STORE_NAMES[o.store]} ${formatMoney(o.price as number, o.currency)}`).join(' · ');
-  const showImage = !!game.imageUrl && !failed;
+  const othersLine = others.map((o) => `${STORE_NAMES[o.store]} ${formatMoney(o.price as number, o.currency)}`).join(', ');
 
   const body = (
     <>
       <View style={[s.thumb, { width: thumbW, height: Math.round((thumbW * 215) / 460), borderRadius: radius.row, backgroundColor: colors.surfaceAlt }]}>
-        {showImage ? (
-          <Image source={{ uri: game.imageUrl }} style={s.fill} resizeMode="cover" onError={() => setFailed(true)} accessibilityIgnoresInvertColors />
-        ) : (
-          <View style={[s.fill, s.center]}>
-            <Text style={{ color: colors.textMuted, fontFamily: fonts.display, fontSize: fontSize.md, fontWeight: '700' }}>
-              {game.title.trim().charAt(0).toUpperCase() || '?'}
-            </Text>
-          </View>
-        )}
+        <CoverArt uri={game.imageUrl} title={game.title} size="sm" label={false} />
       </View>
       <View style={s.info}>
         <Text style={[s.title, { color: colors.text, fontFamily: fonts.body }]} numberOfLines={2}>{game.title}</Text>
         {historicLow && (
           <View style={[s.lowPill, { backgroundColor: colors.signal, borderColor: colors.onSignal }]}>
-            <Text style={{ color: colors.onSignal, fontFamily: fonts.display, fontSize: fontSize.xs, fontWeight: '700', textTransform: 'uppercase' }}>↓ Mínimo histórico</Text>
+            <Text style={{ color: colors.onSignal, fontFamily: fonts.display, fontSize: fontSize.xs, fontWeight: '700', }}>↓ Mínimo histórico</Text>
           </View>
         )}
         {othersLine !== '' && (
