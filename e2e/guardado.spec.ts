@@ -23,6 +23,29 @@ test.describe('datos guardados en el navegador', () => {
     // Hades cuesta 12,49 € (< 100): al abrir el inicio debe avisar.
     await page.goto('/');
     await expect(page.getByRole('alert')).toContainText('Hades');
-    await expect(page.getByRole('alert')).toContainText('tu objetivo 100,00');
+    await expect(page.getByRole('alert')).toContainText('tu aviso: 100,00');
+  });
+
+  test('aviso por mínimo histórico: salta cuando el precio vivo iguala el mínimo registrado', async ({ page }) => {
+    const h = (price: number, d: number) => ({ game_title: 'Hades', store: 'gog', currency: 'EUR', price, valid_from: new Date(Date.UTC(2026, 0, d)).toISOString() });
+    await mockBackend(page, { history: [h(24.99, 1), h(12.49, 5)] });
+    await page.goto('/juego/hades');
+    await page.getByRole('radio', { name: 'llegue a su mínimo' }).click();
+    await page.getByRole('button', { name: 'Crear aviso de precio' }).click();
+    await expect(page.getByText('Aviso activo: mínimo histórico')).toBeVisible();
+    await page.goto('/');
+    await expect(page.getByRole('alert')).toContainText('tu aviso: mínimo histórico');
+  });
+
+  test('aviso por descuento: valida el porcentaje y se guarda', async ({ page }) => {
+    await mockBackend(page);
+    await page.goto('/juego/hades');
+    await page.getByRole('radio', { name: 'tenga un descuento' }).click();
+    await page.getByLabel('Descuento mínimo en porcentaje').fill('2');
+    await page.getByRole('button', { name: 'Crear aviso de precio' }).click();
+    await expect(page.getByText(/entre 5 y 95/)).toBeVisible();
+    await page.getByLabel('Descuento mínimo en porcentaje').fill('30');
+    await page.getByRole('button', { name: 'Crear aviso de precio' }).click();
+    await expect(page.getByText('Aviso activo: 30 % de descuento o más')).toBeVisible();
   });
 });

@@ -1,11 +1,11 @@
 import { View, Text, Pressable, StyleSheet, Linking } from 'react-native';
-import type { AlertHit } from '../features/alerts';
+import { ruleText, type AlertHit } from '../features/alerts';
 import { formatMoney, spokenMoney } from '../features/money';
 import { STORE_NAMES } from '../theme/stores';
 import type { StoreId } from '../stores/types';
 import { useTheme, fonts, fontSize } from '../theme/tokens';
 
-/** Avisos cumplidos: el juego ya está al precio objetivo o por debajo. */
+/** Avisos cumplidos: el juego cumple la regla del aviso. */
 export function AlertsBanner({ hits, onDismiss }: { hits: AlertHit[]; onDismiss: (key: string) => void }) {
   const { colors, radius } = useTheme();
   if (!hits.length) return null;
@@ -21,7 +21,7 @@ export function AlertsBanner({ hits, onDismiss }: { hits: AlertHit[]; onDismiss:
           >
             <Text style={[s.title, { color: colors.text, fontFamily: fonts.body }]} numberOfLines={1}>{h.alert.title}</Text>
             <Text style={[s.sub, { color: colors.signal, fontFamily: fonts.body }]}>
-              {formatMoney(h.price, h.alert.currency)} en {STORE_NAMES[h.store as StoreId] ?? h.store}, tu objetivo {formatMoney(h.alert.target, h.alert.currency)}
+              {formatMoney(h.price, h.alert.currency)} en {STORE_NAMES[h.store as StoreId] ?? h.store}, tu aviso: {ruleText(h.alert, formatMoney)}
             </Text>
           </Pressable>
           <Pressable onPress={() => onDismiss(h.alert.key)} accessibilityRole="button" accessibilityLabel={`Descartar el aviso de ${h.alert.title}`} style={s.close}>
