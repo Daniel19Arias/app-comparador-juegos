@@ -29,6 +29,18 @@ test.describe('pantalla de juego', () => {
     await expect(page.getByText(/mínimo histórico/i)).toHaveCount(0);
   });
 
+  test('la ficha resume cuántas veces ha bajado y los mínimos por periodo', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-01T12:00:00Z'));
+    const h = (price: number, month: number, d: number) => ({ game_title: 'Hades', store: 'gog', currency: 'EUR', price, valid_from: new Date(Date.UTC(2025, month, d)).toISOString() });
+    // 24,99 (ene 2025, fuera del año) -> 14,99 (feb 2026) -> 19,99 (jun) -> 12,49 (oct): dos bajadas dentro del año
+    const g = (price: number, month: number, d: number) => ({ game_title: 'Hades', store: 'gog', currency: 'EUR', price, valid_from: new Date(Date.UTC(2026, month, d)).toISOString() });
+    await mockBackend(page, { history: [h(24.99, 0, 1), g(14.99, 1, 1), g(19.99, 5, 1), g(12.49, 9, 1)] });
+    await page.goto('/juego/hades');
+    await expect(page.getByText(/Último año: mínimo de 12,49/)).toBeVisible();
+    await expect(page.getByText(/Últimos 3 meses: mínimo de 12,49/)).toBeVisible();
+    await expect(page.getByText(/Ha bajado 2 veces; en oferta suele quedar en 13,74/)).toBeVisible(); // mediana de 14,99 y 12,49
+  });
+
   test('la tarjeta de búsqueda ya muestra «Mínimo histórico» sin abrir el historial', async ({ page }) => {
     const h = (price: number, d: number) => ({ game_title: 'Hades', store: 'gog', currency: 'EUR', price, valid_from: new Date(Date.UTC(2026, 0, d)).toISOString() });
     await mockBackend(page, { history: [h(24.99, 1), h(12.49, 5)] });

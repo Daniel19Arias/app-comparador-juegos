@@ -17,8 +17,8 @@ Uso personal (sin dominio ni tiendas de apps). Orden: de más fácil a más dif�
 ## Pendiente (de fácil a difícil)
 1. [ ] **Limpieza**: borrar ramas remotas ya fusionadas y la función `ps-discover` de Supabase (esta, a mano desde el panel).
 2. [ ] **Más juegos con historial**: añadir tus juegos a `data/tracked-games.json` (necesito la lista, o salen de tus favoritos). Más historial = más insignias de mínimo.
-3. [ ] **Mínimos por periodo**: «mínimo del último año / 3 meses» además del de siempre, en la ficha y la insignia (idea de ITAD y SteamDB). Usa el historial que ya hay.
-4. [ ] **Cuántas veces ha bajado**: «ha bajado 4 veces; precio típico en oferta 14,99 €» en la ficha (idea de Deku Deals).
+3. [x] ~~**Mínimos por periodo**: «mínimo del último año / 3 meses» además del de siempre, en la ficha y la insignia (idea de ITAD y SteamDB). Usa el historial que ya hay.~~
+4. [x] ~~**Cuántas veces ha bajado**: «ha bajado 4 veces; precio típico en oferta 14,99 €» en la ficha (idea de Deku Deals).~~
 5. [ ] **Compartir un juego**: botón en `/juego/[key]` que comparte el enlace directo (Web Share API, con copiar al portapapeles de reserva).
 6. [ ] **Pulido de uso diario**: recordar orden y filtros entre sesiones; avisar cuando se ven precios guardados sin red; historial de búsquedas visible.
 7. [ ] **Proteger `store-proxy`**: desplegar la versión del repo que exige la cabecera `apikey`; comprobar una búsqueda y volver a la permisiva si falla.
