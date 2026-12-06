@@ -49,3 +49,15 @@ test('los resultados salen según responde cada tienda, sin esperar a la más le
   await expect(page.getByText('Buscando en más tiendas…')).toBeVisible();
   await expect(page.getByText('Buscando en más tiendas…')).toBeHidden({ timeout: 8000 });
 });
+
+test('«Con Amazon Prime» muestra lo canjeable con su tienda y lo que llega', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 }); // en móvil salen todos en una fila con scroll
+  await page.clock.setFixedTime(new Date('2026-12-12T12:00:00Z'));
+  await mockBackend(page);
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Con Amazon Prime' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /ABRISS: Build to Destroy\. Disponible desde el 10 dic\. Se canjea en Epic Games Store/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /The Coma 2B: Catacomb\. Llega el 17 dic/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Unrailed!\. Llega el 22 dic/ })).toBeVisible();
+  await expect(page.getByText('Construction Simulator 3')).toHaveCount(0); // faltan 17 días: aún no
+});

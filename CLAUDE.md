@@ -49,6 +49,10 @@ Steam, Epic, GOG, PlayStation, Xbox. Futuro: Instant Gaming, G2A, etc.
 ## PWA (instalable)
 - Con `output: "single"` Expo IGNORA `app/+html.tsx`; la cabecera real (manifest, iconos, fuentes de Google, metadatos iOS, registro del SW) está en `public/index.html`. `public/sw.js` guarda solo la página y `/_expo/*`; tiendas, Supabase y otros dominios no se tocan. Playwright bloquea service workers (`serviceWorkers: 'block'`). Instalar: abrir la web en el móvil > «Añadir a pantalla de inicio».
 
+## Amazon Prime (Luna)
+- «Con Amazon Prime» (inicio, tras «Gratis esta semana»): juegos de PC que los miembros de Prime canjean y se quedan. NO hay API pública ni feed (GamerPower no los trae y Amazon no se rastrea): la lista es manual en `data/prime.json` (`title`, `from` AAAA-MM-DD, `redeemOn` epic|gog|amazon, `until` opcional). Sin `until` se muestra hasta 35 días tras `from`; los que aún no han llegado salen si faltan ≤10 días (`parsePrime`, `src/features/prime.ts`). Sin imágenes: portada tipográfica. Requiere redesplegar la web al editarla.
+- Un aviso semanal (viernes 10:43 Madrid) revisa la lista con búsqueda web y 2 fuentes; las entregas van sobre todo en jueves (nov-dic 2026: jueves 3/5/10/12/17/19 y algunos martes 22/24/29), no hay día fijo. Lista de diciembre 2026 verificada con GGRecon y WorthPlaying.
+
 ## Rendimiento
 - Búsqueda progresiva: `compareGame(..., onPartial)` avisa con cada tienda que responde con juegos; la pantalla los muestra y pone «Buscando en más tiendas…» hasta el final (los fallos y el mínimo histórico solo se calculan al terminar).
 - `vercel.json`: `/_expo/*` y `/assets/*` con caché inmutable (nombres con hash). `public/index.html`: `preconnect` a Supabase y Steam, `dns-prefetch` a las CDN de imágenes.
