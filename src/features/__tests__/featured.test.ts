@@ -32,6 +32,12 @@ describe('juego destacado', () => {
     expect(f.release.title).toBe('Grand Theft Auto VI');
     expect(f.reason).toBe('hype');
   });
+  it('el hype de un juego ya salido se apaga y deja paso al siguiente', () => {
+    const fable = rel({ title: 'Fable', kind: 'upcoming', releaseDate: '2027-02-23', confirmed: true, hype: 80 });
+    expect(pickFeatured([gta, fable], none, '2026-11-20')!.release.title).toBe('Grand Theft Auto VI'); // recién salido
+    expect(pickFeatured([gta, fable], none, '2026-12-06')!.release.title).toBe('Fable'); // 17 días después
+    expect(scoreRelease(gta, none, '2026-12-30').score).toBeLessThan(scoreRelease(gta, none, '2026-11-20').score);
+  });
   it('un favorito pesa más que el hype', () => {
     const f = pickFeatured([gta, hades], { ...none, favorites: ['Hades II'] }, TODAY)!;
     expect(f.release.title).toBe('Hades II');

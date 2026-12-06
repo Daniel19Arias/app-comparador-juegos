@@ -44,8 +44,12 @@ describe('data/upcoming.json', () => {
     expect(r.links).toEqual([{ label: 'Ok', url: 'https://a.test' }]);
   });
   it('sale en Recién salidos (primero) y no en Próximos', () => {
-    expect(dedupeNew([], list)[0].title).toMatch(/grand theft auto vi/i);
+    expect(dedupeNew([], list, '2026-11-26')[0].title).toMatch(/grand theft auto vi/i);
     expect(mergeUpcoming(list, []).some((r) => /grand theft auto vi/i.test(r.title))).toBe(false);
+  });
+  it('un «salido» manual caduca a los 45 días de su lanzamiento', () => {
+    expect(dedupeNew([], list, '2027-01-02').some((r) => /grand theft auto vi/i.test(r.title))).toBe(true); // 44 días
+    expect(dedupeNew([], list, '2027-01-04').some((r) => /grand theft auto vi/i.test(r.title))).toBe(false); // 46 días
   });
 });
 

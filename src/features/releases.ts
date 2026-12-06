@@ -131,9 +131,13 @@ export function mergeUpcoming(manualAll: Release[], fromStores: Release[]): Rele
 }
 
 /** Recién salidos: primero los de la lista manual (p. ej. solo consola), luego los de tiendas; sin repetir título. */
-export function dedupeNew(fromStores: Release[], manual: Release[] = []): Release[] {
+/** Un «salido» de la lista manual deja de mostrarse pasados estos días desde su lanzamiento. */
+export const MANUAL_NEW_DAYS = 45;
+
+export function dedupeNew(fromStores: Release[], manual: Release[] = [], today: string = new Date().toISOString().slice(0, 10)): Release[] {
   const seen = new Set<string>();
-  return [...manual.filter((r) => r.kind === 'new'), ...fromStores].filter((r) => {
+  const fresh = (r: Release) => !r.releaseDate || (Date.parse(`${today}T00:00:00Z`) - Date.parse(`${r.releaseDate}T00:00:00Z`)) / 86_400_000 <= MANUAL_NEW_DAYS;
+  return [...manual.filter((r) => r.kind === 'new' && fresh(r)), ...fromStores].filter((r) => {
     if (r.kind !== 'new') return false;
     const k = normalizeTitle(r.title);
     if (seen.has(k)) return false;

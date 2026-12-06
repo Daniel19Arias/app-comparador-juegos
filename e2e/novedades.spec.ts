@@ -42,6 +42,7 @@ test.describe('novedades', () => {
   });
 
   test('el destacado por defecto es el más esperado y no se repite en las listas', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-11-26T12:00:00Z')); // una semana después de GTA VI
     await mockBackend(page, { releases: [row({ title: 'Juego Nuevo' })] });
     await page.goto('/novedades');
     const hero = page.getByLabel('Destacado: Grand Theft Auto VI');
@@ -49,6 +50,15 @@ test.describe('novedades', () => {
     await expect(hero.getByText(/Uno de los más esperados/)).toBeVisible();
     await expect(page.getByText('Grand Theft Auto VI')).toHaveCount(1);
     await expect(page.getByText('Juego Nuevo')).toBeVisible();
+  });
+
+  test('pasadas unas semanas del lanzamiento, GTA VI deja de ser el destacado y sale el siguiente', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-12T12:00:00Z'));
+    await mockBackend(page, { releases: [row({ title: 'Juego Nuevo' })] });
+    await page.goto('/novedades');
+    await expect(page.getByLabel('Destacado: Fable')).toBeVisible();
+    await expect(page.getByLabel('Destacado: Grand Theft Auto VI')).toHaveCount(0);
+    await expect(page.getByText('Grand Theft Auto VI')).toBeVisible(); // sigue en «Recién salidos» hasta los 45 días
   });
 
   test('un favorito pasa por delante del hype', async ({ page }) => {
@@ -71,6 +81,7 @@ test.describe('novedades', () => {
 
 test.describe('destacado en pantalla ancha', () => {
   test('en ordenador la imagen va a la izquierda y no se estira a tira fina', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-11-26T12:00:00Z'));
     await page.setViewportSize({ width: 1400, height: 900 });
     await mockBackend(page, { releases: [] });
     await page.goto('/novedades');

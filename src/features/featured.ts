@@ -17,6 +17,7 @@ export interface Featured {
 }
 
 const DAY = 86_400_000;
+const HYPE_FADE_DAYS = 30;
 const days = (from: string, to: string) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY);
 
 /** ¿El texto del usuario se refiere a este lanzamiento? Todas las palabras del término (≥2 letras) deben aparecer en el título o en un alias. */
@@ -49,11 +50,13 @@ export function scoreRelease(r: Release, p: Profile, today: string): { score: nu
     score += best[1];
     reason = best[0];
   }
-  const hype = Math.max(0, Math.min(100, r.hype ?? 0));
+  const d = r.releaseDate ? days(today, r.releaseDate) : null; // negativo = ya salió
+  // El hype se apaga en los 30 días siguientes al lanzamiento: un juego ya salido deja paso al siguiente.
+  const fade = r.kind === 'new' && d != null ? Math.max(0, 1 - Math.max(0, -d) / HYPE_FADE_DAYS) : 1;
+  const hype = Math.max(0, Math.min(100, r.hype ?? 0)) * fade;
   score += hype * 0.6;
   if (hype >= 70 && best[1] === 0) reason = 'hype';
-  if (r.releaseDate) {
-    const d = days(today, r.releaseDate); // negativo = ya salió
+  if (r.releaseDate && d != null) {
     if (r.kind === 'new') score += Math.max(0, 20 - Math.max(0, -d) * 0.5); // los últimos 40 días
     else if (d >= 0) score += Math.max(0, 20 - d / 6); // los próximos 120 días
   }
