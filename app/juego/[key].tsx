@@ -10,6 +10,7 @@ import { gameTitleTag } from '../../src/features/seo';
 import { TrackButton } from '../../src/components/TrackButton';
 import { DetailSkeleton } from '../../src/components/DetailSkeleton';
 import { GameHero } from '../../src/components/GameHero';
+import { ShareButton } from '../../src/components/ShareButton';
 import { PriceAlertBox } from '../../src/components/PriceAlertBox';
 import { useAlerts, useCountry } from '../../src/features/useStoredState';
 import { formatMoney, spokenMoney } from '../../src/features/money';
@@ -215,6 +216,13 @@ export default function GameDetail() {
           <GameHero game={game} historicLow={historicLow} />
           {historicLow && stats && <LowBanner since={series[0].at} />}
           <Text accessibilityRole="header" style={[s.title, { color: colors.text, fontFamily: fonts.display }]}>{game.title}</Text>
+
+          <ShareButton
+            gameKey={game.key}
+            title={game.title}
+            priceText={game.best?.price != null ? formatMoney(game.best.price, game.best.currency) : null}
+            storeName={game.best ? STORE_NAMES[game.best.store] : null}
+          />
 
           <PriceAlertBox game={game} current={alerts.get(game.key)} onSet={alerts.set} onClear={() => alerts.clear(game.key)} />
 

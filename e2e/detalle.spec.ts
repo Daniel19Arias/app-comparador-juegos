@@ -76,3 +76,12 @@ test.describe('pantalla de juego', () => {
     await expect(page.getByRole('button', { name: /Seguir el precio de Hades/ })).toHaveCount(0);
   });
 });
+
+test('«Compartir» copia el enlace directo cuando el navegador no tiene hoja de compartir', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await mockBackend(page);
+  await page.goto('/juego/hades');
+  await page.getByRole('button', { name: 'Compartir Hades' }).click();
+  await expect(page.getByText('Enlace copiado.')).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('http://localhost:4173/juego/hades');
+});
