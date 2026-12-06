@@ -80,6 +80,34 @@ export function historyStats(series: BestPoint[]): HistoryStats | null {
 }
 
 /** Frase corta: "En su mínimo histórico" / "12,00 € por encima del mínimo". */
+const DAY_MS = 86_400_000;
+
+/**
+ * Mínimo del mejor precio dentro de los últimos `days` días. Es una función en escalones: cuenta también
+ * el precio que ya estaba vigente al empezar la ventana. null si la serie no llega a cubrirla (el juego es más reciente).
+ */
+export function lowestWithin(series: BestPoint[], days: number, now: number): { price: number; at: number } | null {
+  if (series.length === 0) return null;
+  const from = now - days * DAY_MS;
+  if (series[0].at > from) return null; // sin datos de todo el periodo no se afirma nada
+  let inForce = series[0];
+  for (const p of series) if (p.at <= from) inForce = p;
+  let low = { price: inForce.price, at: Math.max(inForce.at, from) };
+  for (const p of series) if (p.at > from && p.price < low.price) low = { price: p.price, at: p.at };
+  return low;
+}
+
+/** Cuántas veces ha bajado el mejor precio y a cuánto suele quedar en oferta (mediana de esos precios). null si nunca ha bajado. */
+export function saleStats(series: BestPoint[]): { drops: number; typical: number } | null {
+  const sales: number[] = [];
+  for (let i = 1; i < series.length; i++) if (series[i].price < series[i - 1].price) sales.push(series[i].price);
+  if (sales.length === 0) return null;
+  const sorted = [...sales].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  const typical = sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+  return { drops: sales.length, typical };
+}
+
 export function historyVerdict(stats: HistoryStats): 'at-low' | 'above-low' {
   return stats.current <= stats.lowest ? 'at-low' : 'above-low';
 }

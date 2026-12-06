@@ -5,7 +5,7 @@ import type { Offer } from '../../src/stores/types';
 import { compareGame } from '../../src/services/compare';
 import type { GameResult } from '../../src/services/grouping';
 import { fetchPriceHistory } from '../../src/services/priceHistory';
-import { bestOverTime, historyCurrency, historyStats, historyVerdict, isHistoricLow, type HistoryPoint } from '../../src/features/priceHistory';
+import { bestOverTime, historyCurrency, historyStats, historyVerdict, isHistoricLow, lowestWithin, saleStats, type HistoryPoint } from '../../src/features/priceHistory';
 import { gameTitleTag } from '../../src/features/seo';
 import { TrackButton } from '../../src/components/TrackButton';
 import { DetailSkeleton } from '../../src/components/DetailSkeleton';
@@ -168,6 +168,15 @@ export default function GameDetail() {
   const series = useMemo(() => (currency ? bestOverTime(history, currency) : []), [history, currency]);
   const stats = useMemo(() => historyStats(series), [series]);
 
+  const periods = useMemo(() => {
+    const now = Date.now();
+    return [
+      { label: 'Último año', low: lowestWithin(series, 365, now) },
+      { label: 'Últimos 3 meses', low: lowestWithin(series, 90, now) },
+    ].filter((x): x is { label: string; low: { price: number; at: number } } => x.low != null);
+  }, [series]);
+  const sales = useMemo(() => saleStats(series), [series]);
+
   const historicLow = game?.best ? isHistoricLow(stats, game.best.price, game.best.currency, currency) : false;
 
   const text = { color: colors.text, fontFamily: fonts.body };
@@ -223,6 +232,14 @@ export default function GameDetail() {
                   ? 'Ahora está en su precio más bajo registrado.'
                   : `Mínimo registrado: ${formatMoney(stats.lowest, currency)} (${new Date(stats.lowestAt).toLocaleDateString('es-ES')}). Máximo: ${formatMoney(stats.highest, currency)}.`}
               </Text>
+              {periods.map((x) => (
+                <Text key={x.label} style={[s.note, text]}>{x.label}: mínimo de {formatMoney(x.low.price, currency)}.</Text>
+              ))}
+              {sales && (
+                <Text style={[s.note, text]}>
+                  Ha bajado {sales.drops} {sales.drops === 1 ? 'vez' : 'veces'}; en oferta suele quedar en {formatMoney(sales.typical, currency)}.
+                </Text>
+              )}
             </>
           ) : (
             <>

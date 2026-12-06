@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseHistory, bestOverTime, historyStats, historyCurrency, historyVerdict, isHistoricLow, historicLowKeys } from '../priceHistory';
+import { parseHistory, bestOverTime, historyStats, historyCurrency, historyVerdict, isHistoricLow, historicLowKeys, lowestWithin, saleStats } from '../priceHistory';
 
 const row = (store: string, price: unknown, day: number, currency = 'EUR') => ({
   store, price, currency, valid_from: new Date(Date.UTC(2026, 0, day)).toISOString(),
@@ -69,5 +69,30 @@ describe('historicLowKeys', () => {
       { key: 'otro', price: 1, currency: 'EUR' },
     ];
     expect([...historicLowKeys(games, pts, norm)]).toEqual(['cuphead']);
+  });
+});
+
+describe('lowestWithin / saleStats', () => {
+  const D = 86_400_000;
+  const now = Date.UTC(2026, 11, 1);
+  const series = [
+    { at: now - 500 * D, price: 30 },
+    { at: now - 400 * D, price: 10 }, // mínimo de siempre, hace más de un año
+    { at: now - 300 * D, price: 25 },
+    { at: now - 60 * D, price: 15 },
+    { at: now - 10 * D, price: 20 },
+  ];
+  it('el mínimo de un periodo cuenta el precio vigente al empezar', () => {
+    expect(lowestWithin(series, 365, now)).toEqual({ price: 10, at: now - 365 * D }); // el 10 seguía vigente al empezar el año
+    expect(lowestWithin(series, 90, now)).toEqual({ price: 15, at: now - 60 * D });
+    expect(lowestWithin(series, 30, now)).toEqual({ price: 15, at: now - 30 * D }); // el 15 seguía vigente hace 30 días
+  });
+  it('sin datos de todo el periodo no afirma nada', () => {
+    expect(lowestWithin(series, 800, now)).toBeNull();
+    expect(lowestWithin([], 30, now)).toBeNull();
+  });
+  it('cuenta las bajadas y la mediana del precio en oferta', () => {
+    expect(saleStats(series)).toEqual({ drops: 2, typical: 12.5 }); // 10 y 15
+    expect(saleStats([{ at: 1, price: 5 }, { at: 2, price: 9 }])).toBeNull();
   });
 });
