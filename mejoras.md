@@ -20,7 +20,7 @@ Uso personal (sin dominio ni tiendas de apps). Orden: de más fácil a más dif�
 3. [x] ~~**Mínimos por periodo**: «mínimo del último año / 3 meses» además del de siempre, en la ficha y la insignia (idea de ITAD y SteamDB). Usa el historial que ya hay.~~
 4. [x] ~~**Cuántas veces ha bajado**: «ha bajado 4 veces; precio típico en oferta 14,99 €» en la ficha (idea de Deku Deals).~~
 5. [x] ~~**Compartir un juego**: botón en `/juego/[key]` que comparte el enlace directo (Web Share API, con copiar al portapapeles de reserva).~~
-6. [ ] **Pulido de uso diario**: recordar orden y filtros entre sesiones; avisar cuando se ven precios guardados sin red; historial de búsquedas visible.
+6. [x] ~~**Pulido de uso diario**: orden y «ocultar extras» recordados entre sesiones; aviso «Sin conexión» cuando no hay red.~~ (Queda descartado el historial de búsquedas visible: no encaja con el inicio limpio.)
 7. [ ] **Proteger `store-proxy`**: desplegar la versión del repo que exige la cabecera `apikey`; comprobar una búsqueda y volver a la permisiva si falla.
 8. [ ] **Probar la app nativa**: `npm start` + Expo Go; guardar un favorito y un aviso, cerrar y reabrir.
 9. [ ] **Importar la wishlist de Steam**: pegar la URL de un perfil público y cargar la lista en los favoritos (idea de ITAD).

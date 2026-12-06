@@ -3,6 +3,7 @@ import { DEFAULT_COUNTRY, loadCountry, saveCountry } from './country';
 import { addFavorite, isFavorite, loadFavorites, removeFavorite, saveFavorites, snapshotOf, type Favorite } from './favorites';
 import type { GameResult } from '../services/grouping';
 import { getAppStorage } from './storage';
+import { DEFAULT_PREFS, loadPrefs, savePrefs, type ListPrefs } from './prefs';
 import { DEFAULT_VIEW_MODE, loadViewMode, saveViewMode, type ViewMode } from './viewMode';
 import { fetchFeaturedDeals } from '../services/deals';
 import type { Deal } from './deals';
@@ -198,4 +199,42 @@ export function useProfile(): Profile | null {
     return () => { alive = false; };
   }, []);
   return profile;
+}
+
+/** Orden y «ocultar extras» recordados entre sesiones. `set` guarda; `value` es lo último cargado o elegido. */
+export function useListPrefs(): [ListPrefs, (p: ListPrefs) => void] {
+  const [prefs, setState] = useState<ListPrefs>(DEFAULT_PREFS);
+  const touched = useRef(false);
+  useEffect(() => {
+    let alive = true;
+    loadPrefs(getAppStorage()).then((p) => {
+      if (alive && !touched.current) setState(p);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const set = useCallback((p: ListPrefs) => {
+    touched.current = true;
+    setState(p);
+    void savePrefs(getAppStorage(), p);
+  }, []);
+  return [prefs, set];
+}
+
+/** ¿Hay conexión? En nativo se da por buena (no hay eventos de red en el entorno base). */
+export function useOnline(): boolean {
+  const [online, setOnline] = useState(true);
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.addEventListener !== 'function' || typeof navigator === 'undefined') return;
+    const update = () => setOnline(navigator.onLine !== false);
+    update();
+    window.addEventListener('online', update);
+    window.addEventListener('offline', update);
+    return () => {
+      window.removeEventListener('online', update);
+      window.removeEventListener('offline', update);
+    };
+  }, []);
+  return online;
 }

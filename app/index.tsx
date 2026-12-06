@@ -15,7 +15,7 @@ import { FavoritesGrid } from '../src/components/FavoriteCard';
 import { useGrid, GRID_MAX_WIDTH, GRID_PADDING } from '../src/components/useGrid';
 import { useTheme, fonts, fontSize, focusRing, focusVisible } from '../src/theme/tokens';
 import { applyFilters, availableStores, DEFAULT_FILTERS, hasActiveFilters, type FilterState } from '../src/features/filters';
-import { useCountry, useFavorites, useAlerts, useFeaturedDeals, useFreeGames, useViewMode, useRecentSearches } from '../src/features/useStoredState';
+import { useCountry, useFavorites, useAlerts, useFeaturedDeals, useFreeGames, useViewMode, useRecentSearches, useListPrefs, useOnline } from '../src/features/useStoredState';
 import { describeFailures } from '../src/features/failures';
 
 /** Aviso discreto de tiendas caídas: qué falló y reintento de la búsqueda actual (los fallos no se cachean). */
@@ -58,8 +58,17 @@ export default function Search() {
   const [loading, setLoading] = useState(false);
   const [gotPartial, setGotPartial] = useState(false); // ya hay resultados de alguna tienda aunque falten otras
   const [error, setError] = useState<string | null>(null);
-  const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
-  const [favView, setFavView] = useState(false);
+  const [prefs, setPrefs] = useListPrefs();
+  const online = useOnline();
+  const [filters, setFiltersState] = useState<FilterState>(DEFAULT_FILTERS);
+  // Orden y «ocultar extras» se recuerdan entre sesiones: al cargarlos se aplican, y al cambiarlos se guardan.
+  useEffect(() => {
+    setFiltersState((f) => (f.sort === prefs.sort && f.hideExtras === prefs.hideExtras ? f : { ...f, sort: prefs.sort, hideExtras: prefs.hideExtras }));
+  }, [prefs]);
+  const setFilters = (next: FilterState) => {
+    if (next.sort !== filters.sort || next.hideExtras !== filters.hideExtras) setPrefs({ sort: next.sort, hideExtras: next.hideExtras });
+    setFiltersState(next);
+  };  const [favView, setFavView] = useState(false);
   const [countryOpen, setCountryOpen] = useState(false);
   const [country, setCountry] = useCountry();
   const [viewMode, setViewMode] = useViewMode();
@@ -97,7 +106,7 @@ export default function Search() {
       setResult(res);
       if (res.games.length > 0) recordSearch(query);
       // Las tiendas elegidas pertenecían a la búsqueda anterior.
-      setFilters((f) => (f.stores.length ? { ...f, stores: [] } : f));
+      setFiltersState((f) => (f.stores.length ? { ...f, stores: [] } : f));
     } catch (e) {
       if (ctrl.signal.aborted || isAbort(e)) return; // cancelada a propósito: no es un error
       setResult(null);
@@ -257,6 +266,12 @@ export default function Search() {
         />
       )}
 
+      {!online && (
+        <Text accessibilityRole="alert" style={[s.offline, { color: colors.onSignal, backgroundColor: colors.signal, fontFamily: fonts.body }]}>
+          Sin conexión. Los precios no se actualizan hasta que vuelvas a tener red.
+        </Text>
+      )}
+
       <View style={s.body}>
         {favView ? (
           <ScrollView contentContainerStyle={s.inner} keyboardShouldPersistTaps="handled">
@@ -368,5 +383,6 @@ const s = StyleSheet.create({
   failedTitle: { fontSize: fontSize.sm, fontWeight: '600' },
   failedDetail: { fontSize: fontSize.xs, marginTop: 2 },
   failedBtn: { minHeight: 44, paddingHorizontal: 16, justifyContent: 'center', borderWidth: 1 },
+  offline: { fontSize: fontSize.sm, fontWeight: '600', paddingHorizontal: 16, paddingVertical: 8 },
   favNote: { fontSize: fontSize.sm, marginBottom: 20 },
 });
