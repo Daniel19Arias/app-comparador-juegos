@@ -1,6 +1,7 @@
 import { compareGame } from './compare';
 import type { GameResult } from './grouping';
-import { findHits, type AlertHit, type PriceAlert } from '../features/alerts';
+import { fetchHistoricLows } from './priceHistory';
+import { alertKind, findHits, type AlertHit, type PriceAlert } from '../features/alerts';
 
 /** Comprueba las alertas buscando cada título (en paralelo). Nunca lanza: una búsqueda fallida no cuenta como cumplida. */
 export async function checkAlerts(alerts: PriceAlert[], country: string, signal?: AbortSignal): Promise<AlertHit[]> {
@@ -12,5 +13,8 @@ export async function checkAlerts(alerts: PriceAlert[], country: string, signal?
     const g = r.value.games.find((x) => x.key === alerts[i].key);
     if (g) games.set(alerts[i].key, g);
   });
-  return findHits(alerts, games);
+  // El historial solo se pide si hay avisos de mínimo histórico con precio vivo.
+  const lowGames = alerts.filter((a) => alertKind(a) === 'low').map((a) => games.get(a.key)).filter((g): g is GameResult => !!g);
+  const lows = lowGames.length ? await fetchHistoricLows(lowGames, country, signal) : new Set<string>();
+  return findHits(alerts, games, lows);
 }

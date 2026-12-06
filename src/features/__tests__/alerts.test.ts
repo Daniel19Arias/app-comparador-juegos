@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseAlerts, parseTarget, upsertAlert, removeAlert, findHits, type PriceAlert } from '../alerts';
+import { parseAlerts, parseTarget, upsertAlert, removeAlert, findHits, parsePct, ruleText, type PriceAlert } from '../alerts';
 import type { GameResult } from '../../services/grouping';
 
 const a = (key: string, target = 10, currency = 'EUR'): PriceAlert => ({ key, title: key, target, currency });
@@ -44,5 +44,36 @@ describe('findHits', () => {
     expect(findHits([a('g', 10, 'USD')], new Map([['g', game(5)]]))).toHaveLength(0);
     expect(findHits([a('g', 10)], new Map([['g', game(null)]]))).toHaveLength(0);
     expect(findHits([a('g', 10)], new Map())).toHaveLength(0);
+  });
+});
+
+describe('reglas de aviso', () => {
+  const withRegular = (price: number, regular: number | null) =>
+    ({ key: 'g', title: 'g', offers: [], mixedCurrency: false,
+      best: { store: 'gog', gameTitle: 'g', storeGameId: '1', price, regularPrice: regular, currency: 'EUR', url: 'https://x.test', fetchedAt: '' } }) as unknown as GameResult;
+  const low: PriceAlert = { key: 'g', title: 'g', target: 20, currency: 'EUR', kind: 'low' };
+  const disc = (pct: number): PriceAlert => ({ key: 'g', title: 'g', target: 20, currency: 'EUR', kind: 'discount', pct });
+
+  it('mínimo histórico: solo si la clave está en lows', () => {
+    const games = new Map([['g', game(10)]]);
+    expect(findHits([low], games, new Set(['g']))).toHaveLength(1);
+    expect(findHits([low], games, new Set())).toHaveLength(0);
+  });
+  it('descuento: compara con el precio normal y exige que exista', () => {
+    expect(findHits([disc(30)], new Map([['g', withRegular(7, 10)]]))).toHaveLength(1); // 30 %
+    expect(findHits([disc(30)], new Map([['g', withRegular(8, 10)]]))).toHaveLength(0); // 20 %
+    expect(findHits([disc(30)], new Map([['g', withRegular(7, null)]]))).toHaveLength(0);
+  });
+  it('parseAlerts conserva la regla y descarta descuentos inválidos; los antiguos siguen siendo de precio', () => {
+    const raw = JSON.stringify([low, disc(30), { ...disc(2), key: 'x' }, a('old')]);
+    const out = parseAlerts(raw);
+    expect(out.map((x) => [x.key, x.kind, x.pct])).toEqual([['g', 'low', undefined], ['old', undefined, undefined]]);
+  });
+  it('parsePct y ruleText', () => {
+    expect(parsePct('30 %')).toBe(30);
+    expect(parsePct('4')).toBeNull();
+    expect(parsePct('96')).toBeNull();
+    expect(ruleText(low, () => '')).toBe('mínimo histórico');
+    expect(ruleText(disc(25), () => '')).toBe('25 % de descuento o más');
   });
 });
