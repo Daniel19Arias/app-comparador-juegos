@@ -61,3 +61,18 @@ test('«Con Amazon Prime» muestra lo canjeable con su tienda y lo que llega', a
   await expect(page.getByRole('link', { name: /Unrailed!\. Llega el 22 dic/ })).toBeVisible();
   await expect(page.getByText('Construction Simulator 3')).toHaveCount(0); // faltan 17 días: aún no
 });
+
+test('el orden elegido se recuerda al volver a abrir y se avisa si no hay conexión', async ({ page, context }) => {
+  await mockBackend(page);
+  await page.goto('/');
+  await page.getByLabel('Buscar juego').fill('hades');
+  await expect(page.getByText('Hades').first()).toBeVisible();
+  await page.getByRole('radio', { name: 'Precio más bajo' }).click();
+  await page.reload();
+  expect(await page.evaluate(() => localStorage.getItem('listprefs.v1'))).toContain('"sort":"price"');
+
+  await context.setOffline(true);
+  await expect(page.getByRole('alert').filter({ hasText: 'Sin conexión' })).toBeVisible();
+  await context.setOffline(false);
+  await expect(page.getByText('Sin conexión.')).toHaveCount(0);
+});
