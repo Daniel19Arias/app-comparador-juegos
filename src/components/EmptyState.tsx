@@ -7,35 +7,15 @@ import { useGrid } from './useGrid';
 import { FavoritesGrid } from './FavoriteCard';
 import { DealsSection } from './DealsSection';
 import { FreeGamesSection } from './FreeGamesSection';
+import { PrimeSection } from './PrimeSection';
 import type { FreeGame } from '../features/freeGames';
 import type { Favorite } from '../features/favorites';
 import type { Deal } from '../features/deals';
 import type { StoreId } from '../stores/types';
 
-export const SUGGESTED_SEARCHES = ['Elden Ring', 'Hades', 'The Witcher', 'FIFA'];
 const COMPARED: StoreId[] = ['steam', 'epic', 'gog', 'xbox'];
 
 type PressState = PressableStateCallbackType & { hovered?: boolean };
-
-function Tile({ q, width, height, onPick }: { q: string; width: number; height: number; onPick: (q: string) => void }) {
-  const { colors, radius } = useTheme();
-  const [focused, setFocused] = useState(false);
-  return (
-    <Pressable
-      onPress={() => onPick(q)}
-      onFocus={(e) => setFocused(focusVisible(e))}
-      onBlur={() => setFocused(false)}
-      accessibilityRole="button"
-      accessibilityLabel={`Buscar ${q}`}
-      style={(st: PressState) => [
-        { width, height, borderRadius: radius.plate, overflow: 'hidden' as const, opacity: st.hovered || st.pressed ? 0.85 : 1 },
-        focusRing(colors.focus, focused),
-      ]}
-    >
-      <CoverArt uri={null} title={q} size="md" />
-    </Pressable>
-  );
-}
 
 /** Estado vacío inicial: titular, favoritos guardados (si hay), sugerencias en baldosas y tiendas comparadas. */
 export function EmptyState({
@@ -51,13 +31,10 @@ export function EmptyState({
   freeGames?: FreeGame[];
 }) {
   const { colors, radius } = useTheme();
-  const { width, inner, cellWidth, numColumns } = useGrid();
+  const { width, numColumns } = useGrid();
   const [focused, setFocused] = useState(false);
   const { height } = useWindowDimensions();
   const wide = width >= 1024;
-  const perRow = wide ? 4 : 2;
-  const gap = wide ? 24 : 16;
-  const tileWidth = wide ? cellWidth : Math.floor((inner - gap * (perRow - 1)) / perRow);
   const shown = favorites.slice(0, numColumns * 2);
   return (
     <View style={[s.wrap, wide && s.wrapWide, width >= 640 && { minHeight: Math.max(0, height - 150) }]}>
@@ -91,15 +68,10 @@ export function EmptyState({
 
       <FreeGamesSection games={freeGames} />
 
+      <PrimeSection />
+
       <DealsSection deals={deals} />
 
-      <View style={s.block}>
-        <View style={[s.tiles, { gap }]}>
-          {SUGGESTED_SEARCHES.map((q) => (
-            <Tile key={q} q={q} width={tileWidth} height={shown.length > 0 || deals.length > 0 || freeGames.length > 0 ? 88 : wide ? 144 : 112} onPick={onPick} />
-          ))}
-        </View>
-      </View>
       <View style={s.stores}>
         {COMPARED.map((id) => (
           <View key={id} style={s.store}>
@@ -157,10 +129,6 @@ const s = StyleSheet.create({
   sectionTitle: { fontSize: fontSize.lg, fontWeight: '600' },
   seeAll: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 },
   headline: { fontWeight: '700' },
-  support: { fontSize: fontSize.md, marginTop: -8 },
-  tiles: { flexDirection: 'row', flexWrap: 'wrap' },
-  tile: { borderWidth: 1, padding: 16, justifyContent: 'flex-end' },
-  tileText: { fontSize: fontSize.lg, fontWeight: '600' },
   stores: { flexDirection: 'row', flexWrap: 'wrap', gap: 24 },
   store: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   dot: { width: 8, height: 8, borderRadius: 4 },

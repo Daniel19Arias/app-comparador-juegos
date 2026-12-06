@@ -20,7 +20,9 @@ export function CoverArt({ uri, title, size = 'md', label = true }: { uri?: stri
   }
   // label=false: el título ya está escrito junto a la portada; solo se pone el color.
   if (!label) return <View style={[s.fill, { backgroundColor: swatchFor(title) }]} />;
-  const fs = size === 'lg' ? 40 : size === 'md' ? 22 : 15;
+  // Los títulos largos bajan de tamaño para no cortarse.
+  const n = title.length;
+  const fs = size === 'lg' ? 40 : size === 'md' ? (n > 34 ? 16 : n > 20 ? 19 : 22) : 15;
   return (
     <View style={[s.fill, s.block, { backgroundColor: swatchFor(title), padding: size === 'sm' ? 6 : 12 }]}>
       <Text numberOfLines={size === 'sm' ? 3 : 4} style={{ color: '#F2F2F0', fontFamily: fonts.display, fontSize: fs, lineHeight: Math.round(fs * 1.08), fontWeight: '800' }}>

@@ -1,0 +1,13 @@
+{
+  "updatedAt": "2026-12-06",
+  "note": "Juegos de PC que los miembros de Amazon Prime (Luna, antes Prime Gaming) pueden canjear y quedarse. Lista a mano: el aviso semanal de los viernes la revisa. Verificada con dos fuentes (GGRecon y WorthPlaying, 4-dic-2026). No consta la fecha límite de canje: sin `until` se muestra hasta 35 días tras `from`.",
+  "claimUrl": "https://luna.amazon.com/claims",
+  "games": [
+    { "title": "Bloodshed", "from": "2026-12-03", "redeemOn": "epic" },
+    { "title": "Warhammer 40,000: Space Marine, Master Crafted Edition", "from": "2026-12-03", "redeemOn": "epic" },
+    { "title": "ABRISS: Build to Destroy", "from": "2026-12-10", "redeemOn": "epic" },
+    { "title": "The Coma 2B: Catacomb", "from": "2026-12-17", "redeemOn": "epic" },
+    { "title": "Unrailed!", "from": "2026-12-22", "redeemOn": "epic" },
+    { "title": "Construction Simulator 3", "from": "2026-12-29", "redeemOn": "gog" }
+  ]
+}
