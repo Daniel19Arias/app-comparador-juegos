@@ -25,6 +25,9 @@ Steam, Epic, GOG, PlayStation, Xbox. Futuro: Instant Gaming, G2A, etc.
 - `npm install`, `npm start` (Expo), `npm run typecheck`, `npm test` (vitest).
 - Pruebas en navegador (Playwright, job `e2e` de la CI): `npm run build:web:e2e` y `npm run test:e2e`. Toda la red se simula en `e2e/helpers.ts`; cubren rutas directas, navegación, desbordamiento horizontal (320-1100 px), novedades, avisos, favoritos y seguimiento. Localmente hace falta un Chromium: `npx playwright install chromium` (o `PW_CHROMIUM_PATH`). Al arreglar un fallo visible, añade su prueba en `e2e/`.
 
+## Flujo de trabajo (autorizado por el dueño)
+- Cada mejora: rama `claude/…` → PR → esperar CI en verde → fusionar (squash) → redesplegar en Vercel, SIN pedir permiso cada vez. Se sigue pidiendo permiso para: aplicar SQL/migraciones en Supabase, lanzar ingestas, cambiar la red del entorno, borrar datos o ramas ajenas, y cualquier gasto.
+
 ## Convenciones
 - Idioma de la UI y comentarios: español. Código e identificadores: inglés.
 - Precios en número + código de moneda ISO; `null` si no disponible.
