@@ -38,7 +38,7 @@ function ReleaseCard({ r }: { r: Release }) {
       onFocus={(e) => setFocused(focusVisible(e))}
       onBlur={() => setFocused(false)}
       accessibilityRole="link"
-      accessibilityLabel={`${r.title}. ${status}. Abre la página`}
+      accessibilityLabel={`${status}. ${r.title}. Abre la página`}
       style={(st: PressState) => [
         { width: CARD_W, borderWidth: 1, borderRadius: radius.cover, borderColor: st.hovered || st.pressed || focused ? colors.focus : 'transparent' },
         focusRing(colors.focus, focused),

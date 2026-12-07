@@ -169,11 +169,13 @@ function StoreFilter({ label, active, onPress }: { label: string; active: boolea
 const FIRST_PAGE = 8;
 
 /** Inicio: mejor oferta en grande, filtro por tienda y rejilla de ofertas con el descuento a la vista. */
-export function DealsSection({ deals }: { deals: Deal[] }) {
-  const { colors } = useTheme();
-  const { cellWidth, gap } = useGrid();
+export function DealsSection({ deals }: { deals: Deal[] | null }) {
+  const { colors, radius } = useTheme();
+  const { cellWidth, gap, inner, width } = useGrid();
   const [store, setStore] = useState<string>('all');
   const [all, setAll] = useState(false);
+  // Mientras cargan, se reserva el hueco del carrusel para que lo de abajo no salte al llegar los datos.
+  if (deals === null) return <View accessibilityElementsHidden style={[s.block, { minHeight: 56 + inner / (width >= 640 ? 3.2 : 1.6) }]}><View style={{ height: inner / (width >= 640 ? 3.2 : 1.6), marginTop: 36, borderRadius: radius.cover, backgroundColor: colors.surfaceAlt }} /></View>;
   if (deals.length === 0) return null;
   const heroes = [...deals.filter((d) => d.imageUrl), ...deals.filter((d) => !d.imageUrl)].slice(0, HERO_COUNT);
   const stores = [...new Set(deals.map((d) => d.store))];
