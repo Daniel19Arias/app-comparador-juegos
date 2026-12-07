@@ -2,7 +2,7 @@ import { isCountryCode } from '../features/country';
 import { parseDeals, type Deal } from '../features/deals';
 
 export const DEALS_TIMEOUT_MS = 6000;
-const DEALS_LIMIT = 12;
+const DEALS_LIMIT = 24;
 
 /**
  * Ofertas destacadas de la vista pública `featured_deals` (Supabase REST, clave publishable).
