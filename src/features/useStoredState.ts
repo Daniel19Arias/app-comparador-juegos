@@ -10,6 +10,7 @@ import type { Deal } from './deals';
 import { fetchFreeGames } from '../services/freeGames';
 import type { FreeGame } from './freeGames';
 import { loadAlerts, removeAlert, saveAlerts, upsertAlert, type AlertHit, type PriceAlert } from './alerts';
+import { loadOwned, saveOwned, toggleOwned } from './owned';
 import { checkAlerts } from '../services/alerts';
 import { addSearch, loadSearches, saveSearches } from './searches';
 import type { Profile } from './featured';
@@ -144,7 +145,10 @@ export function useAlerts(country: string) {
   useEffect(() => {
     if (!loaded) return;
     const ctrl = new AbortController();
-    checkAlerts(listRef.current, country, ctrl.signal).then((h) => { if (!ctrl.signal.aborted) setHits(h); });
+    // Lo que ya tienes no avisa.
+    loadOwned(getAppStorage())
+      .then((owned) => checkAlerts(listRef.current.filter((a) => !owned.includes(a.key)), country, ctrl.signal))
+      .then((h) => { if (!ctrl.signal.aborted) setHits(h); });
     return () => ctrl.abort();
   }, [loaded, country]);
 
@@ -237,4 +241,26 @@ export function useOnline(): boolean {
     };
   }, []);
   return online;
+}
+
+/** Juegos marcados como «ya lo tengo» (solo en este dispositivo). */
+export function useOwned() {
+  const [list, setList] = useState<string[]>([]);
+  const listRef = useRef<string[]>([]);
+  const touched = useRef(false);
+  useEffect(() => {
+    let alive = true;
+    loadOwned(getAppStorage()).then((saved) => {
+      if (alive && !touched.current) { listRef.current = saved; setList(saved); }
+    });
+    return () => { alive = false; };
+  }, []);
+  const toggle = useCallback((key: string) => {
+    touched.current = true;
+    const next = toggleOwned(listRef.current, key);
+    listRef.current = next;
+    setList(next);
+    void saveOwned(getAppStorage(), next);
+  }, []);
+  return { owned: list, isOwned: (key: string) => list.includes(key), toggle };
 }

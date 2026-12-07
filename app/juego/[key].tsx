@@ -12,7 +12,8 @@ import { DetailSkeleton } from '../../src/components/DetailSkeleton';
 import { GameHero } from '../../src/components/GameHero';
 import { ShareButton } from '../../src/components/ShareButton';
 import { PriceAlertBox } from '../../src/components/PriceAlertBox';
-import { useAlerts, useCountry } from '../../src/features/useStoredState';
+import { OwnedButton } from '../../src/components/OwnedButton';
+import { useAlerts, useCountry, useOwned } from '../../src/features/useStoredState';
 import { formatMoney, spokenMoney } from '../../src/features/money';
 import { STORE_NAMES } from '../../src/theme/stores';
 import { useTheme, fonts, fontSize, focusRing, focusVisible } from '../../src/theme/tokens';
@@ -137,6 +138,7 @@ export default function GameDetail() {
   const router = useRouter();
   const [country] = useCountry();
   const alerts = useAlerts(country);
+  const owned = useOwned();
   const [game, setGame] = useState<GameResult | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'missing'>('loading');
   const [history, setHistory] = useState<HistoryPoint[]>([]);
@@ -224,7 +226,17 @@ export default function GameDetail() {
             storeName={game.best ? STORE_NAMES[game.best.store] : null}
           />
 
-          <PriceAlertBox game={game} current={alerts.get(game.key)} onSet={alerts.set} onClear={() => alerts.clear(game.key)} />
+          <OwnedButton
+            title={game.title}
+            owned={owned.isOwned(game.key)}
+            onToggle={() => {
+              // Al marcarlo como tenido, su aviso ya no tiene sentido.
+              if (!owned.isOwned(game.key) && alerts.get(game.key)) alerts.clear(game.key);
+              owned.toggle(game.key);
+            }}
+          />
+
+          {!owned.isOwned(game.key) && <PriceAlertBox game={game} current={alerts.get(game.key)} onSet={alerts.set} onClear={() => alerts.clear(game.key)} />}
 
           <Text accessibilityRole="header" style={[s.h2, text]}>Dónde comprarlo</Text>
           {game.offers.map((o) => (

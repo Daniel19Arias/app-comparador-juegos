@@ -48,4 +48,17 @@ test.describe('datos guardados en el navegador', () => {
     await page.getByRole('button', { name: 'Crear aviso de precio' }).click();
     await expect(page.getByText('Aviso activo: 30 % de descuento o más')).toBeVisible();
   });
+
+  test('«Ya lo tengo» quita el aviso, lo recuerda tras recargar y no salta el banner', async ({ page }) => {
+    await mockBackend(page);
+    await page.goto('/juego/hades');
+    await page.getByLabel('Precio objetivo en EUR').fill('100');
+    await page.getByRole('button', { name: 'Crear aviso de precio' }).click();
+    await page.getByRole('button', { name: /Marcar Hades como ya lo tengo/ }).click();
+    await expect(page.getByLabel('Precio objetivo en EUR')).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByRole('button', { name: /Quitar Hades de lo que ya tengo/ })).toBeVisible();
+    await page.goto('/');
+    await expect(page.getByRole('alert')).toHaveCount(0);
+  });
 });

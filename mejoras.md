@@ -24,7 +24,7 @@ Uso personal (sin dominio ni tiendas de apps). Orden: de más fácil a más dif�
 7. [ ] **Proteger `store-proxy`**: desplegar la versión del repo que exige la cabecera `apikey`; comprobar una búsqueda y volver a la permisiva si falla.
 8. [ ] **Probar la app nativa**: `npm start` + Expo Go; guardar un favorito y un aviso, cerrar y reabrir.
 9. [ ] **Importar la wishlist de Steam**: pegar la URL de un perfil público y cargar la lista en los favoritos (idea de ITAD).
-10. [ ] **Estado por juego**: «lo quiero» / «lo tengo» / «comprado», para no recibir avisos de lo que ya tienes (idea de Deku Deals).
+10. [x] **Estado por juego**: «lo quiero» / «lo tengo» / «comprado», para no recibir avisos de lo que ya tienes (idea de Deku Deals).
 11. [x] **Lista de deseos con reglas de aviso**: «baja de X €», «llega al mínimo histórico», «-N % o más»; reutiliza avisos e `isHistoricLow` (idea de ITAD).
 12. [ ] **Avisos push de bajada de precio**: notificación al móvil cuando un juego baje, comprobada tras la ingesta (cada 12 h). Sin cuentas: un token de dispositivo. Depende de los puntos 10 y 11.
 
