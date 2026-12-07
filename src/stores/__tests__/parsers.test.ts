@@ -20,6 +20,13 @@ describe('parseGog', () => {
     expect(() => parseGog({})).toThrow(StoreError);
     expect(() => parseGog({ products: [{ id: 1, title: '', price: { finalMoney: { amount: '1', currency: 'EUR' } } }] })).toThrow(StoreError);
   });
+  it('un producto sin precio o sin forma se salta sin perder el resto', () => {
+    const ok = json.products[0];
+    const noPrice = { id: '2', title: 'Pronto', price: {} };
+    const out = parseGog({ products: [noPrice, ok, null, { id: '3', title: 'Raro', price: { finalMoney: { amount: 'x', currency: 'EUR' } } }] });
+    expect(out.map((o) => o.gameTitle)).toEqual(['The Witcher']);
+    expect(parseGog({ products: [noPrice] })).toEqual([]); // hay forma de producto: no es un cambio de formato
+  });
   it('mapa país -> moneda', () => {
     expect(gogCurrency('US')).toBe('USD');
     expect(gogCurrency('XX')).toBe('EUR');

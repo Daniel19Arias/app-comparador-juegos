@@ -22,13 +22,13 @@ test.describe('novedades', () => {
     await expect(page.getByRole('heading', { name: 'Novedades' })).toBeVisible();
 
     // GTA VI: lista manual, ya disponible, con las dos tiendas.
-    await expect(page.getByText('Grand Theft Auto VI')).toBeVisible();
-    await expect(page.getByText(/Salió el 19 nov 2026/)).toBeVisible();
+    await expect(page.getByText('Grand Theft Auto VI').last()).toBeVisible();
+    await expect(page.getByText(/Salió el 19 nov 2026/).last()).toBeVisible();
     await expect(page.getByRole('link', { name: /Grand Theft Auto VI en PlayStation Store/ })).toBeVisible();
     await expect(page.getByRole('link', { name: /Grand Theft Auto VI en Xbox/ })).toBeVisible();
 
-    await expect(page.getByText('Juego Nuevo')).toBeVisible();
-    await expect(page.getByText(/Juego Futuro/)).toBeVisible();
+    await expect(page.getByText('Juego Nuevo').last()).toBeVisible();
+    await expect(page.getByText(/Juego Futuro/).last()).toBeVisible();
     // El filtro de ruido: demos y próximos sin fecha no se muestran.
     await expect(page.getByText('Algo Demo')).toHaveCount(0);
     await expect(page.getByText('Futuro Sin Fecha')).toHaveCount(0);
