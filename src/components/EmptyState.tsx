@@ -45,11 +45,9 @@ export function EmptyState({
         ¿Qué juego buscas?
       </Text>
 
-      {favorites.length === 0 && (
-        <Pressable onPress={onShowFavorites} accessibilityRole="link" accessibilityLabel="Importar tu lista de deseos de Steam" style={{ minHeight: 44, justifyContent: 'center' }}>
-          <Text style={{ color: colors.focus, textDecorationLine: 'underline', fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Importar tu lista de deseos de Steam</Text>
+        <Pressable onPress={onShowFavorites} accessibilityRole="link" accessibilityLabel="Importar biblioteca y lista de deseos" style={{ minHeight: 44, justifyContent: 'center' }}>
+          <Text style={{ color: colors.focus, textDecorationLine: 'underline', fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Importar biblioteca y lista de deseos</Text>
         </Pressable>
-      )}
 
       {shown.length > 0 && (
         <View style={s.block}>

@@ -33,3 +33,13 @@ export const favoriteFromSteam = (appid: number, name: string): Favorite => ({
   title: name,
   imageUrl: `https://cdn.cloudflare.steamstatic.com/steam/apps/${appid}/header.jpg`,
 });
+
+/** Nombres de la biblioteca (IPlayerService/GetOwnedGames con include_appinfo); null si no hay `games` (perfil privado). */
+export function parseOwnedGames(json: unknown): string[] | null {
+  const games = (json as { response?: { games?: unknown } } | null)?.response?.games;
+  if (!Array.isArray(games)) return null;
+  return games.map((g) => (g as { name?: unknown })?.name).filter((n): n is string => typeof n === 'string' && n.trim().length > 0);
+}
+
+/** Clave de Steam Web API: 32 caracteres hexadecimales. */
+export const isSteamApiKey = (k: string): boolean => /^[0-9A-Fa-f]{32}$/.test(k.trim());

@@ -15,6 +15,8 @@ export interface Backend {
   tracking?: string;
   /** Respuesta de IWishlistService/GetWishlist. */
   wishlist?: unknown;
+  /** Respuesta de IPlayerService/GetOwnedGames. */
+  library?: unknown;
 }
 
 export const FREE_GAME = {
@@ -47,6 +49,7 @@ export async function mockBackend(page: Page, o: Backend = {}): Promise<void> {
     if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: CORS });
     if (o.stores === 'fail') return r.fulfill({ status: 500, headers: CORS, body: 'x' });
     const target = decodeURIComponent(new URL(r.request().url()).searchParams.get('url') ?? '');
+    if (target.includes('GetOwnedGames')) return json(r, o.library ?? { response: { games: [{ name: 'Hades' }, { name: 'Portal 2' }] } });
     if (target.includes('IWishlistService')) return json(r, o.wishlist ?? { response: { items: [{ appid: 1145360 }, { appid: 620 }] } });
     if (target.includes('appdetails')) {
       const id = new URL(target).searchParams.get('appids') ?? '';

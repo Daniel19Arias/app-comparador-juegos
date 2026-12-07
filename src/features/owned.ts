@@ -1,4 +1,5 @@
 import type { FavoritesStorage } from './favorites';
+import { normalizeTitle } from '../services/grouping';
 
 /** Juegos que el usuario ya tiene (claves). Solo en este dispositivo; sirve para no avisar de lo ya comprado. */
 export const OWNED_KEY = 'owned.v1';
@@ -17,6 +18,18 @@ export function parseOwned(raw: string | null): string[] {
 
 export const toggleOwned = (list: string[], key: string): string[] =>
   list.includes(key) ? list.filter((k) => k !== key) : [key, ...list].slice(0, MAX_OWNED);
+
+/** Añade claves sin duplicar; devuelve la lista y cuántas eran nuevas. */
+export function addOwned(list: string[], keys: string[]): { list: string[]; added: number } {
+  const seen = new Set(list);
+  const fresh = [...new Set(keys)].filter((k) => k && !seen.has(k));
+  return { list: [...fresh, ...list].slice(0, MAX_OWNED), added: Math.min(fresh.length, MAX_OWNED) };
+}
+
+/** Un título por línea (o separados por coma/punto y coma) -> claves de juego; ignora líneas vacías y muy largas. */
+export function parseTitleList(text: string): string[] {
+  return [...new Set(text.split(/[\n;,]+/).map((t) => t.trim()).filter((t) => t.length > 0 && t.length <= 120).map(normalizeTitle).filter(Boolean))];
+}
 
 export async function loadOwned(storage: FavoritesStorage): Promise<string[]> {
   try {
