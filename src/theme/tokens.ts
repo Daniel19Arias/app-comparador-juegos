@@ -52,7 +52,7 @@ export const cutCorner: object = {};
 /** Escala tipográfica. */
 export const fontSize = { xs: 13, sm: 14, md: 16, lg: 20, price: 24, xl: 32, xxl: 40 } as const;
 
-/** Archivo (una sola familia; títulos y precios en 800): solo se carga en web (public/index.html). */
+/** Archivo (una sola familia; títulos y precios en 800): se sirve desde /fonts (autoalojada, sin Google Fonts; @font-face en public/index.html). */
 export const fonts = {
   display: Platform.select({
     web: "'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif",

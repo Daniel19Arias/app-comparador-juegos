@@ -19,3 +19,19 @@ test('es instalable: manifest válido, iconos y service worker publicados', asyn
   expect(sw.ok()).toBe(true);
   expect(sw.headers()['content-type']).toContain('javascript');
 });
+
+test('las fuentes se sirven desde el propio sitio y no se pide nada a Google Fonts', async ({ page }) => {
+  const hosts = new Set<string>();
+  const fonts: string[] = [];
+  await mockBackend(page);
+  page.on('request', (r) => {
+    const u = new URL(r.url());
+    hosts.add(u.hostname);
+    if (u.pathname.startsWith('/fonts/')) fonts.push(u.pathname);
+  });
+  await page.goto('/');
+  await page.getByLabel('Buscar juego').waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  expect(fonts.some((f) => f.endsWith('archivo-400.woff2'))).toBe(true);
+  expect([...hosts].filter((h) => /google|gstatic/.test(h))).toEqual([]);
+});
