@@ -105,12 +105,12 @@ export function useViewMode() {
   return [mode, setMode] as const;
 }
 
-/** Ofertas destacadas: una carga al abrir y otra al cambiar de país; [] si no hay datos (la sección no se muestra). */
-export function useFeaturedDeals(country: string): Deal[] {
-  const [deals, setDeals] = useState<Deal[]>([]);
+/** Ofertas destacadas: una carga al abrir y otra al cambiar de país. null = cargando; [] = sin datos (la sección no se muestra). */
+export function useFeaturedDeals(country: string): Deal[] | null {
+  const [deals, setDeals] = useState<Deal[] | null>(null);
   useEffect(() => {
     const ctrl = new AbortController();
-    setDeals([]);
+    setDeals(null);
     fetchFeaturedDeals(country, ctrl.signal).then((d) => {
       if (!ctrl.signal.aborted) setDeals(d);
     });

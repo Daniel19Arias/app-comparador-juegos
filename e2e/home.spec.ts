@@ -113,9 +113,9 @@ test('el inicio muestra filas deslizables de recién salidos y próximos', async
   });
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Recién salidos' })).toBeVisible();
-  await expect(page.getByRole('link', { name: /^Juego Nuevo\./ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Juego Nuevo\. Abre la página/ })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Próximos lanzamientos' })).toBeVisible();
-  await expect(page.getByRole('link', { name: /^Juego Futuro\. Sale el 10 dic 2099/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Sale el 10 dic 2099\. Juego Futuro/ })).toBeVisible();
 });
 
 test('el aviso legal se abre desde el pie del inicio y una ruta inexistente muestra la página 404', async ({ page }) => {

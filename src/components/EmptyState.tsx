@@ -28,7 +28,7 @@ export function EmptyState({
   onRemoveFavorite: (key: string) => void;
   onShowFavorites: () => void;
   /** Ofertas reales de Supabase; vacío = la sección no se muestra. */
-  deals?: Deal[];
+  deals?: Deal[] | null;
   /** Juegos gratis vigentes; vacío = la sección no se muestra. */
   freeGames?: FreeGame[];
 }) {
@@ -56,11 +56,11 @@ export function EmptyState({
 
       <DealsSection deals={deals} />
 
-      <ReleasesRows />
-
       <FreeGamesSection games={freeGames} />
 
       <PrimeSection />
+
+      <ReleasesRows />
 
       {shown.length > 0 && (
         <View style={s.block}>
