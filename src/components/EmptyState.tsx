@@ -45,9 +45,17 @@ export function EmptyState({
         ¿Qué juego buscas?
       </Text>
 
-        <Pressable onPress={onShowFavorites} accessibilityRole="link" accessibilityLabel="Importar biblioteca y lista de deseos" style={{ minHeight: 44, justifyContent: 'center' }}>
+      <View style={s.quick}>
+        <Pressable onPress={onShowFavorites} accessibilityRole="link" accessibilityLabel="Importar biblioteca y lista de deseos" style={s.quickLink}>
           <Text style={{ color: colors.focus, textDecorationLine: 'underline', fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Importar biblioteca y lista de deseos</Text>
         </Pressable>
+      </View>
+
+      <DealsSection deals={deals} />
+
+      <FreeGamesSection games={freeGames} />
+
+      <PrimeSection />
 
       {shown.length > 0 && (
         <View style={s.block}>
@@ -69,12 +77,6 @@ export function EmptyState({
           <FavoritesGrid items={shown} onSearch={onPick} onRemove={onRemoveFavorite} />
         </View>
       )}
-
-      <FreeGamesSection games={freeGames} />
-
-      <PrimeSection />
-
-      <DealsSection deals={deals} />
 
       <View style={s.stores}>
         {COMPARED.map((id) => (
@@ -125,6 +127,8 @@ export function StateMessage({
 }
 
 const s = StyleSheet.create({
+  quick: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 20 },
+  quickLink: { minHeight: 44, justifyContent: 'center' },
   wrap: { paddingTop: 16, paddingBottom: 32, gap: 24, alignItems: 'flex-start', justifyContent: 'center' },
   wrapWide: { gap: 32, paddingBottom: 120 },
   block: { width: '100%', gap: 12 },

@@ -80,3 +80,6 @@ Steam, Epic, GOG, PlayStation, Xbox. Futuro: Instant Gaming, G2A, etc.
 
 ## Importar biblioteca («Ya lo tengo» en bloque)
 - Enlace «Importar biblioteca y lista de deseos» en el inicio → `LibraryImport`. Steam: SteamID64 + clave de API del usuario → `IPlayerService/GetOwnedGames` (`importSteamLibrary`); la clave se usa una vez y NO se guarda. Epic/GOG/otras: pegar títulos (uno por línea; `parseTitleList`). Los juegos se guardan en `owned.v1` por clave normalizada (`normalizeTitle`), así que ediciones con otro nombre pueden no coincidir. No hay inicio de sesión en Epic/GOG (sin API pública; no se guardan contraseñas ni tokens). Formato de Steam NO verificado contra la red real (solo mocks); en web usa el proxy (`api.steampowered.com` ya en la lista blanca del repo; falta desplegarlo).
+
+## Inicio (ofertas)
+- `DealsSection`: «Mejores ofertas» = portada grande de la primera con imagen (`DealHero`), chips por tienda (solo las presentes) y rejilla con `useGrid` (8 y «Ver N más»); `fetchFeaturedDeals` pide hasta 24 (`DEALS_LIMIT`), ordenadas por descuento. Orden del inicio: titular, enlace de importar, ofertas, gratis, Prime, favoritos. El filtro de tienda no se recuerda.

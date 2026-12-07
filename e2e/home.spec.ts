@@ -76,3 +76,20 @@ test('el orden elegido se recuerda al volver a abrir y se avisa si no hay conexi
   await context.setOffline(false);
   await expect(page.getByText('Sin conexión.')).toHaveCount(0);
 });
+
+test('el inicio muestra la mejor oferta en grande, filtra por tienda y despliega más', async ({ page }) => {
+  const deal = (i: number, store: string, pct: number) => ({
+    game_title: `Juego ${i}`, store, url: `https://store.steampowered.com/app/${i}`, image_url: null, price: '9.99', regular_price: '19.99', currency: 'EUR', discount_pct: pct, country: 'ES',
+  });
+  const deals = [deal(1, 'steam', 90), ...Array.from({ length: 9 }, (_, i) => deal(i + 2, i % 2 ? 'gog' : 'steam', 80 - i))];
+  await mockBackend(page, { deals });
+  await page.goto('/');
+  await expect(page.getByRole('link', { name: /Mejor oferta: Juego 1/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Ver 1 ofertas más/ })).toBeVisible(); // 8 de 9 restantes
+  await page.getByRole('button', { name: 'Ofertas de GOG' }).click();
+  await expect(page.getByRole('link', { name: /Mejor oferta/ })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: /^Juego \d+\. .*GOG/ }).first()).toBeVisible();
+  await page.getByRole('button', { name: 'Ofertas de Todas' }).click();
+  await page.getByRole('button', { name: /Ver 1 ofertas más/ }).click();
+  await expect(page.getByRole('button', { name: /ofertas más/ })).toHaveCount(0);
+});
