@@ -99,3 +99,21 @@ test('el inicio tiene carrusel de ofertas, filtra por tienda y despliega más', 
   await page.getByRole('button', { name: /Ver 1 ofertas más/ }).click();
   await expect(page.getByRole('button', { name: /ofertas más/ })).toHaveCount(0);
 });
+
+test('el inicio muestra filas deslizables de recién salidos y próximos', async ({ page }) => {
+  const row = (o: Record<string, unknown>) => ({
+    title: 'Juego', store: 'steam', url: 'https://store.steampowered.com/app/1', image_url: null, kind: 'new',
+    release_date: null, price: null, currency: null, discount_pct: null, ...o,
+  });
+  await mockBackend(page, {
+    releases: [
+      row({ title: 'Juego Nuevo', url: 'https://store.steampowered.com/app/2' }),
+      row({ title: 'Juego Futuro', kind: 'upcoming', release_date: '2099-12-10', url: 'https://store.steampowered.com/app/3' }),
+    ],
+  });
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Recién salidos' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /^Juego Nuevo\./ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Próximos lanzamientos' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /^Juego Futuro\. Sale el 10 dic 2099/ })).toBeVisible();
+});

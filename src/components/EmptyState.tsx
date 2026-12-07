@@ -8,6 +8,7 @@ import { FavoritesGrid } from './FavoriteCard';
 import { DealsSection } from './DealsSection';
 import { FreeGamesSection } from './FreeGamesSection';
 import { PrimeSection } from './PrimeSection';
+import { ReleasesRows } from './ReleasesRows';
 import type { FreeGame } from '../features/freeGames';
 import type { Favorite } from '../features/favorites';
 import type { Deal } from '../features/deals';
@@ -52,6 +53,8 @@ export function EmptyState({
       </View>
 
       <DealsSection deals={deals} />
+
+      <ReleasesRows />
 
       <FreeGamesSection games={freeGames} />
 
