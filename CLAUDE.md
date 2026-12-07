@@ -83,3 +83,4 @@ Steam, Epic, GOG, PlayStation, Xbox. Futuro: Instant Gaming, G2A, etc.
 
 ## Inicio (ofertas)
 - `DealsSection`: «Mejores ofertas» = portada grande de la primera con imagen (`DealHero`), chips por tienda (solo las presentes) y rejilla con `useGrid` (8 y «Ver N más»); `fetchFeaturedDeals` pide hasta 24 (`DEALS_LIMIT`), ordenadas por descuento. Orden del inicio: titular, enlace de importar, ofertas, gratis, Prime, favoritos. El filtro de tienda no se recuerda.
+- Carrusel (`DealCarousel`, arriba de «Mejores ofertas»): las 5 primeras ofertas (con imagen primero), deslizable, flechas y puntos (`role=radio`), avanza solo cada 6 s salvo `prefers-reduced-motion` o si el puntero/dedo está encima. La rejilla muestra el resto.

@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { View, Text, Pressable, StyleSheet, Linking, type PressableStateCallbackType } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { View, Text, Pressable, ScrollView, Platform, StyleSheet, Linking, type PressableStateCallbackType } from 'react-native';
 import type { Deal } from '../features/deals';
 import { formatMoney, spokenBestPrice } from '../features/money';
 import { CoverArt } from './CoverArt';
@@ -40,7 +40,7 @@ function DealCard({ deal, width }: { deal: Deal; width: number }) {
 }
 
 /** Portada grande de la mejor oferta: precio y descuento bien visibles. */
-function DealHero({ deal }: { deal: Deal }) {
+function DealHero({ deal, slideWidth }: { deal: Deal; slideWidth: number }) {
   const { colors, radius } = useTheme();
   const { width } = useGrid();
   const [focused, setFocused] = useState(false);
@@ -54,7 +54,7 @@ function DealHero({ deal }: { deal: Deal }) {
       accessibilityRole="link"
       accessibilityLabel={`Mejor oferta: ${deal.title}. ${spokenBestPrice(deal.price, deal.currency, store, deal.discountPct)}. Abre la tienda`}
       style={(st: PressState) => [
-        { width: '100%', borderWidth: 1, borderRadius: radius.cover, borderColor: st.hovered || st.pressed || focused ? colors.focus : 'transparent' },
+        { width: slideWidth, borderWidth: 1, borderRadius: radius.cover, borderColor: st.hovered || st.pressed || focused ? colors.focus : 'transparent' },
         focusRing(colors.focus, focused),
       ]}
     >
@@ -72,6 +72,81 @@ function DealHero({ deal }: { deal: Deal }) {
         <StoreChip name={store} top={false} />
       </View>
     </Pressable>
+  );
+}
+
+const HERO_COUNT = 5;
+const AUTOPLAY_MS = 6000;
+
+/** Carrusel de las mejores ofertas: desliza, flechas y puntos; avanza solo (salvo «reducir movimiento» o si lo tocas). */
+function DealCarousel({ deals }: { deals: Deal[] }) {
+  const { colors, radius } = useTheme();
+  const { inner } = useGrid();
+  const ref = useRef<ScrollView>(null);
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const count = deals.length;
+  const go = (i: number) => {
+    const next = (i + count) % count;
+    setIndex(next);
+    ref.current?.scrollTo({ x: next * inner, animated: true });
+  };
+  const reduced = Platform.OS === 'web' && typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  useEffect(() => {
+    if (count < 2 || paused || reduced) return;
+    const id = setInterval(() => go(index + 1), AUTOPLAY_MS);
+    return () => clearInterval(id);
+  });
+  const arrow = (label: string, glyph: string, onPress: () => void, side: 'left' | 'right') => (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={[s.arrow, side === 'left' ? { left: 8 } : { right: 8 }, { borderRadius: radius.row }]}
+    >
+      <Text style={s.arrowText}>{glyph}</Text>
+    </Pressable>
+  );
+  return (
+    <View
+      accessibilityRole="none"
+      accessibilityLabel="Mejores ofertas, carrusel"
+      onPointerEnter={() => setPaused(true)}
+      onPointerLeave={() => setPaused(false)}
+      onTouchStart={() => setPaused(true)}
+    >
+      <View>
+        <ScrollView
+          ref={ref}
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          scrollEventThrottle={32}
+          onMomentumScrollEnd={(e) => setIndex(Math.round(e.nativeEvent.contentOffset.x / inner))}
+          style={{ width: inner }}
+        >
+          {deals.map((d) => <DealHero key={d.key} deal={d} slideWidth={inner} />)}
+        </ScrollView>
+        {count > 1 && arrow('Oferta anterior', '‹', () => go(index - 1), 'left')}
+        {count > 1 && arrow('Oferta siguiente', '›', () => go(index + 1), 'right')}
+      </View>
+      {count > 1 && (
+        <View style={s.dots}>
+          {deals.map((d, i) => (
+            <Pressable
+              key={d.key}
+              onPress={() => go(i)}
+              accessibilityRole="radio"
+              aria-checked={i === index}
+              accessibilityLabel={`Oferta ${i + 1} de ${count}`}
+              style={s.dotHit}
+            >
+              <View style={[s.dot, { backgroundColor: i === index ? colors.text : colors.border }]} />
+            </Pressable>
+          ))}
+        </View>
+      )}
+    </View>
   );
 }
 
@@ -100,14 +175,14 @@ export function DealsSection({ deals }: { deals: Deal[] }) {
   const [store, setStore] = useState<string>('all');
   const [all, setAll] = useState(false);
   if (deals.length === 0) return null;
-  const hero = deals.find((d) => d.imageUrl) ?? deals[0];
+  const heroes = [...deals.filter((d) => d.imageUrl), ...deals.filter((d) => !d.imageUrl)].slice(0, HERO_COUNT);
   const stores = [...new Set(deals.map((d) => d.store))];
-  const filtered = deals.filter((d) => d !== hero && (store === 'all' || d.store === store));
+  const filtered = deals.filter((d) => !heroes.includes(d) && (store === 'all' || d.store === store));
   const shown = all ? filtered : filtered.slice(0, FIRST_PAGE);
   return (
     <View style={s.block}>
       <Text accessibilityRole="header" style={[s.sectionTitle, { color: colors.text, fontFamily: fonts.display }]}>Mejores ofertas</Text>
-      {(store === 'all' || hero.store === store) && <DealHero deal={hero} />}
+      <DealCarousel deals={heroes} />
       {stores.length > 1 && (
         <View style={s.chips}>
           <StoreFilter label="Todas" active={store === 'all'} onPress={() => { setStore('all'); setAll(false); }} />
@@ -134,6 +209,11 @@ const s = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 20 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   more: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
+  arrow: { position: 'absolute', top: '50%', marginTop: -22, width: 44, height: 44, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.55)' },
+  arrowText: { color: '#FFFFFF', fontSize: 28, lineHeight: 30, fontWeight: '700' },
+  dots: { flexDirection: 'row', justifyContent: 'center', marginTop: 4 },
+  dotHit: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
+  dot: { width: 8, height: 8, borderRadius: 4 },
   heroCover: { width: '100%', overflow: 'hidden' },
   heroText: { position: 'absolute', left: 12, right: 12, bottom: 12, gap: 4 },
   heroTitle: { color: '#FFFFFF', fontWeight: '800' },
