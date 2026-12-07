@@ -102,6 +102,10 @@ test.describe('datos guardados en el navegador', () => {
     await page.getByLabel('Lista de títulos que ya tengo').fill('Hades\nCeleste');
     await page.getByRole('button', { name: 'Marcar estos títulos como ya los tengo' }).click();
     await expect(page.getByText(/Marcados 2 juegos nuevos/)).toBeVisible();
+    await expect(page.getByText(/Tienes 2 juegos marcados/)).toBeVisible();
+    await page.goto('/');
+    await page.getByLabel('Buscar juego').fill('hades');
+    await expect(page.getByText('Ya lo tienes').first()).toBeVisible();
     await page.goto('/juego/hades');
     await expect(page.getByRole('button', { name: /Quitar Hades de lo que ya tengo/ })).toBeVisible();
   });

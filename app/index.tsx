@@ -290,7 +290,7 @@ export default function Search() {
             )}
             {/* Fuera del condicional: al importar, la lista pasa de vacía a llena y el mensaje no debe perderse. */}
             <SteamImport onImport={addMany} />
-            <LibraryImport onAdd={ownedList.addMany} />
+            <LibraryImport onAdd={ownedList.addMany} count={ownedList.owned.length} />
           </ScrollView>
         ) : loading && !gotPartial ? (
           <View style={s.inner}>
@@ -302,14 +302,14 @@ export default function Search() {
             numColumns={listMode ? 1 : numColumns}
             columnWrapperStyle={!listMode && numColumns > 1 ? { gap } : undefined}
             data={visible}
-            extraData={lows}
+            extraData={[lows, ownedList.owned]}
             keyExtractor={(g) => g.key}
             renderItem={({ item }) =>
               listMode ? (
-                <GameRow game={item} favorite={has(item.key)} onToggleFavorite={toggleGame} historicLow={lows.has(item.key)} />
+                <GameRow game={item} favorite={has(item.key)} onToggleFavorite={toggleGame} historicLow={lows.has(item.key)} owned={ownedList.isOwned(item.key)} />
               ) : (
                 <View style={{ width: cellWidth, marginBottom: 32 }}>
-                  <GameCard game={item} favorite={has(item.key)} onToggleFavorite={toggleGame} historicLow={lows.has(item.key)} />
+                  <GameCard game={item} favorite={has(item.key)} onToggleFavorite={toggleGame} historicLow={lows.has(item.key)} owned={ownedList.isOwned(item.key)} />
                 </View>
               )
             }

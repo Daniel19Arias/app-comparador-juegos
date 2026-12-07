@@ -15,7 +15,7 @@ type PressState = PressableStateCallbackType & { hovered?: boolean };
 export const LIST_MAX_WIDTH = Math.min(GRID_MAX_WIDTH, 880);
 
 /** Variante compacta de GameCard: miniatura, título, otras tiendas en una línea y mejor precio a la derecha. */
-export function GameRow({ game, favorite, onToggleFavorite, historicLow = false }: { game: GameResult; favorite: boolean; onToggleFavorite: (g: GameResult) => void; historicLow?: boolean }) {
+export function GameRow({ game, favorite, onToggleFavorite, historicLow = false, owned = false }: { game: GameResult; favorite: boolean; onToggleFavorite: (g: GameResult) => void; historicLow?: boolean; owned?: boolean }) {
   const { colors, radius } = useTheme();
   const { width } = useWindowDimensions();
   const [focused, setFocused] = useState(false);
@@ -37,6 +37,7 @@ export function GameRow({ game, favorite, onToggleFavorite, historicLow = false 
             <Text style={{ color: colors.onSignal, fontFamily: fonts.display, fontSize: fontSize.xs, fontWeight: '700', }}>↓ Mínimo histórico</Text>
           </View>
         )}
+        {owned && <Text style={[s.others, { color: colors.textMuted, fontFamily: fonts.body, fontWeight: '600' }]}>Ya lo tienes</Text>}
         {othersLine !== '' && (
           <Text style={[s.others, { color: colors.textMuted, fontFamily: fonts.body }]} numberOfLines={2}>{othersLine}</Text>
         )}
