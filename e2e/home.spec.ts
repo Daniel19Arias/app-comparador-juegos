@@ -117,3 +117,16 @@ test('el inicio muestra filas deslizables de recién salidos y próximos', async
   await expect(page.getByRole('heading', { name: 'Próximos lanzamientos' })).toBeVisible();
   await expect(page.getByRole('link', { name: /^Juego Futuro\. Sale el 10 dic 2099/ })).toBeVisible();
 });
+
+test('el aviso legal se abre desde el pie del inicio y una ruta inexistente muestra la página 404', async ({ page }) => {
+  await mockBackend(page);
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Aviso legal y privacidad' }).click();
+  await expect(page).toHaveURL(/\/legal$/);
+  await expect(page.getByRole('heading', { name: 'Aviso legal y privacidad' })).toBeVisible();
+  await expect(page.getByText(/No hay cuentas, ni publicidad/)).toBeVisible();
+  await page.goto('/esto/no/existe');
+  await expect(page.getByRole('heading', { name: 'Esta página no existe' })).toBeVisible();
+  await page.getByRole('link', { name: 'Ir al inicio' }).click();
+  await expect(page.getByLabel('Buscar juego')).toBeVisible();
+});
