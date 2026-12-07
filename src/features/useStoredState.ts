@@ -10,7 +10,7 @@ import type { Deal } from './deals';
 import { fetchFreeGames } from '../services/freeGames';
 import type { FreeGame } from './freeGames';
 import { loadAlerts, removeAlert, saveAlerts, upsertAlert, type AlertHit, type PriceAlert } from './alerts';
-import { loadOwned, saveOwned, toggleOwned } from './owned';
+import { addOwned, loadOwned, saveOwned, toggleOwned } from './owned';
 import { checkAlerts } from '../services/alerts';
 import { addSearch, loadSearches, saveSearches } from './searches';
 import type { Profile } from './featured';
@@ -270,5 +270,14 @@ export function useOwned() {
     setList(next);
     void saveOwned(getAppStorage(), next);
   }, []);
-  return { owned: list, isOwned: (key: string) => list.includes(key), toggle };
+  /** Marca varios juegos como tenidos; devuelve cuántos eran nuevos. */
+  const addMany = useCallback((keys: string[]): number => {
+    touched.current = true;
+    const { list: next, added } = addOwned(listRef.current, keys);
+    listRef.current = next;
+    setList(next);
+    void saveOwned(getAppStorage(), next);
+    return added;
+  }, []);
+  return { owned: list, addMany, isOwned: (key: string) => list.includes(key), toggle };
 }

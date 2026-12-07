@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { favoriteFromSteam, parseAppName, parseSteamId, parseWishlistAppIds } from '../steamWishlist';
+import { favoriteFromSteam, isSteamApiKey, parseOwnedGames, parseAppName, parseSteamId, parseWishlistAppIds } from '../steamWishlist';
 
 describe('parseSteamId', () => {
   it('acepta el ID suelto o la URL /profiles/', () => {
@@ -36,5 +36,16 @@ describe('parseAppName / favoriteFromSteam', () => {
     const f = favoriteFromSteam(1145360, 'Hades');
     expect(f.key).toBe('hades');
     expect(f.imageUrl).toContain('/apps/1145360/');
+  });
+});
+
+describe('biblioteca', () => {
+  it('parseOwnedGames: nombres; sin games => null', () => {
+    expect(parseOwnedGames({ response: { games: [{ name: 'Hades' }, { name: ' ' }, {}, { name: 'Portal 2' }] } })).toEqual(['Hades', 'Portal 2']);
+    expect(parseOwnedGames({ response: {} })).toBeNull();
+  });
+  it('isSteamApiKey exige 32 hexadecimales', () => {
+    expect(isSteamApiKey('0123456789ABCDEF0123456789abcdef')).toBe(true);
+    expect(isSteamApiKey('corta')).toBe(false);
   });
 });

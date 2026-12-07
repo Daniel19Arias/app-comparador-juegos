@@ -1,5 +1,5 @@
 import { storeFetchJson } from '../lib/http';
-import { favoriteFromSteam, parseAppName, parseWishlistAppIds } from '../features/steamWishlist';
+import { favoriteFromSteam, parseAppName, parseOwnedGames, parseWishlistAppIds } from '../features/steamWishlist';
 import type { Favorite } from '../features/favorites';
 
 export type ImportResult = { ok: true; favorites: Favorite[] } | { ok: false; reason: 'private' | 'network' };
@@ -22,6 +22,19 @@ export async function importSteamWishlist(steamId: string, signal?: AbortSignal)
       for (const r of batch) if (r.status === 'fulfilled' && r.value) out.push(r.value);
     }
     return out.length ? { ok: true, favorites: out } : { ok: false, reason: 'network' };
+  } catch {
+    return { ok: false, reason: 'network' };
+  }
+}
+
+export type LibraryResult = { ok: true; titles: string[] } | { ok: false; reason: 'private' | 'network' };
+
+/** Biblioteca de Steam (nombres). La clave solo se usa en esta petición: la app no la guarda. */
+export async function importSteamLibrary(steamId: string, apiKey: string, signal?: AbortSignal): Promise<LibraryResult> {
+  try {
+    const url = `https://api.steampowered.com/IPlayerService/GetOwnedGames/v1/?key=${encodeURIComponent(apiKey.trim())}&steamid=${steamId}&include_appinfo=1&format=json`;
+    const titles = parseOwnedGames(await storeFetchJson('steam', url, { signal }));
+    return titles && titles.length ? { ok: true, titles } : { ok: false, reason: 'private' };
   } catch {
     return { ok: false, reason: 'network' };
   }

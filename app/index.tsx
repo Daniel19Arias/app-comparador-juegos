@@ -5,6 +5,7 @@ import { fetchHistoricLows } from '../src/services/priceHistory';
 import { GameCard } from '../src/components/GameCard';
 import { GameRow } from '../src/components/GameRow';
 import { GameCardSkeleton } from '../src/components/GameCardSkeleton';
+import { LibraryImport } from '../src/components/LibraryImport';
 import { SteamImport } from '../src/components/SteamImport';
 import { EmptyState, StateMessage } from '../src/components/EmptyState';
 import { Brand, SearchIcon } from '../src/components/Brand';
@@ -16,7 +17,7 @@ import { FavoritesGrid } from '../src/components/FavoriteCard';
 import { useGrid, GRID_MAX_WIDTH, GRID_PADDING } from '../src/components/useGrid';
 import { useTheme, fonts, fontSize, focusRing, focusVisible } from '../src/theme/tokens';
 import { applyFilters, availableStores, DEFAULT_FILTERS, hasActiveFilters, type FilterState } from '../src/features/filters';
-import { useCountry, useFavorites, useAlerts, useFeaturedDeals, useFreeGames, useViewMode, useRecentSearches, useListPrefs, useOnline } from '../src/features/useStoredState';
+import { useCountry, useFavorites, useAlerts, useFeaturedDeals, useFreeGames, useViewMode, useRecentSearches, useListPrefs, useOnline, useOwned } from '../src/features/useStoredState';
 import { describeFailures } from '../src/features/failures';
 
 /** Aviso discreto de tiendas caídas: qué falló y reintento de la búsqueda actual (los fallos no se cachean). */
@@ -73,6 +74,7 @@ export default function Search() {
   const [countryOpen, setCountryOpen] = useState(false);
   const [country, setCountry] = useCountry();
   const [viewMode, setViewMode] = useViewMode();
+  const ownedList = useOwned();
   const { favorites, toggleGame, remove, has, addMany } = useFavorites();
   const deals = useFeaturedDeals(country);
   const freeGames = useFreeGames();
@@ -288,6 +290,7 @@ export default function Search() {
             )}
             {/* Fuera del condicional: al importar, la lista pasa de vacía a llena y el mensaje no debe perderse. */}
             <SteamImport onImport={addMany} />
+            <LibraryImport onAdd={ownedList.addMany} />
           </ScrollView>
         ) : loading && !gotPartial ? (
           <View style={s.inner}>

@@ -65,7 +65,7 @@ test.describe('datos guardados en el navegador', () => {
   test('importar la wishlist de Steam añade juegos a favoritos y se queda tras recargar', async ({ page }) => {
     await mockBackend(page);
     await page.goto('/');
-    await page.getByRole('link', { name: 'Importar tu lista de deseos de Steam' }).click();
+    await page.getByRole('link', { name: 'Importar biblioteca y lista de deseos' }).click();
     await page.getByLabel('Enlace de perfil o SteamID64').fill('https://steamcommunity.com/profiles/76561198000000000');
     await page.getByRole('button', { name: 'Importar lista de deseos' }).click();
     await expect(page.getByText('Importados 2 juegos nuevos en favoritos.')).toBeVisible();
@@ -76,9 +76,33 @@ test.describe('datos guardados en el navegador', () => {
   test('wishlist privada: mensaje claro y nada guardado', async ({ page }) => {
     await mockBackend(page, { wishlist: { response: {} } });
     await page.goto('/');
-    await page.getByRole('link', { name: 'Importar tu lista de deseos de Steam' }).click();
+    await page.getByRole('link', { name: 'Importar biblioteca y lista de deseos' }).click();
     await page.getByLabel('Enlace de perfil o SteamID64').fill('76561198000000000');
     await page.getByRole('button', { name: 'Importar lista de deseos' }).click();
     await expect(page.getByText(/debe ser pública/)).toBeVisible();
+  });
+
+  test('importar biblioteca de Steam marca juegos como «Ya lo tengo»; la clave no se guarda', async ({ page }) => {
+    await mockBackend(page);
+    await page.goto('/');
+    await page.getByRole('link', { name: 'Importar biblioteca y lista de deseos' }).click();
+    await page.getByLabel('SteamID64 de la biblioteca').fill('76561198000000000');
+    await page.getByLabel('Clave de API de Steam').fill('0123456789abcdef0123456789abcdef');
+    await page.getByRole('button', { name: 'Importar biblioteca de Steam' }).click();
+    await expect(page.getByText(/Marcados 2 juegos nuevos/)).toBeVisible();
+    expect(await page.evaluate(() => JSON.stringify({ ...localStorage }).includes('0123456789abcdef'))).toBe(false);
+    await page.goto('/juego/hades');
+    await expect(page.getByRole('button', { name: /Quitar Hades de lo que ya tengo/ })).toBeVisible();
+  });
+
+  test('pegar títulos (Epic/GOG) marca los juegos', async ({ page }) => {
+    await mockBackend(page);
+    await page.goto('/');
+    await page.getByRole('link', { name: 'Importar biblioteca y lista de deseos' }).click();
+    await page.getByLabel('Lista de títulos que ya tengo').fill('Hades\nCeleste');
+    await page.getByRole('button', { name: 'Marcar estos títulos como ya los tengo' }).click();
+    await expect(page.getByText(/Marcados 2 juegos nuevos/)).toBeVisible();
+    await page.goto('/juego/hades');
+    await expect(page.getByRole('button', { name: /Quitar Hades de lo que ya tengo/ })).toBeVisible();
   });
 });
