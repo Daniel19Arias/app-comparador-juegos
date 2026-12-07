@@ -88,3 +88,4 @@ Steam, Epic, GOG, PlayStation, Xbox. Futuro: Instant Gaming, G2A, etc.
 
 ## Publicación (web)
 - Aviso legal y privacidad en `/legal` (`src/features/legal.ts`; `CONTACT_EMAIL` = null: el responsable DEBE rellenarlo antes de promocionar el sitio). Página 404 en `app/+not-found.tsx`. Cabeceras de seguridad en `vercel.json` (sin CSP: Expo inyecta scripts en línea). `public/index.html`: canonical, Open Graph con `og.png` (1200x630) y Twitter card grande. `public/sitemap.xml` se genera con `npx tsx --tsconfig scripts/tsconfig.json scripts/sitemap.ts` (regenerar al editar `tracked-games.json`). Sin cookies, cuentas ni analítica: no hace falta banner de cookies.
+- Fuentes autoalojadas: `public/fonts/archivo-*.woff2` (latin y latin-ext, 400/600/700/800) con `@font-face` en `public/index.html`; ya no se pide nada a Google Fonts (RGPD).
