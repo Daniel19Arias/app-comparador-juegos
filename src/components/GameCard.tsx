@@ -91,7 +91,7 @@ function OtherOffer({ offer }: { offer: Offer }) {
   );
 }
 
-export function GameCard({ game, favorite, onToggleFavorite, historicLow = false }: { game: GameResult; favorite: boolean; onToggleFavorite: (g: GameResult) => void; historicLow?: boolean }) {
+export function GameCard({ game, favorite, onToggleFavorite, historicLow = false, owned = false }: { game: GameResult; favorite: boolean; onToggleFavorite: (g: GameResult) => void; historicLow?: boolean; owned?: boolean }) {
   const { colors, radius } = useTheme();
   const { cellWidth } = useGrid();
   const [focused, setFocused] = useState(false);
@@ -149,6 +149,8 @@ export function GameCard({ game, favorite, onToggleFavorite, historicLow = false
       >
         <Text style={{ color: colors.focus, textDecorationLine: 'underline', fontFamily: fonts.body, fontSize: fontSize.xs, fontWeight: '600' }}>Ver historial</Text>
       </Pressable>
+
+      {owned && <Text style={[s.saveLine, { color: colors.textMuted, fontFamily: fonts.body, fontWeight: '600' }]}>Ya lo tienes</Text>}
 
       {saveText && <Text style={[s.saveLine, { color: colors.text, fontFamily: fonts.body }]}>{saveText}</Text>}
 

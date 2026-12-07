@@ -7,7 +7,7 @@ import { importSteamLibrary } from '../services/steamWishlist';
 import { useTheme, fonts, fontSize } from '../theme/tokens';
 
 /** Marca como «Ya lo tengo» lo que ya posees: biblioteca de Steam (clave de uso único) o una lista pegada (Epic, GOG, otras). */
-export function LibraryImport({ onAdd }: { onAdd: (keys: string[]) => number }) {
+export function LibraryImport({ onAdd, count = 0 }: { onAdd: (keys: string[]) => number; count?: number }) {
   const { colors, radius } = useTheme();
   const [id, setId] = useState('');
   const [key, setKey] = useState('');
@@ -41,6 +41,7 @@ export function LibraryImport({ onAdd }: { onAdd: (keys: string[]) => number }) 
   return (
     <View style={[s.box, { borderColor: colors.border, borderRadius: radius.plate }]}>
       <Text style={[s.line, t]}>Marcar lo que ya tengo</Text>
+      <Text style={[s.hint, { color: colors.textMuted, fontFamily: fonts.body }]}>{count === 0 ? 'Aún no has marcado ningún juego.' : `Tienes ${count} juegos marcados. Salen con «Ya lo tienes» en las búsquedas y sin avisos.`}</Text>
       <Text style={[s.hint, { color: colors.textMuted, fontFamily: fonts.body }]}>Steam: tu clave se usa solo para esta importación y no se guarda (se pide gratis en steamcommunity.com/dev/apikey).</Text>
       <TextInput value={id} onChangeText={setId} placeholder="SteamID64 o enlace /profiles/…" placeholderTextColor={colors.textMuted} accessibilityLabel="SteamID64 de la biblioteca" autoCapitalize="none" style={input} />
       <TextInput value={key} onChangeText={setKey} placeholder="Clave de API de Steam" placeholderTextColor={colors.textMuted} accessibilityLabel="Clave de API de Steam" autoCapitalize="none" secureTextEntry style={input} />
