@@ -13,6 +13,8 @@ export interface Backend {
   stores?: 'ok' | 'fail';
   /** Respuesta de la función request_tracking. */
   tracking?: string;
+  /** Respuesta de IWishlistService/GetWishlist. */
+  wishlist?: unknown;
 }
 
 export const FREE_GAME = {
@@ -45,6 +47,11 @@ export async function mockBackend(page: Page, o: Backend = {}): Promise<void> {
     if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: CORS });
     if (o.stores === 'fail') return r.fulfill({ status: 500, headers: CORS, body: 'x' });
     const target = decodeURIComponent(new URL(r.request().url()).searchParams.get('url') ?? '');
+    if (target.includes('IWishlistService')) return json(r, o.wishlist ?? { response: { items: [{ appid: 1145360 }, { appid: 620 }] } });
+    if (target.includes('appdetails')) {
+      const id = new URL(target).searchParams.get('appids') ?? '';
+      return json(r, { [id]: { success: true, data: { type: 'game', name: id === '620' ? 'Portal 2' : 'Hades' } } });
+    }
     if (target.includes('steampowered')) {
       return json(r, { items: [{ id: 1145360, name: 'Hades', price: { final: 1749, initial: 2499, currency: 'EUR' } }] });
     }

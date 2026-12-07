@@ -6,6 +6,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 // store.playstation.com se quitó: su adaptador está desactivado (futureAdapters); reañadirlo al activarlo.
 const ALLOWED_HOSTS = new Set([
   "store.steampowered.com",
+  "api.steampowered.com", // lista de deseos pública (importación a favoritos)
   "catalog.gog.com",
   "store.epicgames.com",
   "displaycatalog.mp.microsoft.com",

@@ -1,0 +1,57 @@
+import { useState } from 'react';
+import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
+import { parseSteamId } from '../features/steamWishlist';
+import { importSteamWishlist } from '../services/steamWishlist';
+import type { Favorite } from '../features/favorites';
+import { useTheme, fonts, fontSize } from '../theme/tokens';
+
+/** Importa la lista de deseos pública de Steam a favoritos (pegando el enlace del perfil o el SteamID64). */
+export function SteamImport({ onImport }: { onImport: (favs: Favorite[]) => number }) {
+  const { colors, radius } = useTheme();
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  const run = async () => {
+    const id = parseSteamId(text);
+    if (!id) { setMsg('Pega el enlace de tu perfil con /profiles/7656… o tu SteamID64 (17 cifras).'); return; }
+    setBusy(true);
+    setMsg('Importando…');
+    const r = await importSteamWishlist(id);
+    setBusy(false);
+    if (!r.ok) { setMsg(r.reason === 'private' ? 'No hay lista visible: el perfil o la lista de deseos debe ser pública.' : 'No se pudo importar ahora. Inténtalo de nuevo.'); return; }
+    const added = onImport(r.favorites);
+    setMsg(`Importados ${added} juegos nuevos en favoritos.`);
+    setText('');
+  };
+  const t = { color: colors.text, fontFamily: fonts.body };
+  return (
+    <View style={[s.box, { borderColor: colors.border, borderRadius: radius.plate }]}>
+      <Text style={[s.line, t]}>Importar lista de deseos de Steam</Text>
+      <View style={s.form}>
+        <TextInput
+          value={text}
+          onChangeText={setText}
+          onSubmitEditing={run}
+          placeholder="steamcommunity.com/profiles/7656…"
+          placeholderTextColor={colors.textMuted}
+          accessibilityLabel="Enlace de perfil o SteamID64"
+          autoCapitalize="none"
+          style={[s.input, { color: colors.text, borderColor: colors.border, borderRadius: radius.row, fontFamily: fonts.body }]}
+        />
+        <Pressable onPress={run} disabled={busy} accessibilityRole="button" accessibilityLabel="Importar lista de deseos" style={[s.btn, { borderColor: colors.border, borderRadius: radius.row }]}>
+          <Text style={{ color: colors.focus, textDecorationLine: 'underline', fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Importar</Text>
+        </Pressable>
+      </View>
+      {msg ? <Text accessibilityRole="alert" style={[s.hint, { color: colors.textMuted, fontFamily: fonts.body }]}>{msg}</Text> : null}
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  box: { borderWidth: 1, padding: 12, marginTop: 16 },
+  line: { fontSize: fontSize.md, fontWeight: '600' },
+  form: { flexDirection: 'row', gap: 8, marginTop: 8, alignItems: 'center' },
+  input: { flex: 1, minWidth: 0, minHeight: 44, borderWidth: 1, paddingHorizontal: 10, fontSize: fontSize.md },
+  btn: { minHeight: 44, borderWidth: 1, paddingHorizontal: 14, flexShrink: 0, justifyContent: 'center' },
+  hint: { fontSize: fontSize.xs, lineHeight: 18, marginTop: 8 },
+});

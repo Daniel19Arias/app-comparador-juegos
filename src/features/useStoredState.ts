@@ -52,7 +52,15 @@ export function useFavorites() {
   const toggleGame = useCallback((g: GameResult) => toggle(snapshotOf(g)), [toggle]);
   const remove = useCallback((key: string) => commit(removeFavorite(listRef.current, key)), [commit]);
 
-  return { favorites: list, toggle, toggleGame, remove, has: (key: string) => isFavorite(list, key) };
+  /** Añade varios (sin duplicar); devuelve cuántos eran nuevos. */
+  const addMany = useCallback((favs: Favorite[]): number => {
+    const before = listRef.current;
+    const next = favs.reduce((acc, f) => addFavorite(acc, f), before);
+    commit(next);
+    return next.filter((f) => !before.some((b) => b.key === f.key)).length;
+  }, [commit]);
+
+  return { favorites: list, toggle, toggleGame, remove, addMany, has: (key: string) => isFavorite(list, key) };
 }
 
 /** País elegido, persistido. */

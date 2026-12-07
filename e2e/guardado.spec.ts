@@ -61,4 +61,24 @@ test.describe('datos guardados en el navegador', () => {
     await page.goto('/');
     await expect(page.getByRole('alert')).toHaveCount(0);
   });
+
+  test('importar la wishlist de Steam añade juegos a favoritos y se queda tras recargar', async ({ page }) => {
+    await mockBackend(page);
+    await page.goto('/');
+    await page.getByRole('link', { name: 'Importar tu lista de deseos de Steam' }).click();
+    await page.getByLabel('Enlace de perfil o SteamID64').fill('https://steamcommunity.com/profiles/76561198000000000');
+    await page.getByRole('button', { name: 'Importar lista de deseos' }).click();
+    await expect(page.getByText('Importados 2 juegos nuevos en favoritos.')).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole('button', { name: /Buscar precios de Portal 2/ })).toBeVisible();
+  });
+
+  test('wishlist privada: mensaje claro y nada guardado', async ({ page }) => {
+    await mockBackend(page, { wishlist: { response: {} } });
+    await page.goto('/');
+    await page.getByRole('link', { name: 'Importar tu lista de deseos de Steam' }).click();
+    await page.getByLabel('Enlace de perfil o SteamID64').fill('76561198000000000');
+    await page.getByRole('button', { name: 'Importar lista de deseos' }).click();
+    await expect(page.getByText(/debe ser pública/)).toBeVisible();
+  });
 });

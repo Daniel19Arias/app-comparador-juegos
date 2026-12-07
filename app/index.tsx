@@ -5,6 +5,7 @@ import { fetchHistoricLows } from '../src/services/priceHistory';
 import { GameCard } from '../src/components/GameCard';
 import { GameRow } from '../src/components/GameRow';
 import { GameCardSkeleton } from '../src/components/GameCardSkeleton';
+import { SteamImport } from '../src/components/SteamImport';
 import { EmptyState, StateMessage } from '../src/components/EmptyState';
 import { Brand, SearchIcon } from '../src/components/Brand';
 import { NewsLink } from '../src/components/NewsLink';
@@ -72,7 +73,7 @@ export default function Search() {
   const [countryOpen, setCountryOpen] = useState(false);
   const [country, setCountry] = useCountry();
   const [viewMode, setViewMode] = useViewMode();
-  const { favorites, toggleGame, remove, has } = useFavorites();
+  const { favorites, toggleGame, remove, has, addMany } = useFavorites();
   const deals = useFeaturedDeals(country);
   const freeGames = useFreeGames();
   const { hits: alertHits, clear: clearAlert } = useAlerts(country);
@@ -285,6 +286,8 @@ export default function Search() {
                 <FavoritesGrid items={favorites} onSearch={pick} onRemove={remove} />
               </>
             )}
+            {/* Fuera del condicional: al importar, la lista pasa de vacía a llena y el mensaje no debe perderse. */}
+            <SteamImport onImport={addMany} />
           </ScrollView>
         ) : loading && !gotPartial ? (
           <View style={s.inner}>
