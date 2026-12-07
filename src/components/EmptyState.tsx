@@ -7,6 +7,7 @@ import { useGrid } from './useGrid';
 import { FavoritesGrid } from './FavoriteCard';
 import { DealsSection } from './DealsSection';
 import { FreeGamesSection } from './FreeGamesSection';
+import { useRouter } from 'expo-router';
 import { PrimeSection } from './PrimeSection';
 import { ReleasesRows } from './ReleasesRows';
 import type { FreeGame } from '../features/freeGames';
@@ -35,6 +36,7 @@ export function EmptyState({
   const { width, numColumns } = useGrid();
   const [focused, setFocused] = useState(false);
   const { height } = useWindowDimensions();
+  const router = useRouter();
   const wide = width >= 1024;
   const shown = favorites.slice(0, numColumns * 2);
   return (
@@ -89,6 +91,15 @@ export function EmptyState({
           </View>
         ))}
       </View>
+
+      <View style={s.footer}>
+        <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs, lineHeight: 18 }}>
+          Comparador independiente. Los precios son orientativos: vale el que aparezca en la tienda.
+        </Text>
+        <Pressable onPress={() => router.push('/legal')} accessibilityRole="link" accessibilityLabel="Aviso legal y privacidad" style={s.quickLink}>
+          <Text style={{ color: colors.focus, textDecorationLine: 'underline', fontFamily: fonts.body, fontSize: fontSize.xs, fontWeight: '600' }}>Aviso legal y privacidad</Text>
+        </Pressable>
+      </View>
     </View>
   );
 }
@@ -130,6 +141,7 @@ export function StateMessage({
 }
 
 const s = StyleSheet.create({
+  footer: { gap: 4, paddingTop: 16 },
   quick: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 20 },
   quickLink: { minHeight: 44, justifyContent: 'center' },
   wrap: { paddingTop: 16, paddingBottom: 32, gap: 24, alignItems: 'flex-start', justifyContent: 'center' },

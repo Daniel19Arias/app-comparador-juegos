@@ -1,0 +1,36 @@
+/** Correo de contacto que se muestra en el aviso legal. null = no se muestra la línea (el responsable debe rellenarlo antes de publicar). */
+export const CONTACT_EMAIL: string | null = null;
+
+export interface LegalSection { title: string; body: string[] }
+
+export const LEGAL_SECTIONS: LegalSection[] = [
+  {
+    title: 'Qué es este sitio',
+    body: [
+      'Comparador de Juegos es un comparador independiente de precios de videojuegos. No está afiliado a Steam, Epic Games, GOG, Xbox ni a ninguna otra tienda: sus nombres y marcas pertenecen a sus propietarios.',
+      'Los precios son orientativos y pueden haber cambiado desde que se consultaron. La compra se hace siempre en la tienda, y es el precio que allí aparezca el que vale. No garantizamos que la información esté completa ni al día.',
+    ],
+  },
+  {
+    title: 'Qué datos se guardan',
+    body: [
+      'No hay cuentas, ni publicidad, ni analítica, ni cookies de seguimiento.',
+      'Tus favoritos, avisos de precio, país, orden de la lista, juegos que ya tienes y búsquedas recientes se guardan solo en tu dispositivo (almacenamiento local del navegador o de la app). No salen de él. Puedes borrarlos limpiando los datos del sitio en tu navegador.',
+      'Si importas tu biblioteca de Steam, la clave de API que escribes se usa una sola vez para esa petición y no se guarda.',
+      'Si pulsas «Seguir el precio» en un juego, su título se guarda en nuestra base de datos (sin ningún dato tuyo) para empezar a registrar su historial de precios.',
+    ],
+  },
+  {
+    title: 'Servicios de terceros',
+    body: [
+      'Al buscar un juego, tu búsqueda pasa por un servidor intermedio (Supabase) que la reenvía a Steam, Epic Games, GOG y Xbox para obtener los precios. Esas tiendas, y los servicios de alojamiento (Vercel y Supabase), pueden registrar de forma técnica datos de la conexión, como la dirección IP y la fecha, por seguridad y funcionamiento. Se rigen por sus propias políticas de privacidad.',
+      'Las portadas de los juegos se cargan desde las redes de imágenes de cada tienda.',
+    ],
+  },
+  {
+    title: 'Contenido y propiedad',
+    body: [
+      'Los nombres, imágenes y portadas de los juegos son propiedad de sus respectivos autores y tiendas, y se muestran solo para identificar cada juego. Si eres titular de algún derecho y quieres que retiremos algo, escríbenos.',
+    ],
+  },
+];
