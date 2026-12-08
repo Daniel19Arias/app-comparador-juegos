@@ -32,7 +32,7 @@ export default function Legal() {
         </Fragment>
       ))}
       {CONTACT_EMAIL && (
-        <Pressable onPress={() => Linking.openURL(`mailto:${CONTACT_EMAIL}`)} accessibilityRole="link" style={s.back}>
+        <Pressable onPress={() => Linking.openURL(`mailto:${CONTACT_EMAIL}`)} accessibilityRole="link" accessibilityLabel={`Contacto: ${CONTACT_EMAIL}`} style={s.back}>
           <Text style={{ color: colors.focus, textDecorationLine: 'underline', fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Contacto: {CONTACT_EMAIL}</Text>
         </Pressable>
       )}

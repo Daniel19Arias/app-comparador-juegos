@@ -1,5 +1,5 @@
-/** Correo de contacto que se muestra en el aviso legal. null = no se muestra la línea (el responsable debe rellenarlo antes de publicar). */
-export const CONTACT_EMAIL: string | null = null;
+/** Correo de contacto que se muestra en el aviso legal. null = no se muestra la línea. */
+export const CONTACT_EMAIL: string | null = 'danielsetita29@gmail.com';
 
 export interface LegalSection { title: string; body: string[] }
 
