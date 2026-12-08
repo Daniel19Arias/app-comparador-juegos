@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, Text } from 'react-native';
 import { useRouter } from 'expo-router';
-import { useTheme, fonts, fontSize, focusRing, focusVisible } from '../theme/tokens';
+import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE } from '../theme/tokens';
 
 /** Enlace de cabecera a la pantalla de novedades. */
 export function NewsLink() {
@@ -17,7 +17,7 @@ export function NewsLink() {
       accessibilityLabel="Novedades y próximos lanzamientos"
       style={[{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderWidth: 1, borderColor: colors.border, borderRadius: radius.row }, focusRing(colors.focus, focused)]}
     >
-      <Text style={{ color: colors.focus, textDecorationLine: 'underline', fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Novedades</Text>
+      <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Novedades</Text>
     </Pressable>
   );
 }

@@ -3,7 +3,7 @@ import { View, Text, Pressable, ScrollView, Platform, StyleSheet, Linking, type 
 import type { Deal } from '../features/deals';
 import { formatMoney, spokenBestPrice } from '../features/money';
 import { CoverArt } from './CoverArt';
-import { useTheme, fonts, fontSize, focusRing, focusVisible } from '../theme/tokens';
+import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE } from '../theme/tokens';
 import { STORE_NAMES } from '../theme/stores';
 import { useGrid } from './useGrid';
 import { Scrim, SavingTag, PricePlate, StoreChip } from './Plates';
@@ -198,7 +198,7 @@ export function DealsSection({ deals }: { deals: Deal[] | null }) {
       </View>
       {filtered.length > shown.length && (
         <Pressable onPress={() => setAll(true)} accessibilityRole="button" accessibilityLabel={`Ver ${filtered.length - shown.length} ofertas más`} style={s.more}>
-          <Text style={{ color: colors.focus, textDecorationLine: 'underline', fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Ver {filtered.length - shown.length} más</Text>
+          <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Ver {filtered.length - shown.length} más</Text>
         </Pressable>
       )}
     </View>

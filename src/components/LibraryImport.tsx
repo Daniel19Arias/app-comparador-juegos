@@ -4,7 +4,7 @@ import { isSteamApiKey, parseSteamId } from '../features/steamWishlist';
 import { parseTitleList } from '../features/owned';
 import { normalizeTitle } from '../services/grouping';
 import { importSteamLibrary } from '../services/steamWishlist';
-import { useTheme, fonts, fontSize } from '../theme/tokens';
+import { useTheme, fonts, fontSize, UNDERLINE } from '../theme/tokens';
 
 /** Marca como «Ya lo tengo» lo que ya posees: biblioteca de Steam (clave de uso único) o una lista pegada (Epic, GOG, otras). */
 export function LibraryImport({ onAdd, count = 0 }: { onAdd: (keys: string[]) => number; count?: number }) {
@@ -35,7 +35,7 @@ export function LibraryImport({ onAdd, count = 0 }: { onAdd: (keys: string[]) =>
   };
   const btn = (label: string, onPress: () => void, a11y: string) => (
     <Pressable onPress={onPress} disabled={busy} accessibilityRole="button" accessibilityLabel={a11y} style={[s.btn, { borderColor: colors.border, borderRadius: radius.row }]}>
-      <Text style={{ color: colors.focus, textDecorationLine: 'underline', fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>{label}</Text>
+      <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>{label}</Text>
     </Pressable>
   );
   return (

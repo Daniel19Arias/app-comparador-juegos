@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { View, Text, Pressable, StyleSheet, type PressableStateCallbackType } from 'react-native';
 import { CoverArt } from './CoverArt';
-import { useTheme, fonts, fontSize, focusRing, focusVisible } from '../theme/tokens';
+import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE } from '../theme/tokens';
 import { useGrid } from './useGrid';
 import { FavoriteButton } from './FavoriteButton';
 import type { Favorite } from '../features/favorites';
@@ -33,7 +33,7 @@ export function FavoriteCard({ fav, onSearch, onRemove }: { fav: Favorite; onSea
             focusRing(colors.focus, focused),
           ]}
         >
-          <Text style={[s.searchText, { color: colors.focus, textDecorationLine: 'underline', fontFamily: fonts.body }]} numberOfLines={1}>Buscar precios</Text>
+          <Text style={[s.searchText, { color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body }]} numberOfLines={1}>Buscar precios</Text>
         </Pressable>
         <FavoriteButton active onPress={() => onRemove(fav.key)} />
       </View>

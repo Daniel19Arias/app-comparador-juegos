@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { useOnboarding, ONBOARDING_STEPS } from '../features/onboarding';
-import { useTheme, fonts, fontSize, focusRing, focusVisible } from '../theme/tokens';
+import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE } from '../theme/tokens';
 
 /** Bienvenida breve la primera vez; «Entendido» la cierra para siempre en este dispositivo. */
 export function Onboarding() {
@@ -26,7 +26,7 @@ export function Onboarding() {
         onBlur={() => setFocused(false)}
         style={[s.btn, { borderColor: colors.border, borderRadius: radius.row }, focusRing(colors.focus, focused)]}
       >
-        <Text style={{ color: colors.focus, textDecorationLine: 'underline', fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Entendido</Text>
+        <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Entendido</Text>
       </Pressable>
     </View>
   );

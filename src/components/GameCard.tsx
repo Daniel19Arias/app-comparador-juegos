@@ -4,7 +4,7 @@ import { useRouter } from 'expo-router';
 import type { GameResult } from '../services/compare';
 import type { Offer } from '../stores/types';
 import { CoverArt } from './CoverArt';
-import { useTheme, fonts, fontSize, focusRing } from '../theme/tokens';
+import { useTheme, fonts, fontSize, focusRing, UNDERLINE } from '../theme/tokens';
 import { STORE_NAMES, STORE_COLORS } from '../theme/stores';
 import { useGrid } from './useGrid';
 import { FavoriteButton } from './FavoriteButton';
@@ -147,7 +147,7 @@ export function GameCard({ game, favorite, onToggleFavorite, historicLow = false
         accessibilityLabel={`Ver historial de precios de ${game.title}`}
         style={s.detail}
       >
-        <Text style={{ color: colors.focus, textDecorationLine: 'underline', fontFamily: fonts.body, fontSize: fontSize.xs, fontWeight: '600' }}>Ver historial</Text>
+        <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.xs, fontWeight: '600' }}>Ver historial</Text>
       </Pressable>
 
       {owned && <Text style={[s.saveLine, { color: colors.textMuted, fontFamily: fonts.body, fontWeight: '600' }]}>Ya lo tienes</Text>}

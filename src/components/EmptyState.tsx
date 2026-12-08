@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { View, Text, Pressable, StyleSheet, useWindowDimensions, type PressableStateCallbackType } from 'react-native';
-import { useTheme, fonts, fontSize, focusRing, focusVisible } from '../theme/tokens';
+import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE } from '../theme/tokens';
 import { STORE_NAMES, STORE_COLORS } from '../theme/stores';
 import { CoverArt } from './CoverArt';
 import { useGrid } from './useGrid';
@@ -55,7 +55,7 @@ export function EmptyState({
 
       <View style={s.quick}>
         <Pressable onPress={onShowFavorites} accessibilityRole="link" accessibilityLabel="Importar biblioteca y lista de deseos" style={s.quickLink}>
-          <Text style={{ color: colors.focus, textDecorationLine: 'underline', fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Importar biblioteca y lista de deseos</Text>
+          <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Importar biblioteca y lista de deseos</Text>
         </Pressable>
         <PushToggle />
         <UpdateButton />
@@ -82,7 +82,7 @@ export function EmptyState({
                 accessibilityLabel={`Ver los ${favorites.length} favoritos`}
                 style={[s.seeAll, { borderRadius: radius.row }, focusRing(colors.focus, focused)]}
               >
-                <Text style={{ color: colors.focus, textDecorationLine: 'underline', fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Ver todos ({favorites.length})</Text>
+                <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Ver todos ({favorites.length})</Text>
               </Pressable>
             )}
           </View>
@@ -104,7 +104,7 @@ export function EmptyState({
           Comparador independiente de tiendas oficiales. Los precios son orientativos: vale el que aparezca en la tienda.
         </Text>
         <Pressable onPress={() => router.push('/legal')} accessibilityRole="link" accessibilityLabel="Aviso legal y privacidad" style={s.quickLink}>
-          <Text style={{ color: colors.focus, textDecorationLine: 'underline', fontFamily: fonts.body, fontSize: fontSize.xs, fontWeight: '600' }}>Aviso legal y privacidad</Text>
+          <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.xs, fontWeight: '600' }}>Aviso legal y privacidad</Text>
         </Pressable>
       </View>
     </View>
@@ -140,7 +140,7 @@ export function StateMessage({
           accessibilityLabel={actionLabel}
           style={[s.retry, { borderColor: colors.border, borderRadius: radius.row }, focusRing(colors.focus, focused)]}
         >
-          <Text style={{ color: colors.focus, textDecorationLine: 'underline', fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>{actionLabel}</Text>
+          <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>{actionLabel}</Text>
         </Pressable>
       )}
     </View>

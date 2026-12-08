@@ -2,7 +2,7 @@ import { createElement, useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, Image, Linking, Platform, StyleSheet } from 'react-native';
 import { fetchTrailer } from '../services/trailer';
 import type { Trailer } from '../features/trailer';
-import { useTheme, fonts, fontSize } from '../theme/tokens';
+import { useTheme, fonts, fontSize, UNDERLINE } from '../theme/tokens';
 
 const HLS_JS = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js';
 
@@ -55,7 +55,7 @@ function WebPlayer({ trailer, title, steamUrl }: { trailer: Trailer; title: stri
     if (!playing || failed || !ref.current) return;
     return attach(ref.current, trailer, () => setFailed(true));
   }, [playing, failed, trailer]);
-  const link = { color: colors.focus, textDecorationLine: 'underline' as const, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' as const };
+  const link = { color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' as const };
   if (failed) {
     return (
       <Pressable onPress={() => Linking.openURL(steamUrl)} accessibilityRole="link" accessibilityLabel={`Ver el tráiler de ${title} en Steam`} style={s.link}>
@@ -102,7 +102,7 @@ export function TrailerSection({ steamAppId, title }: { steamAppId: string | nul
       ) : (
         <Pressable onPress={() => Linking.openURL(trailer.src)} accessibilityRole="link" accessibilityLabel={`Ver el tráiler de ${title}`}>
           {trailer.poster ? <Image source={{ uri: trailer.poster }} style={{ width: '100%', aspectRatio: 16 / 9, borderRadius: radius.cover }} /> : null}
-          <Text style={{ color: colors.focus, textDecorationLine: 'underline', fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600', marginTop: 8 }}>Ver el tráiler</Text>
+          <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600', marginTop: 8 }}>Ver el tráiler</Text>
         </Pressable>
       )}
     </View>
@@ -114,6 +114,6 @@ const s = StyleSheet.create({
   box: { width: '100%', aspectRatio: 16 / 9, maxHeight: 480, overflow: 'hidden', justifyContent: 'center', alignItems: 'center' },
   fill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, opacity: 0.85 },
   center: { alignItems: 'center' },
-  play: { color: '#fff', fontFamily: fonts.body, fontSize: fontSize.md, fontWeight: '700', textDecorationLine: 'underline' },
+  play: { color: '#fff', fontFamily: fonts.body, fontSize: fontSize.md, fontWeight: '700', textDecorationLine: UNDERLINE },
   link: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
 });

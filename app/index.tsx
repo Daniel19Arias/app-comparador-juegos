@@ -18,7 +18,7 @@ import { FilterBar } from '../src/components/FilterBar';
 import { AlertsBanner } from '../src/components/AlertsBanner';
 import { FavoritesGrid } from '../src/components/FavoriteCard';
 import { useGrid, GRID_MAX_WIDTH, GRID_PADDING } from '../src/components/useGrid';
-import { useTheme, fonts, fontSize, focusRing, focusVisible } from '../src/theme/tokens';
+import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, APPLE } from '../src/theme/tokens';
 import { applyFilters, availableStores, DEFAULT_FILTERS, hasActiveFilters, type FilterState } from '../src/features/filters';
 import { useCountry, useFavorites, useAlerts, useFeaturedDeals, useFreeGames, useViewMode, useRecentSearches, useListPrefs, useOnline, useOwned } from '../src/features/useStoredState';
 import { describeFailures } from '../src/features/failures';
@@ -41,7 +41,7 @@ function FailedStores({ summary, detail, onRetry }: { summary: string; detail: s
         accessibilityLabel="Reintentar la búsqueda"
         style={[s.failedBtn, { borderColor: colors.border, borderRadius: radius.row }, focusRing(colors.focus, focused)]}
       >
-        <Text style={{ color: colors.focus, textDecorationLine: 'underline', fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Reintentar</Text>
+        <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Reintentar</Text>
       </Pressable>
     </View>
   );
@@ -224,6 +224,7 @@ export default function Search() {
               style={[
                 s.inputWrap,
                 { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.plate },
+                APPLE && s.inputApple,
                 wide && s.inputWide,
               ]}
             >
@@ -255,7 +256,7 @@ export default function Search() {
                   <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.sm }}>Borrar</Text>
                 </Pressable>
               )}
-              <View pointerEvents="none" style={[s.line, { backgroundColor: inputFocused ? colors.focus : 'transparent' }]} />
+              {!APPLE && <View pointerEvents="none" style={[s.line, { backgroundColor: inputFocused ? colors.focus : 'transparent' }]} />}
             </View>
             <View style={wide && s.countryWide}>
               <CountrySelect value={country} onChange={setCountry} open={countryOpen} onOpenChange={setCountryOpen} />
@@ -403,6 +404,7 @@ const s = StyleSheet.create({
   countryWide: { marginLeft: 'auto' },
   inputWrap: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, paddingHorizontal: 16, overflow: 'hidden' },
   line: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 2 },
+  inputApple: { borderWidth: 0 },
   inputWide: { maxWidth: 560 },
   input: { flex: 1, minWidth: 0, minHeight: 50, fontSize: fontSize.md },
   clear: { minHeight: 44, paddingLeft: 8, justifyContent: 'center' },

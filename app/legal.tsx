@@ -2,7 +2,7 @@ import { Fragment, useState } from 'react';
 import { Text, Pressable, ScrollView, StyleSheet, Linking } from 'react-native';
 import { useRouter } from 'expo-router';
 import { LEGAL_SECTIONS, CONTACT_EMAIL } from '../src/features/legal';
-import { useTheme, fonts, fontSize, focusRing, focusVisible } from '../src/theme/tokens';
+import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE } from '../src/theme/tokens';
 import { GRID_PADDING } from '../src/components/useGrid';
 
 /** Aviso legal y privacidad. */
@@ -20,7 +20,7 @@ export default function Legal() {
         accessibilityLabel="Volver"
         style={[s.back, focusRing(colors.focus, focused)]}
       >
-        <Text style={{ color: colors.focus, textDecorationLine: 'underline', fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>‹ Volver</Text>
+        <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>‹ Volver</Text>
       </Pressable>
       <Text accessibilityRole="header" style={[s.title, { color: colors.text, fontFamily: fonts.display }]}>Aviso legal y privacidad</Text>
       {LEGAL_SECTIONS.map((sec) => (
@@ -33,7 +33,7 @@ export default function Legal() {
       ))}
       {CONTACT_EMAIL && (
         <Pressable onPress={() => Linking.openURL(`mailto:${CONTACT_EMAIL}`)} accessibilityRole="link" accessibilityLabel={`Contacto: ${CONTACT_EMAIL}`} style={s.back}>
-          <Text style={{ color: colors.focus, textDecorationLine: 'underline', fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Contacto: {CONTACT_EMAIL}</Text>
+          <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Contacto: {CONTACT_EMAIL}</Text>
         </Pressable>
       )}
     </ScrollView>

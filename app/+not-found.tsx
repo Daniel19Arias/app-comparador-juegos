@@ -1,6 +1,6 @@
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
-import { useTheme, fonts, fontSize } from '../src/theme/tokens';
+import { useTheme, fonts, fontSize, UNDERLINE } from '../src/theme/tokens';
 
 /** Ruta que no existe: mensaje claro y vuelta al inicio. */
 export default function NotFound() {
@@ -11,7 +11,7 @@ export default function NotFound() {
       <Text accessibilityRole="header" style={[s.title, { color: colors.text, fontFamily: fonts.display }]}>Esta página no existe</Text>
       <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.md }}>Puede que el enlace esté mal escrito o que ya no exista.</Text>
       <Pressable onPress={() => router.replace('/')} accessibilityRole="link" accessibilityLabel="Ir al inicio" style={[s.btn, { borderColor: colors.border, borderRadius: radius.row }]}>
-        <Text style={{ color: colors.focus, textDecorationLine: 'underline', fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Ir al inicio</Text>
+        <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Ir al inicio</Text>
       </Pressable>
     </View>
   );
