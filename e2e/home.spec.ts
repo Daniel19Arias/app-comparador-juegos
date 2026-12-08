@@ -143,3 +143,13 @@ test('el buscador sugiere juegos al escribir y lanza la búsqueda al pulsar una 
   await expect(box).toHaveValue('Hades II');
   await expect(page.getByRole('button', { name: /Sugerencia/ })).toHaveCount(0);
 });
+
+test('la tecla «/» enfoca el buscador', async ({ page }) => {
+  await mockBackend(page);
+  await page.goto('/');
+  await page.getByRole('heading', { name: '¿Qué juego buscas?' }).waitFor();
+  await page.keyboard.press('/');
+  await expect(page.getByLabel('Buscar juego')).toBeFocused();
+  await page.keyboard.type('hades');
+  await expect(page.getByLabel('Buscar juego')).toHaveValue('hades');
+});

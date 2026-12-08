@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { View, TextInput, FlatList, ScrollView, Text, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
+import { View, TextInput, FlatList, ScrollView, Text, Pressable, StyleSheet, useWindowDimensions, Platform } from 'react-native';
 import { compareGame, type CompareResult } from '../src/services/compare';
 import { fetchHistoricLows } from '../src/services/priceHistory';
 import { GameCard } from '../src/components/GameCard';
@@ -84,6 +84,19 @@ export default function Search() {
   const { hits: alertHits, clear: clearAlert } = useAlerts(country);
   const { recent: recentSearches, record: recordSearch } = useRecentSearches();
   const [suggestOpen, setSuggestOpen] = useState(false);
+  const inputRef = useRef<TextInput>(null);
+  // Atajo de teclado (web): «/» enfoca el buscador, como en las webs de tiendas.
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || t?.tagName === 'INPUT' || t?.tagName === 'TEXTAREA' || t?.isContentEditable) return;
+      e.preventDefault();
+      inputRef.current?.focus();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
   const [lows, setLows] = useState<Set<string>>(new Set());
 
   // Búsqueda mientras se escribe: espera a que el usuario deje de teclear (debounce) y cancela con
@@ -216,6 +229,7 @@ export default function Search() {
             >
               <SearchIcon color={colors.textMuted} />
               <TextInput
+                ref={inputRef}
                 style={[s.input, { color: colors.text, fontFamily: fonts.body, outlineStyle: 'none' } as object]}
                 placeholder="Buscar un juego"
                 placeholderTextColor={colors.textMuted}

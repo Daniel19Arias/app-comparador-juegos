@@ -99,6 +99,7 @@ function OfferRow({ offer, best }: { offer: Offer; best: boolean }) {
   const [focused, setFocused] = useState(false);
   const store = STORE_NAMES[offer.store];
   const priced = offer.price != null;
+  const pct = priced && offer.regularPrice != null && offer.regularPrice > (offer.price as number) ? Math.round((1 - (offer.price as number) / offer.regularPrice) * 100) : null;
   const fg = best ? colors.onSignal : colors.text;
   return (
     <Pressable
@@ -106,7 +107,7 @@ function OfferRow({ offer, best }: { offer: Offer; best: boolean }) {
       onFocus={(e) => setFocused(focusVisible(e))}
       onBlur={() => setFocused(false)}
       accessibilityRole="link"
-      accessibilityLabel={`${store}, ${STORE_KIND_LABEL[STORE_KIND[offer.store]].toLowerCase()}${best ? ', mejor precio' : ''}, ${priced ? spokenMoney(offer.price as number, offer.currency) : 'precio no disponible'}. Abre la tienda`}
+      accessibilityLabel={`${store}, ${STORE_KIND_LABEL[STORE_KIND[offer.store]].toLowerCase()}${best ? ', mejor precio' : ''}, ${priced ? spokenMoney(offer.price as number, offer.currency) : 'precio no disponible'}${pct != null && pct >= 1 ? `, ${pct} % menos` : ''}. Abre la tienda`}
       style={(st: PressableStateCallbackType & { hovered?: boolean }) => [
         s.row,
         {
@@ -126,6 +127,11 @@ function OfferRow({ offer, best }: { offer: Offer; best: boolean }) {
         <Text style={{ color: fg, fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: '800', fontVariant: ['tabular-nums'], textAlign: 'right' }}>
           {priced ? formatMoney(offer.price as number, offer.currency) : 'No disponible'}
         </Text>
+        {pct != null && pct >= 1 && (
+          <Text style={{ color: best ? colors.onSignal : colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs, textAlign: 'right' }}>
+            <Text style={{ textDecorationLine: 'line-through' }}>{formatMoney(offer.regularPrice as number, offer.currency)}</Text>{`  -${pct}%`}
+          </Text>
+        )}
         <Text style={{ color: best ? colors.onSignal : colors.focus, fontFamily: fonts.body, fontSize: fontSize.xs, fontWeight: '600' }}>Abrir ›</Text>
       </View>
     </Pressable>
