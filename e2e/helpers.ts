@@ -60,7 +60,7 @@ export async function mockBackend(page: Page, o: Backend = {}): Promise<void> {
     if (target.includes('appdetails')) {
       const id = new URL(target).searchParams.get('appids') ?? '';
       const movies = o.trailer && target.includes('filters=movies')
-        ? [{ name: 'Tráiler de lanzamiento', thumbnail: 'http://cdn.cloudflare.steamstatic.com/t.jpg', mp4: { '480': 'http://video.cloudflare.steamstatic.com/t_480.mp4', max: 'http://video.cloudflare.steamstatic.com/t_max.mp4' } }]
+        ? [{ id: 1, name: 'Tráiler de lanzamiento', thumbnail: 'https://shared.akamai.steamstatic.com/t.jpg', dash_h264: 'https://video.akamai.steamstatic.com/d.mpd', hls_h264: 'https://video.akamai.steamstatic.com/h.m3u8' }]
         : undefined;
       return json(r, { [id]: { success: true, data: { type: 'game', name: id === '620' ? 'Portal 2' : 'Hades', movies } } });
     }
