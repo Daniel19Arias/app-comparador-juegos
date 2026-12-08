@@ -17,7 +17,7 @@ export const LEGAL_SECTIONS: LegalSection[] = [
       'No hay cuentas, ni publicidad, ni analítica, ni cookies de seguimiento.',
       'Tus favoritos, avisos de precio, país, orden de la lista, juegos que ya tienes y búsquedas recientes se guardan solo en tu dispositivo (almacenamiento local del navegador o de la app). No salen de él. Puedes borrarlos limpiando los datos del sitio en tu navegador.',
       'Si importas tu biblioteca de Steam, la clave de API que escribes se usa una sola vez para esa petición y no se guarda.',
-      'Si pulsas «Seguir el precio» en un juego, su título se guarda en nuestra base de datos (sin ningún dato tuyo) para empezar a registrar su historial de precios.',
+      'Si pulsas «Seguir el precio» en un juego, o marcas «Seguir también su precio» al importar tu lista de deseos, el título de cada juego se guarda en nuestra base de datos (sin ningún dato tuyo) para empezar a registrar su historial de precios.',
     ],
   },
   {
