@@ -8,6 +8,7 @@ import { FavoritesGrid } from './FavoriteCard';
 import { DealsSection } from './DealsSection';
 import { FreeGamesSection } from './FreeGamesSection';
 import { useRouter } from 'expo-router';
+import { Onboarding } from './Onboarding';
 import { PrimeSection } from './PrimeSection';
 import { ReleasesRows } from './ReleasesRows';
 import type { FreeGame } from '../features/freeGames';
@@ -47,6 +48,8 @@ export function EmptyState({
       >
         ¿Qué juego buscas?
       </Text>
+
+      <Onboarding />
 
       <View style={s.quick}>
         <Pressable onPress={onShowFavorites} accessibilityRole="link" accessibilityLabel="Importar biblioteca y lista de deseos" style={s.quickLink}>

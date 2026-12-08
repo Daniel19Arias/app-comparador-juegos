@@ -80,6 +80,8 @@ Steam, Epic, GOG, PlayStation, Xbox. Futuro: Instant Gaming, G2A, etc.
 
 - Wishlist + seguimiento: casilla opt-in «Seguir también su precio» en `SteamImport`: tras importar llama a `requestTrackingMany` (`services/tracking.ts`, en serie, tope 20, para si el cupo se llena) y guarda las claves con `addRequested`. Reusa `request_tracking` (sin migración); el aviso de privacidad lo menciona.
 
+- Bienvenida (primera visita): `Onboarding` (`src/components/Onboarding.tsx`, `src/features/onboarding.ts`) bajo el titular del inicio, 3 puntos y «Entendido»; se recuerda en `onboarded.v1`. `mockBackend` la da por vista salvo `firstVisit: true`.
+
 ## Importar biblioteca («Ya lo tengo» en bloque)
 - Enlace «Importar biblioteca y lista de deseos» en el inicio → `LibraryImport`. Steam: SteamID64 + clave de API del usuario → `IPlayerService/GetOwnedGames` (`importSteamLibrary`); la clave se usa una vez y NO se guarda. Epic/GOG/otras: pegar títulos (uno por línea; `parseTitleList`). Los juegos se guardan en `owned.v1` por clave normalizada (`normalizeTitle`), así que ediciones con otro nombre pueden no coincidir. No hay inicio de sesión en Epic/GOG (sin API pública; no se guardan contraseñas ni tokens). Formato de Steam NO verificado contra la red real (solo mocks); en web usa el proxy (`api.steampowered.com` ya en la lista blanca del repo; falta desplegarlo).
 

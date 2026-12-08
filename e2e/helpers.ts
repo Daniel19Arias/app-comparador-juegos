@@ -13,6 +13,8 @@ export interface Backend {
   stores?: 'ok' | 'fail';
   /** Respuesta de la función request_tracking. */
   tracking?: string;
+  /** Primera visita: se muestra la bienvenida. */
+  firstVisit?: boolean;
   /** Respuesta de IWishlistService/GetWishlist. */
   wishlist?: unknown;
   /** Respuesta de IPlayerService/GetOwnedGames. */
@@ -29,6 +31,8 @@ const json = (route: Route, body: unknown, status = 200) =>
 
 /** Simula todo el tráfico externo; cualquier otra petición a un host que no sea localhost se aborta. */
 export async function mockBackend(page: Page, o: Backend = {}): Promise<void> {
+  // La bienvenida de primera visita se da por vista, salvo que la prueba pida lo contrario.
+  if (!o.firstVisit) await page.addInitScript(() => { try { if (!localStorage.getItem('onboarded.v1')) localStorage.setItem('onboarded.v1', '1'); } catch { /* sin almacenamiento */ } });
   // El primero que se registra es el último que se consulta: aquí cae lo que nadie más atendió.
   await page.route('**/*', (route) => (new URL(route.request().url()).hostname === 'localhost' ? route.continue() : route.abort()));
 
