@@ -20,6 +20,7 @@ jobs:
           node-version: 22
       - name: Crear o enlazar el proyecto
         run: |
+          set +e
           test -n "$EXPO_TOKEN" || { echo "::error::Falta el secreto EXPO_TOKEN"; exit 1; }
           npm install -g eas-cli --silent > /dev/null 2>&1
           note() { echo "::notice title=expo::$(grep -v '^npm warn' "$1" | tr '\n' '~' | sed 's/%/%25/g' | tail -c 1500)"; }
