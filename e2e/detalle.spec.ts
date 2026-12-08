@@ -17,6 +17,23 @@ test.describe('pantalla de juego', () => {
     expect(errors).toEqual([]);
   });
 
+  test('la ficha muestra el tráiler de Steam cuando existe', async ({ page }) => {
+    await mockBackend(page, { trailer: true });
+    await page.goto('/juego/hades');
+    await expect(page.getByRole('heading', { name: 'Tráiler' })).toBeVisible();
+    const video = page.getByLabel('Tráiler de Hades');
+    await expect(video).toBeVisible();
+    await expect(video.locator('source')).toHaveAttribute('src', 'https://video.cloudflare.steamstatic.com/t_480.mp4');
+    await expect(video).toHaveAttribute('poster', 'https://cdn.cloudflare.steamstatic.com/t.jpg');
+  });
+
+  test('sin tráiler la ficha no muestra la sección', async ({ page }) => {
+    await mockBackend(page);
+    await page.goto('/juego/hades');
+    await expect(page.getByRole('heading', { name: 'Dónde comprarlo' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Tráiler' })).toHaveCount(0);
+  });
+
   test('«Mínimo histórico» solo sale si el precio vivo iguala el mínimo registrado', async ({ page }) => {
     const h = (price: number, d: number) => ({ game_title: 'Hades', store: 'gog', currency: 'EUR', price, valid_from: new Date(Date.UTC(2026, 0, d)).toISOString() });
     await mockBackend(page, { history: [h(24.99, 1), h(12.49, 5)] });

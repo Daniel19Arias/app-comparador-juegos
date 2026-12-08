@@ -15,6 +15,8 @@ export interface Backend {
   tracking?: string;
   /** Primera visita: se muestra la bienvenida. */
   firstVisit?: boolean;
+  /** El appdetails de Steam incluye un tráiler. */
+  trailer?: boolean;
   /** Respuesta de IWishlistService/GetWishlist. */
   wishlist?: unknown;
   /** Respuesta de IPlayerService/GetOwnedGames. */
@@ -57,7 +59,10 @@ export async function mockBackend(page: Page, o: Backend = {}): Promise<void> {
     if (target.includes('IWishlistService')) return json(r, o.wishlist ?? { response: { items: [{ appid: 1145360 }, { appid: 620 }] } });
     if (target.includes('appdetails')) {
       const id = new URL(target).searchParams.get('appids') ?? '';
-      return json(r, { [id]: { success: true, data: { type: 'game', name: id === '620' ? 'Portal 2' : 'Hades' } } });
+      const movies = o.trailer && target.includes('filters=movies')
+        ? [{ name: 'Tráiler de lanzamiento', thumbnail: 'http://cdn.cloudflare.steamstatic.com/t.jpg', mp4: { '480': 'http://video.cloudflare.steamstatic.com/t_480.mp4', max: 'http://video.cloudflare.steamstatic.com/t_max.mp4' } }]
+        : undefined;
+      return json(r, { [id]: { success: true, data: { type: 'game', name: id === '620' ? 'Portal 2' : 'Hades', movies } } });
     }
     if (target.includes('steampowered')) {
       return json(r, { items: [{ id: 1145360, name: 'Hades', price: { final: 1749, initial: 2499, currency: 'EUR' } }] });
