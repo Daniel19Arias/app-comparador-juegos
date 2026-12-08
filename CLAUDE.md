@@ -88,6 +88,8 @@ Steam, Epic, GOG, PlayStation, Xbox. Futuro: Instant Gaming, G2A, etc.
 - Envío: tras guardar, `ingest-free.ts` avisa de los gratis vigentes con `notified_at` nulo (`runPush`, `src/lib/pushSend.ts`) y los marca; borra suscripciones 404/410. Un fallo (p. ej. sin 0007) solo avisa y no rompe la ingesta. Si Epic cambia el título del misterioso conservando el id, NO se vuelve a avisar.
 - Sin 0007 el botón no se muestra (la RPC `push_public_key` falla).
 
+- Tráiler en la ficha (`TrailerSection`, `src/services/trailer.ts`, `src/features/trailer.ts`): si hay oferta de Steam, `appdetails?filters=movies` (por el proxy) → primer tráiler, mp4 480p (si no, webm), https forzado. Web: `<video controls preload="none">` con póster; nativo: enlace que abre el vídeo. Solo juegos con oferta en Steam (Epic/GOG/Xbox no tienen fuente pública de tráileres); sin tráiler no se muestra la sección. El formato de `movies` NO está verificado contra la red real (solo mocks).
+
 ## Importar biblioteca («Ya lo tengo» en bloque)
 - Enlace «Importar biblioteca y lista de deseos» en el inicio → `LibraryImport`. Steam: SteamID64 + clave de API del usuario → `IPlayerService/GetOwnedGames` (`importSteamLibrary`); la clave se usa una vez y NO se guarda. Epic/GOG/otras: pegar títulos (uno por línea; `parseTitleList`). Los juegos se guardan en `owned.v1` por clave normalizada (`normalizeTitle`), así que ediciones con otro nombre pueden no coincidir. No hay inicio de sesión en Epic/GOG (sin API pública; no se guardan contraseñas ni tokens). Formato de Steam NO verificado contra la red real (solo mocks); en web usa el proxy (`api.steampowered.com` ya en la lista blanca del repo; falta desplegarlo).
 

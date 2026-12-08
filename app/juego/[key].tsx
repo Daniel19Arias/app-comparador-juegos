@@ -12,6 +12,7 @@ import { DetailSkeleton } from '../../src/components/DetailSkeleton';
 import { GameHero } from '../../src/components/GameHero';
 import { ShareButton } from '../../src/components/ShareButton';
 import { PriceAlertBox } from '../../src/components/PriceAlertBox';
+import { TrailerSection } from '../../src/components/TrailerSection';
 import { OwnedButton } from '../../src/components/OwnedButton';
 import { useAlerts, useCountry, useOwned } from '../../src/features/useStoredState';
 import { formatMoney, spokenMoney } from '../../src/features/money';
@@ -249,6 +250,8 @@ export default function GameDetail() {
           {game.offers.map((o) => (
             <OfferRow key={`${o.store}-${o.storeGameId}`} offer={o} best={o === game.best} />
           ))}
+
+          <TrailerSection steamAppId={game.offers.find((o) => o.store === 'steam')?.storeGameId ?? null} title={game.title} />
 
           <Text accessibilityRole="header" style={[s.h2, text]}>Historial de precios</Text>
           {stats && currency ? (
