@@ -109,3 +109,8 @@ Steam, Epic, GOG, PlayStation, Xbox. Futuro: Instant Gaming, G2A, etc.
 - Tipo de tienda (`STORE_KIND`, `src/theme/stores.ts`): `official` (Steam, Epic, GOG, Xbox, PlayStation) frente a `keys` (Instant Gaming, G2A si algún día se activan). La ficha rotula cada oferta con «Tienda oficial» o «Reventa de claves»; si se añade una tienda de claves, debe marcarse `keys` y revisar el aviso legal.
 - Sugerencias del buscador (`suggest`, `Suggestions`): con el cuadro enfocado salen las búsquedas recientes (sin texto) o juegos de `tracked-games.json` que empiezan por lo escrito (por título o por palabra, sin acentos); aparecen como panel bajo la cabecera y desaparecen 150 ms tras perder el foco (para que el toque llegue). `useRecentSearches` devuelve `{ recent, record }`.
 - Ficha: cada fila de tienda muestra el precio normal tachado y «-N%» cuando hay `regularPrice`. Web: la tecla «/» enfoca el buscador.
+
+## Actualizaciones por aire (app nativa de iPhone)
+- `expo-updates` + EAS Update (cuenta gratuita de Expo). Workflows: `expo-init.yml` (una vez: crea el proyecto con el secreto `EXPO_TOKEN` y muestra el `projectId`; hay que copiarlo a `app.json` en `expo.extra.eas.projectId` y `expo.updates.url` = `https://u.expo.dev/<projectId>`) y `expo-update.yml` (tras cada cambio en `main` publica el JS en el canal `production`; sin `EXPO_TOKEN` o sin `projectId` no hace nada).
+- La app descarga la actualización al abrirse y la aplica en el SIGUIENTE arranque. Solo llegan cambios de JS/recursos: iconos, permisos y módulos nativos exigen un .ipa nuevo y subir `version` (la `runtimeVersion` sigue a `version`).
+- NO probado en un iPhone real. La firma gratuita sigue caducando a los 7 días.
