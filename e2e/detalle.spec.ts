@@ -17,14 +17,13 @@ test.describe('pantalla de juego', () => {
     expect(errors).toEqual([]);
   });
 
-  test('la ficha muestra el tráiler de Steam cuando existe', async ({ page }) => {
+  test('la ficha ofrece el tráiler de Steam y, si no se puede reproducir, enlaza a Steam', async ({ page }) => {
     await mockBackend(page, { trailer: true });
     await page.goto('/juego/hades');
     await expect(page.getByRole('heading', { name: 'Tráiler' })).toBeVisible();
-    const video = page.getByLabel('Tráiler de Hades');
-    await expect(video).toBeVisible();
-    await expect(video.locator('source')).toHaveAttribute('src', 'https://video.cloudflare.steamstatic.com/t_480.mp4');
-    await expect(video).toHaveAttribute('poster', 'https://cdn.cloudflare.steamstatic.com/t.jpg');
+    await page.getByRole('button', { name: 'Reproducir el tráiler de Hades' }).click();
+    // Sin red (hls.js bloqueado en la prueba) el reproductor falla y ofrece Steam.
+    await expect(page.getByRole('link', { name: /Ver el tráiler de Hades en Steam/ })).toBeVisible();
   });
 
   test('sin tráiler la ficha no muestra la sección', async ({ page }) => {

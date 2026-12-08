@@ -4,13 +4,16 @@ import { parseTrailer } from '../trailer';
 const ok = (movies: unknown) => ({ '1': { success: true, data: { movies } } });
 
 describe('parseTrailer', () => {
-  it('toma el primero, prefiere mp4 480 y fuerza https', () => {
-    const t = parseTrailer(ok([{ name: ' Lanzamiento ', thumbnail: 'http://c/t.jpg', mp4: { '480': 'http://v/480.mp4', max: 'http://v/max.mp4' }, webm: { '480': 'http://v/480.webm' } }]), 1);
-    expect(t).toEqual({ name: 'Lanzamiento', poster: 'https://c/t.jpg', src: 'https://v/480.mp4', type: 'video/mp4' });
+  it('formato actual de Steam: HLS del primer vídeo, https y póster', () => {
+    const t = parseTrailer(ok([
+      { name: ' Lanzamiento ', thumbnail: 'http://c/t.jpg', dash_h264: 'https://v/d.mpd', hls_h264: 'http://v/h.m3u8' },
+      { name: 'Otro', hls_h264: 'https://v/o.m3u8' },
+    ]), 1);
+    expect(t).toEqual({ name: 'Lanzamiento', poster: 'https://c/t.jpg', src: 'https://v/h.m3u8', kind: 'hls' });
   });
-  it('cae a webm y salta películas sin vídeo', () => {
-    const t = parseTrailer(ok([{ name: 'x' }, { webm: { max: 'https://v/m.webm' } }]), '1');
-    expect(t).toMatchObject({ src: 'https://v/m.webm', type: 'video/webm', name: 'Tráiler', poster: null });
+  it('acepta el formato antiguo mp4/webm y salta películas sin vídeo', () => {
+    expect(parseTrailer(ok([{ name: 'x' }, { mp4: { '480': 'https://v/4.mp4' } }]), '1')).toMatchObject({ src: 'https://v/4.mp4', kind: 'mp4', name: 'Tráiler', poster: null });
+    expect(parseTrailer(ok([{ webm: { max: 'https://v/m.webm' } }]), 1)).toMatchObject({ kind: 'webm' });
   });
   it('null sin películas, sin éxito o con otra forma', () => {
     expect(parseTrailer(ok([]), 1)).toBeNull();
