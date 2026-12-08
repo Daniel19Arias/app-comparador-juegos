@@ -1,16 +1,16 @@
-import { Platform } from 'react-native';
 import { StoreError } from '../stores/errors';
 import type { StoreId } from '../stores/types';
 
 // En la versión web el navegador bloquea (CORS) las APIs de las tiendas.
-// Si hay URL de proxy configurada, las peticiones web pasan por la Edge Function `store-proxy`.
+// Si hay URL de proxy configurada, las peticiones pasan por la Edge Function `store-proxy` (web y app nativa:
+// directo desde el móvil algunas tiendas, p. ej. Epic, devuelven un desafío anti-bot y no salen resultados).
 const PROXY_URL = process.env.EXPO_PUBLIC_STORE_PROXY_URL;
 // Clave anónima de Supabase (pública por diseño): el proxy la exige en la cabecera `apikey`.
 const PROXY_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
 
-/** fetch que enruta por el proxy solo en web; en móvil nativo va directo. */
+/** fetch que enruta por el proxy si hay URL configurada; sin ella (scripts de Node, tests) va directo. */
 export function storeFetch(url: string, init?: RequestInit): Promise<Response> {
-  if (Platform.OS === 'web' && PROXY_URL) {
+  if (PROXY_URL) {
     const headers = new Headers(init?.headers);
     if (PROXY_KEY) headers.set('apikey', PROXY_KEY);
     return fetch(`${PROXY_URL}?url=${encodeURIComponent(url)}`, { ...init, headers });
