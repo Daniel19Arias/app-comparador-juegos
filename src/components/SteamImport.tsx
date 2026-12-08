@@ -2,6 +2,9 @@ import { useState } from 'react';
 import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
 import { parseSteamId } from '../features/steamWishlist';
 import { importSteamWishlist } from '../services/steamWishlist';
+import { requestTrackingMany, MAX_TRACK_BATCH } from '../services/tracking';
+import { addRequested } from '../features/tracking';
+import { getAppStorage } from '../features/storage';
 import type { Favorite } from '../features/favorites';
 import { useTheme, fonts, fontSize } from '../theme/tokens';
 
@@ -11,6 +14,7 @@ export function SteamImport({ onImport }: { onImport: (favs: Favorite[]) => numb
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
+  const [track, setTrack] = useState(false);
   const run = async () => {
     const id = parseSteamId(text);
     if (!id) { setMsg('Pega el enlace de tu perfil con /profiles/7656… o tu SteamID64 (17 cifras).'); return; }
@@ -20,7 +24,16 @@ export function SteamImport({ onImport }: { onImport: (favs: Favorite[]) => numb
     setBusy(false);
     if (!r.ok) { setMsg(r.reason === 'private' ? 'No hay lista visible: el perfil o la lista de deseos debe ser pública.' : 'No se pudo importar ahora. Inténtalo de nuevo.'); return; }
     const added = onImport(r.favorites);
-    setMsg(`Importados ${added} juegos nuevos en favoritos.`);
+    let extra = '';
+    if (track && r.favorites.length) {
+      setMsg(`Importados ${added} juegos nuevos. Pidiendo seguimiento…`);
+      setBusy(true);
+      const t = await requestTrackingMany(r.favorites);
+      for (const k of t.done) await addRequested(getAppStorage(), k);
+      setBusy(false);
+      extra = t.full ? ` Seguimiento pedido para ${t.done.length}; ahora no aceptamos más.` : ` Seguimiento pedido para ${t.done.length}.`;
+    }
+    setMsg(`Importados ${added} juegos nuevos en favoritos.${extra}`);
     setText('');
   };
   const t = { color: colors.text, fontFamily: fonts.body };
@@ -42,6 +55,9 @@ export function SteamImport({ onImport }: { onImport: (favs: Favorite[]) => numb
           <Text style={{ color: colors.focus, textDecorationLine: 'underline', fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Importar</Text>
         </Pressable>
       </View>
+      <Pressable onPress={() => setTrack(!track)} accessibilityRole="checkbox" accessibilityState={{ checked: track }} accessibilityLabel={`Seguir también su precio (hasta ${MAX_TRACK_BATCH} juegos)`} style={s.chk}>
+        <Text style={t}>{track ? '☑' : '☐'} Seguir también su precio (hasta {MAX_TRACK_BATCH} juegos)</Text>
+      </Pressable>
       {msg ? <Text accessibilityRole="alert" style={[s.hint, { color: colors.textMuted, fontFamily: fonts.body }]}>{msg}</Text> : null}
     </View>
   );
@@ -53,5 +69,6 @@ const s = StyleSheet.create({
   form: { flexDirection: 'row', gap: 8, marginTop: 8, alignItems: 'center' },
   input: { flex: 1, minWidth: 0, minHeight: 44, borderWidth: 1, paddingHorizontal: 10, fontSize: fontSize.md },
   btn: { minHeight: 44, borderWidth: 1, paddingHorizontal: 14, flexShrink: 0, justifyContent: 'center' },
+  chk: { minHeight: 44, justifyContent: 'center', marginTop: 4 },
   hint: { fontSize: fontSize.xs, lineHeight: 18, marginTop: 8 },
 });

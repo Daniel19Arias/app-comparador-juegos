@@ -32,3 +32,19 @@ export async function requestTracking(title: string, signal?: AbortSignal, timeo
     signal?.removeEventListener('abort', onAbort);
   }
 }
+
+export const MAX_TRACK_BATCH = 20;
+
+/** Pide seguimiento de varios títulos en serie (tope MAX_TRACK_BATCH); para al llenarse. Devuelve las claves aceptadas y si se llenó. */
+export async function requestTrackingMany(
+  items: { key: string; title: string }[],
+  send: (title: string) => Promise<TrackingResult> = requestTracking,
+): Promise<{ done: string[]; full: boolean }> {
+  const done: string[] = [];
+  for (const it of items.slice(0, MAX_TRACK_BATCH)) {
+    const r = await send(it.title);
+    if (r === 'ok') done.push(it.key);
+    else if (r === 'full') return { done, full: true };
+  }
+  return { done, full: false };
+}

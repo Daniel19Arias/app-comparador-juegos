@@ -73,6 +73,16 @@ test.describe('datos guardados en el navegador', () => {
     await expect(page.getByRole('button', { name: /Buscar precios de Portal 2/ })).toBeVisible();
   });
 
+  test('importar la wishlist con seguimiento pide el precio de cada juego', async ({ page }) => {
+    await mockBackend(page);
+    await page.goto('/');
+    await page.getByRole('link', { name: 'Importar biblioteca y lista de deseos' }).click();
+    await page.getByRole('checkbox', { name: /Seguir también su precio/ }).click();
+    await page.getByLabel('Enlace de perfil o SteamID64').fill('https://steamcommunity.com/profiles/76561198000000000');
+    await page.getByRole('button', { name: 'Importar lista de deseos' }).click();
+    await expect(page.getByText(/Seguimiento pedido para 2\./)).toBeVisible();
+  });
+
   test('wishlist privada: mensaje claro y nada guardado', async ({ page }) => {
     await mockBackend(page, { wishlist: { response: {} } });
     await page.goto('/');

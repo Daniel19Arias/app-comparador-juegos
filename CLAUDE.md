@@ -78,6 +78,8 @@ Steam, Epic, GOG, PlayStation, Xbox. Futuro: Instant Gaming, G2A, etc.
 ## Importar wishlist de Steam
 - En favoritos (enlace en el inicio si no hay ninguno): pegar el enlace `/profiles/7656…` o el SteamID64 (los alias `/id/nombre` no sirven). `src/services/steamWishlist.ts` llama a `api.steampowered.com/IWishlistService/GetWishlist/v1` y resuelve nombres con `appdetails` (máx. 40, de 5 en 5); la lista debe ser pública. El formato de la API NO está verificado contra la red real (solo con mocks). En web exige la versión de `store-proxy` del repo, que añade `api.steampowered.com` a la lista blanca: hasta desplegarla (pide permiso) la web mostrará «No se pudo importar»; en nativo va directo.
 
+- Wishlist + seguimiento: casilla opt-in «Seguir también su precio» en `SteamImport`: tras importar llama a `requestTrackingMany` (`services/tracking.ts`, en serie, tope 20, para si el cupo se llena) y guarda las claves con `addRequested`. Reusa `request_tracking` (sin migración); el aviso de privacidad lo menciona.
+
 ## Importar biblioteca («Ya lo tengo» en bloque)
 - Enlace «Importar biblioteca y lista de deseos» en el inicio → `LibraryImport`. Steam: SteamID64 + clave de API del usuario → `IPlayerService/GetOwnedGames` (`importSteamLibrary`); la clave se usa una vez y NO se guarda. Epic/GOG/otras: pegar títulos (uno por línea; `parseTitleList`). Los juegos se guardan en `owned.v1` por clave normalizada (`normalizeTitle`), así que ediciones con otro nombre pueden no coincidir. No hay inicio de sesión en Epic/GOG (sin API pública; no se guardan contraseñas ni tokens). Formato de Steam NO verificado contra la red real (solo mocks); en web usa el proxy (`api.steampowered.com` ya en la lista blanca del repo; falta desplegarlo).
 
