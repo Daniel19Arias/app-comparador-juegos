@@ -11,6 +11,7 @@ import { STORE_NAMES } from '../src/theme/stores';
 import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE } from '../src/theme/tokens';
 import { CoverArt } from '../src/components/CoverArt';
 import { GRID_MAX_WIDTH, GRID_PADDING } from '../src/components/useGrid';
+import { TAB_BAR_SPACE } from '../src/components/GlassTabBar';
 
 const MANUAL = parseUpcomingList(upcomingJson);
 
@@ -140,7 +141,7 @@ export default function News() {
   const muted = { color: colors.textMuted, fontFamily: fonts.body };
 
   return (
-    <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={s.page}>
+    <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={[s.page, { paddingBottom: 48 + TAB_BAR_SPACE }]}>
       <Pressable
         onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
         onFocus={(e) => setBackFocused(focusVisible(e))}

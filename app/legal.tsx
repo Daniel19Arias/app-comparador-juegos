@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { LEGAL_SECTIONS, CONTACT_EMAIL } from '../src/features/legal';
 import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE } from '../src/theme/tokens';
 import { GRID_PADDING } from '../src/components/useGrid';
+import { TAB_BAR_SPACE } from '../src/components/GlassTabBar';
 
 /** Aviso legal y privacidad. */
 export default function Legal() {
@@ -11,7 +12,7 @@ export default function Legal() {
   const router = useRouter();
   const [focused, setFocused] = useState(false);
   return (
-    <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={s.page}>
+    <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={[s.page, { paddingBottom: 64 + TAB_BAR_SPACE }]}>
       <Pressable
         onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
         onFocus={(e) => setFocused(focusVisible(e))}

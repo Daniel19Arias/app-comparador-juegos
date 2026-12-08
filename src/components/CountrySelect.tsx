@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View, type PressableStateCallbackType } from 'react-native';
 import { useTheme, fonts, fontSize, focusRing, focusVisible, APPLE } from '../theme/tokens';
+import { Glass } from './Glass';
 import { COUNTRIES, countryByCode } from '../features/country';
 
 type PressState = PressableStateCallbackType & { hovered?: boolean };
@@ -13,6 +14,18 @@ function Chevron({ color, open }: { color: string; open: boolean }) {
       importantForAccessibility="no"
     />
   );
+}
+
+/** Caja del menú: vidrio en el estilo Apple, caja sólida en el resto. */
+function MenuBox({ style, children }: { style: object; children: React.ReactNode }) {
+  if (APPLE) {
+    return (
+      <Glass style={[style, { borderWidth: StyleSheet.hairlineWidth }]} intensity={100}>
+        <View accessibilityRole="radiogroup" accessibilityLabel="País de las tiendas">{children}</View>
+      </Glass>
+    );
+  }
+  return <View accessibilityRole="radiogroup" accessibilityLabel="País de las tiendas" style={style}>{children}</View>;
 }
 
 function Option({ code, selected, onPress }: { code: string; selected: boolean; onPress: () => void }) {
@@ -89,11 +102,7 @@ export function CountrySelect({
         <Chevron color={colors.textMuted} open={open} />
       </Pressable>
       {open && (
-        <View
-          accessibilityRole="radiogroup"
-          accessibilityLabel="País de las tiendas"
-          style={[s.menu, { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.plate }]}
-        >
+        <MenuBox style={[s.menu, { backgroundColor: APPLE ? 'transparent' : colors.surface, borderColor: colors.border, borderRadius: radius.plate }]}>
           {COUNTRIES.map((c) => (
             <Option
               key={c.code}
@@ -105,7 +114,7 @@ export function CountrySelect({
               }}
             />
           ))}
-        </View>
+        </MenuBox>
       )}
     </View>
   );
