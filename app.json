@@ -21,6 +21,10 @@
       "dark": {
         "backgroundColor": "#111111"
       }
+    },
+    "ios": {
+      "bundleIdentifier": "app.comparadorjuegos.mobile",
+      "supportsTablet": false
     }
   }
 }

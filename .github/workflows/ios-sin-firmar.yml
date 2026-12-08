@@ -1,0 +1,53 @@
+name: iOS sin firmar
+# Genera un .ipa SIN firmar para instalarlo en un iPhone con un Apple ID gratuito (xtool, AltStore o Sideloadly).
+# Solo manual: las máquinas macOS gastan minutos de Actions (en repo privado cuentan x10). NO probado en un iPhone.
+# Resultado: artefacto «ComparadorJuegos-ios» (zip con el .ipa), disponible 7 días en la ejecución.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-sin-firmar
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Claves públicas de la app (URL y clave publishable de Supabase): Expo las lee de .env al empaquetar.
+      - run: cp .env.production .env
+      - name: Generar el proyecto nativo
+        run: npx expo prebuild --platform ios --no-install
+      - name: Instalar pods
+        run: cd ios && pod install
+      - name: Compilar sin firmar
+        run: |
+          cd ios
+          WS=$(ls -d *.xcworkspace | head -n 1)
+          SCHEME="${WS%.xcworkspace}"
+          xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            | tail -n 40
+      - name: Empaquetar el .ipa
+        run: |
+          APP=$(find ios/build/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -n 1)
+          test -n "$APP" || { echo "No se encontró el .app"; exit 1; }
+          mkdir -p Payload out
+          cp -R "$APP" Payload/
+          zip -qry out/ComparadorJuegos.ipa Payload
+          ls -lh out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ComparadorJuegos-ios
+          path: out/ComparadorJuegos.ipa
+          retention-days: 7
