@@ -131,3 +131,15 @@ test('el aviso legal se abre desde el pie del inicio y una ruta inexistente mues
   await page.getByRole('link', { name: 'Ir al inicio' }).click();
   await expect(page.getByLabel('Buscar juego')).toBeVisible();
 });
+
+test('el buscador sugiere juegos al escribir y lanza la búsqueda al pulsar una sugerencia', async ({ page }) => {
+  await mockBackend(page);
+  await page.goto('/');
+  const box = page.getByLabel('Buscar juego');
+  await box.click();
+  await box.pressSequentially('hád');
+  await expect(page.getByRole('button', { name: 'Sugerencia: Hades II' })).toBeVisible();
+  await page.getByRole('button', { name: 'Sugerencia: Hades II' }).click();
+  await expect(box).toHaveValue('Hades II');
+  await expect(page.getByRole('button', { name: /Sugerencia/ })).toHaveCount(0);
+});
