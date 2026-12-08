@@ -8,6 +8,9 @@ import { GameCardSkeleton } from '../src/components/GameCardSkeleton';
 import { LibraryImport } from '../src/components/LibraryImport';
 import { SteamImport } from '../src/components/SteamImport';
 import { EmptyState, StateMessage } from '../src/components/EmptyState';
+import { Suggestions } from '../src/components/Suggestions';
+import { suggest } from '../src/features/suggest';
+import trackedJson from '../data/tracked-games.json';
 import { Brand, SearchIcon } from '../src/components/Brand';
 import { NewsLink } from '../src/components/NewsLink';
 import { CountrySelect } from '../src/components/CountrySelect';
@@ -79,12 +82,14 @@ export default function Search() {
   const deals = useFeaturedDeals(country);
   const freeGames = useFreeGames();
   const { hits: alertHits, clear: clearAlert } = useAlerts(country);
-  const recordSearch = useRecentSearches();
+  const { recent: recentSearches, record: recordSearch } = useRecentSearches();
+  const [suggestOpen, setSuggestOpen] = useState(false);
   const [lows, setLows] = useState<Set<string>>(new Set());
 
   // Búsqueda mientras se escribe: espera a que el usuario deje de teclear (debounce) y cancela con
   // un AbortController la búsqueda anterior para que un resultado lento no pise a uno más reciente.
   const DEBOUNCE_MS = 400;
+  const CATALOG: string[] = (trackedJson as { games: string[] }).games;
   const MIN_CHARS = 2;
   const abortRef = useRef<AbortController | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -219,8 +224,8 @@ export default function Search() {
                   setQ(text);
                   setFavView(false);
                 }}
-                onFocus={() => setInputFocused(true)}
-                onBlur={() => setInputFocused(false)}
+                onFocus={() => { setInputFocused(true); setSuggestOpen(true); }}
+                onBlur={() => { setInputFocused(false); setTimeout(() => setSuggestOpen(false), 150); }}
                 onSubmitEditing={submit}
                 returnKeyType="search"
                 accessibilityLabel="Buscar juego"
@@ -244,6 +249,13 @@ export default function Search() {
           </View>
         </View>
       </View>
+
+      {suggestOpen && !loading && (
+        <Suggestions
+          items={suggest(q, recentSearches, CATALOG)}
+          onPick={(t) => { setSuggestOpen(false); pick(t); }}
+        />
+      )}
 
       {countryOpen && (
         <Pressable

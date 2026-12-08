@@ -181,22 +181,25 @@ export function useAlerts(country: string) {
 
 /** Historial de búsquedas local (solo este dispositivo): se usa para elegir el juego destacado en Novedades. */
 export function useRecentSearches() {
+  const [recent, setRecent] = useState<string[]>([]);
   const listRef = useRef<string[]>([]);
   const touched = useRef(false);
   useEffect(() => {
     let alive = true;
     loadSearches(getAppStorage()).then((saved) => {
-      if (alive && !touched.current) listRef.current = saved;
+      if (alive && !touched.current) { listRef.current = saved; setRecent(saved); }
     });
     return () => { alive = false; };
   }, []);
-  return useCallback((query: string) => {
+  const record = useCallback((query: string) => {
     touched.current = true;
     const next = addSearch(listRef.current, query);
     if (next === listRef.current) return;
     listRef.current = next;
+    setRecent(next);
     void saveSearches(getAppStorage(), next);
   }, []);
+  return { recent, record };
 }
 
 /** Lo que el usuario ha guardado o buscado (favoritos, avisos, búsquedas), leído una vez; null mientras carga. */
