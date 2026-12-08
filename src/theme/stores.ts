@@ -20,3 +20,21 @@ export const STORE_COLORS: Record<StoreId, string> = {
   instantgaming: '#E8743A',
   g2a: '#E8743A',
 };
+
+/** Tienda oficial (la propia plataforma o su escaparate) frente a reventa de claves de terceros. */
+export type StoreKind = 'official' | 'keys';
+
+export const STORE_KIND: Record<StoreId, StoreKind> = {
+  steam: 'official',
+  epic: 'official',
+  gog: 'official',
+  playstation: 'official',
+  xbox: 'official',
+  instantgaming: 'keys',
+  g2a: 'keys',
+};
+
+export const STORE_KIND_LABEL: Record<StoreKind, string> = {
+  official: 'Tienda oficial',
+  keys: 'Reventa de claves',
+};

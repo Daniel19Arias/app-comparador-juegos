@@ -94,7 +94,7 @@ export function EmptyState({
 
       <View style={s.footer}>
         <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs, lineHeight: 18 }}>
-          Comparador independiente. Los precios son orientativos: vale el que aparezca en la tienda.
+          Comparador independiente de tiendas oficiales. Los precios son orientativos: vale el que aparezca en la tienda.
         </Text>
         <Pressable onPress={() => router.push('/legal')} accessibilityRole="link" accessibilityLabel="Aviso legal y privacidad" style={s.quickLink}>
           <Text style={{ color: colors.focus, textDecorationLine: 'underline', fontFamily: fonts.body, fontSize: fontSize.xs, fontWeight: '600' }}>Aviso legal y privacidad</Text>

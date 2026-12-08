@@ -7,7 +7,7 @@ export const LEGAL_SECTIONS: LegalSection[] = [
   {
     title: 'Qué es este sitio',
     body: [
-      'Comparador de Juegos es un comparador independiente de precios de videojuegos. No está afiliado a Steam, Epic Games, GOG, Xbox ni a ninguna otra tienda: sus nombres y marcas pertenecen a sus propietarios.',
+      'Comparador de Juegos es un comparador independiente de precios de videojuegos. No está afiliado a Steam, Epic Games, GOG, Xbox ni a ninguna otra tienda: sus nombres y marcas pertenecen a sus propietarios. Solo comparamos tiendas oficiales de las plataformas; no incluimos tiendas de reventa de claves.',
       'Los precios son orientativos y pueden haber cambiado desde que se consultaron. La compra se hace siempre en la tienda, y es el precio que allí aparezca el que vale. No garantizamos que la información esté completa ni al día.',
     ],
   },

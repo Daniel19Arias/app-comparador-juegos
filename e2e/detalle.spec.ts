@@ -10,8 +10,9 @@ test.describe('pantalla de juego', () => {
     await page.goto('/juego/hades');
     await expect(page.getByRole('heading', { name: 'Hades' })).toBeVisible();
     await expect(page.getByText('Mejor precio')).toBeVisible();
+    await expect(page.getByText('Tienda oficial').first()).toBeVisible();
     await expect(page.getByRole('link', { name: /Ir a GOG/ })).toBeVisible();
-    await expect(page.getByRole('link', { name: /GOG, mejor precio/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: /GOG, tienda oficial, mejor precio/ })).toBeVisible();
     expect(errors).toEqual([]);
   });
 
