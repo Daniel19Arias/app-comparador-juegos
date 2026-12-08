@@ -10,7 +10,10 @@ import { StoreError } from '../src/stores/errors';
 import { EPIC_FREE_URL, type FreeGameRow } from '../src/lib/freeGames';
 import { runFreeIngest } from '../src/lib/freeGamesIngest';
 import { runPush, type PendingGame, type PushSub } from '../src/lib/pushSend';
-import webpush from 'web-push';
+import * as webpushNs from 'web-push';
+
+// web-push es CommonJS: según el cargador, la API cuelga de `default` o del propio módulo.
+const webpush: typeof webpushNs = (webpushNs as unknown as { default?: typeof webpushNs }).default ?? webpushNs;
 
 const dryRun = process.argv.includes('--dry-run');
 const baseUrl = process.env.SUPABASE_URL?.replace(/\/+$/, '') ?? '';
