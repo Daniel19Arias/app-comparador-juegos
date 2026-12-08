@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLocalSearchParams } from 'expo-router';
 import { View, TextInput, FlatList, ScrollView, Text, Pressable, StyleSheet, useWindowDimensions, Platform } from 'react-native';
 import { compareGame, type CompareResult } from '../src/services/compare';
 import { fetchHistoricLows } from '../src/services/priceHistory';
@@ -22,6 +23,7 @@ import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, APPLE } 
 import { applyFilters, availableStores, DEFAULT_FILTERS, hasActiveFilters, type FilterState } from '../src/features/filters';
 import { useCountry, useFavorites, useAlerts, useFeaturedDeals, useFreeGames, useViewMode, useRecentSearches, useListPrefs, useOnline, useOwned } from '../src/features/useStoredState';
 import { describeFailures } from '../src/features/failures';
+import { TAB_BAR_SPACE } from '../src/components/GlassTabBar';
 
 /** Aviso discreto de tiendas caídas: qué falló y reintento de la búsqueda actual (los fallos no se cachean). */
 function FailedStores({ summary, detail, onRetry }: { summary: string; detail: string; onRetry: () => void }) {
@@ -73,7 +75,13 @@ export default function Search() {
   const setFilters = (next: FilterState) => {
     if (next.sort !== filters.sort || next.hideExtras !== filters.hideExtras) setPrefs({ sort: next.sort, hideExtras: next.hideExtras });
     setFiltersState(next);
-  };  const [favView, setFavView] = useState(false);
+  };  const { fav: favParam } = useLocalSearchParams<{ fav?: string }>();
+  const [favView, setFavView] = useState(false);
+  // La pestaña «Favoritos» de la barra inferior navega con ?fav=1 (y «Buscar» con ?fav=0).
+  useEffect(() => {
+    if (favParam === '1') setFavView(true);
+    else if (favParam === '0') setFavView(false);
+  }, [favParam]);
   const [countryOpen, setCountryOpen] = useState(false);
   const [country, setCountry] = useCountry();
   const [viewMode, setViewMode] = useViewMode();
@@ -304,7 +312,7 @@ export default function Search() {
 
       <View style={s.body}>
         {favView ? (
-          <ScrollView contentContainerStyle={s.inner} keyboardShouldPersistTaps="handled">
+          <ScrollView contentContainerStyle={[s.inner, { paddingBottom: GRID_PADDING + TAB_BAR_SPACE }]} keyboardShouldPersistTaps="handled">
             {favorites.length === 0 ? (
               <StateMessage text="Aún no tienes favoritos" detail="Toca el marcador junto al título de un juego para guardarlo aquí." />
             ) : (
@@ -341,7 +349,7 @@ export default function Search() {
               )
             }
             keyboardShouldPersistTaps="handled"
-            contentContainerStyle={s.inner}
+            contentContainerStyle={[s.inner, { paddingBottom: GRID_PADDING + TAB_BAR_SPACE }]}
             ListHeaderComponent={
               <View accessibilityLiveRegion="polite">
                 {loading && (

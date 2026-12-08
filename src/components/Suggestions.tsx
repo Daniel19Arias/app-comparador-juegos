@@ -1,6 +1,7 @@
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import type { Suggestion } from '../features/suggest';
-import { useTheme, fonts, fontSize } from '../theme/tokens';
+import { useTheme, fonts, fontSize, APPLE } from '../theme/tokens';
+import { Glass } from './Glass';
 import { GRID_MAX_WIDTH, GRID_PADDING } from './useGrid';
 
 /** Sugerencias bajo el buscador: búsquedas recientes y juegos conocidos. Pulsar una lanza la búsqueda. */
@@ -8,7 +9,7 @@ export function Suggestions({ items, onPick }: { items: Suggestion[]; onPick: (t
   const { colors } = useTheme();
   if (items.length === 0) return null;
   return (
-    <View style={[s.wrap, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
+    <Wrap style={[s.wrap, { backgroundColor: APPLE ? 'transparent' : colors.surface, borderBottomColor: colors.border }]}>
       <View style={s.inner} accessibilityRole="list">
         {items.map((it) => (
           <Pressable
@@ -23,8 +24,13 @@ export function Suggestions({ items, onPick }: { items: Suggestion[]; onPick: (t
           </Pressable>
         ))}
       </View>
-    </View>
+    </Wrap>
   );
+}
+
+/** Panel de sugerencias: vidrio en el estilo Apple, superficie sólida en el resto. */
+function Wrap({ style, children }: { style: object; children: React.ReactNode }) {
+  return APPLE ? <Glass style={[style, { borderBottomWidth: StyleSheet.hairlineWidth }]} intensity={100}>{children}</Glass> : <View style={style}>{children}</View>;
 }
 
 const s = StyleSheet.create({

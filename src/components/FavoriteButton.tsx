@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, View, type PressableStateCallbackType } from 'react-native';
 import { useTheme, focusRing, focusVisible } from '../theme/tokens';
+import { tapLight } from '../lib/haptics';
 
 type PressState = PressableStateCallbackType & { hovered?: boolean };
 
@@ -34,7 +35,7 @@ export function FavoriteButton({ active, onPress, notch }: { active: boolean; on
   const [focused, setFocused] = useState(false);
   return (
     <Pressable
-      onPress={onPress}
+      onPress={() => { tapLight(); onPress(); }}
       onFocus={(e) => setFocused(focusVisible(e))}
       onBlur={() => setFocused(false)}
       accessibilityRole="button"
