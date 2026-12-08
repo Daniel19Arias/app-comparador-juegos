@@ -8,7 +8,7 @@ import { pickFeatured, reasonText, type Profile } from '../src/features/featured
 import { useProfile } from '../src/features/useStoredState';
 import { formatMoney } from '../src/features/money';
 import { STORE_NAMES } from '../src/theme/stores';
-import { useTheme, fonts, fontSize, focusRing, focusVisible } from '../src/theme/tokens';
+import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE } from '../src/theme/tokens';
 import { CoverArt } from '../src/components/CoverArt';
 import { GRID_MAX_WIDTH, GRID_PADDING } from '../src/components/useGrid';
 
@@ -47,7 +47,7 @@ function Item({ r }: { r: Release }) {
               accessibilityLabel={`${r.title} en ${l.label}. Abre la tienda`}
               style={[s.linkBtn, { borderColor: colors.border, borderRadius: radius.row }]}
             >
-              <Text style={{ color: colors.focus, textDecorationLine: 'underline', fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>{l.label} ›</Text>
+              <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>{l.label} ›</Text>
             </Pressable>
           ))}
         </View>
@@ -105,7 +105,7 @@ function Hero({ r, reason }: { r: Release; reason: string }) {
               accessibilityLabel={`${r.title} en ${l.label}. Abre la tienda`}
               style={[s.linkBtn, { borderColor: colors.focus, borderRadius: radius.row }]}
             >
-              <Text style={{ color: colors.focus, textDecorationLine: 'underline', fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>{l.label} ›</Text>
+              <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>{l.label} ›</Text>
             </Pressable>
           ))}
         </View>
@@ -149,7 +149,7 @@ export default function News() {
         accessibilityLabel="Volver a la búsqueda"
         style={[s.back, focusRing(colors.focus, backFocused)]}
       >
-        <Text style={{ color: colors.focus, textDecorationLine: 'underline', fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>‹ Volver</Text>
+        <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>‹ Volver</Text>
       </Pressable>
       <Text accessibilityRole="header" style={[s.title, { color: colors.text, fontFamily: fonts.display }]}>Novedades</Text>
       {featured && profile && <Hero r={featured.release} reason={reasonText(featured, profile)} />}

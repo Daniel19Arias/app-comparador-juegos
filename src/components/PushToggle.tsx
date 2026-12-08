@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Text, Pressable, Platform, StyleSheet } from 'react-native';
 import { disablePush, enablePush, getPushState, type PushState } from '../services/push';
-import { useTheme, fonts, fontSize } from '../theme/tokens';
+import { useTheme, fonts, fontSize, UNDERLINE } from '../theme/tokens';
 
 /** Activa o quita los avisos push de juegos gratis de Epic (solo web instalable/compatible; si no, no se muestra). */
 export function PushToggle() {
@@ -25,7 +25,7 @@ export function PushToggle() {
     setState(next);
     setBusy(false);
   };
-  const t = { color: colors.focus, textDecorationLine: 'underline' as const, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' as const };
+  const t = { color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' as const };
   if (state === 'denied') {
     return <Text style={[s.hint, { color: colors.textMuted, fontFamily: fonts.body }]}>Las notificaciones están bloqueadas en este navegador; actívalas en sus ajustes para recibir avisos de juegos gratis.</Text>;
   }

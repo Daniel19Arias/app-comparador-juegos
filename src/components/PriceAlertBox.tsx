@@ -3,7 +3,7 @@ import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
 import type { GameResult } from '../services/grouping';
 import { parseTarget, parsePct, ruleText, type AlertKind, type PriceAlert } from '../features/alerts';
 import { formatMoney } from '../features/money';
-import { useTheme, fonts, fontSize, focusRing, focusVisible } from '../theme/tokens';
+import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE } from '../theme/tokens';
 
 /** Fija o quita el precio objetivo de un juego. Solo se guarda en este dispositivo. */
 export function PriceAlertBox({ game, current, onSet, onClear }: { game: GameResult; current?: PriceAlert; onSet: (a: PriceAlert) => void; onClear: () => void }) {
@@ -47,7 +47,7 @@ export function PriceAlertBox({ game, current, onSet, onClear }: { game: GameRes
           accessibilityLabel="Quitar el aviso de precio"
           style={[s.btn, { borderColor: colors.border, borderRadius: radius.row }, focusRing(colors.focus, f2)]}
         >
-          <Text style={{ color: colors.focus, textDecorationLine: 'underline', fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Quitar aviso</Text>
+          <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Quitar aviso</Text>
         </Pressable>
       </View>
     );
@@ -90,7 +90,7 @@ export function PriceAlertBox({ game, current, onSet, onClear }: { game: GameRes
           accessibilityLabel="Crear aviso de precio"
           style={[s.btn, { borderColor: colors.border, borderRadius: radius.row }, focusRing(colors.focus, f1)]}
         >
-          <Text style={{ color: colors.focus, textDecorationLine: 'underline', fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Avisarme</Text>
+          <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Avisarme</Text>
         </Pressable>
       </View>
       {invalid && <Text style={[s.hint, { color: colors.danger, fontFamily: fonts.body }]}>{kind === 'price' ? 'Escribe un importe válido, por ejemplo 19,99.' : 'Escribe un descuento entre 5 y 95, por ejemplo 30.'}</Text>}

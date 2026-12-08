@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Text, Pressable, StyleSheet } from 'react-native';
 import * as Updates from 'expo-updates';
-import { useTheme, fonts, fontSize } from '../theme/tokens';
+import { useTheme, fonts, fontSize, UNDERLINE } from '../theme/tokens';
 
 type Phase = 'idle' | 'checking' | 'downloading' | 'uptodate' | 'error';
 
@@ -47,6 +47,6 @@ export function UpdateButton() {
 
 const s = StyleSheet.create({
   link: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
-  t: { textDecorationLine: 'underline', fontSize: fontSize.sm, fontWeight: '600' },
+  t: { textDecorationLine: UNDERLINE, fontSize: fontSize.sm, fontWeight: '600' },
   hint: { fontSize: fontSize.xs, lineHeight: 18 },
 });

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View, type PressableStateCallbackType } from 'react-native';
-import { useTheme, fonts, fontSize, focusRing, focusVisible } from '../theme/tokens';
+import { useTheme, fonts, fontSize, focusRing, focusVisible, APPLE } from '../theme/tokens';
 import { COUNTRIES, countryByCode } from '../features/country';
 
 type PressState = PressableStateCallbackType & { hovered?: boolean };
@@ -80,6 +80,7 @@ export function CountrySelect({
             borderColor: open || st.hovered ? colors.textMuted : colors.border,
             borderRadius: radius.plate,
           },
+          APPLE && { borderWidth: 0 },
           focusRing(colors.focus, focused),
         ]}
       >

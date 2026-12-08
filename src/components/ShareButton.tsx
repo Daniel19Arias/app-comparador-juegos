@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { View, Text, Pressable, Share, Platform, StyleSheet } from 'react-native';
 import { gameUrl, shareText } from '../features/share';
-import { useTheme, fonts, fontSize, focusRing, focusVisible } from '../theme/tokens';
+import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE } from '../theme/tokens';
 
 /** «Compartir»: hoja de compartir del sistema; en web sin ella, copia el enlace al portapapeles. */
 export function ShareButton({ gameKey, title, priceText, storeName }: { gameKey: string; title: string; priceText: string | null; storeName: string | null }) {
@@ -41,7 +41,7 @@ export function ShareButton({ gameKey, title, priceText, storeName }: { gameKey:
         accessibilityLabel={`Compartir ${title}`}
         style={[s.btn, { borderColor: colors.border, borderRadius: radius.row }, focusRing(colors.focus, focused)]}
       >
-        <Text style={{ color: colors.focus, textDecorationLine: 'underline', fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Compartir</Text>
+        <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Compartir</Text>
       </Pressable>
       {msg && <Text accessibilityLiveRegion="polite" style={[s.msg, { color: colors.textMuted, fontFamily: fonts.body }]}>{msg}</Text>}
     </View>

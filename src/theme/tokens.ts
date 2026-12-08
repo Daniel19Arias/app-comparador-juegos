@@ -29,6 +29,34 @@ export const lightPalette: Palette = {
   danger: '#B3261E',
 };
 
+/** iOS claro: fondos agrupados del sistema (systemGroupedBackground) y azul del sistema. */
+const appleLight: Palette = {
+  bg: '#F2F2F7',
+  surface: '#FFFFFF',
+  surfaceAlt: '#E5E5EA',
+  border: '#D1D1D6',
+  text: '#000000',
+  textMuted: '#6C6C70',
+  signal: '#FFCC00',
+  onSignal: '#1C1500',
+  focus: '#007AFF',
+  danger: '#FF3B30',
+};
+
+/** iOS oscuro: negro puro de OLED, tarjetas #1C1C1E y azul del sistema. */
+const appleDark: Palette = {
+  bg: '#000000',
+  surface: '#1C1C1E',
+  surfaceAlt: '#2C2C2E',
+  border: '#38383A',
+  text: '#FFFFFF',
+  textMuted: '#98989F',
+  signal: '#FFD60A',
+  onSignal: '#1C1500',
+  focus: '#0A84FF',
+  danger: '#FF453A',
+};
+
 export const darkPalette: Palette = {
   bg: '#111111',
   surface: '#1A1A1A',
@@ -42,9 +70,28 @@ export const darkPalette: Palette = {
   danger: '#FF8A80',
 };
 
+/**
+ * Estilo Apple (iOS): colores del sistema, esquinas más redondeadas, enlaces sin subrayar y tipografía SF.
+ * Solo en la app de iPhone. En web se puede previsualizar con `?ios=1` (se recuerda en la sesión).
+ */
+function detectApple(): boolean {
+  if (Platform.OS === 'ios') return true;
+  if (Platform.OS !== 'web' || typeof window === 'undefined') return false;
+  try {
+    if (new URLSearchParams(window.location.search).has('ios')) window.sessionStorage.setItem('theme.apple', '1');
+    return window.sessionStorage.getItem('theme.apple') === '1';
+  } catch {
+    return false;
+  }
+}
+export const APPLE = detectApple();
+
+/** Los enlaces de iOS no se subrayan: van en el azul del sistema. */
+export const UNDERLINE: 'none' | 'underline' = APPLE ? 'none' : 'underline';
+
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 } as const;
 /** Radios por jerarquía: portada, placa de precio, filas/insignias. */
-export const radius = { cover: 2, plate: 2, row: 2 } as const;
+export const radius = APPLE ? { cover: 14, plate: 12, row: 10 } : { cover: 2, plate: 2, row: 2 } as const;
 
 /** Antes recortaba una esquina (toque HUD); se quitó por ser decoración. Se conserva para no tocar a los llamadores. */
 export const cutCorner: object = {};
@@ -94,7 +141,8 @@ export interface Theme {
 
 export function useTheme(): Theme {
   const isDark = useColorScheme() === 'dark';
-  return { colors: isDark ? darkPalette : lightPalette, spacing, radius, isDark };
+  const colors = APPLE ? (isDark ? appleDark : appleLight) : isDark ? darkPalette : lightPalette;
+  return { colors, spacing, radius, isDark };
 }
 
 /** true si el usuario pidió reducir el movimiento en el sistema. */

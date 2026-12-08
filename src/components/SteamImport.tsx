@@ -6,7 +6,7 @@ import { requestTrackingMany, MAX_TRACK_BATCH } from '../services/tracking';
 import { addRequested } from '../features/tracking';
 import { getAppStorage } from '../features/storage';
 import type { Favorite } from '../features/favorites';
-import { useTheme, fonts, fontSize } from '../theme/tokens';
+import { useTheme, fonts, fontSize, UNDERLINE } from '../theme/tokens';
 
 /** Importa la lista de deseos pública de Steam a favoritos (pegando el enlace del perfil o el SteamID64). */
 export function SteamImport({ onImport }: { onImport: (favs: Favorite[]) => number }) {
@@ -52,7 +52,7 @@ export function SteamImport({ onImport }: { onImport: (favs: Favorite[]) => numb
           style={[s.input, { color: colors.text, borderColor: colors.border, borderRadius: radius.row, fontFamily: fonts.body }]}
         />
         <Pressable onPress={run} disabled={busy} accessibilityRole="button" accessibilityLabel="Importar lista de deseos" style={[s.btn, { borderColor: colors.border, borderRadius: radius.row }]}>
-          <Text style={{ color: colors.focus, textDecorationLine: 'underline', fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Importar</Text>
+          <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Importar</Text>
         </Pressable>
       </View>
       <Pressable onPress={() => setTrack(!track)} accessibilityRole="checkbox" accessibilityState={{ checked: track }} accessibilityLabel={`Seguir también su precio (hasta ${MAX_TRACK_BATCH} juegos)`} style={s.chk}>
