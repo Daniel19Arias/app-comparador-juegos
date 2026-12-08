@@ -32,6 +32,22 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#111111"
       }
+    },
+    "owner": "daniel19craks-team",
+    "extra": {
+      "eas": {
+        "projectId": "b8e94b58-55fc-40d3-9776-68607b38cd63"
+      }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/b8e94b58-55fc-40d3-9776-68607b38cd63",
+      "requestHeaders": {
+        "expo-channel-name": "production"
+      },
+      "checkAutomatically": "ON_LOAD"
     }
   }
 }
