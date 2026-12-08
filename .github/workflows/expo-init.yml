@@ -21,9 +21,10 @@ jobs:
       - name: Crear o enlazar el proyecto
         run: |
           test -n "$EXPO_TOKEN" || { echo "::error::Falta el secreto EXPO_TOKEN"; exit 1; }
-          note() { echo "::notice title=expo::$(tr '\n' '~' < "$1" | sed 's/%/%25/g' | cut -c1-1500)"; }
-          npx --yes eas-cli@latest whoami > who.txt 2>&1; echo "whoami exit=$?" >> who.txt; note who.txt
-          npx --yes eas-cli@latest init --non-interactive --force > init.txt 2>&1; echo "init exit=$?" >> init.txt; note init.txt
+          npm install -g eas-cli --silent > /dev/null 2>&1
+          note() { echo "::notice title=expo::$(grep -v '^npm warn' "$1" | tr '\n' '~' | sed 's/%/%25/g' | tail -c 1500)"; }
+          eas whoami > who.txt 2>&1; echo "whoami exit=$?" >> who.txt; note who.txt
+          eas init --non-interactive --force > init.txt 2>&1; echo "init exit=$?" >> init.txt; note init.txt
           ID=$(node -e "console.log(require('./app.json').expo.extra?.eas?.projectId ?? '')")
           echo "::notice title=expo::projectId=$ID"
           test -n "$ID"
