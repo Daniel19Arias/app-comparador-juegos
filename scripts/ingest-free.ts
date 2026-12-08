@@ -9,6 +9,8 @@
 import { StoreError } from '../src/stores/errors';
 import { EPIC_FREE_URL, type FreeGameRow } from '../src/lib/freeGames';
 import { runFreeIngest } from '../src/lib/freeGamesIngest';
+import { runPush, type PendingGame, type PushSub } from '../src/lib/pushSend';
+import webpush from 'web-push';
 
 const dryRun = process.argv.includes('--dry-run');
 const baseUrl = process.env.SUPABASE_URL?.replace(/\/+$/, '') ?? '';
@@ -39,6 +41,65 @@ async function upsert(rows: FreeGameRow[]): Promise<void> {
   if (!res.ok) throw new Error(`PostgREST POST free_games -> HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
 }
 
+const rest = (path: string, init: RequestInit = {}) =>
+  fetch(`${baseUrl}/rest/v1/${path}`, {
+    ...init,
+    signal: AbortSignal.timeout(20000),
+    headers: { apikey: serviceKey, authorization: `Bearer ${serviceKey}`, 'content-type': 'application/json', ...(init.headers as Record<string, string> | undefined) },
+  });
+
+async function restJson<T>(path: string): Promise<T> {
+  const res = await rest(path);
+  if (!res.ok) throw new Error(`PostgREST GET ${path.split('?')[0]} -> HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  return (await res.json()) as T;
+}
+
+/** Par VAPID guardado en push_config; si no existe, se crea (la clave privada solo vive en la base). */
+async function vapidKeys(): Promise<{ public_key: string; private_key: string }> {
+  const rows = await restJson<{ public_key: string; private_key: string }[]>('push_config?select=public_key,private_key&id=eq.1');
+  if (rows[0]) return rows[0];
+  const k = webpush.generateVAPIDKeys();
+  const row = { id: 1, public_key: k.publicKey, private_key: k.privateKey };
+  const res = await rest('push_config?on_conflict=id', { method: 'POST', headers: { prefer: 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify(row) });
+  if (!res.ok) throw new Error(`PostgREST POST push_config -> HTTP ${res.status}`);
+  return { public_key: k.publicKey, private_key: k.privateKey };
+}
+
+/** Avisa por push de los gratis nuevos. Cualquier fallo (p. ej. migración 0007 sin aplicar) se registra y no rompe la ingesta. */
+async function pushNew(): Promise<void> {
+  try {
+    const keys = await vapidKeys();
+    webpush.setVapidDetails('https://app-comparador-juegos.vercel.app', keys.public_key, keys.private_key);
+    const nowIso = new Date().toISOString();
+    const n = await runPush({
+      fetchPending: () =>
+        restJson<PendingGame[]>(
+          `free_games?select=store_id,store_game_id,title,ends_at&notified_at=is.null&and=(or(starts_at.is.null,starts_at.lte.${nowIso}),or(ends_at.is.null,ends_at.gt.${nowIso}))`,
+        ),
+      fetchSubs: () => restJson<PushSub[]>('push_subscriptions?select=endpoint,p256dh,auth&limit=5000'),
+      send: async (sub, payload) => {
+        try {
+          await webpush.sendNotification({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } }, payload, { TTL: 86400 });
+          return 'ok';
+        } catch (e) {
+          const code = (e as { statusCode?: number }).statusCode;
+          return code === 404 || code === 410 ? 'gone' : 'error';
+        }
+      },
+      deleteSub: async (endpoint) => { await rest(`push_subscriptions?endpoint=eq.${encodeURIComponent(endpoint)}`, { method: 'DELETE' }); },
+      markNotified: async (games) => {
+        const ids = games.map((g) => `"${g.store_game_id.replace(/"/g, '')}"`).join(',');
+        const res = await rest(`free_games?store_game_id=in.(${ids})&notified_at=is.null`, { method: 'PATCH', headers: { prefer: 'return=minimal' }, body: JSON.stringify({ notified_at: nowIso }) });
+        if (!res.ok) throw new Error(`PostgREST PATCH free_games -> HTTP ${res.status}`);
+      },
+      log: console.log,
+    });
+    console.log(`Push: ${n} notificaciones enviadas`);
+  } catch (e) {
+    console.warn(`AVISO push omitido: ${e instanceof Error ? e.message : String(e)}`);
+  }
+}
+
 async function main(): Promise<void> {
   if (!dryRun && (!baseUrl || !serviceKey)) {
     console.error('Faltan SUPABASE_URL y/o SUPABASE_SERVICE_ROLE_KEY (o usa --dry-run).');
@@ -47,6 +108,7 @@ async function main(): Promise<void> {
   try {
     const n = await runFreeIngest({ fetchJson: fetchEpicJson, upsert, dryRun, now: new Date(), log: console.log });
     console.log(`\nResumen: ${n} juegos gratis${dryRun ? ' (dry-run, nada escrito)' : ' guardados'}`);
+    if (!dryRun) await pushNew();
   } catch (e) {
     console.error(`ERROR: ${e instanceof Error ? e.message : String(e)}`);
     process.exit(1);

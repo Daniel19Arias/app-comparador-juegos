@@ -8,6 +8,7 @@ import { FavoritesGrid } from './FavoriteCard';
 import { DealsSection } from './DealsSection';
 import { FreeGamesSection } from './FreeGamesSection';
 import { useRouter } from 'expo-router';
+import { PushToggle } from './PushToggle';
 import { Onboarding } from './Onboarding';
 import { PrimeSection } from './PrimeSection';
 import { ReleasesRows } from './ReleasesRows';
@@ -55,6 +56,7 @@ export function EmptyState({
         <Pressable onPress={onShowFavorites} accessibilityRole="link" accessibilityLabel="Importar biblioteca y lista de deseos" style={s.quickLink}>
           <Text style={{ color: colors.focus, textDecorationLine: 'underline', fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Importar biblioteca y lista de deseos</Text>
         </Pressable>
+        <PushToggle />
       </View>
 
       <DealsSection deals={deals} />
