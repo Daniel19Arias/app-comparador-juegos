@@ -47,7 +47,7 @@ jobs:
           zip -qry out/ComparadorJuegos.ipa Payload
           ls -lh out
       - name: Diagnóstico del .ipa
-        # Una sola anotación multilínea (GitHub muestra como máximo 10 por paso).
+        # Una sola anotación en una línea (las líneas se separan con «~»; GitHub muestra como máximo 10 por paso).
         run: |
           IPA=out/ComparadorJuegos.ipa
           APP=$(ls -d Payload/*.app | head -n 1)
@@ -73,7 +73,7 @@ jobs:
             echo "--- enlaces simbólicos ---"
             find Payload -type l | head -n 5
           } > diag.txt 2>&1 || true
-          MSG=$(sed ':a;N;$!ba;s/%/%25/g;s/\r/%0D/g;s/\n/%0A/g' diag.txt)
+          MSG=$(tr '\n' '~' < diag.txt | sed 's/%/%25/g')
           echo "::notice title=ipa::$MSG"
       - uses: actions/upload-artifact@v4
         with:
