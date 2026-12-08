@@ -15,7 +15,7 @@ import { PriceAlertBox } from '../../src/components/PriceAlertBox';
 import { OwnedButton } from '../../src/components/OwnedButton';
 import { useAlerts, useCountry, useOwned } from '../../src/features/useStoredState';
 import { formatMoney, spokenMoney } from '../../src/features/money';
-import { STORE_NAMES } from '../../src/theme/stores';
+import { STORE_NAMES, STORE_KIND, STORE_KIND_LABEL } from '../../src/theme/stores';
 import { useTheme, fonts, fontSize, focusRing, focusVisible } from '../../src/theme/tokens';
 import { GRID_MAX_WIDTH, GRID_PADDING } from '../../src/components/useGrid';
 
@@ -106,7 +106,7 @@ function OfferRow({ offer, best }: { offer: Offer; best: boolean }) {
       onFocus={(e) => setFocused(focusVisible(e))}
       onBlur={() => setFocused(false)}
       accessibilityRole="link"
-      accessibilityLabel={`${store}${best ? ', mejor precio' : ''}, ${priced ? spokenMoney(offer.price as number, offer.currency) : 'precio no disponible'}. Abre la tienda`}
+      accessibilityLabel={`${store}, ${STORE_KIND_LABEL[STORE_KIND[offer.store]].toLowerCase()}${best ? ', mejor precio' : ''}, ${priced ? spokenMoney(offer.price as number, offer.currency) : 'precio no disponible'}. Abre la tienda`}
       style={(st: PressableStateCallbackType & { hovered?: boolean }) => [
         s.row,
         {
@@ -120,6 +120,7 @@ function OfferRow({ offer, best }: { offer: Offer; best: boolean }) {
       <View style={s.rowName}>
         <Text style={{ color: fg, fontFamily: fonts.body, fontSize: fontSize.md, fontWeight: '800' }}>{store}</Text>
         {best && <Text style={{ color: fg, fontFamily: fonts.body, fontSize: fontSize.xs, fontWeight: '700' }}>Mejor precio</Text>}
+        <Text style={{ color: best ? colors.onSignal : colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs }}>{STORE_KIND_LABEL[STORE_KIND[offer.store]]}</Text>
       </View>
       <View style={s.rowEnd}>
         <Text style={{ color: fg, fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: '800', fontVariant: ['tabular-nums'], textAlign: 'right' }}>
