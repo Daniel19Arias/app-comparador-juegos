@@ -1,0 +1,28 @@
+name: Expo init
+# Una sola vez: crea el proyecto en Expo con el token EXPO_TOKEN y muestra su id (anotación «expo»).
+# Requiere el secreto EXPO_TOKEN (expo.dev › Account settings › Access tokens). No gasta minutos de macOS.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  init:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Crear o enlazar el proyecto
+        run: |
+          test -n "$EXPO_TOKEN" || { echo "::error::Falta el secreto EXPO_TOKEN"; exit 1; }
+          npx --yes eas-cli@latest whoami
+          npx --yes eas-cli@latest init --non-interactive --force
+          ID=$(node -e "console.log(require('./app.json').expo.extra?.eas?.projectId ?? '')")
+          OWNER=$(npx --yes eas-cli@latest whoami | head -n 1)
+          echo "::notice title=expo::projectId=$ID owner=$OWNER"

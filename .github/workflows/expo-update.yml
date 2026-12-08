@@ -1,0 +1,46 @@
+name: Expo update (OTA)
+# Publica el código JS en Expo EAS Update tras cada cambio en main: la app instalada lo descarga sola
+# al abrirse (se aplica en el siguiente arranque). Sin EXPO_TOKEN no hace nada. Los cambios nativos
+# (iconos, permisos, módulos) NO llegan por aquí: requieren un .ipa nuevo (workflow «iOS sin firmar»).
+on:
+  push:
+    branches: [main]
+    paths: ['src/**', 'app/**', 'data/**', 'assets/**', 'package.json', 'app.json']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: expo-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Comprobar configuración
+        id: cfg
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then echo "Sin EXPO_TOKEN: no se publica."; echo "go=no" >> "$GITHUB_OUTPUT"; exit 0; fi
+          ID=$(node -e "console.log(require('./app.json').expo.extra?.eas?.projectId ?? '')")
+          if [ -z "$ID" ]; then echo "Sin projectId en app.json: no se publica."; echo "go=no" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "go=yes" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        if: steps.cfg.outputs.go == 'yes'
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.cfg.outputs.go == 'yes'
+        run: npm ci
+      - if: steps.cfg.outputs.go == 'yes'
+        run: cp .env.production .env
+      - name: Publicar la actualización
+        if: steps.cfg.outputs.go == 'yes'
+        run: |
+          npx --yes eas-cli@latest channel:create production --non-interactive || true
+          npx --yes eas-cli@latest update --channel production --platform ios --message "${GITHUB_SHA::7}" --non-interactive
