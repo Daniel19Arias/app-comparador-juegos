@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Text, Pressable, StyleSheet } from 'react-native';
+import { Text, Pressable, Platform, StyleSheet } from 'react-native';
 import { disablePush, enablePush, getPushState, type PushState } from '../services/push';
 import { useTheme, fonts, fontSize } from '../theme/tokens';
 
@@ -13,6 +13,10 @@ export function PushToggle() {
     getPushState().then((st) => { if (alive) setState(st); });
     return () => { alive = false; };
   }, []);
+  if (Platform.OS !== 'web') {
+    // Push nativo exige APNs (cuenta de pago de Apple): se explica en vez de ocultar el botón sin más.
+    return <Text style={[s.hint, { color: colors.textMuted, fontFamily: fonts.body }]}>Los avisos de juegos gratis de Epic funcionan en la web instalada (Safari › Añadir a pantalla de inicio). En esta app no están disponibles.</Text>;
+  }
   if (state === 'unsupported') return null;
   const on = state === 'on';
   const run = async () => {
