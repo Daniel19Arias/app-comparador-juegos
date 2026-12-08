@@ -46,6 +46,27 @@ jobs:
           cp -R "$APP" Payload/
           zip -qry out/ComparadorJuegos.ipa Payload
           ls -lh out
+      - name: Diagnóstico del .ipa
+        # Escribe el resultado como anotaciones (visibles en la API de checks y en la página de la ejecución).
+        run: |
+          n() { echo "::notice title=ipa::$*"; }
+          IPA=out/ComparadorJuegos.ipa
+          n "tamaño: $(du -h $IPA | cut -f1)"
+          n "raíz: $(unzip -l $IPA | awk 'NR>3{print $4}' | cut -d/ -f1-2 | sort -u | head -n 8 | tr '\n' ' ')"
+          APP=$(ls -d Payload/*.app | head -n 1)
+          P="$APP/Info.plist"
+          n "Info.plist: $(file "$P" | cut -d: -f2)"
+          n "lint: $(plutil -lint "$P" 2>&1 | tr '\n' ' ')"
+          for k in CFBundleIdentifier CFBundleName CFBundleDisplayName CFBundleExecutable CFBundleShortVersionString CFBundleVersion MinimumOSVersion UIDeviceFamily DTPlatformName CFBundleSupportedPlatforms; do
+            n "$k = $(/usr/libexec/PlistBuddy -c "Print :$k" "$P" 2>&1 | tr '\n' ' ')"
+          done
+          EXE=$(/usr/libexec/PlistBuddy -c "Print :CFBundleExecutable" "$P")
+          n "binario: $(file "$APP/$EXE" | cut -d: -f2)"
+          n "contenido del .app: $(ls -A "$APP" | tr '\n' ' ')"
+          n "Frameworks: $(ls "$APP/Frameworks" 2>&1 | tr '\n' ' ')"
+          n "PlugIns: $(ls "$APP/PlugIns" 2>&1 | tr '\n' ' ')"
+          n "firma: $(codesign -dv "$APP" 2>&1 | tr '\n' ' ')"
+          n "enlaces simbólicos: $(find Payload -type l | head -n 5 | tr '\n' ' ')"
       - uses: actions/upload-artifact@v4
         with:
           name: ComparadorJuegos-ios
