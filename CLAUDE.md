@@ -82,6 +82,12 @@ Steam, Epic, GOG, PlayStation, Xbox. Futuro: Instant Gaming, G2A, etc.
 
 - Bienvenida (primera visita): `Onboarding` (`src/components/Onboarding.tsx`, `src/features/onboarding.ts`) bajo el titular del inicio, 3 puntos y «Entendido»; se recuerda en `onboarded.v1`. `mockBackend` la da por vista salvo `firstVisit: true`.
 
+## Avisos push de juegos gratis (web)
+- Botón «Avisarme de los juegos gratis de Epic» (`PushToggle`, inicio; solo si el navegador soporta Push, hay service worker y el servidor tiene clave). `src/services/push.ts` (`getPushState`/`enablePush`/`disablePush`), `public/sw.js` (`push` y `notificationclick`). iOS: solo con la web instalada («Añadir a pantalla de inicio»).
+- Servidor: `supabase/migrations/0007_push.sql` (APLICAR A MANO, pide permiso: `free_games.notified_at`, `push_subscriptions`, `push_config`, RPC `subscribe_push`/`unsubscribe_push`/`push_public_key`). El par VAPID lo crea `npm run ingest:free` la primera vez (clave privada solo en `push_config`, nunca sale de la base). Orden: 1) aplicar 0007; 2) lanzar «Ingest free games» una vez (crea la clave y marca lo actual como avisado); 3) ya se puede activar en la web.
+- Envío: tras guardar, `ingest-free.ts` avisa de los gratis vigentes con `notified_at` nulo (`runPush`, `src/lib/pushSend.ts`) y los marca; borra suscripciones 404/410. Un fallo (p. ej. sin 0007) solo avisa y no rompe la ingesta. Si Epic cambia el título del misterioso conservando el id, NO se vuelve a avisar.
+- Sin 0007 el botón no se muestra (la RPC `push_public_key` falla).
+
 ## Importar biblioteca («Ya lo tengo» en bloque)
 - Enlace «Importar biblioteca y lista de deseos» en el inicio → `LibraryImport`. Steam: SteamID64 + clave de API del usuario → `IPlayerService/GetOwnedGames` (`importSteamLibrary`); la clave se usa una vez y NO se guarda. Epic/GOG/otras: pegar títulos (uno por línea; `parseTitleList`). Los juegos se guardan en `owned.v1` por clave normalizada (`normalizeTitle`), así que ediciones con otro nombre pueden no coincidir. No hay inicio de sesión en Epic/GOG (sin API pública; no se guardan contraseñas ni tokens). Formato de Steam NO verificado contra la red real (solo mocks); en web usa el proxy (`api.steampowered.com` ya en la lista blanca del repo; falta desplegarlo).
 

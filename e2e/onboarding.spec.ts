@@ -20,3 +20,10 @@ test.describe('bienvenida', () => {
     await expect(page.getByRole('heading', { name: 'Así funciona' })).toHaveCount(0);
   });
 });
+
+test('los avisos push no se ofrecen cuando el navegador no los soporta', async ({ page }) => {
+  await mockBackend(page);
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: '¿Qué juego buscas?' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /juegos gratis/ })).toHaveCount(0);
+});

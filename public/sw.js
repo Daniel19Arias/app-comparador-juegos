@@ -50,3 +50,28 @@ self.addEventListener('fetch', (e) => {
     );
   }
 });
+
+/* Avisos push (juegos gratis): el servidor envía {title, body, url}. */
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (_) { /* sin datos */ }
+  e.waitUntil(
+    self.registration.showNotification(d.title || 'Comparador de juegos', {
+      body: d.body || '',
+      icon: '/icon-192.png',
+      badge: '/icon-192.png',
+      data: { url: d.url || '/' },
+    }),
+  );
+});
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || '/';
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((cs) => {
+      const c = cs.find((w) => w.url.startsWith(self.location.origin));
+      return c ? c.focus() : self.clients.openWindow(url);
+    }),
+  );
+});
