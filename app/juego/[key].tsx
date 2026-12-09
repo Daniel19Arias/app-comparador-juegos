@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { View, Text, Pressable, ScrollView, StyleSheet, Linking, Platform, type PressableStateCallbackType } from 'react-native';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Animated, View, Text, Pressable, StyleSheet, Linking, Platform, type PressableStateCallbackType } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import type { Offer } from '../../src/stores/types';
 import { compareGame } from '../../src/services/compare';
@@ -22,6 +22,8 @@ import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, APPLE, u
 import { GRID_MAX_WIDTH, GRID_PADDING } from '../../src/components/useGrid';
 import { TAB_BAR_SPACE } from '../../src/components/GlassTabBar';
 import { Gold, goldGlow } from '../../src/components/Gold';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Icon } from '../../src/components/Icon';
 import { StickyBuy } from '../../src/components/StickyBuy';
 
 const CHART_H = 132;
@@ -59,7 +61,9 @@ function PriceChart({ series, currency }: { series: { at: number; price: number 
           const isMin = p.price === min;
           return (
             <View key={`${p.at}-${i}`} style={{ flex: weights[i], height: '100%', justifyContent: 'flex-end' }}>
-              <View style={{ height: y(p.price) * CHART_H, backgroundColor: isMin ? colors.signal : colors.surfaceAlt, borderTopWidth: 3, borderTopColor: isMin ? colors.onSignal : colors.text }} />
+              <View style={{ height: y(p.price) * CHART_H, backgroundColor: isMin ? colors.signal : colors.surfaceAlt, borderTopWidth: 3, borderTopColor: isMin ? colors.onSignal : colors.text, overflow: 'hidden', borderTopLeftRadius: APPLE ? 6 : 0, borderTopRightRadius: APPLE ? 6 : 0 }}>
+                {APPLE && <LinearGradient pointerEvents="none" colors={isMin ? ['rgba(255,255,255,0.4)', 'rgba(120,70,0,0.2)'] : ['rgba(255,255,255,0.14)', 'rgba(0,0,0,0.25)']} style={StyleSheet.absoluteFill} />}
+              </View>
               {(() => {
                 const inside = weights[i] / wsum >= 0.2; // en tramos estrechos el precio va encima de la barra
                 return (
@@ -160,6 +164,7 @@ export default function GameDetail() {
   const [history, setHistory] = useState<HistoryPoint[]>([]);
   const [backFocused, setBackFocused] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const scrollY = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     if (!key) { setState('missing'); return; }
@@ -215,11 +220,11 @@ export default function GameDetail() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
     {APPLE && game && <StickyBuy title={game.title} best={game.best} visible={scrolled} />}
-    <ScrollView
+    <Animated.ScrollView
       style={{ backgroundColor: colors.bg }}
       contentContainerStyle={[s.page, { paddingBottom: 48 + TAB_BAR_SPACE }]}
-      scrollEventThrottle={64}
-      onScroll={APPLE ? (e) => { const y = e.nativeEvent.contentOffset.y; setScrolled((was) => (was ? y > 220 : y > 300)); } : undefined}
+      scrollEventThrottle={16}
+      onScroll={APPLE ? Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: Platform.OS !== 'web', listener: (e: { nativeEvent: { contentOffset: { y: number } } }) => { const y = e.nativeEvent.contentOffset.y; setScrolled((was) => (was ? y > 220 : y > 300)); } }) : undefined}
     >
       <Pressable
         onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
@@ -230,7 +235,7 @@ export default function GameDetail() {
         style={[s.back, APPLE && s.backApple, APPLE && { backgroundColor: colors.surface }, focusRing(colors.focus, backFocused)]}
       >
         {APPLE ? (
-          <Text style={{ color: colors.focus, fontSize: 30, lineHeight: 34, fontWeight: '400', marginTop: -3, marginRight: 2 }}>‹</Text>
+          <Icon symbol="chevron.left" glyph="‹" size={18} color={colors.focus} weight="bold" />
         ) : (
           <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>‹ Volver</Text>
         )}
@@ -253,7 +258,9 @@ export default function GameDetail() {
 
       {game && state === 'ready' && (
         <>
-          <GameHero game={game} historicLow={historicLow} />
+          <Animated.View style={APPLE ? { transform: [{ scale: scrollY.interpolate({ inputRange: [-200, 0], outputRange: [1.1, 1], extrapolate: 'clamp' }) }] } : undefined}>
+            <GameHero game={game} historicLow={historicLow} />
+          </Animated.View>
           {historicLow && stats && <LowBanner since={series[0].at} />}
           <Text accessibilityRole="header" style={[s.title, { color: colors.text, fontFamily: fonts.display }, APPLE && { letterSpacing: -0.8, fontSize: 34, lineHeight: 40 }]}>{game.title}</Text>
 
@@ -314,7 +321,7 @@ export default function GameDetail() {
           </Section>
         </>
       )}
-    </ScrollView>
+    </Animated.ScrollView>
     </View>
   );
 }

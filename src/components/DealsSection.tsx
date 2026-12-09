@@ -3,7 +3,9 @@ import { View, Text, Pressable, ScrollView, Platform, StyleSheet, Linking, type 
 import type { Deal } from '../features/deals';
 import { formatMoney, spokenBestPrice } from '../features/money';
 import { CoverArt } from './CoverArt';
-import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE } from '../theme/tokens';
+import { APPLE, useTheme, useDepth, fonts, fontSize, focusRing, focusVisible, UNDERLINE } from '../theme/tokens';
+import { Glass } from './Glass';
+import { Icon } from './Icon';
 import { STORE_NAMES } from '../theme/stores';
 import { useGrid } from './useGrid';
 import { Scrim, SavingTag, PricePlate, StoreChip } from './Plates';
@@ -42,6 +44,7 @@ function DealCard({ deal, width }: { deal: Deal; width: number }) {
 /** Portada grande de la mejor oferta: precio y descuento bien visibles. */
 function DealHero({ deal, slideWidth }: { deal: Deal; slideWidth: number }) {
   const { colors, radius } = useTheme();
+  const depth = useDepth();
   const { width } = useGrid();
   const [focused, setFocused] = useState(false);
   const store = STORE_NAMES[deal.store];
@@ -58,6 +61,7 @@ function DealHero({ deal, slideWidth }: { deal: Deal; slideWidth: number }) {
         focusRing(colors.focus, focused),
       ]}
     >
+      <View style={[{ borderRadius: radius.cover }, APPLE && depth.card]}>
       <View style={[s.heroCover, { aspectRatio: wide ? 16 / 5 : 16 / 10, borderRadius: radius.cover, backgroundColor: colors.surfaceAlt }]}>
         <CoverArt uri={deal.imageUrl} title={deal.title} size="lg" label={false} />
         <Scrim />
@@ -70,6 +74,7 @@ function DealHero({ deal, slideWidth }: { deal: Deal; slideWidth: number }) {
           </Text>
         </View>
         <StoreChip name={store} top={false} />
+      </View>
       </View>
     </Pressable>
   );
@@ -102,9 +107,15 @@ function DealCarousel({ deals }: { deals: Deal[] }) {
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={[s.arrow, side === 'left' ? { left: 8 } : { right: 8 }, { borderRadius: radius.row }]}
+      style={[s.arrow, side === 'left' ? { left: 8 } : { right: 8 }, APPLE ? { backgroundColor: 'transparent', borderRadius: 22 } : { borderRadius: radius.row }]}
     >
-      <Text style={s.arrowText}>{glyph}</Text>
+      {APPLE ? (
+        <Glass intensity={60} style={s.arrowGlass}>
+          <Icon symbol={side === 'left' ? 'chevron.left' : 'chevron.right'} glyph={glyph} size={16} color="#FFFFFF" weight="bold" />
+        </Glass>
+      ) : (
+        <Text style={s.arrowText}>{glyph}</Text>
+      )}
     </Pressable>
   );
   return (
@@ -141,7 +152,7 @@ function DealCarousel({ deals }: { deals: Deal[] }) {
               accessibilityLabel={`Oferta ${i + 1} de ${count}`}
               style={s.dotHit}
             >
-              <View style={[s.dot, { backgroundColor: i === index ? colors.text : colors.border }]} />
+              <View style={[s.dot, { backgroundColor: i === index ? colors.text : colors.border }, APPLE && i === index && { width: 22 }]} />
             </Pressable>
           ))}
         </View>
@@ -212,6 +223,7 @@ const s = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   more: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
   arrow: { position: 'absolute', top: '50%', marginTop: -22, width: 44, height: 44, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.55)' },
+  arrowGlass: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   arrowText: { color: '#FFFFFF', fontSize: 28, lineHeight: 30, fontWeight: '700' },
   dots: { flexDirection: 'row', justifyContent: 'center', marginTop: 4 },
   dotHit: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
