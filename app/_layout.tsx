@@ -1,4 +1,4 @@
-import { Platform, View } from 'react-native';
+import { Platform, Text, TextInput, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -6,6 +6,13 @@ import { GlassTabBar } from '../src/components/GlassTabBar';
 import { OnboardingPager } from '../src/components/OnboardingPager';
 import { LaunchIntro } from '../src/components/LaunchIntro';
 import { APPLE, useTheme } from '../src/theme/tokens';
+
+// Texto grande del sistema (Dynamic Type): se respeta hasta ×1,3; más allá desbordaría chips, barras y precios.
+if (Platform.OS === 'ios') {
+  const cap = { maxFontSizeMultiplier: 1.3 };
+  (Text as unknown as { defaultProps?: object }).defaultProps = { ...(Text as unknown as { defaultProps?: object }).defaultProps, ...cap };
+  (TextInput as unknown as { defaultProps?: object }).defaultProps = { ...(TextInput as unknown as { defaultProps?: object }).defaultProps, ...cap };
+}
 
 export default function Layout() {
   const { colors, isDark } = useTheme();

@@ -1,0 +1,10 @@
+{
+  "_nota": "Rebajas y festivales OFICIALES de Steam (fuente: documentación de Steamworks, https://partner.steamgames.com/doc/marketing/upcoming_events, comprobada en dic 2026). Cada evento: title, store ('steam'), kind ('sale' rebaja | 'fest' festival), from y until (AAAA-MM-DD, ambos incluidos) y url opcional. Solo Steam: las rebajas de otras tiendas (Epic, GOG, PlayStation, Xbox) no tienen calendario público fiable y no se inventan. Hay que añadir el segundo semestre de 2027 cuando Valve lo publique. Requiere redesplegar la web / publicar la actualización por aire al editarla.",
+  "events": [
+    { "title": "Rebajas de invierno de Steam", "store": "steam", "kind": "sale", "from": "2026-12-17", "until": "2027-01-04", "url": "https://store.steampowered.com/specials" },
+    { "title": "Steam Next Fest (febrero)", "store": "steam", "kind": "fest", "from": "2027-02-22", "until": "2027-03-01", "url": "https://store.steampowered.com/sale/nextfest" },
+    { "title": "Rebajas de primavera de Steam", "store": "steam", "kind": "sale", "from": "2027-03-18", "until": "2027-03-25", "url": "https://store.steampowered.com/specials" },
+    { "title": "Steam Next Fest (junio)", "store": "steam", "kind": "fest", "from": "2027-06-14", "until": "2027-06-21", "url": "https://store.steampowered.com/sale/nextfest" },
+    { "title": "Rebajas de verano de Steam", "store": "steam", "kind": "sale", "from": "2027-06-24", "until": "2027-07-08", "url": "https://store.steampowered.com/specials" }
+  ]
+}

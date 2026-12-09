@@ -11,6 +11,7 @@ import { STORE_NAMES } from '../src/theme/stores';
 import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, APPLE } from '../src/theme/tokens';
 import { CoverArt } from '../src/components/CoverArt';
 import { GRID_MAX_WIDTH, GRID_PADDING } from '../src/components/useGrid';
+import { releaseCountdown } from '../src/features/sales';
 import { ScreenHeader } from '../src/components/ScreenHeader';
 import { TAB_BAR_SPACE } from '../src/components/GlassTabBar';
 
@@ -21,6 +22,7 @@ function Item({ r }: { r: Release }) {
   const [focused, setFocused] = useState(false);
   const store = r.store ? STORE_NAMES[r.store] : null;
   const status = r.kind === 'upcoming' || r.store === null ? releaseStatus(r) : null;
+  const countdown = r.kind === 'upcoming' ? releaseCountdown(r.releaseDate, r.confirmed) : null;
   const sub = [status, r.platforms.join(', ') || null, store].filter(Boolean).join(', ');
   const price = r.price != null && r.currency ? formatMoney(r.price, r.currency) : null;
   const body = (
@@ -31,6 +33,7 @@ function Item({ r }: { r: Release }) {
       <View style={s.text}>
         <Text numberOfLines={2} style={{ color: colors.text, fontFamily: fonts.body, fontSize: fontSize.md, fontWeight: '600' }}>{r.title}</Text>
         {sub ? <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs, lineHeight: 18 }}>{sub}</Text> : null}
+        {countdown ? <Text style={{ color: colors.focus, fontFamily: fonts.body, fontSize: fontSize.xs, fontWeight: '700', lineHeight: 18 }}>{countdown.charAt(0).toUpperCase() + countdown.slice(1)}</Text> : null}
         {r.note ? <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs, lineHeight: 18 }}>{r.note}</Text> : null}
       </View>
       {price && <Text style={{ color: colors.text, fontFamily: fonts.display, fontSize: fontSize.md, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{price}</Text>}
