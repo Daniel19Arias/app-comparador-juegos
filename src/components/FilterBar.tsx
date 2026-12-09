@@ -191,8 +191,8 @@ export function FilterBar(p: FilterBarProps) {
       {p.showResultFilters && (
         <>
           {!APPLE && <Divider />}
-          <ViewToggle value={p.viewMode} onChange={p.onViewModeChange} />
-          <Divider />
+          {!APPLE && <ViewToggle value={p.viewMode} onChange={p.onViewModeChange} />}
+          {!APPLE && <Divider />}
           <View
             accessibilityRole="radiogroup"
             accessibilityLabel="Ordenar por"

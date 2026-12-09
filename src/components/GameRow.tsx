@@ -2,12 +2,13 @@ import { useState } from 'react';
 import { View, Text, Pressable, StyleSheet, Linking, useWindowDimensions, type PressableStateCallbackType } from 'react-native';
 import type { GameResult } from '../services/compare';
 import { CoverArt } from './CoverArt';
-import { useTheme, fonts, fontSize, focusRing, focusVisible, cutCorner } from '../theme/tokens';
+import { APPLE, useTheme, fonts, fontSize, focusRing, focusVisible, cutCorner } from '../theme/tokens';
 import { STORE_NAMES } from '../theme/stores';
 import { FavoriteButton } from './FavoriteButton';
 import { formatMoney, spokenBestPrice } from '../features/money';
 import { savingsPercent } from '../features/filters';
 import { GRID_MAX_WIDTH } from './useGrid';
+import { StoreRow } from './StoreRow';
 
 type PressState = PressableStateCallbackType & { hovered?: boolean };
 
@@ -24,6 +25,24 @@ export function GameRow({ game, favorite, onToggleFavorite, historicLow = false,
   const thumbW = width >= 640 ? 112 : 64;
   const others = game.offers.filter((o) => o !== best && o.price != null);
   const othersLine = others.map((o) => `${STORE_NAMES[o.store]} ${formatMoney(o.price as number, o.currency)}`).join(', ');
+
+  if (APPLE) {
+    const nOthers = others.length;
+    const sub = [best ? STORE_NAMES[best.store] : null, nOthers > 0 ? `y ${nOthers} tienda${nOthers > 1 ? 's' : ''} más` : null, owned ? 'Ya lo tienes' : null, historicLow ? 'Mínimo histórico' : null].filter(Boolean).join(' · ');
+    const has = !!best && best.price != null;
+    return (
+      <StoreRow
+        uri={game.imageUrl}
+        title={game.title}
+        subtitle={has ? sub : 'No disponible'}
+        action={has ? formatMoney(best.price as number, best.currency) : null}
+        badge={saving != null ? `-${saving}%` : null}
+        onPress={has ? () => Linking.openURL(best.url) : undefined}
+        label={has ? `${game.title}. ${spokenBestPrice(best.price as number, best.currency, STORE_NAMES[best.store], saving)}.${historicLow ? ' En su mínimo histórico.' : ''} Abre la tienda` : game.title}
+        trailing={<FavoriteButton active={favorite} onPress={() => onToggleFavorite(game)} />}
+      />
+    );
+  }
 
   const body = (
     <>

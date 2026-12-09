@@ -1,3 +1,4 @@
+import { appleTitle } from './SectionHeader';
 import { useEffect, useMemo, useState } from 'react';
 import { View, Text, Pressable, ScrollView, StyleSheet, Linking, type PressableStateCallbackType } from 'react-native';
 import upcomingJson from '../../data/upcoming.json';
@@ -5,7 +6,7 @@ import { fetchReleases } from '../services/releases';
 import { dedupeNew, mergeUpcoming, parseUpcomingList, releaseStatus, type Release } from '../features/releases';
 import { CoverArt } from './CoverArt';
 import { STORE_NAMES } from '../theme/stores';
-import { useTheme, fonts, fontSize, focusRing, focusVisible } from '../theme/tokens';
+import { APPLE, useTheme, fonts, fontSize, focusRing, focusVisible } from '../theme/tokens';
 import { Scrim } from './Plates';
 
 const MANUAL = parseUpcomingList(upcomingJson);
@@ -54,7 +55,7 @@ function Row({ title, items }: { title: string; items: Release[] }) {
   if (items.length === 0) return null;
   return (
     <View style={s.block}>
-      <Text accessibilityRole="header" style={[s.sectionTitle, { color: colors.text, fontFamily: fonts.display }]}>{title}</Text>
+      <Text accessibilityRole="header" style={[s.sectionTitle, { color: colors.text, fontFamily: fonts.display }, APPLE && appleTitle]}>{title}</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.bleed} contentContainerStyle={s.row}>
         {items.map((r) => <ReleaseCard key={r.key} r={r} />)}
       </ScrollView>

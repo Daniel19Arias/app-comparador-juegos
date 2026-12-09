@@ -2,10 +2,12 @@ import { useState } from 'react';
 import { View, Text, Pressable, ScrollView, StyleSheet, Linking, type PressableStateCallbackType } from 'react-native';
 import { endsInText, spokenFreeGame, type FreeGame } from '../features/freeGames';
 import { CoverArt } from './CoverArt';
-import { useTheme, fonts, fontSize, focusRing, focusVisible } from '../theme/tokens';
+import { APPLE, useTheme, fonts, fontSize, focusRing, focusVisible } from '../theme/tokens';
 import { STORE_NAMES } from '../theme/stores';
 import { useGrid } from './useGrid';
 import { Scrim, FreePlate } from './Plates';
+import { StoreRow } from './StoreRow';
+import { SectionHeader } from './SectionHeader';
 
 type PressState = PressableStateCallbackType & { hovered?: boolean };
 
@@ -48,6 +50,27 @@ export function FreeGamesSection({ games }: { games: FreeGame[] }) {
   const { width, numColumns, gap } = useGrid();
   if (games.length === 0) return null;
   const grid = width >= 640;
+  if (APPLE) {
+    return (
+      <View style={s.block}>
+        <SectionHeader title="Gratis esta semana" />
+        <View>
+          {games.map((g, i) => (
+            <StoreRow
+              key={g.key}
+              uri={g.imageUrl}
+              title={g.title}
+              subtitle={[STORE_NAMES[g.store], endsInText(g.endsAt, Date.now())].filter(Boolean).join(' · ')}
+              action="Gratis"
+              onPress={() => Linking.openURL(g.url)}
+              label={spokenFreeGame(g, Date.now())}
+              last={i === games.length - 1}
+            />
+          ))}
+        </View>
+      </View>
+    );
+  }
   return (
     <View style={s.block}>
       <Text accessibilityRole="header" style={[s.sectionTitle, { color: colors.text, fontFamily: fonts.display }]}>Gratis esta semana</Text>

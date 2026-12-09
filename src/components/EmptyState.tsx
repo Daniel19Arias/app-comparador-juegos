@@ -49,20 +49,20 @@ export function EmptyState({
   const shown = favorites.slice(0, numColumns * 2);
   return (
     <View style={[s.wrap, wide && s.wrapWide, width >= 640 && { minHeight: Math.max(0, height - 150) }]}>
-      <Text
+      {!APPLE && <Text
         accessibilityRole="header"
         style={[s.headline, { color: colors.text, fontFamily: fonts.display, fontSize: wide ? fontSize.xxl : fontSize.xl, lineHeight: wide ? 48 : 40 }, APPLE && { letterSpacing: -0.9, fontWeight: '800', fontSize: 38, lineHeight: 44 }]}
       >
         ¿Qué juego buscas?
-      </Text>
+      </Text>}
 
       <Onboarding />
 
-      <View style={s.quick}>
+      {!APPLE && <View style={s.quick}>
         <ActionPill role="link" onPress={onShowFavorites} label="Importar biblioteca y lista de deseos" icon="⇩" symbol="square.and.arrow.down" />
         {!APPLE && <PushToggle />}
         {!APPLE && <UpdateButton />}
-      </View>
+      </View>}
 
       <Reveal index={1} style={s.reveal}><DealsSection deals={deals} /></Reveal>
 
