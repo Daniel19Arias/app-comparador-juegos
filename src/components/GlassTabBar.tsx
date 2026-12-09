@@ -1,4 +1,5 @@
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, Platform, StyleSheet, Text, View } from 'react-native';
 import { useGlobalSearchParams, usePathname, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Glass } from './Glass';
@@ -26,9 +27,24 @@ export function GlassTabBar() {
   const router = useRouter();
   const pathname = usePathname();
   const { fav } = useGlobalSearchParams<{ fav?: string }>();
-  if (!APPLE) return null;
   const active: TabKey | null =
     pathname === '/novedades' ? 'novedades' : pathname === '/' ? (fav === '1' ? 'favoritos' : 'buscar') : null;
+  // Píldora que se desliza (con resorte) hacia la pestaña activa.
+  const layouts = useRef<Partial<Record<TabKey, { x: number; w: number }>>>({}).current;
+  const [measured, setMeasured] = useState(0);
+  const px = useRef(new Animated.Value(0)).current;
+  const pw = useRef(new Animated.Value(0)).current;
+  const placed = useRef(false);
+  useEffect(() => {
+    const l = active ? layouts[active] : undefined;
+    if (!l) return;
+    if (!placed.current) { px.setValue(l.x); pw.setValue(l.w); placed.current = true; return; }
+    Animated.parallel([
+      Animated.spring(px, { toValue: l.x, useNativeDriver: false, speed: 14, bounciness: 9 }),
+      Animated.spring(pw, { toValue: l.w, useNativeDriver: false, speed: 14, bounciness: 9 }),
+    ]).start();
+  }, [active, measured, px, pw, layouts]);
+  if (!APPLE) return null;
   const go = (key: TabKey) => {
     tapSelection();
     if (key === 'novedades') router.navigate('/novedades');
@@ -38,21 +54,25 @@ export function GlassTabBar() {
   return (
     <View pointerEvents="box-none" style={[s.wrap, { bottom }]}>
       <Glass style={s.bar} intensity={80}>
+        {active && measured > 0 && (
+          <Animated.View pointerEvents="none" style={[s.pill, { left: px, width: pw, backgroundColor: isDark ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.08)' }]} />
+        )}
         {TABS.map((t) => {
           const on = t.key === active;
           return (
+            <View key={t.key} onLayout={(e) => { const { x, width } = e.nativeEvent.layout; layouts[t.key] = { x, w: width }; setMeasured((n) => n + 1); }}>
             <PressableScale
-              key={t.key}
               scaleTo={0.9}
               onPress={() => go(t.key)}
               accessibilityRole="tab"
               accessibilityState={{ selected: on }}
               accessibilityLabel={t.label}
-              style={[s.tab, on && { backgroundColor: isDark ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.08)' }]}
+              style={s.tab}
             >
               <Icon symbol={t.symbol} glyph={t.glyph} size={22} color={on ? colors.focus : colors.textMuted} />
               <Text style={{ color: on ? colors.focus : colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs, fontWeight: on ? '700' : '500', marginTop: 2 }}>{t.label}</Text>
             </PressableScale>
+            </View>
           );
         })}
       </Glass>
@@ -63,5 +83,6 @@ export function GlassTabBar() {
 const s = StyleSheet.create({
   wrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center', zIndex: 50 },
   bar: { flexDirection: 'row', padding: 5, gap: 4, borderRadius: 32 },
+  pill: { position: 'absolute', top: 5, bottom: 5, borderRadius: 27 },
   tab: { minWidth: 96, minHeight: 58, paddingHorizontal: 16, paddingVertical: 6, borderRadius: 27, alignItems: 'center', justifyContent: 'center' },
 });
