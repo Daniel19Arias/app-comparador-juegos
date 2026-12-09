@@ -118,6 +118,7 @@ function OfferRow({ offer, best }: { offer: Offer; best: boolean }) {
           borderRadius: radius.row,
           backgroundColor: best ? colors.signal : st.hovered || st.pressed ? colors.surfaceAlt : 'transparent',
         },
+        APPLE && { borderBottomWidth: 0, marginBottom: 2 },
         focusRing(colors.focus, focused),
       ]}
     >
