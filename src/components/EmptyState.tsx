@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { View, Text, Pressable, StyleSheet, useWindowDimensions, type PressableStateCallbackType } from 'react-native';
-import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE } from '../theme/tokens';
+import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, APPLE } from '../theme/tokens';
 import { STORE_NAMES, STORE_COLORS } from '../theme/stores';
 import { CoverArt } from './CoverArt';
 import { useGrid } from './useGrid';
@@ -46,7 +46,7 @@ export function EmptyState({
     <View style={[s.wrap, wide && s.wrapWide, width >= 640 && { minHeight: Math.max(0, height - 150) }]}>
       <Text
         accessibilityRole="header"
-        style={[s.headline, { color: colors.text, fontFamily: fonts.display, fontSize: wide ? fontSize.xxl : fontSize.xl, lineHeight: wide ? 48 : 40 }]}
+        style={[s.headline, { color: colors.text, fontFamily: fonts.display, fontSize: wide ? fontSize.xxl : fontSize.xl, lineHeight: wide ? 48 : 40 }, APPLE && { letterSpacing: -0.9, fontWeight: '800', fontSize: 38, lineHeight: 44 }]}
       >
         ¿Qué juego buscas?
       </Text>

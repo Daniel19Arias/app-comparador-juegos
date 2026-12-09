@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { PressableScale } from './PressableScale';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type PressableStateCallbackType } from 'react-native';
 import { useTheme, fonts, fontSize, focusRing, focusVisible, APPLE } from '../theme/tokens';
 import { STORE_NAMES, STORE_COLORS } from '../theme/stores';
@@ -34,7 +35,8 @@ function Chip({
   const { focused, handlers } = useFocus();
   const bg = selected ? colors.surfaceAlt : colors.bg;
   return (
-    <Pressable
+    <PressableScale
+      scaleTo={0.94}
       onPress={onPress}
       {...handlers}
       accessibilityRole="button"
@@ -59,7 +61,7 @@ function Chip({
       {count != null && count > 0 && (
         <Text style={[s.count, { color: colors.textMuted, fontFamily: fonts.body }]}>{count}</Text>
       )}
-    </Pressable>
+    </PressableScale>
   );
 }
 

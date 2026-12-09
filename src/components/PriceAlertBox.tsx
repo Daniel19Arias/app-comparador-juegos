@@ -3,11 +3,12 @@ import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
 import type { GameResult } from '../services/grouping';
 import { parseTarget, parsePct, ruleText, type AlertKind, type PriceAlert } from '../features/alerts';
 import { formatMoney } from '../features/money';
-import { APPLE, useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE } from '../theme/tokens';
+import { APPLE, useTheme, useDepth, fonts, fontSize, focusRing, focusVisible, UNDERLINE } from '../theme/tokens';
 
 /** Fija o quita el precio objetivo de un juego. Solo se guarda en este dispositivo. */
 export function PriceAlertBox({ game, current, onSet, onClear }: { game: GameResult; current?: PriceAlert; onSet: (a: PriceAlert) => void; onClear: () => void }) {
   const { colors, radius } = useTheme();
+  const depth = useDepth();
   const best = game.best;
   const [kind, setKind] = useState<AlertKind>('price');
   const [text, setText] = useState('');
@@ -36,7 +37,7 @@ export function PriceAlertBox({ game, current, onSet, onClear }: { game: GameRes
 
   if (current) {
     return (
-      <View style={[s.box, { borderColor: colors.border, borderRadius: radius.plate }, APPLE && s.boxApple, APPLE && { backgroundColor: colors.surface, borderRadius: radius.cover }]}>
+      <View style={[s.box, { borderColor: colors.border, borderRadius: radius.plate }, APPLE && s.boxApple, APPLE && { backgroundColor: colors.surface, borderRadius: radius.cover }, APPLE && depth.card]}>
         <Text style={[s.line, text1]}>Aviso activo: {ruleText(current, formatMoney)}</Text>
         <Text style={[s.hint, { color: colors.textMuted, fontFamily: fonts.body }]}>Lo comprobamos cada vez que abres la app. Solo en este dispositivo.</Text>
         <Pressable
@@ -54,7 +55,7 @@ export function PriceAlertBox({ game, current, onSet, onClear }: { game: GameRes
   }
 
   return (
-    <View style={[s.box, { borderColor: colors.border, borderRadius: radius.plate }, APPLE && s.boxApple, APPLE && { backgroundColor: colors.surface, borderRadius: radius.cover }]}>
+    <View style={[s.box, { borderColor: colors.border, borderRadius: radius.plate }, APPLE && s.boxApple, APPLE && { backgroundColor: colors.surface, borderRadius: radius.cover }, APPLE && depth.card]}>
       <Text style={[s.line, text1]}>Avísame cuando</Text>
       <View style={s.kinds} accessibilityRole="radiogroup">
         {([['price', 'baje de un precio'], ['low', 'llegue a su mínimo'], ['discount', 'tenga un descuento']] as const).map(([k, label]) => (
