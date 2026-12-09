@@ -7,7 +7,6 @@ import { STORE_NAMES } from '../theme/stores';
 import { CoverArt } from './CoverArt';
 import { useTheme, useDepth, fonts, fontSize, focusRing, focusVisible, APPLE } from '../theme/tokens';
 import { PressableScale } from './PressableScale';
-import { useCountUp } from './useCountUp';
 import { tapLight } from '../lib/haptics';
 import { Scrim, SavingTag, PricePlate, StoreChip } from './Plates';
 
@@ -17,7 +16,6 @@ export function GameHero({ game, historicLow = false }: { game: GameResult; hist
   const depth = useDepth();
   const [focused, setFocused] = useState(false);
   const best = game.best;
-  const counted = useCountUp(best?.price ?? 0);
   const saving = savingsPercent(game);
   const store = best ? STORE_NAMES[best.store] : '';
   const priced = best && best.price != null;
@@ -33,7 +31,7 @@ export function GameHero({ game, historicLow = false }: { game: GameResult; hist
             <Scrim />
             {saving != null && <SavingTag pct={saving} />}
             <PricePlate
-              text={formatMoney(APPLE ? counted : (best.price as number), best.currency)}
+              text={formatMoney(best.price as number, best.currency)}
               label={spokenBestPrice(best.price as number, best.currency, store, saving)}
               narrow={false}
             />

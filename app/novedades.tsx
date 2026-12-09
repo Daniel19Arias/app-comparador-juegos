@@ -8,9 +8,10 @@ import { pickFeatured, reasonText, type Profile } from '../src/features/featured
 import { useProfile } from '../src/features/useStoredState';
 import { formatMoney } from '../src/features/money';
 import { STORE_NAMES } from '../src/theme/stores';
-import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE } from '../src/theme/tokens';
+import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, APPLE } from '../src/theme/tokens';
 import { CoverArt } from '../src/components/CoverArt';
 import { GRID_MAX_WIDTH, GRID_PADDING } from '../src/components/useGrid';
+import { ScreenHeader } from '../src/components/ScreenHeader';
 import { TAB_BAR_SPACE } from '../src/components/GlassTabBar';
 
 const MANUAL = parseUpcomingList(upcomingJson);
@@ -142,6 +143,10 @@ export default function News() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={[s.page, { paddingBottom: 48 + TAB_BAR_SPACE }]}>
+      {APPLE ? (
+        <ScreenHeader title="Novedades" onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))} backLabel="Volver a la búsqueda" />
+      ) : (
+        <>
       <Pressable
         onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
         onFocus={(e) => setBackFocused(focusVisible(e))}
@@ -153,6 +158,8 @@ export default function News() {
         <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>‹ Volver</Text>
       </Pressable>
       <Text accessibilityRole="header" style={[s.title, { color: colors.text, fontFamily: fonts.display }]}>Novedades</Text>
+        </>
+      )}
       {featured && profile && <Hero r={featured.release} reason={reasonText(featured, profile)} />}
 
       <Text accessibilityRole="header" style={[s.h2, { color: colors.text, fontFamily: fonts.body }]}>Próximos lanzamientos</Text>

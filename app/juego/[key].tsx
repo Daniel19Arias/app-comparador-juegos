@@ -24,6 +24,9 @@ import { TAB_BAR_SPACE } from '../../src/components/GlassTabBar';
 import { Gold, goldGlow } from '../../src/components/Gold';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Icon } from '../../src/components/Icon';
+import { PriceHeadline } from '../../src/components/PriceHeadline';
+import { VerdictCard } from '../../src/components/VerdictCard';
+import { buyVerdict } from '../../src/features/verdict';
 import { StickyBuy } from '../../src/components/StickyBuy';
 
 const CHART_H = 132;
@@ -223,6 +226,10 @@ export default function GameDetail() {
   }, [series]);
   const sales = useMemo(() => saleStats(series), [series]);
 
+  const verdict = useMemo(
+    () => (game?.best ? buyVerdict({ price: game.best.price, currency: game.best.currency, regularPrice: game.best.regularPrice ?? null, stats, historyCurrency: currency, drops: sales?.drops ?? null }) : null),
+    [game, stats, currency, sales],
+  );
   const historicLow = game?.best ? isHistoricLow(stats, game.best.price, game.best.currency, currency) : false;
 
   const text = { color: colors.text, fontFamily: fonts.body };
@@ -274,6 +281,8 @@ export default function GameDetail() {
           </Animated.View>
           {historicLow && stats && <LowBanner since={series[0].at} />}
           <Text accessibilityRole="header" style={[s.title, { color: colors.text, fontFamily: fonts.display }, APPLE && { letterSpacing: -0.8, fontSize: 34, lineHeight: 40 }]}>{game.title}</Text>
+          <PriceHeadline game={game} />
+          {verdict && <VerdictCard verdict={verdict} />}
 
           <View style={APPLE ? s.actions : undefined}>
           <ShareButton
