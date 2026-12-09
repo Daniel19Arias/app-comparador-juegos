@@ -21,6 +21,7 @@ import { STORE_NAMES, STORE_KIND, STORE_KIND_LABEL } from '../../src/theme/store
 import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, APPLE, useDepth } from '../../src/theme/tokens';
 import { GRID_MAX_WIDTH, GRID_PADDING } from '../../src/components/useGrid';
 import { TAB_BAR_SPACE } from '../../src/components/GlassTabBar';
+import { Gold, goldGlow } from '../../src/components/Gold';
 import { StickyBuy } from '../../src/components/StickyBuy';
 
 const CHART_H = 132;
@@ -89,7 +90,8 @@ function PriceChart({ series, currency }: { series: { at: number; price: number 
 function LowBanner({ since }: { since: number }) {
   const { colors, radius } = useTheme();
   return (
-    <View accessible accessibilityRole="summary" style={[s.lowBanner, { backgroundColor: colors.signal, borderRadius: radius.row }]}>
+    <View accessible accessibilityRole="summary" style={[s.lowBanner, { backgroundColor: colors.signal, borderRadius: radius.row }, goldGlow]}>
+      <Gold radius={radius.row} />
       <Text style={{ color: colors.onSignal, fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: '800' }}>Mínimo histórico</Text>
       <Text style={{ color: colors.onSignal, fontFamily: fonts.body, fontSize: fontSize.sm, marginTop: 2 }}>
         Nunca ha estado más barato desde que seguimos su precio ({new Date(since).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: '2-digit' })}).
@@ -120,9 +122,11 @@ function OfferRow({ offer, best }: { offer: Offer; best: boolean }) {
           backgroundColor: best ? colors.signal : st.hovered || st.pressed ? colors.surfaceAlt : 'transparent',
         },
         APPLE && { borderBottomWidth: 0, marginBottom: 2 },
+        APPLE && best && goldGlow,
         focusRing(colors.focus, focused),
       ]}
     >
+      {best && <Gold radius={radius.row} />}
       <View style={s.rowName}>
         <Text style={{ color: fg, fontFamily: fonts.body, fontSize: fontSize.md, fontWeight: '800' }}>{store}</Text>
         {best && <Text style={{ color: fg, fontFamily: fonts.body, fontSize: fontSize.xs, fontWeight: '700' }}>Mejor precio</Text>}
