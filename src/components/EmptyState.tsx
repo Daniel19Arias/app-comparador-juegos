@@ -55,7 +55,7 @@ export function EmptyState({
       <Onboarding />
 
       <View style={s.quick}>
-        <ActionPill role="link" onPress={onShowFavorites} label="Importar biblioteca y lista de deseos" icon="⇩" />
+        <ActionPill role="link" onPress={onShowFavorites} label="Importar biblioteca y lista de deseos" icon="⇩" symbol="square.and.arrow.down" />
         <PushToggle />
         <UpdateButton />
       </View>

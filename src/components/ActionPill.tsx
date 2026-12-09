@@ -1,4 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
+import type { SFSymbol } from 'expo-symbols';
+import { Icon } from './Icon';
 import { PressableScale } from './PressableScale';
 import { APPLE, fonts, fontSize, useDepth, useTheme, UNDERLINE } from '../theme/tokens';
 
@@ -6,8 +8,8 @@ import { APPLE, fonts, fontSize, useDepth, useTheme, UNDERLINE } from '../theme/
  * Acción secundaria. En iPhone: cápsula con relieve y un icono en círculo azul; en la web: el enlace subrayado de siempre.
  * `icon` es un glifo corto (↻, ⇩…).
  */
-export function ActionPill({ label, icon, onPress, disabled, accessibilityState, role = 'button' }: {
-  role?: 'button' | 'link'; label: string; icon: string; onPress: () => void; disabled?: boolean; accessibilityState?: { checked?: boolean };
+export function ActionPill({ label, icon, symbol, onPress, disabled, accessibilityState, role = 'button' }: {
+  role?: 'button' | 'link'; label: string; icon: string; symbol?: SFSymbol; onPress: () => void; disabled?: boolean; accessibilityState?: { checked?: boolean };
 }) {
   const { colors } = useTheme();
   const depth = useDepth();
@@ -30,7 +32,7 @@ export function ActionPill({ label, icon, onPress, disabled, accessibilityState,
         style={[s.pill, depth.hairline, { backgroundColor: colors.surface, opacity: disabled ? 0.6 : 1 }]}
       >
         <View style={[s.dot, { backgroundColor: colors.focus }]}>
-          <Text style={s.glyph}>{icon}</Text>
+          {symbol ? <Icon symbol={symbol} glyph={icon} size={17} color="#FFFFFF" /> : <Text style={s.glyph}>{icon}</Text>}
         </View>
         <Text style={{ color: colors.text, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600', letterSpacing: -0.2, flexShrink: 1 }}>{label}</Text>
       </PressableScale>

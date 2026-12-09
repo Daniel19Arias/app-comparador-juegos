@@ -30,7 +30,7 @@ export function PushToggle() {
     return <Text style={[s.hint, { color: colors.textMuted, fontFamily: fonts.body }]}>Las notificaciones están bloqueadas en este navegador; actívalas en sus ajustes para recibir avisos de juegos gratis.</Text>;
   }
   return (
-    <ActionPill onPress={run} disabled={busy} accessibilityState={{ checked: on }} icon={on ? '✕' : '🔔'} label={on ? 'Quitar avisos de juegos gratis' : 'Avisarme de los juegos gratis de Epic'} />
+    <ActionPill onPress={run} disabled={busy} accessibilityState={{ checked: on }} icon={on ? '✕' : '🔔'} symbol={on ? 'xmark' : 'bell.fill'} label={on ? 'Quitar avisos de juegos gratis' : 'Avisarme de los juegos gratis de Epic'} />
   );
 }
 
