@@ -3,13 +3,13 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 // Proxy CORS para las APIs de las tiendas. Solo reenvía a hosts de la lista blanca
 // (no es un proxy abierto). Además exige la clave anónima del proyecto en la cabecera `apikey`:
 // frena el uso casual por terceros, aunque la clave sea pública (va en el bundle web).
-// store.playstation.com se quitó: su adaptador está desactivado (futureAdapters); reañadirlo al activarlo.
 const ALLOWED_HOSTS = new Set([
   "store.steampowered.com",
   "api.steampowered.com", // lista de deseos pública (importación a favoritos)
   "catalog.gog.com",
   "store.epicgames.com",
   "displaycatalog.mp.microsoft.com",
+  "web.np.playstation.com", // búsqueda de PlayStation Store (GraphQL persistido, GET)
 ]);
 
 // Solo Epic usa POST (GraphQL); el resto de hosts solo acepta GET.
