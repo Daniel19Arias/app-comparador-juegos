@@ -1,7 +1,8 @@
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import { useGlobalSearchParams, usePathname, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Glass } from './Glass';
+import { PressableScale } from './PressableScale';
 import { tapSelection } from '../lib/haptics';
 import { APPLE, fonts, fontSize, useTheme } from '../theme/tokens';
 
@@ -38,8 +39,9 @@ export function GlassTabBar() {
         {TABS.map((t) => {
           const on = t.key === active;
           return (
-            <Pressable
+            <PressableScale
               key={t.key}
+              scaleTo={0.9}
               onPress={() => go(t.key)}
               accessibilityRole="tab"
               accessibilityState={{ selected: on }}
@@ -47,7 +49,7 @@ export function GlassTabBar() {
               style={[s.tab, on && { backgroundColor: isDark ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.08)' }]}
             >
               <Text style={{ color: on ? colors.focus : colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: on ? '700' : '500' }}>{t.label}</Text>
-            </Pressable>
+            </PressableScale>
           );
         })}
       </Glass>

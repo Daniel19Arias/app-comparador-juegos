@@ -1,5 +1,6 @@
 import { View, Text, Platform, StyleSheet } from 'react-native';
-import { useTheme, fonts, fontSize, cutCorner } from '../theme/tokens';
+import { APPLE, useTheme, fonts, fontSize, cutCorner } from '../theme/tokens';
+import { Glass } from './Glass';
 
 // Scrim funcional: oscurece la parte baja de la portada para que placa y chip se lean sobre cualquier imagen.
 const scrimStyle: object =
@@ -62,6 +63,13 @@ export function FreePlate({ label }: { label: string }) {
 }
 
 export function StoreChip({ name, top }: { name: string; top: boolean }) {
+  if (APPLE) {
+    return (
+      <Glass intensity={35} style={[s.storeChip, s.chipGlass, top && s.chipTop]}>
+        <Text style={[s.storeChipText, { fontFamily: fonts.body }]}>{name}</Text>
+      </Glass>
+    );
+  }
   return (
     <View style={[s.storeChip, top && s.chipTop]}>
       <Text style={[s.storeChipText, { fontFamily: fonts.body }]}>{name}</Text>
@@ -86,6 +94,7 @@ const s = StyleSheet.create({
   lowBelow: { top: 36 },
   lowSmall: { fontSize: fontSize.xs },
   lowText: { fontSize: fontSize.md, fontWeight: '700' },
+  chipGlass: { backgroundColor: 'rgba(0,0,0,0.25)', borderRadius: 10, paddingHorizontal: 10 },
   chipTop: { bottom: 'auto', top: 8 },
   storeChipText: { color: '#F2F2F0', fontSize: fontSize.xs, fontWeight: '600' },
 });

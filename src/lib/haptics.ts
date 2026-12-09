@@ -12,3 +12,9 @@ export function tapLight(): void {
   if (!APPLE) return;
   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
 }
+
+/** Confirmación de acción lograda (guardar un aviso). Solo en el estilo Apple; nunca lanza. */
+export function tapSuccess(): void {
+  if (!APPLE) return;
+  Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+}
