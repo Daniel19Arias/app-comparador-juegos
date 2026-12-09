@@ -9,6 +9,7 @@ import { DealsSection } from './DealsSection';
 import { FreeGamesSection } from './FreeGamesSection';
 import { useRouter } from 'expo-router';
 import { PushToggle } from './PushToggle';
+import { ActionPill } from './ActionPill';
 import { UpdateButton } from './UpdateButton';
 import { Onboarding } from './Onboarding';
 import { PrimeSection } from './PrimeSection';
@@ -54,9 +55,7 @@ export function EmptyState({
       <Onboarding />
 
       <View style={s.quick}>
-        <Pressable onPress={onShowFavorites} accessibilityRole="link" accessibilityLabel="Importar biblioteca y lista de deseos" style={s.quickLink}>
-          <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Importar biblioteca y lista de deseos</Text>
-        </Pressable>
+        <ActionPill role="link" onPress={onShowFavorites} label="Importar biblioteca y lista de deseos" icon="⇩" />
         <PushToggle />
         <UpdateButton />
       </View>

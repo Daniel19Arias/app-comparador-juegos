@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Text, Pressable, Platform, StyleSheet } from 'react-native';
+import { ActionPill } from './ActionPill';
 import { disablePush, enablePush, getPushState, type PushState } from '../services/push';
 import { useTheme, fonts, fontSize, UNDERLINE } from '../theme/tokens';
 
@@ -25,14 +26,11 @@ export function PushToggle() {
     setState(next);
     setBusy(false);
   };
-  const t = { color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' as const };
   if (state === 'denied') {
     return <Text style={[s.hint, { color: colors.textMuted, fontFamily: fonts.body }]}>Las notificaciones están bloqueadas en este navegador; actívalas en sus ajustes para recibir avisos de juegos gratis.</Text>;
   }
   return (
-    <Pressable onPress={run} disabled={busy} accessibilityRole="button" accessibilityState={{ checked: on }} style={s.link}>
-      <Text style={t}>{on ? 'Quitar avisos de juegos gratis' : 'Avisarme de los juegos gratis de Epic'}</Text>
-    </Pressable>
+    <ActionPill onPress={run} disabled={busy} accessibilityState={{ checked: on }} icon={on ? '✕' : '🔔'} label={on ? 'Quitar avisos de juegos gratis' : 'Avisarme de los juegos gratis de Epic'} />
   );
 }
 
