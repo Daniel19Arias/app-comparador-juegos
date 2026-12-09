@@ -6,11 +6,12 @@ import { requestTrackingMany, MAX_TRACK_BATCH } from '../services/tracking';
 import { addRequested } from '../features/tracking';
 import { getAppStorage } from '../features/storage';
 import type { Favorite } from '../features/favorites';
-import { useTheme, fonts, fontSize, UNDERLINE } from '../theme/tokens';
+import { APPLE, useDepth, useTheme, fonts, fontSize, UNDERLINE } from '../theme/tokens';
 
 /** Importa la lista de deseos pública de Steam a favoritos (pegando el enlace del perfil o el SteamID64). */
 export function SteamImport({ onImport }: { onImport: (favs: Favorite[]) => number }) {
   const { colors, radius } = useTheme();
+  const depth = useDepth();
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
@@ -38,7 +39,7 @@ export function SteamImport({ onImport }: { onImport: (favs: Favorite[]) => numb
   };
   const t = { color: colors.text, fontFamily: fonts.body };
   return (
-    <View style={[s.box, { borderColor: colors.border, borderRadius: radius.plate }]}>
+    <View style={[s.box, { borderColor: colors.border, borderRadius: radius.plate }, APPLE && [{ borderWidth: 0, backgroundColor: colors.surface, padding: 16 }, depth.card]]}>
       <Text style={[s.line, t]}>Importar lista de deseos de Steam</Text>
       <View style={s.form}>
         <TextInput

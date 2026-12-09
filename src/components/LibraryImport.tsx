@@ -4,11 +4,12 @@ import { isSteamApiKey, parseSteamId } from '../features/steamWishlist';
 import { parseTitleList } from '../features/owned';
 import { normalizeTitle } from '../services/grouping';
 import { importSteamLibrary } from '../services/steamWishlist';
-import { useTheme, fonts, fontSize, UNDERLINE } from '../theme/tokens';
+import { APPLE, useDepth, useTheme, fonts, fontSize, UNDERLINE } from '../theme/tokens';
 
 /** Marca como «Ya lo tengo» lo que ya posees: biblioteca de Steam (clave de uso único) o una lista pegada (Epic, GOG, otras). */
 export function LibraryImport({ onAdd, count = 0 }: { onAdd: (keys: string[]) => number; count?: number }) {
   const { colors, radius } = useTheme();
+  const depth = useDepth();
   const [id, setId] = useState('');
   const [key, setKey] = useState('');
   const [list, setList] = useState('');
@@ -39,7 +40,7 @@ export function LibraryImport({ onAdd, count = 0 }: { onAdd: (keys: string[]) =>
     </Pressable>
   );
   return (
-    <View style={[s.box, { borderColor: colors.border, borderRadius: radius.plate }]}>
+    <View style={[s.box, { borderColor: colors.border, borderRadius: radius.plate }, APPLE && [{ borderWidth: 0, backgroundColor: colors.surface, padding: 16 }, depth.card]]}>
       <Text style={[s.line, t]}>Marcar lo que ya tengo</Text>
       <Text style={[s.hint, { color: colors.textMuted, fontFamily: fonts.body }]}>{count === 0 ? 'Aún no has marcado ningún juego.' : `Tienes ${count} juegos marcados. Salen con «Ya lo tienes» en las búsquedas y sin avisos.`}</Text>
       <Text style={[s.hint, { color: colors.textMuted, fontFamily: fonts.body }]}>Steam: tu clave se usa solo para esta importación y no se guarda (se pide gratis en steamcommunity.com/dev/apikey).</Text>
