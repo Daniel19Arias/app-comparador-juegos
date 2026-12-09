@@ -55,7 +55,7 @@ export function GameHero({ game, historicLow = false }: { game: GameResult; hist
               focusRing(colors.text, focused),
             ]}
           >
-            {APPLE && <View pointerEvents="none" style={[s.sheen, { borderTopLeftRadius: radius.row, borderTopRightRadius: radius.row }]} />}
+            {APPLE && <View pointerEvents="none" style={[s.sheenFine, { borderRadius: radius.row }]} />}
             <Text style={{ color: APPLE ? '#FFFFFF' : onFocus, fontFamily: fonts.body, fontSize: APPLE ? 17 : fontSize.md, fontWeight: '700', letterSpacing: APPLE ? -0.2 : 0 }}>
               {APPLE && priced ? `Comprar en ${store} · ${formatMoney(best.price as number, best.currency)}` : `Ir a ${store}`}
             </Text>
@@ -68,7 +68,7 @@ export function GameHero({ game, historicLow = false }: { game: GameResult; hist
 
 const s = StyleSheet.create({
   ctaWrap: { borderRadius: 12 },
-  sheen: { position: 'absolute', top: 0, left: 0, right: 0, height: '52%', backgroundColor: 'rgba(255,255,255,0.18)' },
+  sheenFine: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)', borderBottomColor: 'rgba(0,0,0,0.12)' },
   cover: { width: '100%', aspectRatio: 460 / 215, overflow: 'hidden', marginTop: 8 },
   fill: { width: '100%', height: '100%' },
   center: { alignItems: 'center', justifyContent: 'center' },
