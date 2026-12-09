@@ -359,7 +359,7 @@ export default function Search() {
         {favView ? (
           <ScrollView contentContainerStyle={[s.inner, { paddingBottom: GRID_PADDING + TAB_BAR_SPACE }]} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" onScroll={onScroll} scrollEventThrottle={16}>
             {favorites.length === 0 ? (
-              <StateMessage text="Aún no tienes favoritos" detail="Toca el marcador junto al título de un juego para guardarlo aquí." />
+              <StateMessage icon={{ symbol: 'bookmark', glyph: '★' }} text="Aún no tienes favoritos" detail="Toca el marcador junto al título de un juego para guardarlo aquí." />
             ) : (
               <>
                 {APPLE ? (
@@ -413,9 +413,9 @@ export default function Search() {
                   <Text style={[s.favNote, { color: colors.textMuted, fontFamily: fonts.body }]}>Buscando en más tiendas…</Text>
                 )}
                 {allFailed ? (
-                  <StateMessage tone="danger" text="Ninguna tienda respondió" detail={failure?.detail ?? 'Revisa tu conexión.'} onRetry={retry} />
+                  <StateMessage icon={{ symbol: 'wifi.exclamationmark', glyph: '!' }} tone="danger" text="Ninguna tienda respondió" detail={failure?.detail ?? 'Revisa tu conexión.'} onRetry={retry} />
                 ) : error ? (
-                  <StateMessage tone="danger" text={error} onRetry={retry} />
+                  <StateMessage icon={{ symbol: 'exclamationmark.triangle.fill', glyph: '!' }} tone="danger" text={error} onRetry={retry} />
                 ) : null}
                 {failure && !allFailed && <FailedStores summary={failure.summary} detail={failure.detail} onRetry={retry} />}
               </View>
@@ -429,7 +429,7 @@ export default function Search() {
                   onRetry={hasActiveFilters(filters) ? () => setFilters({ ...DEFAULT_FILTERS, sort: filters.sort }) : undefined}
                 />
               ) : result ? (
-                <StateMessage text="No se encontraron juegos" detail="Prueba con otro título o revisa la ortografía." />
+                <StateMessage icon={{ symbol: 'magnifyingglass', glyph: '⌕' }} text="No se encontraron juegos" detail="Prueba con otro título o revisa la ortografía." />
               ) : (
                 <>
                   {!newsInHeader && !APPLE && (

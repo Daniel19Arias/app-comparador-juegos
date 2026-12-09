@@ -13,7 +13,10 @@ import { ActionPill } from './ActionPill';
 import { UpdateButton } from './UpdateButton';
 import { Onboarding } from './Onboarding';
 import { Reveal } from './Reveal';
+import { Icon } from './Icon';
+import type { SFSymbol } from 'expo-symbols';
 import { PrimeSection } from './PrimeSection';
+import { SalesSection } from './SalesSection';
 import { ReleasesRows } from './ReleasesRows';
 import type { FreeGame } from '../features/freeGames';
 import type { Favorite } from '../features/favorites';
@@ -67,7 +70,9 @@ export function EmptyState({
 
       <Reveal index={3} style={s.reveal}><PrimeSection /></Reveal>
 
-      <Reveal index={4} style={s.reveal}><ReleasesRows /></Reveal>
+      <Reveal index={4} style={s.reveal}><SalesSection /></Reveal>
+
+      <Reveal index={5} style={s.reveal}><ReleasesRows /></Reveal>
 
       {shown.length > 0 && (
         <View style={s.block}>
@@ -118,7 +123,9 @@ export function StateMessage({
   tone = 'muted',
   onRetry,
   actionLabel = 'Reintentar',
+  icon,
 }: {
+  icon?: { symbol: SFSymbol; glyph: string };
   text: string;
   detail?: string;
   tone?: 'muted' | 'danger';
@@ -129,6 +136,11 @@ export function StateMessage({
   const [focused, setFocused] = useState(false);
   return (
     <View style={s.msgWrap} accessibilityLiveRegion="polite">
+      {APPLE && icon && (
+        <View style={[s.msgIcon, { backgroundColor: tone === 'danger' ? colors.danger : colors.surface }]}>
+          <Icon symbol={icon.symbol} glyph={icon.glyph} size={30} color={tone === 'danger' ? '#FFFFFF' : colors.textMuted} />
+        </View>
+      )}
       <Text style={[s.msg, { color: tone === 'danger' ? colors.danger : colors.text, fontFamily: fonts.display }]}>{text}</Text>
       {detail && <Text style={[s.detail, { color: colors.textMuted, fontFamily: fonts.body }]}>{detail}</Text>}
       {onRetry && (
@@ -148,6 +160,7 @@ export function StateMessage({
 }
 
 const s = StyleSheet.create({
+  msgIcon: { width: 68, height: 68, borderRadius: 34, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
   footer: { gap: 4, paddingTop: 16 },
   quick: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 20 },
   quickLink: { minHeight: 44, justifyContent: 'center' },
