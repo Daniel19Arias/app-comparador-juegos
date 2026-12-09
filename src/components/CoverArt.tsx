@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { View, Text, Image, StyleSheet } from 'react-native';
+import { View, Text, Image, Platform, StyleSheet } from 'react-native';
+import { Image as FastImage } from 'expo-image';
 import { fonts } from '../theme/tokens';
 
 // Colores mate y oscuros: un juego sin portada recibe siempre el mismo, y el título hace de portada.
@@ -16,6 +17,10 @@ export function CoverArt({ uri, title, size = 'md', label = true }: { uri?: stri
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [uri]);
   if (uri && !failed) {
+    if (Platform.OS === 'ios') {
+      // expo-image: caché en memoria y disco, y aparece con un fundido.
+      return <FastImage source={{ uri }} style={s.fill} contentFit="cover" transition={250} cachePolicy="memory-disk" onError={() => setFailed(true)} />;
+    }
     return <Image source={{ uri }} style={s.fill} resizeMode="cover" onError={() => setFailed(true)} accessibilityIgnoresInvertColors />;
   }
   // label=false: el título ya está escrito junto a la portada; solo se pone el color.

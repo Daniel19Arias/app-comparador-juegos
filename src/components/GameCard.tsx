@@ -8,6 +8,7 @@ import { APPLE, useTheme, useDepth, fonts, fontSize, focusRing, UNDERLINE } from
 import { STORE_NAMES, STORE_COLORS } from '../theme/stores';
 import { useGrid } from './useGrid';
 import { FavoriteButton } from './FavoriteButton';
+import { openCardMenu } from '../features/cardMenu';
 import { savingsPercent } from '../features/filters';
 import { formatMoney, spokenMoney, spokenBestPrice } from '../features/money';
 import { savingsLine } from '../features/savings';
@@ -133,6 +134,8 @@ export function GameCard({ game, favorite, onToggleFavorite, historicLow = false
       {best ? (
         <Pressable
           onPress={() => Linking.openURL(best.url)}
+          onLongPress={() => openCardMenu({ game, favorite, onToggleFavorite: () => onToggleFavorite(game), onOpenDetail: () => router.push({ pathname: '/juego/[key]', params: { key: game.key } }) })}
+          delayLongPress={350}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           accessibilityRole="link"

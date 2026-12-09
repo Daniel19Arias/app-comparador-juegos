@@ -38,7 +38,7 @@ export function UpdateButton() {
   const id = Updates.updateId ? Updates.updateId.slice(0, 8) : 'de fábrica';
   return (
     <>
-      <ActionPill onPress={run} disabled={busy} label={LABEL[phase]} icon={phase === 'uptodate' ? '✓' : '↻'} />
+      <ActionPill onPress={run} disabled={busy} label={LABEL[phase]} icon={phase === 'uptodate' ? '✓' : '↻'} symbol={phase === 'uptodate' ? 'checkmark' : 'arrow.triangle.2.circlepath'} />
       <Text style={[s.hint, { color: colors.textMuted, fontFamily: fonts.body }]}>Versión {Updates.runtimeVersion ?? '?'} · actualización {id}</Text>
     </>
   );

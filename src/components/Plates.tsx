@@ -1,5 +1,6 @@
 import { View, Text, Platform, StyleSheet } from 'react-native';
 import { APPLE, useTheme, fonts, fontSize, cutCorner } from '../theme/tokens';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Glass } from './Glass';
 import { Gold } from './Gold';
 
@@ -10,6 +11,9 @@ const scrimStyle: object =
     : { backgroundColor: 'rgba(0,0,0,0.45)' };
 
 export function Scrim() {
+  if (Platform.OS === 'ios') {
+    return <LinearGradient pointerEvents="none" colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.8)']} style={s.scrim} />;
+  }
   return <View pointerEvents="none" style={[s.scrim, scrimStyle]} />;
 }
 

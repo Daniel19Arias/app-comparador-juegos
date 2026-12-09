@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View, type PressableStateCallbackType } from 'react-native';
+import { Modal, Platform, Pressable, StyleSheet, Text, View, type PressableStateCallbackType } from 'react-native';
 import { useTheme, fonts, fontSize, focusRing, focusVisible, APPLE } from '../theme/tokens';
 import { Glass } from './Glass';
 import { COUNTRIES, countryByCode } from '../features/country';
@@ -101,7 +101,25 @@ export function CountrySelect({
         <Text style={[s.cur, { color: colors.textMuted, fontFamily: fonts.body }]}>{current.currency}</Text>
         <Chevron color={colors.textMuted} open={open} />
       </Pressable>
-      {open && (
+      {open && Platform.OS === 'ios' && (
+        // Hoja nativa de iOS (se cierra deslizando hacia abajo).
+        <Modal visible animationType="slide" presentationStyle="pageSheet" onRequestClose={() => onOpenChange(false)}>
+          <View style={[s.sheet, { backgroundColor: colors.bg }]}>
+            <View style={s.sheetHead}>
+              <Text style={[s.sheetTitle, { color: colors.text, fontFamily: fonts.display }]}>País de las tiendas</Text>
+              <Pressable onPress={() => onOpenChange(false)} accessibilityRole="button" accessibilityLabel="Cerrar" hitSlop={12}>
+                <Text style={{ color: colors.focus, fontFamily: fonts.body, fontSize: fontSize.md, fontWeight: '600' }}>Hecho</Text>
+              </Pressable>
+            </View>
+            <View accessibilityRole="radiogroup" accessibilityLabel="País de las tiendas">
+              {COUNTRIES.map((c) => (
+                <Option key={c.code} code={c.code} selected={c.code === value} onPress={() => { onChange(c.code); onOpenChange(false); }} />
+              ))}
+            </View>
+          </View>
+        </Modal>
+      )}
+      {open && Platform.OS !== 'ios' && (
         <MenuBox style={[s.menu, { backgroundColor: APPLE ? 'transparent' : colors.surface, borderColor: colors.border, borderRadius: radius.plate }]}>
           {COUNTRIES.map((c) => (
             <Option
@@ -122,6 +140,9 @@ export function CountrySelect({
 
 const s = StyleSheet.create({
   wrap: { position: 'relative', zIndex: 20 },
+  sheet: { flex: 1, padding: 20 },
+  sheetHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
+  sheetTitle: { fontSize: 22, fontWeight: '800' },
   button: { minHeight: 52, minWidth: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, borderWidth: 1 },
   code: { fontSize: fontSize.md, fontWeight: '700' },
   cur: { fontSize: fontSize.xs },
