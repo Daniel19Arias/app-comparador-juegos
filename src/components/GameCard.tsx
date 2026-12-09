@@ -4,7 +4,7 @@ import { useRouter } from 'expo-router';
 import type { GameResult } from '../services/compare';
 import type { Offer } from '../stores/types';
 import { CoverArt } from './CoverArt';
-import { APPLE, useTheme, fonts, fontSize, focusRing, UNDERLINE } from '../theme/tokens';
+import { APPLE, useTheme, useDepth, fonts, fontSize, focusRing, UNDERLINE } from '../theme/tokens';
 import { STORE_NAMES, STORE_COLORS } from '../theme/stores';
 import { useGrid } from './useGrid';
 import { FavoriteButton } from './FavoriteButton';
@@ -25,7 +25,9 @@ export const spokenPrice = (o: Offer) => (o.price == null ? 'precio no disponibl
 
 function Cover({ game, best, saving, narrow }: { game: GameResult; best: Offer | null; saving: number | null; narrow: boolean }) {
   const { colors, radius } = useTheme();
+  const depth = useDepth();
   return (
+    <View style={[{ borderRadius: radius.cover }, APPLE && depth.card]}>
     <View style={[s.cover, { borderRadius: radius.cover, backgroundColor: colors.surfaceAlt }]}>
       <CoverArt uri={game.imageUrl} title={game.title} size="md" />
       {best && <Scrim />}
@@ -36,6 +38,7 @@ function Cover({ game, best, saving, narrow }: { game: GameResult; best: Offer |
           <StoreChip name={STORE_NAMES[best.store]} top={narrow} />
         </>
       )}
+    </View>
     </View>
   );
 }
@@ -114,7 +117,7 @@ export function GameCard({ game, favorite, onToggleFavorite, historicLow = false
       <Cover game={game} best={best} saving={saving} narrow={narrow} />
       {historicLow && <LowBand height={LOW_BAND_H} />}
       {game.imageUrl ? (
-        <Text style={[s.title, { color: colors.text, fontFamily: fonts.body }]} numberOfLines={2}>
+        <Text style={[s.title, { color: colors.text, fontFamily: fonts.body }, APPLE && { letterSpacing: -0.3, fontWeight: '700' }]} numberOfLines={2}>
           {game.title}
         </Text>
       ) : (

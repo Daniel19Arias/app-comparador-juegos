@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AccessibilityInfo, Platform, useColorScheme } from 'react-native';
+import { AccessibilityInfo, Platform, StyleSheet, useColorScheme } from 'react-native';
 
 export interface Palette {
   bg: string;
@@ -158,4 +158,18 @@ export function useReducedMotion(): boolean {
     };
   }, []);
   return reduced;
+}
+
+/** Relieve del estilo Apple (sombras suaves y borde de luz). Fuera de Apple devuelve objetos vacíos. */
+export function useDepth() {
+  const { isDark } = useTheme();
+  if (!APPLE) return { card: {}, soft: {}, glow: (_c: string) => ({}), hairline: {} };
+  const edge = isDark ? 'rgba(255,255,255,0.09)' : 'rgba(0,0,0,0.05)';
+  return {
+    /** Tarjeta elevada: sombra grande y difusa + borde de luz. Sin overflow:hidden en el mismo View (iOS lo recorta). */
+    card: { shadowColor: '#000', shadowOpacity: isDark ? 0.55 : 0.14, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, borderWidth: StyleSheet.hairlineWidth, borderColor: edge },
+    soft: { shadowColor: '#000', shadowOpacity: isDark ? 0.4 : 0.1, shadowRadius: 8, shadowOffset: { width: 0, height: 3 } },
+    glow: (color: string) => ({ shadowColor: color, shadowOpacity: 0.55, shadowRadius: 18, shadowOffset: { width: 0, height: 8 } }),
+    hairline: { borderWidth: StyleSheet.hairlineWidth, borderColor: edge },
+  };
 }

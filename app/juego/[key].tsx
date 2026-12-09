@@ -18,7 +18,7 @@ import { OwnedButton } from '../../src/components/OwnedButton';
 import { useAlerts, useCountry, useOwned } from '../../src/features/useStoredState';
 import { formatMoney, spokenMoney } from '../../src/features/money';
 import { STORE_NAMES, STORE_KIND, STORE_KIND_LABEL } from '../../src/theme/stores';
-import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, APPLE } from '../../src/theme/tokens';
+import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, APPLE, useDepth } from '../../src/theme/tokens';
 import { GRID_MAX_WIDTH, GRID_PADDING } from '../../src/components/useGrid';
 import { TAB_BAR_SPACE } from '../../src/components/GlassTabBar';
 
@@ -242,7 +242,7 @@ export default function GameDetail() {
         <>
           <GameHero game={game} historicLow={historicLow} />
           {historicLow && stats && <LowBanner since={series[0].at} />}
-          <Text accessibilityRole="header" style={[s.title, { color: colors.text, fontFamily: fonts.display }]}>{game.title}</Text>
+          <Text accessibilityRole="header" style={[s.title, { color: colors.text, fontFamily: fonts.display }, APPLE && { letterSpacing: -0.8, fontSize: 34, lineHeight: 40 }]}>{game.title}</Text>
 
           <View style={APPLE ? s.actions : undefined}>
           <ShareButton
@@ -308,6 +308,7 @@ export default function GameDetail() {
 /** Sección de la ficha: título + contenido. En iPhone va en una tarjeta redondeada (estilo «agrupado» de iOS). */
 function Section({ title, children }: { title: string; children: ReactNode }) {
   const { colors, radius } = useTheme();
+  const depth = useDepth();
   if (!APPLE) {
     return (
       <>
@@ -319,7 +320,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <View style={s.group}>
       <Text accessibilityRole="header" style={[s.groupTitle, { color: colors.textMuted, fontFamily: fonts.body }]}>{title}</Text>
-      <View style={[s.groupCard, { backgroundColor: colors.surface, borderRadius: radius.cover }]}>{children}</View>
+      <View style={[s.groupCard, { backgroundColor: colors.surface, borderRadius: radius.cover }, depth.card]}>{children}</View>
     </View>
   );
 }
@@ -333,7 +334,7 @@ const s = StyleSheet.create({
   title: { fontSize: fontSize.xl, fontWeight: '800', marginTop: 16 },
   group: { marginTop: 24 },
   groupTitle: { fontSize: fontSize.sm, fontWeight: '600', marginBottom: 8, marginLeft: 16 },
-  groupCard: { padding: 8, overflow: 'hidden' },
+  groupCard: { padding: 8 },
   h2: { fontSize: fontSize.lg, fontWeight: '800', marginTop: 28, marginBottom: 8 },
   row: { minHeight: 56, borderBottomWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, gap: 8 },
   rowName: { flexShrink: 1, gap: 2 },

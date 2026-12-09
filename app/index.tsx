@@ -14,13 +14,14 @@ import { suggest } from '../src/features/suggest';
 import trackedJson from '../data/tracked-games.json';
 import { Brand, SearchIcon } from '../src/components/Brand';
 import { rememberGames } from '../src/services/gameStore';
+import { Aurora } from '../src/components/Aurora';
 import { NewsLink } from '../src/components/NewsLink';
 import { CountrySelect } from '../src/components/CountrySelect';
 import { FilterBar } from '../src/components/FilterBar';
 import { AlertsBanner } from '../src/components/AlertsBanner';
 import { FavoritesGrid } from '../src/components/FavoriteCard';
 import { useGrid, GRID_MAX_WIDTH, GRID_PADDING } from '../src/components/useGrid';
-import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, APPLE } from '../src/theme/tokens';
+import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, APPLE, useDepth } from '../src/theme/tokens';
 import { applyFilters, availableStores, DEFAULT_FILTERS, hasActiveFilters, type FilterState } from '../src/features/filters';
 import { useCountry, useFavorites, useAlerts, useFeaturedDeals, useFreeGames, useViewMode, useRecentSearches, useListPrefs, useOnline, useOwned } from '../src/features/useStoredState';
 import { describeFailures } from '../src/features/failures';
@@ -65,6 +66,7 @@ const isAbort = (e: unknown) => !!e && typeof e === 'object' && (e as { name?: s
 
 export default function Search() {
   const { colors, radius } = useTheme();
+  const depth = useDepth();
   const { width } = useWindowDimensions();
   const { numColumns, cellWidth, gap } = useGrid();
   // La cabecera pasa a una sola fila (marca | buscador | país) desde 800 px; antes, a 640 px, el buscador se quedaba en ~50-90 px.
@@ -256,7 +258,8 @@ export default function Search() {
 
   return (
     <View style={[s.c, { backgroundColor: colors.bg }]}>
-      <View style={[s.header, { borderBottomColor: colors.border, backgroundColor: colors.bg }]}>
+      <Aurora />
+      <View style={[s.header, { borderBottomColor: colors.border, backgroundColor: colors.bg }, APPLE && { backgroundColor: 'transparent', borderBottomWidth: 0 }]}>
         <View style={[s.headerInner, wide && s.headerWide]}>
           {APPLE && collapsed ? null : newsInHeader ? (
             <View style={s.brandRow}>
@@ -272,6 +275,7 @@ export default function Search() {
                 s.inputWrap,
                 { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.plate },
                 APPLE && s.inputApple,
+                APPLE && depth.soft,
                 wide && s.inputWide,
               ]}
             >
