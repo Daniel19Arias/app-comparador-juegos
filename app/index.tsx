@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
-import { View, TextInput, FlatList, ScrollView, Text, Pressable, StyleSheet, useWindowDimensions, Platform, RefreshControl, Keyboard } from 'react-native';
+import { View, TextInput, FlatList, ScrollView, Text, Pressable, StyleSheet, useWindowDimensions, Platform, RefreshControl, Keyboard, LayoutAnimation, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { compareGame, type CompareResult } from '../src/services/compare';
 import { fetchHistoricLows } from '../src/services/priceHistory';
 import { GameCard } from '../src/components/GameCard';
@@ -13,6 +13,7 @@ import { Suggestions } from '../src/components/Suggestions';
 import { suggest } from '../src/features/suggest';
 import trackedJson from '../data/tracked-games.json';
 import { Brand, SearchIcon } from '../src/components/Brand';
+import { rememberGames } from '../src/services/gameStore';
 import { NewsLink } from '../src/components/NewsLink';
 import { CountrySelect } from '../src/components/CountrySelect';
 import { FilterBar } from '../src/components/FilterBar';
@@ -227,6 +228,19 @@ export default function Search() {
 
   const games = result?.games ?? [];
   const visible = useMemo(() => applyFilters(games, filters), [result, filters]);
+  useEffect(() => { if (games.length > 0) rememberGames(games); }, [games]);
+
+  // Título grande que se contrae (solo iPhone): al bajar en la lista se oculta el logotipo y queda el buscador; histéresis para no parpadear.
+  const [collapsed, setCollapsed] = useState(false);
+  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    if (!APPLE) return;
+    const y = e.nativeEvent.contentOffset.y;
+    const next = collapsed ? y > 8 : y > 72;
+    if (next !== collapsed) {
+      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+      setCollapsed(next);
+    }
+  };
   const storesPresent = useMemo(() => availableStores(games), [result]);
   const hasResults = !!result && games.length > 0;
   // En iOS los favoritos se abren desde la barra inferior: la barra de filtros solo sale con resultados.
@@ -244,7 +258,7 @@ export default function Search() {
     <View style={[s.c, { backgroundColor: colors.bg }]}>
       <View style={[s.header, { borderBottomColor: colors.border, backgroundColor: colors.bg }]}>
         <View style={[s.headerInner, wide && s.headerWide]}>
-          {newsInHeader ? (
+          {APPLE && collapsed ? null : newsInHeader ? (
             <View style={s.brandRow}>
               <Brand />
               <NewsLink />
@@ -337,7 +351,7 @@ export default function Search() {
 
       <View style={s.body}>
         {favView ? (
-          <ScrollView contentContainerStyle={[s.inner, { paddingBottom: GRID_PADDING + TAB_BAR_SPACE }]} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+          <ScrollView contentContainerStyle={[s.inner, { paddingBottom: GRID_PADDING + TAB_BAR_SPACE }]} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" onScroll={onScroll} scrollEventThrottle={16}>
             {favorites.length === 0 ? (
               <StateMessage text="Aún no tienes favoritos" detail="Toca el marcador junto al título de un juego para guardarlo aquí." />
             ) : (
@@ -375,6 +389,8 @@ export default function Search() {
             }
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode="on-drag"
+            onScroll={onScroll}
+            scrollEventThrottle={16}
             {...(Platform.OS !== 'web' ? { refreshControl: <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.textMuted} /> } : {})}
             contentContainerStyle={[s.inner, { paddingBottom: GRID_PADDING + TAB_BAR_SPACE }]}
             ListHeaderComponent={
