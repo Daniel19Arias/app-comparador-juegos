@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { View, Text, Pressable, Share, Platform, StyleSheet } from 'react-native';
+import { Icon } from './Icon';
 import { gameUrl, shareText } from '../features/share';
 import { APPLE, useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE } from '../theme/tokens';
 
@@ -41,7 +42,10 @@ export function ShareButton({ gameKey, title, priceText, storeName }: { gameKey:
         accessibilityLabel={`Compartir ${title}`}
         style={[s.btn, { borderColor: colors.border, borderRadius: radius.row }, APPLE && { borderWidth: 0, borderRadius: 999, backgroundColor: colors.surface, paddingHorizontal: 20 }, focusRing(colors.focus, focused)]}
       >
-        <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Compartir</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          {APPLE && <Icon symbol="square.and.arrow.up" glyph="↑" size={17} color={colors.focus} />}
+          <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Compartir</Text>
+        </View>
       </Pressable>
       {msg && <Text accessibilityLiveRegion="polite" style={[s.msg, { color: colors.textMuted, fontFamily: fonts.body }]}>{msg}</Text>}
     </View>
