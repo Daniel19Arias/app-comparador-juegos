@@ -19,7 +19,7 @@ const UPSTREAM_TIMEOUT_MS = 7000;
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "content-type, apikey",
+  "Access-Control-Allow-Headers": "content-type, apikey, x-psn-store-locale-override",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
 };
 
@@ -54,16 +54,22 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
+    const headers: Record<string, string> = { "content-type": req.headers.get("content-type") ?? "application/json" };
+    // PlayStation decide moneda e idioma por esta cabecera; sin ella usa la IP del servidor (Reino Unido -> £).
+    const locale = req.headers.get("x-psn-store-locale-override");
+    if (url.hostname === "web.np.playstation.com" && locale && /^[a-z]{2}-[A-Za-z]{2}$/.test(locale)) {
+      headers["X-PSN-Store-Locale-Override"] = locale;
+    }
     const upstream = await fetch(url, {
       method: req.method,
-      headers: { "content-type": req.headers.get("content-type") ?? "application/json" },
+      headers,
       body,
       signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     });
-    const headers = new Headers(CORS);
-    headers.set("content-type", upstream.headers.get("content-type") ?? "application/json");
-    if (req.method === "GET" && upstream.status === 200) headers.set("Cache-Control", "public, max-age=60");
-    return new Response(upstream.body, { status: upstream.status, headers });
+    const out = new Headers(CORS);
+    out.set("content-type", upstream.headers.get("content-type") ?? "application/json");
+    if (req.method === "GET" && upstream.status === 200) out.set("Cache-Control", "public, max-age=60");
+    return new Response(upstream.body, { status: upstream.status, headers: out });
   } catch {
     return new Response("error al contactar con la tienda", { status: 502, headers: CORS });
   }
