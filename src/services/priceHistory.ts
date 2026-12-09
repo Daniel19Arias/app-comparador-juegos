@@ -7,13 +7,28 @@ export const HISTORY_TIMEOUT_MS = 6000;
 const HISTORY_LIMIT = 1000;
 
 /**
- * Historial de precios de un juego (vista pública `price_history`). Los títulos varían entre tiendas,
- * así que se pide por título aproximado y se filtra por título normalizado igual. Nunca lanza: devuelve [].
+ * Historial de precios de un juego (vista pública `price_history`). Los títulos varían entre tiendas
+ * («Ultimate Edition» en Xbox y Steam, «Edición Definitiva» en PlayStation), así que se acepta una lista de títulos:
+ * una petición por título distinto (máx. 4) y se unen. Nunca lanza: devuelve [].
  */
-export async function fetchPriceHistory(title: string, country: string, signal?: AbortSignal, timeoutMs = HISTORY_TIMEOUT_MS): Promise<HistoryPoint[]> {
+export async function fetchPriceHistory(titles: string | string[], country: string, signal?: AbortSignal, timeoutMs = HISTORY_TIMEOUT_MS): Promise<HistoryPoint[]> {
+  const byNorm = new Map<string, string>();
+  for (const raw of Array.isArray(titles) ? titles : [titles]) {
+    const n = normalizeTitle(raw);
+    if (n && !byNorm.has(n)) byNorm.set(n, raw);
+  }
+  const parts = await Promise.all([...byNorm].slice(0, 4).map(([wanted, raw]) => fetchHistoryFor(wanted, raw, country, signal, timeoutMs)));
+  return parts.flat().sort((a, b) => a.at - b.at);
+}
+
+/** Palabras del título para un patrón ilike: solo ASCII alfanumérico; cada palabra se corta en la primera letra con tilde. */
+export function likeWords(title: string): string[] {
+  return title.split(/[^\p{L}\p{N}]+/u).map((w) => (w.match(/^[A-Za-z0-9]*/)?.[0] ?? '').toLowerCase()).filter(Boolean);
+}
+
+async function fetchHistoryFor(wanted: string, raw: string, country: string, signal: AbortSignal | undefined, timeoutMs: number): Promise<HistoryPoint[]> {
   const base = process.env.EXPO_PUBLIC_SUPABASE_URL?.trim().replace(/\/+$/, '');
   const key = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY?.trim();
-  const wanted = normalizeTitle(title);
   if (!base || !key || !wanted || !isCountryCode(country) || signal?.aborted) return [];
 
   const ctrl = new AbortController();
@@ -22,7 +37,8 @@ export async function fetchPriceHistory(title: string, country: string, signal?:
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     // Solo palabras alfanuméricas: sin comodines ni caracteres con significado en PostgREST.
-    const pattern = `*${wanted.split(' ').join('*')}*`;
+    // Las palabras con tilde se cortan en la primera letra no ASCII («Edición» -> «edici»): ilike no ignora acentos.
+    const pattern = `*${likeWords(raw).join('*')}*`;
     const url =
       `${base}/rest/v1/price_history?select=game_title,store,currency,price,valid_from` +
       `&country=eq.${encodeURIComponent(country)}&game_title=ilike.${encodeURIComponent(pattern)}` +

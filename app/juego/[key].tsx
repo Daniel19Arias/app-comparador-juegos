@@ -162,7 +162,7 @@ export default function GameDetail() {
         const g = r.games.find((x) => x.key === key) ?? null;
         setGame(g);
         setState(g ? 'ready' : 'missing');
-        if (g) fetchPriceHistory(g.title, country, ctrl.signal).then((h) => { if (!ctrl.signal.aborted) setHistory(h); });
+        if (g) fetchPriceHistory([g.title, ...g.offers.map((o) => o.gameTitle)], country, ctrl.signal).then((h) => { if (!ctrl.signal.aborted) setHistory(h); });
       })
       .catch(() => { if (!ctrl.signal.aborted) setState('missing'); });
     return () => ctrl.abort();
