@@ -78,6 +78,23 @@ export function dominantCurrency(offers: Offer[]): string | null {
   return best;
 }
 
+/**
+ * PlayStation llama «Edición Definitiva» (en español) a lo que otras tiendas llaman «Ultimate Edition» (p. ej. RDR2).
+ * Se une solo si el grupo es únicamente de PlayStation y el mismo juego tiene una Ultimate en otra tienda sin PlayStation:
+ * en otros juegos «Definitive Edition» es otra edición y no se toca.
+ */
+function mergePlayStationUltimate(groups: Map<string, Offer[]>): void {
+  for (const [gk, list] of [...groups]) {
+    if (!list.every((o) => o.store === 'playstation')) continue;
+    const m = normalizeTitle(list[0].gameTitle).match(/^(.*?) (?:edicion definitiva|definitive edition)$/);
+    if (!m || !m[1]) continue;
+    const target = groups.get(`${splitEdition(m[1]).base}|ultimate`);
+    if (!target || target.some((o) => o.store === 'playstation')) continue;
+    target.push(...list);
+    groups.delete(gk);
+  }
+}
+
 /** Agrupa ofertas (en orden de tienda) por título normalizado y ordena los juegos por relevancia. */
 export function groupOffers(all: Offer[], query: string): GameResult[] {
   const groups = new Map<string, Offer[]>();
@@ -90,6 +107,8 @@ export function groupOffers(all: Offer[], query: string): GameResult[] {
     if (list) list.push(o);
     else groups.set(gk, [o]);
   }
+
+  mergePlayStationUltimate(groups);
 
   const games: GameResult[] = [...groups.values()].map((list) => {
     // Clave estable (favoritos y rutas): el título normalizado más corto del grupo.
