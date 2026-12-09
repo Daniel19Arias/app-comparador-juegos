@@ -1,5 +1,6 @@
 import { storeFetchJson } from '../lib/http';
 import { StoreError } from './errors';
+import { normalizeTitle, splitEdition } from '../services/grouping';
 import type { StoreAdapter, Offer } from './types';
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
@@ -27,11 +28,64 @@ export function parseSteam(json: unknown, now = new Date().toISOString()): Offer
   });
 }
 
+/**
+ * Las ediciones de Steam (Deluxe, Ultimate…) no son productos aparte: son opciones de compra de la misma ficha.
+ * `appdetails?filters=packages,package_groups` las lista con su precio; aquí se convierten en ofertas propias
+ * (solo las que son una edición reconocible, no demos ni lotes cualquiera).
+ */
+export function parseSteamEditions(json: unknown, appId: string, base: Offer, now = new Date().toISOString()): Offer[] {
+  const entry = isObj(json) ? json[appId] : undefined;
+  const data = isObj(entry) && isObj(entry.data) ? entry.data : null;
+  if (!data || !Array.isArray(data.package_groups)) return [];
+  const baseNorm = normalizeTitle(base.gameTitle);
+  const out: Offer[] = [];
+  for (const g of data.package_groups) {
+    if (!isObj(g) || !Array.isArray(g.subs)) continue;
+    for (const s of g.subs) {
+      if (!isObj(s) || typeof s.option_text !== 'string' || typeof s.packageid !== 'number') continue;
+      const name = s.option_text.replace(/\s+-\s+[^-]*\d[^-]*$/, '').trim(); // quita « - 99,99€»
+      const norm = normalizeTitle(name);
+      if (!norm || norm === baseNorm || splitEdition(norm).edition === 'standard') continue;
+      const cents = typeof s.price_in_cents_with_discount === 'number' ? s.price_in_cents_with_discount : null;
+      if (cents === null || cents <= 0) continue;
+      const pct = typeof s.percent_savings === 'number' ? s.percent_savings : 0;
+      const price = cents / 100;
+      out.push({
+        store: 'steam',
+        gameTitle: name,
+        storeGameId: `sub:${s.packageid}`,
+        price,
+        regularPrice: pct > 0 && pct < 100 ? Math.round((price / (1 - pct / 100)) * 100) / 100 : null,
+        currency: base.currency,
+        url: `https://store.steampowered.com/sub/${s.packageid}`,
+        imageUrl: base.imageUrl,
+        fetchedAt: now,
+      });
+    }
+  }
+  return out;
+}
+
+const EDITION_LOOKUPS = 3; // cuántos de los primeros resultados se miran (appdetails va de uno en uno)
+
 export const steam: StoreAdapter = {
   id: 'steam',
   name: 'Steam',
   async search(query, country = 'ES', signal) {
     const url = `https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(query)}&cc=${country}&l=spanish`;
-    return parseSteam(await storeFetchJson('steam', url, { signal }));
+    const offers = parseSteam(await storeFetchJson('steam', url, { signal }));
+    // Ediciones: un fallo aquí (límite de Steam, red) no debe estropear la búsqueda principal.
+    const extra = await Promise.all(
+      offers.slice(0, EDITION_LOOKUPS).map(async (o) => {
+        try {
+          const json = await storeFetchJson('steam', `https://store.steampowered.com/api/appdetails?appids=${o.storeGameId}&cc=${country}&l=spanish&filters=packages,package_groups`, { signal });
+          return parseSteamEditions(json, o.storeGameId, o);
+        } catch {
+          if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
+          return [];
+        }
+      }),
+    );
+    return [...offers, ...extra.flat()];
   },
 };

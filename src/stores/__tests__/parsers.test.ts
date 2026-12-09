@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { StoreError } from '../errors';
+import type { Offer } from '../types';
 import { parseGog, gogCurrency } from '../gog';
 import { parseXboxIds, parseXboxProducts } from '../xbox';
 import { parsePlayStation, parsePsPrice } from '../playstation';
-import { parseSteam } from '../steam';
+import { parseSteam, parseSteamEditions } from '../steam';
 import { parseEpic } from '../epic';
 
 describe('parseGog', () => {
@@ -126,5 +127,26 @@ describe('parsePlayStation', () => {
   });
   it('forma inválida (consulta no encontrada) lanza parse', () => {
     expect(() => parsePlayStation({ errors: [{ message: 'PersistedQueryNotFound' }] })).toThrow(StoreError);
+  });
+});
+
+describe('parseSteamEditions', () => {
+  const base: Offer = { store: 'steam', gameTitle: 'Red Dead Redemption 2', storeGameId: '1174180', price: 59.99, currency: 'EUR', url: 'u', fetchedAt: 'n' };
+  const json = { '1174180': { success: true, data: { package_groups: [{ name: 'default', subs: [
+    { packageid: 402134, option_text: 'Red Dead Redemption 2 - 59,99€', price_in_cents_with_discount: 5999, percent_savings: 0 },
+    { packageid: 412454, option_text: 'Red Dead Redemption 2: Ultimate Edition - 99,99€', price_in_cents_with_discount: 9999, percent_savings: 0 },
+    { packageid: 1, option_text: 'Red Dead Redemption 2: Banda sonora - 9,99€', price_in_cents_with_discount: 999, percent_savings: 0 },
+  ] }] } } };
+  it('convierte solo las ediciones reconocibles (no el juego base ni extras)', () => {
+    const e = parseSteamEditions(json, '1174180', base);
+    expect(e).toHaveLength(1);
+    expect(e[0]).toMatchObject({ gameTitle: 'Red Dead Redemption 2: Ultimate Edition', price: 99.99, storeGameId: 'sub:412454', url: 'https://store.steampowered.com/sub/412454' });
+  });
+  it('calcula el precio normal con el descuento', () => {
+    const j = { '1': { data: { package_groups: [{ subs: [{ packageid: 5, option_text: 'X Deluxe Edition - 15,00€', price_in_cents_with_discount: 1500, percent_savings: 50 }] }] } } };
+    expect(parseSteamEditions(j, '1', { ...base, gameTitle: 'X' })[0].regularPrice).toBe(30);
+  });
+  it('sin datos devuelve []', () => {
+    expect(parseSteamEditions({}, '1', base)).toEqual([]);
   });
 });
