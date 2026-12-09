@@ -130,3 +130,22 @@ describe('resultados progresivos', () => {
     expect(partials).toHaveLength(0);
   });
 });
+
+describe('segunda vuelta con el título completo', () => {
+  it('una tienda sin resultados para «rdr2» se repite con el título que sí encontró otra', async () => {
+    const ps: StoreAdapter = { id: 'playstation', name: 'PlayStation', search: vi.fn(async () => [{ ...offer('Red Dead Redemption 2'), store: 'playstation' as const }]) };
+    const steam: StoreAdapter = {
+      id: 'steam', name: 'Steam',
+      search: vi.fn(async (q: string) => (q === 'Red Dead Redemption 2' ? [offer('Red Dead Redemption 2')] : [])),
+    };
+    const r = await compareGame('rdr2', 'ES', undefined, [ps, steam]);
+    expect(steam.search).toHaveBeenCalledTimes(2);
+    expect(ps.search).toHaveBeenCalledTimes(1);
+    expect(r.games[0].offers.map((o) => o.store).sort()).toEqual(['playstation', 'steam']);
+  });
+  it('si ninguna tienda encuentra nada no hay segunda vuelta', async () => {
+    const none: StoreAdapter = { id: 'steam', name: 'Steam', search: vi.fn(async () => []) };
+    await compareGame('zzz', 'ES', undefined, [none]);
+    expect(none.search).toHaveBeenCalledTimes(1);
+  });
+});
