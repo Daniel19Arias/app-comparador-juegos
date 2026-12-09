@@ -3,7 +3,7 @@ import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
 import type { GameResult } from '../services/grouping';
 import { parseTarget, parsePct, ruleText, type AlertKind, type PriceAlert } from '../features/alerts';
 import { formatMoney } from '../features/money';
-import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE } from '../theme/tokens';
+import { APPLE, useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE } from '../theme/tokens';
 
 /** Fija o quita el precio objetivo de un juego. Solo se guarda en este dispositivo. */
 export function PriceAlertBox({ game, current, onSet, onClear }: { game: GameResult; current?: PriceAlert; onSet: (a: PriceAlert) => void; onClear: () => void }) {
@@ -36,7 +36,7 @@ export function PriceAlertBox({ game, current, onSet, onClear }: { game: GameRes
 
   if (current) {
     return (
-      <View style={[s.box, { borderColor: colors.border, borderRadius: radius.plate }]}>
+      <View style={[s.box, { borderColor: colors.border, borderRadius: radius.plate }, APPLE && s.boxApple, APPLE && { backgroundColor: colors.surface, borderRadius: radius.cover }]}>
         <Text style={[s.line, text1]}>Aviso activo: {ruleText(current, formatMoney)}</Text>
         <Text style={[s.hint, { color: colors.textMuted, fontFamily: fonts.body }]}>Lo comprobamos cada vez que abres la app. Solo en este dispositivo.</Text>
         <Pressable
@@ -45,7 +45,7 @@ export function PriceAlertBox({ game, current, onSet, onClear }: { game: GameRes
           onBlur={() => setF2(false)}
           accessibilityRole="button"
           accessibilityLabel="Quitar el aviso de precio"
-          style={[s.btn, { borderColor: colors.border, borderRadius: radius.row }, focusRing(colors.focus, f2)]}
+          style={[s.btn, { borderColor: colors.border, borderRadius: radius.row }, APPLE && { borderWidth: 0, borderRadius: 999, backgroundColor: colors.surfaceAlt, paddingHorizontal: 18 }, focusRing(colors.focus, f2)]}
         >
           <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Quitar aviso</Text>
         </Pressable>
@@ -54,7 +54,7 @@ export function PriceAlertBox({ game, current, onSet, onClear }: { game: GameRes
   }
 
   return (
-    <View style={[s.box, { borderColor: colors.border, borderRadius: radius.plate }]}>
+    <View style={[s.box, { borderColor: colors.border, borderRadius: radius.plate }, APPLE && s.boxApple, APPLE && { backgroundColor: colors.surface, borderRadius: radius.cover }]}>
       <Text style={[s.line, text1]}>Avísame cuando</Text>
       <View style={s.kinds} accessibilityRole="radiogroup">
         {([['price', 'baje de un precio'], ['low', 'llegue a su mínimo'], ['discount', 'tenga un descuento']] as const).map(([k, label]) => (
@@ -63,9 +63,9 @@ export function PriceAlertBox({ game, current, onSet, onClear }: { game: GameRes
             onPress={() => { setKind(k); setInvalid(false); setText(''); }}
             accessibilityRole="radio"
             accessibilityState={{ checked: kind === k }}
-            style={[s.kind, { borderColor: kind === k ? colors.text : colors.border, borderRadius: radius.row }]}
+            style={[s.kind, { borderColor: kind === k ? colors.text : colors.border, borderRadius: radius.row }, APPLE && { borderWidth: 0, borderRadius: 999, backgroundColor: kind === k ? colors.focus : colors.surfaceAlt, paddingHorizontal: 14 }]}
           >
-            <Text style={{ color: kind === k ? colors.text : colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: kind === k ? '700' : '400' }}>{label}</Text>
+            <Text style={{ color: APPLE && kind === k ? '#FFFFFF' : kind === k ? colors.text : colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: kind === k ? '700' : '400' }}>{label}</Text>
           </Pressable>
         ))}
       </View>
@@ -79,7 +79,7 @@ export function PriceAlertBox({ game, current, onSet, onClear }: { game: GameRes
             placeholderTextColor={colors.textMuted}
             keyboardType="decimal-pad"
             accessibilityLabel={kind === 'price' ? `Precio objetivo en ${best.currency}` : 'Descuento mínimo en porcentaje'}
-            style={[s.input, { color: colors.text, borderColor: invalid ? colors.danger : colors.border, borderRadius: radius.row, fontFamily: fonts.body }]}
+            style={[s.input, { color: colors.text, borderColor: invalid ? colors.danger : colors.border, borderRadius: radius.row, fontFamily: fonts.body }, APPLE && { borderWidth: invalid ? 1 : 0, backgroundColor: colors.surfaceAlt }]}
           />
         )}
         <Pressable
@@ -88,9 +88,9 @@ export function PriceAlertBox({ game, current, onSet, onClear }: { game: GameRes
           onBlur={() => setF1(false)}
           accessibilityRole="button"
           accessibilityLabel="Crear aviso de precio"
-          style={[s.btn, { borderColor: colors.border, borderRadius: radius.row }, focusRing(colors.focus, f1)]}
+          style={[s.btn, { borderColor: colors.border, borderRadius: radius.row }, APPLE && { borderWidth: 0, borderRadius: 999, backgroundColor: colors.focus, paddingHorizontal: 18 }, focusRing(colors.focus, f1)]}
         >
-          <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Avisarme</Text>
+          <Text style={{ color: APPLE ? '#FFFFFF' : colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Avisarme</Text>
         </Pressable>
       </View>
       {invalid && <Text style={[s.hint, { color: colors.danger, fontFamily: fonts.body }]}>{kind === 'price' ? 'Escribe un importe válido, por ejemplo 19,99.' : 'Escribe un descuento entre 5 y 95, por ejemplo 30.'}</Text>}
@@ -100,6 +100,7 @@ export function PriceAlertBox({ game, current, onSet, onClear }: { game: GameRes
 }
 
 const s = StyleSheet.create({
+  boxApple: { borderWidth: 0, padding: 16 },
   box: { borderWidth: 1, padding: 12, marginTop: 16 },
   line: { fontSize: fontSize.md, fontWeight: '600' },
   kinds: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 },
