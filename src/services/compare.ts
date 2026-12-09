@@ -3,7 +3,7 @@ import { StoreError, STORE_ERROR_MESSAGES } from '../stores/errors';
 import type { Offer, StoreAdapter, StoreId } from '../stores/types';
 import { combineSignals, createAbortError } from '../lib/abort';
 import { cacheKey, LruCache } from './cache';
-import { groupOffers, normalizeTitle, type GameResult } from './grouping';
+import { closestTitle, groupOffers, normalizeTitle, splitEdition, type GameResult } from './grouping';
 
 export { normalizeTitle, type GameResult } from './grouping';
 
@@ -90,15 +90,18 @@ export async function compareGame(
     all.push(...r.value);
   });
 
-  // Segunda vuelta: si una tienda respondió bien pero sin nada (p. ej. «rdr2» solo lo entiende PlayStation) y otras
-  // sí encontraron el juego, se repite su búsqueda con el título completo del primer resultado.
-  const canonical = groupOffers(all, query)[0]?.title;
+  // Segunda vuelta: si el título que mejor encaja con lo escrito (p. ej. «read dead redemption 2» -> «Red Dead Redemption 2»,
+  // que solo PlayStation entiende) no está en alguna tienda que sí respondió, se repite su búsqueda con ese título.
+  const similar = closestTitle(all, query);
+  const canonical = similar ?? groupOffers(all, query)[0]?.title; // sin parecido (p. ej. «rdr2») solo se completa a las tiendas vacías
   if (canonical && normalizeTitle(canonical) !== normalizeTitle(query)) {
-    const empty = settled
-      .map((r, i) => (r.status === 'fulfilled' && r.value.length === 0 ? storeAdapters[i] : null))
+    const base = splitEdition(normalizeTitle(canonical)).base;
+    const has = (store: StoreId) => all.some((o) => o.store === store && splitEdition(normalizeTitle(o.gameTitle)).base === base);
+    const missing = settled
+      .map((r, i) => (r.status === 'fulfilled' && (similar ? !has(storeAdapters[i].id) : r.value.length === 0) ? storeAdapters[i] : null))
       .filter((a): a is StoreAdapter => a !== null);
-    if (empty.length > 0) {
-      const again = await Promise.allSettled(empty.map((a) => searchWithTimeout(a, canonical, country, signal, timeoutMs)));
+    if (missing.length > 0) {
+      const again = await Promise.allSettled(missing.map((a) => searchWithTimeout(a, canonical, country, signal, timeoutMs)));
       if (signal?.aborted) throw createAbortError();
       again.forEach((r) => { if (r.status === 'fulfilled') all.push(...r.value); });
     }
