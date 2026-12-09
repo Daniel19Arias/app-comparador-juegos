@@ -78,3 +78,19 @@ describe('ediciones', () => {
     expect(splitEdition('deluxe edition').edition).toBe('standard');
   });
 });
+
+describe('PlayStation «Edición Definitiva» = Ultimate de otras tiendas', () => {
+  const o = (store: Offer['store'], title: string, price: number): Offer => ({ store, gameTitle: title, storeGameId: title + store, price, currency: 'EUR', url: 'u', fetchedAt: 'n' });
+  it('se une a la Ultimate de Xbox y deja el precio más bajo como mejor', () => {
+    const games = groupOffers([
+      o('xbox', 'Red Dead Redemption 2: Ultimate Edition', 99.99),
+      o('playstation', 'Red Dead Redemption 2: Edición Definitiva', 19.99),
+    ], 'red dead redemption 2');
+    expect(games).toHaveLength(1);
+    expect(games[0].offers.map((x) => x.store).sort()).toEqual(['playstation', 'xbox']);
+    expect(games[0].best?.store).toBe('playstation');
+  });
+  it('sin Ultimate en otra tienda no se toca', () => {
+    expect(groupOffers([o('playstation', 'Juego X: Edición Definitiva', 20), o('xbox', 'Juego X', 30)], 'juego x')).toHaveLength(2);
+  });
+});
