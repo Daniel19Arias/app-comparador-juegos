@@ -17,7 +17,7 @@ import { OwnedButton } from '../../src/components/OwnedButton';
 import { useAlerts, useCountry, useOwned } from '../../src/features/useStoredState';
 import { formatMoney, spokenMoney } from '../../src/features/money';
 import { STORE_NAMES, STORE_KIND, STORE_KIND_LABEL } from '../../src/theme/stores';
-import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE } from '../../src/theme/tokens';
+import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, APPLE } from '../../src/theme/tokens';
 import { GRID_MAX_WIDTH, GRID_PADDING } from '../../src/components/useGrid';
 import { TAB_BAR_SPACE } from '../../src/components/GlassTabBar';
 
@@ -228,6 +228,7 @@ export default function GameDetail() {
           {historicLow && stats && <LowBanner since={series[0].at} />}
           <Text accessibilityRole="header" style={[s.title, { color: colors.text, fontFamily: fonts.display }]}>{game.title}</Text>
 
+          <View style={APPLE ? s.actions : undefined}>
           <ShareButton
             gameKey={game.key}
             title={game.title}
@@ -244,6 +245,8 @@ export default function GameDetail() {
               owned.toggle(game.key);
             }}
           />
+
+          </View>
 
           {!owned.isOwned(game.key) && <PriceAlertBox game={game} current={alerts.get(game.key)} onSet={alerts.set} onClear={() => alerts.clear(game.key)} />}
 
@@ -286,6 +289,7 @@ export default function GameDetail() {
 
 const s = StyleSheet.create({
   page: { width: '100%', maxWidth: GRID_MAX_WIDTH, alignSelf: 'center', padding: GRID_PADDING, paddingBottom: 48 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 16 },
   retry: { minHeight: 44, borderWidth: 1, paddingHorizontal: 14, justifyContent: 'center', alignSelf: 'flex-start', marginTop: 12 },
   back: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
   title: { fontSize: fontSize.xl, fontWeight: '800', marginTop: 16 },

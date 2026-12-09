@@ -5,7 +5,8 @@ import { savingsPercent } from '../features/filters';
 import { formatMoney, spokenBestPrice } from '../features/money';
 import { STORE_NAMES } from '../theme/stores';
 import { CoverArt } from './CoverArt';
-import { useTheme, fonts, fontSize, focusRing, focusVisible } from '../theme/tokens';
+import { useTheme, fonts, fontSize, focusRing, focusVisible, APPLE } from '../theme/tokens';
+import { tapLight } from '../lib/haptics';
 import { Scrim, SavingTag, PricePlate, StoreChip } from './Plates';
 
 /** Portada con el mejor precio y la tienda encima, y un botón principal que abre esa tienda. */
@@ -39,7 +40,7 @@ export function GameHero({ game, historicLow = false }: { game: GameResult; hist
 
       {best && (
         <Pressable
-          onPress={() => Linking.openURL(best.url)}
+          onPress={() => { tapLight(); Linking.openURL(best.url); }}
           onFocus={(e) => setFocused(focusVisible(e))}
           onBlur={() => setFocused(false)}
           accessibilityRole="link"
@@ -50,7 +51,9 @@ export function GameHero({ game, historicLow = false }: { game: GameResult; hist
             focusRing(colors.text, focused),
           ]}
         >
-          <Text style={{ color: onFocus, fontFamily: fonts.body, fontSize: fontSize.md, fontWeight: '700' }}>Ir a {store}</Text>
+          <Text style={{ color: APPLE ? '#FFFFFF' : onFocus, fontFamily: fonts.body, fontSize: fontSize.md, fontWeight: '700' }}>
+            {APPLE && priced ? `Comprar en ${store} · ${formatMoney(best.price as number, best.currency)}` : `Ir a ${store}`}
+          </Text>
         </Pressable>
       )}
     </View>
