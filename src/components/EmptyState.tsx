@@ -10,6 +10,7 @@ import { FreeGamesSection } from './FreeGamesSection';
 import { useRouter } from 'expo-router';
 import { PushToggle } from './PushToggle';
 import { ActionPill } from './ActionPill';
+import { replayOnboarding } from '../features/onboarding';
 import { UpdateButton } from './UpdateButton';
 import { Onboarding } from './Onboarding';
 import { Reveal } from './Reveal';
@@ -57,6 +58,7 @@ export function EmptyState({
 
       <View style={s.quick}>
         <ActionPill role="link" onPress={onShowFavorites} label="Importar biblioteca y lista de deseos" icon="⇩" symbol="square.and.arrow.down" />
+        {APPLE && <ActionPill onPress={replayOnboarding} label="Ver la bienvenida otra vez" icon="▶" symbol="play.circle.fill" />}
         <PushToggle />
         <UpdateButton />
       </View>
