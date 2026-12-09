@@ -11,6 +11,22 @@ test.describe('inicio', () => {
     await expect(page.getByRole('link', { name: 'Novedades y próximos lanzamientos' })).toBeVisible();
   });
 
+  // Regresión (estilo iPhone, `?ios=1`): las secciones del inicio van en un envoltorio animado que debe ocupar todo
+  // el ancho; si se ajusta al contenido, el texto de Prime se sale por la derecha y las filas de novedades se pegan.
+  test('iPhone: las secciones del inicio ocupan el ancho y no se pegan', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await mockBackend(page, {});
+    await page.goto('/?ios=1');
+    const prime = page.getByText(/Hace falta Prime para canjearlos/);
+    await expect(prime).toBeVisible({ timeout: 15000 });
+    const box = await prime.boundingBox();
+    expect(box!.x + box!.width).toBeLessThanOrEqual(390);
+    const recent = await page.getByText('Recién salidos', { exact: true }).boundingBox();
+    const upcoming = await page.getByText('Próximos lanzamientos', { exact: true }).boundingBox();
+    // Entre los dos títulos hay una portada y su nombre: más de 120 px (pegados rondaban los 100).
+    expect(upcoming!.y - recent!.y).toBeGreaterThan(140);
+  });
+
   // Regresión: la cabecera se desbordaba por la derecha en móvil al añadir el botón Novedades, y entre
   // 640 y ~800 px el buscador se quedaba casi sin ancho. Se prueba también con una fuente más ancha, que
   // es la que hay en la CI cuando Google Fonts no carga (y en equipos sin las fuentes de la web).

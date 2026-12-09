@@ -63,13 +63,13 @@ export function EmptyState({
         <UpdateButton />
       </View>
 
-      <Reveal index={1}><DealsSection deals={deals} /></Reveal>
+      <Reveal index={1} style={s.reveal}><DealsSection deals={deals} /></Reveal>
 
-      <Reveal index={2}><FreeGamesSection games={freeGames} /></Reveal>
+      <Reveal index={2} style={s.reveal}><FreeGamesSection games={freeGames} /></Reveal>
 
-      <Reveal index={3}><PrimeSection /></Reveal>
+      <Reveal index={3} style={s.reveal}><PrimeSection /></Reveal>
 
-      <Reveal index={4}><ReleasesRows /></Reveal>
+      <Reveal index={4} style={s.reveal}><ReleasesRows /></Reveal>
 
       {shown.length > 0 && (
         <View style={s.block}>
@@ -156,6 +156,8 @@ const s = StyleSheet.create({
   wrap: { paddingTop: 16, paddingBottom: 32, gap: 24, alignItems: 'flex-start', justifyContent: 'center' },
   wrapWide: { gap: 32, paddingBottom: 120 },
   block: { width: '100%', gap: 12 },
+  // El envoltorio de la animación debe ocupar todo el ancho y conservar el espacio entre sus hijos (el padre alinea a flex-start).
+  reveal: { width: '100%', gap: 24 },
   section: { fontSize: fontSize.sm },
   sectionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   sectionTitle: { fontSize: fontSize.lg, fontWeight: '600' },
