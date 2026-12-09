@@ -18,7 +18,7 @@ import type { Favorite } from '../features/favorites';
 import type { Deal } from '../features/deals';
 import type { StoreId } from '../stores/types';
 
-const COMPARED: StoreId[] = ['steam', 'epic', 'gog', 'xbox'];
+const COMPARED: StoreId[] = ['steam', 'epic', 'gog', 'xbox', 'playstation'];
 
 type PressState = PressableStateCallbackType & { hovered?: boolean };
 

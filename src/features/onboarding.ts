@@ -5,7 +5,7 @@ import { getAppStorage } from './storage';
 export const ONBOARDED_KEY = 'onboarded.v1';
 
 export const ONBOARDING_STEPS: { title: string; text: string }[] = [
-  { title: 'Compara', text: 'Busca un juego y verás su precio en Steam, Epic, GOG y Xbox a la vez.' },
+  { title: 'Compara', text: 'Busca un juego y verás su precio en Steam, Epic, GOG, Xbox y PlayStation a la vez.' },
   { title: 'Guarda y avisa', text: 'Marca favoritos y pon un aviso de precio: te lo decimos al abrir la app.' },
   {
     title: 'Sin cuenta',
