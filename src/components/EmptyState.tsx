@@ -60,8 +60,8 @@ export function EmptyState({
 
       <View style={s.quick}>
         <ActionPill role="link" onPress={onShowFavorites} label="Importar biblioteca y lista de deseos" icon="⇩" symbol="square.and.arrow.down" />
-        <PushToggle />
-        <UpdateButton />
+        {!APPLE && <PushToggle />}
+        {!APPLE && <UpdateButton />}
       </View>
 
       <Reveal index={1} style={s.reveal}><DealsSection deals={deals} /></Reveal>

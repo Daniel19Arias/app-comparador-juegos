@@ -11,6 +11,15 @@ test.describe('inicio', () => {
     await expect(page.getByRole('link', { name: 'Novedades y próximos lanzamientos' })).toBeVisible();
   });
 
+  test('ajustes: agrupa país, avisos, versión y aviso legal', async ({ page }) => {
+    await mockBackend(page, {});
+    await page.goto('/ajustes');
+    await expect(page.getByRole('heading', { name: 'Ajustes' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /País:/ })).toBeVisible();
+    await page.getByRole('link', { name: 'Aviso legal y privacidad' }).click();
+    await expect(page).toHaveURL(/\/legal$/);
+  });
+
   // Regresión (estilo iPhone, `?ios=1`): las secciones del inicio van en un envoltorio animado que debe ocupar todo
   // el ancho; si se ajusta al contenido, el texto de Prime se sale por la derecha y las filas de novedades se pegan.
   test('iPhone: las secciones del inicio ocupan el ancho y no se pegan', async ({ page }) => {

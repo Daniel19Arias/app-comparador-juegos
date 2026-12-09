@@ -1,0 +1,123 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import { Linking, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import Constants from 'expo-constants';
+import type { SFSymbol } from 'expo-symbols';
+import { CountrySelect } from '../src/components/CountrySelect';
+import { Icon } from '../src/components/Icon';
+import { PressableScale } from '../src/components/PressableScale';
+import { PushToggle } from '../src/components/PushToggle';
+import { UpdateButton } from '../src/components/UpdateButton';
+import { GRID_PADDING } from '../src/components/useGrid';
+import { TAB_BAR_SPACE } from '../src/components/GlassTabBar';
+import { getPushState } from '../src/services/push';
+import { CONTACT_EMAIL } from '../src/features/legal';
+import { useCountry } from '../src/features/useStoredState';
+import { APPLE, fonts, fontSize, useDepth, useTheme } from '../src/theme/tokens';
+
+function Group({ title, footer, children }: { title: string; footer?: string; children: ReactNode }) {
+  const { colors, radius } = useTheme();
+  const depth = useDepth();
+  return (
+    <View style={s.group}>
+      <Text accessibilityRole="header" style={[s.groupTitle, { color: colors.textMuted, fontFamily: fonts.body }]}>{title}</Text>
+      <View style={[s.card, { backgroundColor: colors.surface, borderRadius: radius.plate, borderColor: colors.border, borderWidth: APPLE ? 0 : 1 }, APPLE && depth.card]}>{children}</View>
+      {footer ? <Text style={[s.footer, { color: colors.textMuted, fontFamily: fonts.body }]}>{footer}</Text> : null}
+    </View>
+  );
+}
+
+/** Fila estilo «Ajustes» de iOS: icono en cuadrado de color, título y, a la derecha, un valor/control o una flecha. */
+function Row({ symbol, glyph, color, title, onPress, first, children }: {
+  symbol: SFSymbol; glyph: string; color: string; title: string; onPress?: () => void; first?: boolean; children?: ReactNode;
+}) {
+  const { colors } = useTheme();
+  const body = (
+    <>
+      <View style={[s.iconBox, { backgroundColor: color }]}>
+        <Icon symbol={symbol} glyph={glyph} size={16} color="#FFFFFF" />
+      </View>
+      <Text style={[s.rowTitle, { color: colors.text, fontFamily: fonts.body }]}>{title}</Text>
+      {children}
+      {onPress && <Icon symbol="chevron.right" glyph="›" size={13} color={colors.textMuted} weight="bold" />}
+    </>
+  );
+  const style = [s.row, !first && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border }];
+  return onPress ? (
+    <PressableScale onPress={onPress} accessibilityRole="link" accessibilityLabel={title} scaleTo={0.98} style={style}>{body}</PressableScale>
+  ) : (
+    <View style={style}>{body}</View>
+  );
+}
+
+/** Ajustes: país, datos, avisos, actualización y aviso legal agrupados (pestaña de la barra inferior en iPhone). */
+export default function Ajustes() {
+  const { colors } = useTheme();
+  const router = useRouter();
+  const [country, setCountry] = useCountry();
+  const [countryOpen, setCountryOpen] = useState(false);
+  // Los avisos de gratis solo existen en la web con Push o, en nativo, como explicación; la actualización, solo en nativo.
+  const [pushOk, setPushOk] = useState(Platform.OS !== 'web');
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    let alive = true;
+    getPushState().then((st) => { if (alive) setPushOk(st !== 'unsupported'); });
+    return () => { alive = false; };
+  }, []);
+  const version = Constants.expoConfig?.version ?? '—';
+  return (
+    <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={[s.page, { paddingBottom: 48 + TAB_BAR_SPACE }]}>
+      <Text accessibilityRole="header" style={[s.title, { color: colors.text, fontFamily: fonts.display }]}>Ajustes</Text>
+
+      <Group title="Tiendas">
+        <Row first symbol="globe.europe.africa.fill" glyph="◍" color="#0A84FF" title="País y moneda">
+          <CountrySelect value={country} onChange={setCountry} open={countryOpen} onOpenChange={setCountryOpen} />
+        </Row>
+      </Group>
+
+      <Group title="Tus datos" footer="Todo se guarda solo en este dispositivo: favoritos, avisos y lo que ya tienes.">
+        <Row first symbol="square.and.arrow.down.fill" glyph="⇩" color="#30D158" title="Importar biblioteca y lista de deseos" onPress={() => router.navigate({ pathname: '/', params: { fav: '1' } })} />
+        <Row symbol="bookmark.fill" glyph="★" color="#FF9F0A" title="Favoritos y avisos de precio" onPress={() => router.navigate({ pathname: '/', params: { fav: '1' } })} />
+      </Group>
+
+      {pushOk && (
+        <Group title="Avisos de juegos gratis">
+          <View style={s.padded}>
+            <PushToggle />
+          </View>
+        </Group>
+      )}
+
+      <Group title="Aplicación">
+        {Platform.OS !== 'web' && (
+          <View style={s.padded}>
+            <UpdateButton />
+          </View>
+        )}
+        <Row first={Platform.OS === 'web'} symbol="info.circle.fill" glyph="i" color="#8E8E93" title="Versión">
+          <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.sm }}>{version}</Text>
+        </Row>
+      </Group>
+
+      <Group title="Legal">
+        <Row first symbol="doc.text.fill" glyph="§" color="#5E5CE6" title="Aviso legal y privacidad" onPress={() => router.push('/legal')} />
+        {CONTACT_EMAIL ? (
+          <Row symbol="envelope.fill" glyph="✉" color="#64D2FF" title="Contacto" onPress={() => Linking.openURL(`mailto:${CONTACT_EMAIL}`)} />
+        ) : null}
+      </Group>
+    </ScrollView>
+  );
+}
+
+const s = StyleSheet.create({
+  page: { width: '100%', maxWidth: 720, alignSelf: 'center', padding: GRID_PADDING },
+  title: { fontSize: 34, lineHeight: 40, fontWeight: '800', letterSpacing: -0.9, marginTop: 8 },
+  group: { marginTop: 24 },
+  groupTitle: { fontSize: fontSize.xs, fontWeight: '600', letterSpacing: 0.3, marginBottom: 8, marginLeft: 8, textTransform: 'uppercase' },
+  card: { overflow: 'visible' },
+  footer: { fontSize: fontSize.xs, lineHeight: 18, marginTop: 8, marginHorizontal: 8 },
+  row: { width: '100%', flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 14, paddingVertical: 8 },
+  iconBox: { width: 30, height: 30, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+  rowTitle: { flex: 1, fontSize: fontSize.md, fontWeight: '500' },
+  padded: { paddingHorizontal: 14, paddingVertical: 6 },
+});
