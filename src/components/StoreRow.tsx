@@ -10,7 +10,7 @@ export const ROW_THUMB_W = 96;
  * un botón-cápsula con el precio (o «Gratis»). Los separadores empiezan tras la miniatura.
  */
 export function StoreRow({
-  uri, title, subtitle, action, badge, onPress, label, last = false, trailing,
+  uri, title, subtitle, action, badge, onPress, onLongPress, label, last = false, trailing,
 }: {
   uri?: string | null;
   title: string;
@@ -20,6 +20,7 @@ export function StoreRow({
   /** Descuento, p. ej. «-29%»: pastilla amarilla pequeña bajo la cápsula. */
   badge?: string | null;
   onPress?: () => void;
+  onLongPress?: () => void;
   label: string;
   last?: boolean;
   trailing?: React.ReactNode;
@@ -55,6 +56,7 @@ export function StoreRow({
   return (
     <Pressable
       onPress={() => { tapLight(); onPress(); }}
+      onLongPress={onLongPress}
       accessibilityRole="link"
       accessibilityLabel={label}
       style={({ pressed }) => [s.row, pressed && { opacity: 0.6 }]}

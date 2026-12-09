@@ -9,6 +9,8 @@ import { formatMoney, spokenBestPrice } from '../features/money';
 import { savingsPercent } from '../features/filters';
 import { GRID_MAX_WIDTH } from './useGrid';
 import { StoreRow } from './StoreRow';
+import { useRouter } from 'expo-router';
+import { openCardMenu } from '../features/cardMenu';
 
 type PressState = PressableStateCallbackType & { hovered?: boolean };
 
@@ -17,6 +19,7 @@ export const LIST_MAX_WIDTH = Math.min(GRID_MAX_WIDTH, 880);
 
 /** Variante compacta de GameCard: miniatura, título, otras tiendas en una línea y mejor precio a la derecha. */
 export function GameRow({ game, favorite, onToggleFavorite, historicLow = false, owned = false }: { game: GameResult; favorite: boolean; onToggleFavorite: (g: GameResult) => void; historicLow?: boolean; owned?: boolean }) {
+  const router = useRouter();
   const { colors, radius } = useTheme();
   const { width } = useWindowDimensions();
   const [focused, setFocused] = useState(false);
@@ -37,8 +40,9 @@ export function GameRow({ game, favorite, onToggleFavorite, historicLow = false,
         subtitle={has ? sub : 'No disponible'}
         action={has ? formatMoney(best.price as number, best.currency) : null}
         badge={saving != null ? `-${saving}%` : null}
-        onPress={has ? () => Linking.openURL(best.url) : undefined}
-        label={has ? `${game.title}. ${spokenBestPrice(best.price as number, best.currency, STORE_NAMES[best.store], saving)}.${historicLow ? ' En su mínimo histórico.' : ''} Abre la tienda` : game.title}
+        onPress={() => router.push({ pathname: '/juego/[key]', params: { key: game.key } })}
+        onLongPress={() => openCardMenu({ game, favorite, onToggleFavorite: () => onToggleFavorite(game), onOpenDetail: () => router.push({ pathname: '/juego/[key]', params: { key: game.key } }) })}
+        label={has ? `${game.title}. ${spokenBestPrice(best.price as number, best.currency, STORE_NAMES[best.store], saving)}.${historicLow ? ' En su mínimo histórico.' : ''} Abre la ficha` : game.title}
         trailing={<FavoriteButton active={favorite} onPress={() => onToggleFavorite(game)} />}
       />
     );
