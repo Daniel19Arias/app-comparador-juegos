@@ -254,7 +254,7 @@ export default function Search() {
   const retry = () => run(trimmed);
 
   const failure = result ? describeFailures(result.failed) : null;
-  const listMode = viewMode === 'list';
+  const listMode = APPLE || viewMode === 'list';
   const filtered = hasResults && visible.length === 0;
 
   return (

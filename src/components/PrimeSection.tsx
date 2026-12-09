@@ -1,9 +1,10 @@
+import { appleTitle } from './SectionHeader';
 import { useState } from 'react';
 import { View, Text, Pressable, ScrollView, StyleSheet, Linking, type PressableStateCallbackType } from 'react-native';
 import primeJson from '../../data/prime.json';
 import { parsePrime, primeWhen, redeemStoreId, PRIME_REDEEM_NAMES, type PrimeGame } from '../features/prime';
 import { CoverArt } from './CoverArt';
-import { useTheme, fonts, fontSize, focusRing, focusVisible } from '../theme/tokens';
+import { APPLE, useTheme, fonts, fontSize, focusRing, focusVisible } from '../theme/tokens';
 import { STORE_COLORS } from '../theme/stores';
 import { useGrid } from './useGrid';
 
@@ -48,7 +49,7 @@ export function PrimeSection() {
   const grid = width >= 640;
   return (
     <View style={s.block}>
-      <Text accessibilityRole="header" style={[s.sectionTitle, { color: colors.text, fontFamily: fonts.display }]}>Con Amazon Prime</Text>
+      <Text accessibilityRole="header" style={[s.sectionTitle, { color: colors.text, fontFamily: fonts.display }, APPLE && appleTitle]}>Con Amazon Prime</Text>
       <Text style={[s.note, { color: colors.textMuted, fontFamily: fonts.body }]}>
         Hace falta Prime para canjearlos. Si los canjeas, son tuyos para siempre, aunque canceles después.
       </Text>

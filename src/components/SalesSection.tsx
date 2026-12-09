@@ -4,6 +4,7 @@ import salesJson from '../../data/sales.json';
 import { parseSales, saleRange } from '../features/sales';
 import { PressableScale } from './PressableScale';
 import { Icon } from './Icon';
+import { appleTitle } from './SectionHeader';
 import { APPLE, fonts, fontSize, useDepth, useTheme } from '../theme/tokens';
 
 /** «Rebajas de Steam»: eventos oficiales vigentes o que empiezan pronto (lista en data/sales.json). Sin eventos, no se muestra. */
@@ -14,7 +15,7 @@ export function SalesSection() {
   if (events.length === 0) return null;
   return (
     <View style={s.block}>
-      <Text accessibilityRole="header" style={[s.title, { color: colors.text, fontFamily: fonts.display }]}>Rebajas de Steam</Text>
+      <Text accessibilityRole="header" style={[s.title, { color: colors.text, fontFamily: fonts.display }, APPLE && appleTitle]}>Rebajas de Steam</Text>
       <View style={[s.card, { backgroundColor: colors.surface, borderRadius: radius.plate, borderColor: colors.border, borderWidth: APPLE ? 0 : 1 }, APPLE && depth.card]}>
         {events.map((e, i) => {
           const body = (

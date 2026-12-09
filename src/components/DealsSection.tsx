@@ -9,6 +9,8 @@ import { Icon } from './Icon';
 import { STORE_NAMES } from '../theme/stores';
 import { useGrid } from './useGrid';
 import { Scrim, SavingTag, PricePlate, StoreChip } from './Plates';
+import { StoreRow } from './StoreRow';
+import { SectionHeader } from './SectionHeader';
 
 type PressState = PressableStateCallbackType & { hovered?: boolean };
 
@@ -139,8 +141,8 @@ function DealCarousel({ deals }: { deals: Deal[] }) {
         >
           {deals.map((d) => <DealHero key={d.key} deal={d} slideWidth={inner} />)}
         </ScrollView>
-        {count > 1 && arrow('Oferta anterior', '‹', () => go(index - 1), 'left')}
-        {count > 1 && arrow('Oferta siguiente', '›', () => go(index + 1), 'right')}
+        {!APPLE && count > 1 && arrow('Oferta anterior', '‹', () => go(index - 1), 'left')}
+        {!APPLE && count > 1 && arrow('Oferta siguiente', '›', () => go(index + 1), 'right')}
       </View>
       {count > 1 && (
         <View style={s.dots}>
@@ -195,9 +197,30 @@ export function DealsSection({ deals }: { deals: Deal[] | null }) {
   const shown = all ? filtered : filtered.slice(0, FIRST_PAGE);
   return (
     <View style={s.block}>
-      <Text accessibilityRole="header" style={[s.sectionTitle, { color: colors.text, fontFamily: fonts.display }]}>Mejores ofertas</Text>
+      {APPLE ? (
+        <SectionHeader title="Mejores ofertas" action={filtered.length > 5 ? (all ? 'Ver menos' : 'Ver todo') : undefined} onAction={() => setAll(!all)} />
+      ) : (
+        <Text accessibilityRole="header" style={[s.sectionTitle, { color: colors.text, fontFamily: fonts.display }]}>Mejores ofertas</Text>
+      )}
       <DealCarousel deals={heroes} />
-      {stores.length > 1 && (
+      {APPLE && (
+        <View>
+          {(all ? filtered : filtered.slice(0, 5)).map((d, i, arr) => (
+            <StoreRow
+              key={d.key}
+              uri={d.imageUrl}
+              title={d.title}
+              subtitle={STORE_NAMES[d.store]}
+              action={formatMoney(d.price, d.currency)}
+              badge={`-${d.discountPct}%`}
+              onPress={() => Linking.openURL(d.url)}
+              label={`${d.title}. ${spokenBestPrice(d.price, d.currency, STORE_NAMES[d.store], d.discountPct)}. Abre la tienda`}
+              last={i === arr.length - 1}
+            />
+          ))}
+        </View>
+      )}
+      {!APPLE && stores.length > 1 && (
         <View style={s.chips}>
           <StoreFilter label="Todas" active={store === 'all'} onPress={() => { setStore('all'); setAll(false); }} />
           {stores.map((id) => (
@@ -205,10 +228,10 @@ export function DealsSection({ deals }: { deals: Deal[] | null }) {
           ))}
         </View>
       )}
-      <View style={[s.grid, { gap }]}>
+      {!APPLE && <View style={[s.grid, { gap }]}>
         {shown.map((d) => <DealCard key={d.key} deal={d} width={cellWidth} />)}
-      </View>
-      {filtered.length > shown.length && (
+      </View>}
+      {!APPLE && filtered.length > shown.length && (
         <Pressable onPress={() => setAll(true)} accessibilityRole="button" accessibilityLabel={`Ver ${filtered.length - shown.length} ofertas más`} style={s.more}>
           <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Ver {filtered.length - shown.length} más</Text>
         </Pressable>
