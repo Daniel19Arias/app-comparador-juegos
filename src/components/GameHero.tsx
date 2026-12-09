@@ -26,7 +26,7 @@ export function GameHero({ game, historicLow = false }: { game: GameResult; hist
     <View>
       <View style={[s.cover, { borderRadius: radius.cover, backgroundColor: colors.surfaceAlt }, historicLow && { borderWidth: 3, borderColor: colors.signal }]}>
         <CoverArt uri={game.imageUrl} title={game.title} size="lg" label={false} />
-        {priced && (
+        {priced && !APPLE && (
           <>
             <Scrim />
             {saving != null && <SavingTag pct={saving} />}
@@ -57,7 +57,7 @@ export function GameHero({ game, historicLow = false }: { game: GameResult; hist
           >
             {APPLE && <View pointerEvents="none" style={[s.sheenFine, { borderRadius: radius.row }]} />}
             <Text style={{ color: APPLE ? '#FFFFFF' : onFocus, fontFamily: fonts.body, fontSize: APPLE ? 17 : fontSize.md, fontWeight: '700', letterSpacing: APPLE ? -0.2 : 0 }}>
-              {APPLE && priced ? `Comprar en ${store} · ${formatMoney(best.price as number, best.currency)}` : `Ir a ${store}`}
+              {APPLE ? `Comprar en ${store}` : `Ir a ${store}`}
             </Text>
           </PressableScale>
         </View>

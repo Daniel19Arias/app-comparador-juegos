@@ -15,7 +15,6 @@ import { suggest } from '../src/features/suggest';
 import trackedJson from '../data/tracked-games.json';
 import { Brand, SearchIcon } from '../src/components/Brand';
 import { rememberGames } from '../src/services/gameStore';
-import { Aurora } from '../src/components/Aurora';
 import { NewsLink } from '../src/components/NewsLink';
 import { CountrySelect } from '../src/components/CountrySelect';
 import { FilterBar } from '../src/components/FilterBar';
@@ -260,7 +259,6 @@ export default function Search() {
 
   return (
     <View style={[s.c, { backgroundColor: colors.bg }]}>
-      <Aurora />
       <View style={[s.header, { borderBottomColor: colors.border, backgroundColor: colors.bg }, APPLE && { backgroundColor: 'transparent', borderBottomWidth: 0 }]}>
         <View style={[s.headerInner, wide && s.headerWide]}>
           {APPLE && collapsed ? null : newsInHeader ? (
