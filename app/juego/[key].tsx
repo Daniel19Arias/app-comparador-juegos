@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { View, Text, Pressable, ScrollView, StyleSheet, Linking, Platform, type PressableStateCallbackType } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import type { Offer } from '../../src/stores/types';
 import { compareGame } from '../../src/services/compare';
+import { recallGame } from '../../src/services/gameStore';
 import type { GameResult } from '../../src/services/grouping';
 import { fetchPriceHistory } from '../../src/services/priceHistory';
 import { bestOverTime, historyCurrency, historyStats, historyVerdict, isHistoricLow, lowestWithin, saleStats, type HistoryPoint } from '../../src/features/priceHistory';
@@ -156,13 +157,23 @@ export default function GameDetail() {
   useEffect(() => {
     if (!key) { setState('missing'); return; }
     const ctrl = new AbortController();
+    const loadHistory = (g: GameResult) =>
+      fetchPriceHistory([g.title, ...g.offers.map((o) => o.gameTitle)], country, ctrl.signal).then((h) => { if (!ctrl.signal.aborted) setHistory(h); });
+    // Venimos de una búsqueda: la ficha se abre al instante con las mismas ofertas de la tarjeta.
+    const known = recallGame(key);
+    if (known) {
+      setGame(known);
+      setState('ready');
+      void loadHistory(known);
+      return () => ctrl.abort();
+    }
     setState('loading');
     compareGame(key, country, ctrl.signal)
       .then((r) => {
         const g = r.games.find((x) => x.key === key) ?? null;
         setGame(g);
         setState(g ? 'ready' : 'missing');
-        if (g) fetchPriceHistory([g.title, ...g.offers.map((o) => o.gameTitle)], country, ctrl.signal).then((h) => { if (!ctrl.signal.aborted) setHistory(h); });
+        if (g) void loadHistory(g);
       })
       .catch(() => { if (!ctrl.signal.aborted) setState('missing'); });
     return () => ctrl.abort();
@@ -250,14 +261,15 @@ export default function GameDetail() {
 
           {!owned.isOwned(game.key) && <PriceAlertBox game={game} current={alerts.get(game.key)} onSet={alerts.set} onClear={() => alerts.clear(game.key)} />}
 
-          <Text accessibilityRole="header" style={[s.h2, text]}>Dónde comprarlo</Text>
-          {game.offers.map((o) => (
-            <OfferRow key={`${o.store}-${o.storeGameId}`} offer={o} best={o === game.best} />
-          ))}
+          <Section title="Dónde comprarlo">
+            {game.offers.map((o) => (
+              <OfferRow key={`${o.store}-${o.storeGameId}`} offer={o} best={o === game.best} />
+            ))}
+          </Section>
 
           <TrailerSection steamAppId={game.offers.find((o) => o.store === 'steam')?.storeGameId ?? null} title={game.title} />
 
-          <Text accessibilityRole="header" style={[s.h2, text]}>Historial de precios</Text>
+          <Section title="Historial de precios">
           {stats && currency ? (
             <>
               <PriceChart series={series} currency={currency} />
@@ -281,9 +293,29 @@ export default function GameDetail() {
               <TrackButton gameKey={game.key} title={game.title} />
             </>
           )}
+          </Section>
         </>
       )}
     </ScrollView>
+  );
+}
+
+/** Sección de la ficha: título + contenido. En iPhone va en una tarjeta redondeada (estilo «agrupado» de iOS). */
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  const { colors, radius } = useTheme();
+  if (!APPLE) {
+    return (
+      <>
+        <Text accessibilityRole="header" style={[s.h2, { color: colors.text, fontFamily: fonts.body }]}>{title}</Text>
+        {children}
+      </>
+    );
+  }
+  return (
+    <View style={s.group}>
+      <Text accessibilityRole="header" style={[s.groupTitle, { color: colors.textMuted, fontFamily: fonts.body }]}>{title}</Text>
+      <View style={[s.groupCard, { backgroundColor: colors.surface, borderRadius: radius.cover }]}>{children}</View>
+    </View>
   );
 }
 
@@ -293,6 +325,9 @@ const s = StyleSheet.create({
   retry: { minHeight: 44, borderWidth: 1, paddingHorizontal: 14, justifyContent: 'center', alignSelf: 'flex-start', marginTop: 12 },
   back: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
   title: { fontSize: fontSize.xl, fontWeight: '800', marginTop: 16 },
+  group: { marginTop: 24 },
+  groupTitle: { fontSize: fontSize.sm, fontWeight: '600', marginBottom: 8, marginLeft: 16 },
+  groupCard: { padding: 8, overflow: 'hidden' },
   h2: { fontSize: fontSize.lg, fontWeight: '800', marginTop: 28, marginBottom: 8 },
   row: { minHeight: 56, borderBottomWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, gap: 8 },
   rowName: { flexShrink: 1, gap: 2 },
