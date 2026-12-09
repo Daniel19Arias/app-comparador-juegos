@@ -9,12 +9,13 @@ import type { SFSymbol } from 'expo-symbols';
 import { tapSelection } from '../lib/haptics';
 import { APPLE, fonts, fontSize, useTheme } from '../theme/tokens';
 
-type TabKey = 'buscar' | 'favoritos' | 'novedades';
+type TabKey = 'buscar' | 'favoritos' | 'novedades' | 'ajustes';
 
 const TABS: { key: TabKey; label: string; symbol: SFSymbol; glyph: string }[] = [
   { key: 'buscar', label: 'Buscar', symbol: 'magnifyingglass', glyph: '⌕' },
   { key: 'favoritos', label: 'Favoritos', symbol: 'bookmark.fill', glyph: '★' },
   { key: 'novedades', label: 'Novedades', symbol: 'sparkles', glyph: '✦' },
+  { key: 'ajustes', label: 'Ajustes', symbol: 'gearshape.fill', glyph: '⚙' },
 ];
 
 /** Espacio que ocupa la barra flotante: súmalo al final del contenido de cada pantalla para que nada quede debajo. */
@@ -28,7 +29,7 @@ export function GlassTabBar() {
   const pathname = usePathname();
   const { fav } = useGlobalSearchParams<{ fav?: string }>();
   const active: TabKey | null =
-    pathname === '/novedades' ? 'novedades' : pathname === '/' ? (fav === '1' ? 'favoritos' : 'buscar') : null;
+    pathname === '/novedades' ? 'novedades' : pathname === '/ajustes' ? 'ajustes' : pathname === '/' ? (fav === '1' ? 'favoritos' : 'buscar') : null;
   // Píldora que se desliza (con resorte) hacia la pestaña activa.
   const layouts = useRef<Partial<Record<TabKey, { x: number; w: number }>>>({}).current;
   const [measured, setMeasured] = useState(0);
@@ -48,6 +49,7 @@ export function GlassTabBar() {
   const go = (key: TabKey) => {
     tapSelection();
     if (key === 'novedades') router.navigate('/novedades');
+    else if (key === 'ajustes') router.navigate('/ajustes');
     else router.navigate({ pathname: '/', params: { fav: key === 'favoritos' ? '1' : '0' } });
   };
   const bottom = Platform.OS === 'web' ? 12 : Math.max(insets.bottom - 14, 10);
@@ -84,5 +86,5 @@ const s = StyleSheet.create({
   wrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center', zIndex: 50 },
   bar: { flexDirection: 'row', padding: 5, gap: 4, borderRadius: 32 },
   pill: { position: 'absolute', top: 5, bottom: 5, borderRadius: 27 },
-  tab: { minWidth: 96, minHeight: 58, paddingHorizontal: 16, paddingVertical: 6, borderRadius: 27, alignItems: 'center', justifyContent: 'center' },
+  tab: { minWidth: 76, minHeight: 58, paddingHorizontal: 8, paddingVertical: 6, borderRadius: 27, alignItems: 'center', justifyContent: 'center' },
 });
