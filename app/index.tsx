@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
-import { View, TextInput, FlatList, ScrollView, Text, Pressable, StyleSheet, useWindowDimensions, Platform } from 'react-native';
+import { View, TextInput, FlatList, ScrollView, Text, Pressable, StyleSheet, useWindowDimensions, Platform, RefreshControl, Keyboard } from 'react-native';
 import { compareGame, type CompareResult } from '../src/services/compare';
 import { fetchHistoricLows } from '../src/services/priceHistory';
 import { GameCard } from '../src/components/GameCard';
@@ -24,11 +24,22 @@ import { applyFilters, availableStores, DEFAULT_FILTERS, hasActiveFilters, type 
 import { useCountry, useFavorites, useAlerts, useFeaturedDeals, useFreeGames, useViewMode, useRecentSearches, useListPrefs, useOnline, useOwned } from '../src/features/useStoredState';
 import { describeFailures } from '../src/features/failures';
 import { TAB_BAR_SPACE } from '../src/components/GlassTabBar';
+import { tapLight } from '../src/lib/haptics';
 
 /** Aviso discreto de tiendas caídas: qué falló y reintento de la búsqueda actual (los fallos no se cachean). */
 function FailedStores({ summary, detail, onRetry }: { summary: string; detail: string; onRetry: () => void }) {
   const { colors, radius } = useTheme();
   const [focused, setFocused] = useState(false);
+  if (APPLE) {
+    // iOS: una sola línea discreta con el reintento al final, no una caja.
+    return (
+      <Pressable onPress={onRetry} accessibilityRole="button" accessibilityLabel={`${summary}. Reintentar la búsqueda`} style={s.failedCompact}>
+        <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs }}>
+          {summary}. <Text style={{ color: colors.focus, fontWeight: '600' }}>Reintentar</Text>
+        </Text>
+      </Pressable>
+    );
+  }
   return (
     <View style={[s.failed, { borderColor: colors.border, borderRadius: radius.plate }]}>
       <View style={s.failedText}>
@@ -87,8 +98,10 @@ export default function Search() {
   const [viewMode, setViewMode] = useViewMode();
   const ownedList = useOwned();
   const { favorites, toggleGame, remove, has, addMany } = useFavorites();
-  const deals = useFeaturedDeals(country);
-  const freeGames = useFreeGames();
+  const [reloadKey, setReloadKey] = useState(0);
+  const [refreshing, setRefreshing] = useState(false);
+  const deals = useFeaturedDeals(country, reloadKey);
+  const freeGames = useFreeGames(reloadKey);
   const { hits: alertHits, clear: clearAlert } = useAlerts(country);
   const { recent: recentSearches, record: recordSearch } = useRecentSearches();
   const [suggestOpen, setSuggestOpen] = useState(false);
@@ -189,7 +202,18 @@ export default function Search() {
   function submit() {
     if (trimmed.length < MIN_CHARS) return;
     if (timerRef.current) clearTimeout(timerRef.current);
+    if (Platform.OS !== 'web') Keyboard.dismiss(); // se ven los resultados sin el teclado encima
+    tapLight();
     run(trimmed);
+  }
+
+  // Deslizar hacia abajo: con resultados repite la búsqueda; en el inicio recarga ofertas y juegos gratis.
+  function onRefresh() {
+    setRefreshing(true);
+    tapLight();
+    if (result && trimmed) run(trimmed);
+    else setReloadKey((k) => k + 1);
+    setTimeout(() => setRefreshing(false), 900);
   }
 
   // Mínimos históricos de lo que se ve: una petición por búsqueda; sin ella, simplemente no hay insignia.
@@ -205,7 +229,8 @@ export default function Search() {
   const visible = useMemo(() => applyFilters(games, filters), [result, filters]);
   const storesPresent = useMemo(() => availableStores(games), [result]);
   const hasResults = !!result && games.length > 0;
-  const showBar = hasResults || favorites.length > 0 || favView;
+  // En iOS los favoritos se abren desde la barra inferior: la barra de filtros solo sale con resultados.
+  const showBar = APPLE ? hasResults && !favView : hasResults || favorites.length > 0 || favView;
 
   const allFailed = result && result.games.length === 0 && result.failed.length > 0;
   const trimmed = q.trim();
@@ -312,7 +337,7 @@ export default function Search() {
 
       <View style={s.body}>
         {favView ? (
-          <ScrollView contentContainerStyle={[s.inner, { paddingBottom: GRID_PADDING + TAB_BAR_SPACE }]} keyboardShouldPersistTaps="handled">
+          <ScrollView contentContainerStyle={[s.inner, { paddingBottom: GRID_PADDING + TAB_BAR_SPACE }]} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
             {favorites.length === 0 ? (
               <StateMessage text="Aún no tienes favoritos" detail="Toca el marcador junto al título de un juego para guardarlo aquí." />
             ) : (
@@ -349,6 +374,8 @@ export default function Search() {
               )
             }
             keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
+            {...(Platform.OS !== 'web' ? { refreshControl: <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.textMuted} /> } : {})}
             contentContainerStyle={[s.inner, { paddingBottom: GRID_PADDING + TAB_BAR_SPACE }]}
             ListHeaderComponent={
               <View accessibilityLiveRegion="polite">
@@ -375,7 +402,7 @@ export default function Search() {
                 <StateMessage text="No se encontraron juegos" detail="Prueba con otro título o revisa la ortografía." />
               ) : (
                 <>
-                  {!newsInHeader && (
+                  {!newsInHeader && !APPLE && (
                     <View style={s.newsRow}>
                       <NewsLink />
                     </View>
@@ -420,6 +447,7 @@ const s = StyleSheet.create({
   body: { flex: 1 },
   inner: { width: '100%', maxWidth: GRID_MAX_WIDTH, alignSelf: 'center', padding: GRID_PADDING, paddingTop: 20 },
   list: { flex: 1 },
+  failedCompact: { minHeight: 36, justifyContent: 'center', marginBottom: 12 },
   failed: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, borderWidth: 1, paddingLeft: 12, paddingVertical: 4, paddingRight: 4, marginBottom: 20, maxWidth: 640 },
   failedText: { flex: 1, minWidth: 200, paddingVertical: 4 },
   failedTitle: { fontSize: fontSize.sm, fontWeight: '600' },

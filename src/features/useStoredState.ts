@@ -106,7 +106,7 @@ export function useViewMode() {
 }
 
 /** Ofertas destacadas: una carga al abrir y otra al cambiar de país. null = cargando; [] = sin datos (la sección no se muestra). */
-export function useFeaturedDeals(country: string): Deal[] | null {
+export function useFeaturedDeals(country: string, reload = 0): Deal[] | null {
   const [deals, setDeals] = useState<Deal[] | null>(null);
   useEffect(() => {
     const ctrl = new AbortController();
@@ -115,12 +115,12 @@ export function useFeaturedDeals(country: string): Deal[] | null {
       if (!ctrl.signal.aborted) setDeals(d);
     });
     return () => ctrl.abort();
-  }, [country]);
+  }, [country, reload]);
   return deals;
 }
 
 /** Juegos gratis vigentes: una sola carga al abrir (no dependen del país); [] si no hay datos (la sección no se muestra). */
-export function useFreeGames(): FreeGame[] {
+export function useFreeGames(reload = 0): FreeGame[] {
   const [games, setGames] = useState<FreeGame[]>([]);
   useEffect(() => {
     const ctrl = new AbortController();
@@ -128,7 +128,7 @@ export function useFreeGames(): FreeGame[] {
       if (!ctrl.signal.aborted) setGames(g);
     });
     return () => ctrl.abort();
-  }, []);
+  }, [reload]);
   return games;
 }
 

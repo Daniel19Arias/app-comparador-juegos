@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type PressableStateCallbackType } from 'react-native';
-import { useTheme, fonts, fontSize, focusRing, focusVisible } from '../theme/tokens';
+import { useTheme, fonts, fontSize, focusRing, focusVisible, APPLE } from '../theme/tokens';
 import { STORE_NAMES, STORE_COLORS } from '../theme/stores';
 import { GRID_MAX_WIDTH, GRID_PADDING } from './useGrid';
 import { BookmarkIcon, toggleProps } from './FavoriteButton';
@@ -10,6 +10,8 @@ import type { StoreId } from '../stores/types';
 
 type PressState = PressableStateCallbackType & { hovered?: boolean };
 const SORTS: SortMode[] = ['relevance', 'price', 'savings'];
+/** Etiquetas cortas para iOS: que el orden quepa en una sola línea. */
+const SHORT_SORT: Record<SortMode, string> = { relevance: 'Relevancia', price: 'Precio', savings: 'Ahorro' };
 
 /** Hook de foco compartido por los controles de la barra. */
 function useFocus() {
@@ -40,6 +42,7 @@ function Chip({
       {...toggleProps(selected)}
       style={(st: PressState) => [
         s.chip,
+        APPLE && s.compact,
         {
           borderRadius: radius.plate,
           backgroundColor: bg,
@@ -70,6 +73,7 @@ function Segment({ label, selected, first, onPress }: { label: string; selected:
       accessibilityLabel={label}
       style={(st: PressState) => [
         s.segment,
+        APPLE && s.compact,
         { borderLeftWidth: first ? 0 : 1, borderLeftColor: colors.border },
         (selected || st.hovered || st.pressed) && { backgroundColor: colors.surfaceAlt },
         focusRing(colors.focus, focused),
@@ -126,7 +130,7 @@ function Switch({ label, value, onChange }: { label: string; value: boolean; onC
       accessibilityRole="switch"
       accessibilityState={{ checked: value }}
       accessibilityLabel={label}
-      style={[s.switchRow, focusRing(colors.focus, focused)]}
+      style={[s.switchRow, APPLE && s.compact, focusRing(colors.focus, focused)]}
     >
       <View style={[s.track, { backgroundColor: value ? colors.text : colors.surfaceAlt, borderColor: value ? colors.text : colors.border }]}>
         <View style={[s.thumb, { backgroundColor: value ? colors.bg : colors.textMuted, left: value ? 18 : 2 }]} />
@@ -155,10 +159,14 @@ export function FilterBar(p: FilterBarProps) {
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
   const wide = width >= 1024;
+  // iOS: los filtros se reparten en varias líneas (nada queda fuera de la pantalla) y sin separadores.
+  const wrap = wide || APPLE;
   const { filters: f } = p;
+  const Divider = () => (APPLE ? null : <View style={[s.divider, { backgroundColor: colors.border }]} />);
 
   const content = (
     <>
+      {!APPLE && (
       <Chip
         label="Favoritos"
         selected={p.favoritesView}
@@ -167,23 +175,24 @@ export function FilterBar(p: FilterBarProps) {
         a11yLabel={`Favoritos, ${p.favoritesCount} guardados`}
         icon={(bg, color) => <BookmarkIcon color={color} notch={bg} filled={p.favoritesView} />}
       />
+      )}
       {p.showResultFilters && (
         <>
-          <View style={[s.divider, { backgroundColor: colors.border }]} />
+          {!APPLE && <Divider />}
           <ViewToggle value={p.viewMode} onChange={p.onViewModeChange} />
-          <View style={[s.divider, { backgroundColor: colors.border }]} />
+          <Divider />
           <View
             accessibilityRole="radiogroup"
             accessibilityLabel="Ordenar por"
             style={[s.segmented, { borderColor: colors.border, backgroundColor: colors.bg }]}
           >
             {SORTS.map((m, i) => (
-              <Segment key={m} label={SORT_LABELS[m]} first={i === 0} selected={f.sort === m} onPress={() => p.onChange({ ...f, sort: m })} />
+              <Segment key={m} label={APPLE ? SHORT_SORT[m] : SORT_LABELS[m]} first={i === 0} selected={f.sort === m} onPress={() => p.onChange({ ...f, sort: m })} />
             ))}
           </View>
           {p.stores.length > 1 && (
             <>
-              <View style={[s.divider, { backgroundColor: colors.border }]} />
+              <Divider />
               <View accessibilityRole="toolbar" accessibilityLabel="Filtrar por tienda" style={s.group}>
                 {p.stores.map((id) => (
                   <Chip
@@ -197,8 +206,8 @@ export function FilterBar(p: FilterBarProps) {
               </View>
             </>
           )}
-          <View style={[s.divider, { backgroundColor: colors.border }]} />
-          <Switch label="Ocultar bandas sonoras y DLC" value={f.hideExtras} onChange={(v) => p.onChange({ ...f, hideExtras: v })} />
+          <Divider />
+          <Switch label={APPLE ? 'Ocultar extras' : 'Ocultar bandas sonoras y DLC'} value={f.hideExtras} onChange={(v) => p.onChange({ ...f, hideExtras: v })} />
         </>
       )}
     </>
@@ -206,7 +215,7 @@ export function FilterBar(p: FilterBarProps) {
 
   return (
     <View style={s.outer}>
-      {wide ? (
+      {wrap ? (
         <View style={[s.row, s.wrapRow, s.inner]}>{content}</View>
       ) : (
         <ScrollView
@@ -231,6 +240,7 @@ const s = StyleSheet.create({
   divider: { width: 1, height: 24, marginHorizontal: 4 },
   chip: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, borderWidth: 1 },
   chipText: { fontSize: fontSize.sm },
+  compact: { minHeight: 38 },
   count: { fontSize: fontSize.xs, fontVariant: ['tabular-nums'] },
   dot: { width: 8, height: 8, borderRadius: 4 },
   segmented: { flexDirection: 'row', borderWidth: 1, borderRadius: 6, overflow: 'hidden' },
