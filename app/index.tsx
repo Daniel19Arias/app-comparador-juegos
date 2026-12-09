@@ -4,6 +4,7 @@ import { View, TextInput, FlatList, ScrollView, Text, Pressable, StyleSheet, use
 import { compareGame, type CompareResult } from '../src/services/compare';
 import { fetchHistoricLows } from '../src/services/priceHistory';
 import { GameCard } from '../src/components/GameCard';
+import { Reveal } from '../src/components/Reveal';
 import { GameRow } from '../src/components/GameRow';
 import { GameCardSkeleton } from '../src/components/GameCardSkeleton';
 import { LibraryImport } from '../src/components/LibraryImport';
@@ -382,12 +383,14 @@ export default function Search() {
             data={visible}
             extraData={[lows, ownedList.owned]}
             keyExtractor={(g) => g.key}
-            renderItem={({ item }) =>
+            renderItem={({ item, index }) =>
               listMode ? (
                 <GameRow game={item} favorite={has(item.key)} onToggleFavorite={toggleGame} historicLow={lows.has(item.key)} owned={ownedList.isOwned(item.key)} />
               ) : (
                 <View style={{ width: cellWidth, marginBottom: 32 }}>
-                  <GameCard game={item} favorite={has(item.key)} onToggleFavorite={toggleGame} historicLow={lows.has(item.key)} owned={ownedList.isOwned(item.key)} />
+                  <Reveal index={index}>
+                    <GameCard game={item} favorite={has(item.key)} onToggleFavorite={toggleGame} historicLow={lows.has(item.key)} owned={ownedList.isOwned(item.key)} />
+                  </Reveal>
                 </View>
               )
             }

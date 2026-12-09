@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { tapLight } from '../lib/haptics';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { requestTracking } from '../services/tracking';
 import { addRequested, loadRequested } from '../features/tracking';
@@ -40,7 +41,7 @@ export function TrackButton({ gameKey, title }: { gameKey: string; title: string
     <View style={s.wrap}>
       {state !== 'done' && state !== 'full' && (
         <Pressable
-          onPress={send}
+          onPress={() => { tapLight(); send(); }}
           disabled={state === 'sending'}
           onFocus={(e) => setFocused(focusVisible(e))}
           onBlur={() => setFocused(false)}

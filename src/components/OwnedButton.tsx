@@ -1,4 +1,5 @@
 import { Pressable, Text, StyleSheet } from 'react-native';
+import { tapLight } from '../lib/haptics';
 import { APPLE, useTheme, fonts, fontSize } from '../theme/tokens';
 
 /** «Ya lo tengo»: marca el juego como comprado; no se avisará de él. Solo en este dispositivo. */
@@ -6,7 +7,7 @@ export function OwnedButton({ title, owned, onToggle }: { title: string; owned: 
   const { colors, radius } = useTheme();
   return (
     <Pressable
-      onPress={onToggle}
+      onPress={() => { tapLight(); onToggle(); }}
       accessibilityRole="button"
       accessibilityState={{ selected: owned }}
       accessibilityLabel={owned ? `Quitar ${title} de lo que ya tengo` : `Marcar ${title} como ya lo tengo`}

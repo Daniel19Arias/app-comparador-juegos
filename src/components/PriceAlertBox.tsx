@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { tapSuccess } from '../lib/haptics';
 import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
 import type { GameResult } from '../services/grouping';
 import { parseTarget, parsePct, ruleText, type AlertKind, type PriceAlert } from '../features/alerts';
@@ -84,7 +85,7 @@ export function PriceAlertBox({ game, current, onSet, onClear }: { game: GameRes
           />
         )}
         <Pressable
-          onPress={save}
+          onPress={() => { tapSuccess(); save(); }}
           onFocus={(e) => setF1(focusVisible(e))}
           onBlur={() => setF1(false)}
           accessibilityRole="button"

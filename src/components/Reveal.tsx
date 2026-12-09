@@ -1,0 +1,18 @@
+import { useEffect, useRef, type ReactNode } from 'react';
+import { Animated } from 'react-native';
+import { APPLE } from '../theme/tokens';
+
+/** Entrada suave (aparece y sube con resorte), escalonada por `index`. Fuera del estilo Apple no anima. */
+export function Reveal({ index = 0, children }: { index?: number; children: ReactNode }) {
+  const v = useRef(new Animated.Value(APPLE ? 0 : 1)).current;
+  useEffect(() => {
+    if (!APPLE) return;
+    Animated.spring(v, { toValue: 1, delay: Math.min(index, 7) * 45, useNativeDriver: true, speed: 12, bounciness: 6 }).start();
+  }, [v, index]);
+  if (!APPLE) return <>{children}</>;
+  return (
+    <Animated.View style={{ opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [22, 0] }) }, { scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.97, 1] }) }] }}>
+      {children}
+    </Animated.View>
+  );
+}
