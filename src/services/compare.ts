@@ -107,7 +107,10 @@ export async function compareGame(
     }
   }
 
-  const result: CompareResult = { games: groupOffers(all, query), failed };
+  // Con una errata ningún título coincide con lo escrito y todo empata en relevancia (ganaría el más barato, aunque no
+  // tenga relación): se ordena respecto al título corregido.
+  const rankBy = similar && normalizeTitle(similar) !== normalizeTitle(query) ? similar : query;
+  const result: CompareResult = { games: groupOffers(all, rankBy), failed };
   if (failed.length === 0) compareCache.set(key, result); // no se cachean errores
   return result;
 }
