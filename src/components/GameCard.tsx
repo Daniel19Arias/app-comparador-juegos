@@ -4,7 +4,7 @@ import { useRouter } from 'expo-router';
 import type { GameResult } from '../services/compare';
 import type { Offer } from '../stores/types';
 import { CoverArt } from './CoverArt';
-import { useTheme, fonts, fontSize, focusRing, UNDERLINE } from '../theme/tokens';
+import { APPLE, useTheme, fonts, fontSize, focusRing, UNDERLINE } from '../theme/tokens';
 import { STORE_NAMES, STORE_COLORS } from '../theme/stores';
 import { useGrid } from './useGrid';
 import { FavoriteButton } from './FavoriteButton';
@@ -106,6 +106,7 @@ export function GameCard({ game, favorite, onToggleFavorite, historicLow = false
     s.main,
     { borderRadius: radius.cover, borderColor: st.hovered || st.pressed || focused ? colors.focus : historicLow ? colors.signal : 'transparent' },
     historicLow && { borderWidth: 3, overflow: 'hidden' as const },
+    APPLE && st.pressed && { transform: [{ scale: 0.97 }], opacity: 0.9 },
     focusRing(colors.focus, focused),
   ];
   const mainBody = (

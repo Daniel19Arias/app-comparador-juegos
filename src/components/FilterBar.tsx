@@ -48,12 +48,14 @@ function Chip({
           backgroundColor: bg,
           borderColor: selected ? colors.text : st.hovered || st.pressed ? colors.textMuted : colors.border,
         },
+        // iPhone: cápsula rellena sin borde; la elegida en azul del sistema.
+        APPLE && { borderWidth: 0, borderRadius: 999, backgroundColor: selected ? colors.focus : colors.surface, opacity: st.pressed ? 0.7 : 1 },
         focusRing(colors.focus, focused),
       ]}
     >
       {icon?.(bg, selected ? colors.text : colors.textMuted)}
       {dot && <View style={[s.dot, { backgroundColor: dot }]} />}
-      <Text style={[s.chipText, { color: colors.text, fontFamily: fonts.body, fontWeight: selected ? '700' : '400' }]}>{label}</Text>
+      <Text style={[s.chipText, { color: APPLE && selected ? '#FFFFFF' : colors.text, fontFamily: fonts.body, fontWeight: APPLE ? (selected ? '600' : '500') : selected ? '700' : '400' }]}>{label}</Text>
       {count != null && count > 0 && (
         <Text style={[s.count, { color: colors.textMuted, fontFamily: fonts.body }]}>{count}</Text>
       )}
@@ -74,8 +76,9 @@ function Segment({ label, selected, first, onPress }: { label: string; selected:
       style={(st: PressState) => [
         s.segment,
         APPLE && s.compact,
-        { borderLeftWidth: first ? 0 : 1, borderLeftColor: colors.border },
+        { borderLeftWidth: first || APPLE ? 0 : 1, borderLeftColor: colors.border },
         (selected || st.hovered || st.pressed) && { backgroundColor: colors.surfaceAlt },
+        APPLE && { borderRadius: 8, backgroundColor: selected ? colors.surfaceAlt : 'transparent' },
         focusRing(colors.focus, focused),
       ]}
     >
@@ -90,7 +93,7 @@ function ViewToggle({ value, onChange }: { value: ViewMode; onChange: (m: ViewMo
   const { colors } = useTheme();
   const items: { mode: ViewMode; label: string }[] = [{ mode: 'grid', label: 'Rejilla' }, { mode: 'list', label: 'Lista' }];
   return (
-    <View accessibilityRole="toolbar" accessibilityLabel="Vista de resultados" style={[s.segmented, { borderColor: colors.border, backgroundColor: colors.bg }]}>
+    <View accessibilityRole="toolbar" accessibilityLabel="Vista de resultados" style={[s.segmented, { borderColor: colors.border, backgroundColor: APPLE ? colors.surface : colors.bg }, APPLE && s.segmentedApple]}>
       {items.map((it, i) => (
         <ViewSegment key={it.mode} label={it.label} selected={value === it.mode} first={i === 0} onPress={() => onChange(it.mode)} />
       ))}
@@ -110,8 +113,9 @@ function ViewSegment({ label, selected, first, onPress }: { label: string; selec
       {...toggleProps(selected)}
       style={(st: PressState) => [
         s.segment,
-        { borderLeftWidth: first ? 0 : 1, borderLeftColor: colors.border },
+        { borderLeftWidth: first || APPLE ? 0 : 1, borderLeftColor: colors.border },
         (selected || st.hovered || st.pressed) && { backgroundColor: colors.surfaceAlt },
+        APPLE && { borderRadius: 8, backgroundColor: selected ? colors.surfaceAlt : 'transparent' },
         focusRing(colors.focus, focused),
       ]}
     >
@@ -132,9 +136,15 @@ function Switch({ label, value, onChange }: { label: string; value: boolean; onC
       accessibilityLabel={label}
       style={[s.switchRow, APPLE && s.compact, focusRing(colors.focus, focused)]}
     >
-      <View style={[s.track, { backgroundColor: value ? colors.text : colors.surfaceAlt, borderColor: value ? colors.text : colors.border }]}>
-        <View style={[s.thumb, { backgroundColor: value ? colors.bg : colors.textMuted, left: value ? 18 : 2 }]} />
-      </View>
+      {APPLE ? (
+        <View style={[s.trackApple, { backgroundColor: value ? '#34C759' : colors.surfaceAlt }]}>
+          <View style={[s.thumbApple, { left: value ? 22 : 2 }]} />
+        </View>
+      ) : (
+        <View style={[s.track, { backgroundColor: value ? colors.text : colors.surfaceAlt, borderColor: value ? colors.text : colors.border }]}>
+          <View style={[s.thumb, { backgroundColor: value ? colors.bg : colors.textMuted, left: value ? 18 : 2 }]} />
+        </View>
+      )}
       <Text style={[s.chipText, { color: colors.text, fontFamily: fonts.body }]}>{label}</Text>
     </Pressable>
   );
@@ -184,7 +194,7 @@ export function FilterBar(p: FilterBarProps) {
           <View
             accessibilityRole="radiogroup"
             accessibilityLabel="Ordenar por"
-            style={[s.segmented, { borderColor: colors.border, backgroundColor: colors.bg }]}
+            style={[s.segmented, { borderColor: colors.border, backgroundColor: APPLE ? colors.surface : colors.bg }, APPLE && s.segmentedApple]}
           >
             {SORTS.map((m, i) => (
               <Segment key={m} label={APPLE ? SHORT_SORT[m] : SORT_LABELS[m]} first={i === 0} selected={f.sort === m} onPress={() => p.onChange({ ...f, sort: m })} />
@@ -243,9 +253,12 @@ const s = StyleSheet.create({
   compact: { minHeight: 38 },
   count: { fontSize: fontSize.xs, fontVariant: ['tabular-nums'] },
   dot: { width: 8, height: 8, borderRadius: 4 },
+  segmentedApple: { borderWidth: 0, borderRadius: 10, padding: 2 },
   segmented: { flexDirection: 'row', borderWidth: 1, borderRadius: 6, overflow: 'hidden' },
   segment: { minHeight: 42, justifyContent: 'center', paddingHorizontal: 14 },
   switchRow: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 4, borderRadius: 4 },
   track: { width: 36, height: 20, borderRadius: 10, borderWidth: 1, justifyContent: 'center' },
+  trackApple: { width: 51, height: 31, borderRadius: 16, justifyContent: 'center' },
+  thumbApple: { position: 'absolute', top: 2, width: 27, height: 27, borderRadius: 14, backgroundColor: '#FFFFFF', shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 3, shadowOffset: { width: 0, height: 2 } },
   thumb: { position: 'absolute', top: 2, width: 14, height: 14, borderRadius: 7 },
 });

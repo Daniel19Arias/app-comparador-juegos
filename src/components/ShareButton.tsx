@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { View, Text, Pressable, Share, Platform, StyleSheet } from 'react-native';
 import { gameUrl, shareText } from '../features/share';
-import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE } from '../theme/tokens';
+import { APPLE, useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE } from '../theme/tokens';
 
 /** «Compartir»: hoja de compartir del sistema; en web sin ella, copia el enlace al portapapeles. */
 export function ShareButton({ gameKey, title, priceText, storeName }: { gameKey: string; title: string; priceText: string | null; storeName: string | null }) {
@@ -39,7 +39,7 @@ export function ShareButton({ gameKey, title, priceText, storeName }: { gameKey:
         onBlur={() => setFocused(false)}
         accessibilityRole="button"
         accessibilityLabel={`Compartir ${title}`}
-        style={[s.btn, { borderColor: colors.border, borderRadius: radius.row }, focusRing(colors.focus, focused)]}
+        style={[s.btn, { borderColor: colors.border, borderRadius: radius.row }, APPLE && { borderWidth: 0, borderRadius: 999, backgroundColor: colors.surface, paddingHorizontal: 20 }, focusRing(colors.focus, focused)]}
       >
         <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Compartir</Text>
       </Pressable>
