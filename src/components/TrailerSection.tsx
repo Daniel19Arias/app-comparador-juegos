@@ -1,5 +1,6 @@
 import { createElement, useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, Image, Linking, Platform, StyleSheet } from 'react-native';
+import { NativeTrailer } from './NativeTrailer';
 import { fetchTrailer } from '../services/trailer';
 import type { Trailer } from '../features/trailer';
 import { useTheme, fonts, fontSize, UNDERLINE } from '../theme/tokens';
@@ -81,7 +82,7 @@ function WebPlayer({ trailer, title, steamUrl }: { trailer: Trailer; title: stri
   });
 }
 
-/** Tráiler del juego (de Steam). Web: reproductor bajo demanda; nativo: enlace que abre el vídeo. Sin tráiler no se muestra nada. */
+/** Tráiler del juego (de Steam). Web: reproductor bajo demanda; nativo: reproductor dentro de la app. Sin tráiler no se muestra nada. */
 export function TrailerSection({ steamAppId, title }: { steamAppId: string | null; title: string }) {
   const { colors, radius } = useTheme();
   const [trailer, setTrailer] = useState<Trailer | null>(null);
@@ -100,10 +101,7 @@ export function TrailerSection({ steamAppId, title }: { steamAppId: string | nul
       {Platform.OS === 'web' ? (
         <WebPlayer trailer={trailer} title={title} steamUrl={steamUrl} />
       ) : (
-        <Pressable onPress={() => Linking.openURL(trailer.src)} accessibilityRole="link" accessibilityLabel={`Ver el tráiler de ${title}`}>
-          {trailer.poster ? <Image source={{ uri: trailer.poster }} style={{ width: '100%', aspectRatio: 16 / 9, borderRadius: radius.cover }} /> : null}
-          <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600', marginTop: 8 }}>Ver el tráiler</Text>
-        </Pressable>
+        <NativeTrailer trailer={trailer} title={title} />
       )}
     </View>
   );
