@@ -149,3 +149,16 @@ describe('segunda vuelta con el título completo', () => {
     expect(none.search).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('segunda vuelta con una errata', () => {
+  it('«read dead redemption 2»: Steam devuelve otro juego y se repite con el título correcto', async () => {
+    const ps: StoreAdapter = { id: 'playstation', name: 'PlayStation', search: vi.fn(async () => [{ ...offer('Red Dead Redemption 2'), store: 'playstation' as const }]) };
+    const steam: StoreAdapter = {
+      id: 'steam', name: 'Steam',
+      search: vi.fn(async (q: string) => (q === 'Red Dead Redemption 2' ? [offer('Red Dead Redemption 2')] : [offer('Dead Island 2')])),
+    };
+    const r = await compareGame('read dead redemption 2', 'ES', undefined, [ps, steam]);
+    const rdr = r.games.find((g) => g.title === 'Red Dead Redemption 2')!;
+    expect(rdr.offers.map((o) => o.store).sort()).toEqual(['playstation', 'steam']);
+  });
+});

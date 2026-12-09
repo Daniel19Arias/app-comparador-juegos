@@ -123,3 +123,30 @@ export function groupOffers(all: Offer[], query: string): GameResult[] {
   });
   return games;
 }
+
+/** ¿Dos palabras iguales o con una sola letra de diferencia («read» ~ «red»)? Solo para palabras de 3+ letras. */
+function sameWord(a: string, b: string): boolean {
+  if (a === b) return true;
+  if (a.length < 3 || b.length < 3 || Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  if (a.length === b.length) return a.slice(i + 1) === b.slice(i + 1);
+  const [s, l] = a.length < b.length ? [a, b] : [b, a];
+  return s.slice(i) === l.slice(i + 1);
+}
+
+/** Título de las ofertas que más se parece a lo escrito (tolera una errata por palabra); null si ninguno se parece. */
+export function closestTitle(offers: Offer[], query: string): string | null {
+  const qw = normalizeTitle(query).split(' ').filter(Boolean);
+  if (qw.length === 0) return null;
+  let best: { title: string; score: number } | null = null;
+  for (const o of offers) {
+    if (isExtra(o.gameTitle)) continue;
+    const tw = normalizeTitle(o.gameTitle).split(' ').filter(Boolean);
+    if (tw.length === 0) continue;
+    const hits = qw.filter((w) => tw.some((x) => sameWord(w, x))).length;
+    const score = hits / Math.max(qw.length, tw.length);
+    if (score > (best?.score ?? 0) || (best && score === best.score && o.gameTitle.length < best.title.length)) best = { title: o.gameTitle, score };
+  }
+  return best && best.score >= 0.6 ? best.title : null;
+}
