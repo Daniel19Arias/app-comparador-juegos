@@ -162,3 +162,15 @@ describe('segunda vuelta con una errata', () => {
     expect(rdr.offers.map((o) => o.store).sort()).toEqual(['playstation', 'steam']);
   });
 });
+
+describe('orden con una errata', () => {
+  it('las ediciones del juego correcto salen antes que juegos baratos sin relación', async () => {
+    const mk = (store: 'xbox' | 'gog', title: string, price: number): Offer => ({ ...offer(title), store, price });
+    const ps: StoreAdapter = { id: 'playstation', name: 'PlayStation', search: vi.fn(async () => [{ ...offer('Red Dead Redemption 2'), store: 'playstation' as const, price: 59.99 }]) };
+    const x: StoreAdapter = { id: 'xbox', name: 'Xbox', search: vi.fn(async () => [mk('xbox', 'Red Dead Redemption 2: Ultimate Edition', 99.99)]) };
+    const gog: StoreAdapter = { id: 'gog', name: 'GOG', search: vi.fn(async () => [mk('gog', 'Koira', 3)]) };
+    const r = await compareGame('red dead redeption 2', 'ES', undefined, [ps, x, gog]);
+    const titles = r.games.map((g) => g.title);
+    expect(titles.indexOf('Red Dead Redemption 2: Ultimate Edition')).toBeLessThan(titles.indexOf('Koira'));
+  });
+});
