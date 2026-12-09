@@ -21,6 +21,7 @@ import { STORE_NAMES, STORE_KIND, STORE_KIND_LABEL } from '../../src/theme/store
 import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, APPLE, useDepth } from '../../src/theme/tokens';
 import { GRID_MAX_WIDTH, GRID_PADDING } from '../../src/components/useGrid';
 import { TAB_BAR_SPACE } from '../../src/components/GlassTabBar';
+import { StickyBuy } from '../../src/components/StickyBuy';
 
 const CHART_H = 132;
 
@@ -154,6 +155,7 @@ export default function GameDetail() {
   const [state, setState] = useState<'loading' | 'ready' | 'missing'>('loading');
   const [history, setHistory] = useState<HistoryPoint[]>([]);
   const [backFocused, setBackFocused] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
     if (!key) { setState('missing'); return; }
@@ -207,7 +209,14 @@ export default function GameDetail() {
   const muted = { color: colors.textMuted, fontFamily: fonts.body };
 
   return (
-    <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={[s.page, { paddingBottom: 48 + TAB_BAR_SPACE }]}>
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+    {APPLE && game && <StickyBuy title={game.title} best={game.best} visible={scrolled} />}
+    <ScrollView
+      style={{ backgroundColor: colors.bg }}
+      contentContainerStyle={[s.page, { paddingBottom: 48 + TAB_BAR_SPACE }]}
+      scrollEventThrottle={64}
+      onScroll={APPLE ? (e) => { const y = e.nativeEvent.contentOffset.y; setScrolled((was) => (was ? y > 220 : y > 300)); } : undefined}
+    >
       <Pressable
         onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
         onFocus={(e) => setBackFocused(focusVisible(e))}
@@ -302,6 +311,7 @@ export default function GameDetail() {
         </>
       )}
     </ScrollView>
+    </View>
   );
 }
 
