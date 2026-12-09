@@ -1,6 +1,6 @@
 # Comparador de Juegos
 
-Compara el precio de un videojuego entre **Steam, Epic, GOG y Xbox** (PlayStation pendiente), con ofertas del momento, juegos gratis, novedades, historial de precios y avisos. Funciona como web instalable (PWA) y como app (Expo / React Native).
+Compara el precio de un videojuego entre **Steam, Epic, GOG, Xbox y PlayStation**, con ofertas del momento, juegos gratis, novedades, historial de precios y avisos. Funciona como web instalable (PWA) y como app (Expo / React Native).
 
 Web: https://app-comparador-juegos.vercel.app
 

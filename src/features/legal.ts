@@ -7,7 +7,7 @@ export const LEGAL_SECTIONS: LegalSection[] = [
   {
     title: 'Qué es este sitio',
     body: [
-      'Comparador de Juegos es un comparador independiente de precios de videojuegos. No está afiliado a Steam, Epic Games, GOG, Xbox ni a ninguna otra tienda: sus nombres y marcas pertenecen a sus propietarios. Solo comparamos tiendas oficiales de las plataformas; no incluimos tiendas de reventa de claves.',
+      'Comparador de Juegos es un comparador independiente de precios de videojuegos. No está afiliado a Steam, Epic Games, GOG, Xbox, PlayStation ni a ninguna otra tienda: sus nombres y marcas pertenecen a sus propietarios. Solo comparamos tiendas oficiales de las plataformas; no incluimos tiendas de reventa de claves.',
       'Los precios son orientativos y pueden haber cambiado desde que se consultaron. La compra se hace siempre en la tienda, y es el precio que allí aparezca el que vale. No garantizamos que la información esté completa ni al día.',
     ],
   },
@@ -24,7 +24,7 @@ export const LEGAL_SECTIONS: LegalSection[] = [
   {
     title: 'Servicios de terceros',
     body: [
-      'Al buscar un juego, tu búsqueda pasa por un servidor intermedio (Supabase) que la reenvía a Steam, Epic Games, GOG y Xbox para obtener los precios. Esas tiendas, y los servicios de alojamiento (Vercel y Supabase), pueden registrar de forma técnica datos de la conexión, como la dirección IP y la fecha, por seguridad y funcionamiento. Se rigen por sus propias políticas de privacidad.',
+      'Al buscar un juego, tu búsqueda pasa por un servidor intermedio (Supabase) que la reenvía a Steam, Epic Games, GOG, Xbox y PlayStation para obtener los precios. Esas tiendas, y los servicios de alojamiento (Vercel y Supabase), pueden registrar de forma técnica datos de la conexión, como la dirección IP y la fecha, por seguridad y funcionamiento. Se rigen por sus propias políticas de privacidad.',
       'Las portadas de los juegos se cargan desde las redes de imágenes de cada tienda.',
     ],
   },
