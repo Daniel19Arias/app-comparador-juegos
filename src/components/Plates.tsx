@@ -1,6 +1,7 @@
 import { View, Text, Platform, StyleSheet } from 'react-native';
 import { APPLE, useTheme, fonts, fontSize, cutCorner } from '../theme/tokens';
 import { Glass } from './Glass';
+import { Gold } from './Gold';
 
 // Scrim funcional: oscurece la parte baja de la portada para que placa y chip se lean sobre cualquier imagen.
 const scrimStyle: object =
@@ -17,6 +18,7 @@ export function SavingTag({ pct }: { pct: number }) {
   const { colors } = useTheme();
   return (
     <View style={[s.saving, cutCorner, { backgroundColor: colors.signal }]}>
+      <Gold radius={APPLE ? 4 : 0} />
       <Text style={[s.savingText, { color: colors.onSignal, fontFamily: fonts.display }]}>-{pct}%</Text>
     </View>
   );
@@ -27,6 +29,7 @@ export function LowTag({ small = false, below = false }: { small?: boolean; belo
   const { colors } = useTheme();
   return (
     <View style={[s.low, below && s.lowBelow, cutCorner, { backgroundColor: colors.signal }]}>
+      <Gold />
       <Text style={[s.lowText, small && s.lowSmall, { color: colors.onSignal, fontFamily: fonts.display }]}>Mínimo histórico</Text>
     </View>
   );
@@ -38,6 +41,7 @@ export function LowBand({ height, large = false }: { height: number; large?: boo
   const size = large ? fontSize.md : fontSize.sm;
   return (
     <View style={[s.band, { height, backgroundColor: colors.signal }]}>
+      <Gold />
       <Text style={{ color: colors.onSignal, fontFamily: fonts.display, fontSize: size, fontWeight: '800', paddingLeft: 12 }}>↓</Text>
       <Text numberOfLines={1} style={[s.bandText, { fontSize: size, color: colors.onSignal, fontFamily: fonts.display }]}>Mínimo histórico</Text>
     </View>
