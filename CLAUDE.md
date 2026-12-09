@@ -13,7 +13,7 @@ Steam, Epic, GOG, PlayStation, Xbox. Futuro: Instant Gaming, G2A, etc.
 - `src/services/compare.ts` consulta todos en paralelo con `Promise.allSettled`: una tienda caída no rompe las demás.
 
 ## Fuentes de datos
-- Steam: `store.steampowered.com/api/storesearch` (implementado; portada vía `cdn.cloudflare.steamstatic.com/steam/apps/{id}/header.jpg`).
+- Steam: `store.steampowered.com/api/storesearch` (implementado; portada vía `cdn.cloudflare.steamstatic.com/steam/apps/{id}/header.jpg`). Ediciones (Deluxe, Ultimate…): `appdetails?filters=packages,package_groups` de los 3 primeros resultados (`parseSteamEditions`, verificado con RDR2); un fallo ahí no rompe la búsqueda. PlayStation llama «Edición Definitiva» a la Ultimate de otras tiendas: `mergePlayStationUltimate` (`grouping.ts`) las une solo si el grupo es solo de PlayStation y otra tienda tiene la Ultimate.
 - Epic: GraphQL público no oficial de `store.epicgames.com/graphql` (implementado y verificado con búsquedas reales).
 - GOG: catálogo público `catalog.gog.com/v1/catalog` (implementado y verificado; el antiguo `embed.gog.com/.../filtered` ignoraba la búsqueda).
 - Xbox: endpoints públicos de `displaycatalog.mp.microsoft.com` (implementado y verificado; el autosuggest busca por inicio de título).
