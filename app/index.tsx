@@ -21,6 +21,7 @@ import { CountrySelect } from '../src/components/CountrySelect';
 import { FilterBar } from '../src/components/FilterBar';
 import { AlertsBanner } from '../src/components/AlertsBanner';
 import { FavoritesGrid } from '../src/components/FavoriteCard';
+import { FavoritesList } from '../src/components/FavoritesList';
 import { useGrid, GRID_MAX_WIDTH, GRID_PADDING } from '../src/components/useGrid';
 import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, APPLE, useDepth } from '../src/theme/tokens';
 import { applyFilters, availableStores, DEFAULT_FILTERS, hasActiveFilters, type FilterState } from '../src/features/filters';
@@ -106,7 +107,7 @@ export default function Search() {
   const [refreshing, setRefreshing] = useState(false);
   const deals = useFeaturedDeals(country, reloadKey);
   const freeGames = useFreeGames(reloadKey);
-  const { hits: alertHits, clear: clearAlert } = useAlerts(country);
+  const { hits: alertHits, clear: clearAlert, get: getAlert } = useAlerts(country);
   const { recent: recentSearches, record: recordSearch } = useRecentSearches();
   const [suggestOpen, setSuggestOpen] = useState(false);
   const inputRef = useRef<TextInput>(null);
@@ -361,10 +362,16 @@ export default function Search() {
               <StateMessage text="Aún no tienes favoritos" detail="Toca el marcador junto al título de un juego para guardarlo aquí." />
             ) : (
               <>
-                <Text style={[s.favNote, { color: colors.textMuted, fontFamily: fonts.body }]}>
-                  Pulsa Buscar precios para ver dónde sale más barato cada juego.
-                </Text>
-                <FavoritesGrid items={favorites} onSearch={pick} onRemove={remove} />
+                {APPLE ? (
+                  <FavoritesList items={favorites} getAlert={getAlert} isOwned={ownedList.isOwned} onRemove={remove} />
+                ) : (
+                  <>
+                    <Text style={[s.favNote, { color: colors.textMuted, fontFamily: fonts.body }]}>
+                      Pulsa Buscar precios para ver dónde sale más barato cada juego.
+                    </Text>
+                    <FavoritesGrid items={favorites} onSearch={pick} onRemove={remove} />
+                  </>
+                )}
               </>
             )}
             {/* Fuera del condicional: al importar, la lista pasa de vacía a llena y el mensaje no debe perderse. */}
