@@ -2,8 +2,9 @@ import { Fragment, useState } from 'react';
 import { Text, Pressable, ScrollView, StyleSheet, Linking } from 'react-native';
 import { useRouter } from 'expo-router';
 import { LEGAL_SECTIONS, CONTACT_EMAIL } from '../src/features/legal';
-import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE } from '../src/theme/tokens';
+import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, APPLE } from '../src/theme/tokens';
 import { GRID_PADDING } from '../src/components/useGrid';
+import { ScreenHeader } from '../src/components/ScreenHeader';
 import { TAB_BAR_SPACE } from '../src/components/GlassTabBar';
 
 /** Aviso legal y privacidad. */
@@ -13,6 +14,10 @@ export default function Legal() {
   const [focused, setFocused] = useState(false);
   return (
     <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={[s.page, { paddingBottom: 64 + TAB_BAR_SPACE }]}>
+      {APPLE ? (
+        <ScreenHeader title="Aviso legal y privacidad" onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+      ) : (
+        <>
       <Pressable
         onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
         onFocus={(e) => setFocused(focusVisible(e))}
@@ -24,6 +29,8 @@ export default function Legal() {
         <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>‹ Volver</Text>
       </Pressable>
       <Text accessibilityRole="header" style={[s.title, { color: colors.text, fontFamily: fonts.display }]}>Aviso legal y privacidad</Text>
+        </>
+      )}
       {LEGAL_SECTIONS.map((sec) => (
         <Fragment key={sec.title}>
           <Text accessibilityRole="header" style={[s.h2, { color: colors.text, fontFamily: fonts.body }]}>{sec.title}</Text>
