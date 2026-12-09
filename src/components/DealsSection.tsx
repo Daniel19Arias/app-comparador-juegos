@@ -10,6 +10,8 @@ import { STORE_NAMES } from '../theme/stores';
 import { useGrid } from './useGrid';
 import { Scrim, SavingTag, PricePlate, StoreChip } from './Plates';
 import { StoreRow } from './StoreRow';
+import { useRouter } from 'expo-router';
+import { normalizeTitle } from '../services/grouping';
 import { SectionHeader } from './SectionHeader';
 
 type PressState = PressableStateCallbackType & { hovered?: boolean };
@@ -45,6 +47,7 @@ function DealCard({ deal, width }: { deal: Deal; width: number }) {
 
 /** Portada grande de la mejor oferta: precio y descuento bien visibles. */
 function DealHero({ deal, slideWidth }: { deal: Deal; slideWidth: number }) {
+  const router = useRouter();
   const { colors, radius } = useTheme();
   const depth = useDepth();
   const { width } = useGrid();
@@ -53,7 +56,7 @@ function DealHero({ deal, slideWidth }: { deal: Deal; slideWidth: number }) {
   const wide = width >= 640;
   return (
     <Pressable
-      onPress={() => Linking.openURL(deal.url)}
+      onPress={() => (APPLE ? router.push({ pathname: '/juego/[key]', params: { key: normalizeTitle(deal.title) } }) : Linking.openURL(deal.url))}
       onFocus={(e) => setFocused(focusVisible(e))}
       onBlur={() => setFocused(false)}
       accessibilityRole="link"
@@ -186,6 +189,7 @@ const FIRST_PAGE = 8;
 export function DealsSection({ deals }: { deals: Deal[] | null }) {
   const { colors, radius } = useTheme();
   const { cellWidth, gap, inner, width } = useGrid();
+  const router = useRouter();
   const [store, setStore] = useState<string>('all');
   const [all, setAll] = useState(false);
   // Mientras cargan, se reserva el hueco del carrusel para que lo de abajo no salte al llegar los datos.
@@ -213,8 +217,8 @@ export function DealsSection({ deals }: { deals: Deal[] | null }) {
               subtitle={STORE_NAMES[d.store]}
               action={formatMoney(d.price, d.currency)}
               badge={`-${d.discountPct}%`}
-              onPress={() => Linking.openURL(d.url)}
-              label={`${d.title}. ${spokenBestPrice(d.price, d.currency, STORE_NAMES[d.store], d.discountPct)}. Abre la tienda`}
+              onPress={() => router.push({ pathname: '/juego/[key]', params: { key: normalizeTitle(d.title) } })}
+              label={`${d.title}. ${spokenBestPrice(d.price, d.currency, STORE_NAMES[d.store], d.discountPct)}. Abre la ficha`}
               last={i === arr.length - 1}
             />
           ))}
