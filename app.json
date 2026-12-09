@@ -3,12 +3,13 @@
     "name": "Comparador de Juegos",
     "slug": "app-comparador-juegos",
     "scheme": "comparadorjuegos",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "plugins": [
       "expo-router",
-      "expo-asset"
+      "expo-asset",
+      "expo-video"
     ],
     "web": {
       "bundler": "metro",
