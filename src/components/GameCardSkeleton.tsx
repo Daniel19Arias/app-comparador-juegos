@@ -2,6 +2,7 @@ import { Animated, View, StyleSheet } from 'react-native';
 import { useTheme } from '../theme/tokens';
 import { useGrid } from './useGrid';
 import { usePulse } from './usePulse';
+import { Shimmer } from './Shimmer';
 
 /** Rejilla de tarjetas fantasma con la misma forma que GameCard; pulso simple, quieto si reduceMotion. */
 export function GameCardSkeleton({ count = 8 }: { count?: number }) {
@@ -20,7 +21,7 @@ export function GameCardSkeleton({ count = 8 }: { count?: number }) {
     >
       {Array.from({ length: count }, (_, i) => (
         <View key={i} style={{ width: cellWidth }}>
-          <View style={[s.cover, block, { borderRadius: radius.cover }]} />
+          <View style={[s.cover, block, { borderRadius: radius.cover, overflow: 'hidden' }]}><Shimmer /></View>
           <View style={s.title}>
             <View style={[block, { height: 14, width: '85%', borderRadius: radius.row }]} />
             <View style={[block, { height: 14, width: '55%', borderRadius: radius.row }]} />

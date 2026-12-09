@@ -12,6 +12,7 @@ import { PushToggle } from './PushToggle';
 import { ActionPill } from './ActionPill';
 import { UpdateButton } from './UpdateButton';
 import { Onboarding } from './Onboarding';
+import { Reveal } from './Reveal';
 import { PrimeSection } from './PrimeSection';
 import { ReleasesRows } from './ReleasesRows';
 import type { FreeGame } from '../features/freeGames';
@@ -60,13 +61,13 @@ export function EmptyState({
         <UpdateButton />
       </View>
 
-      <DealsSection deals={deals} />
+      <Reveal index={1}><DealsSection deals={deals} /></Reveal>
 
-      <FreeGamesSection games={freeGames} />
+      <Reveal index={2}><FreeGamesSection games={freeGames} /></Reveal>
 
-      <PrimeSection />
+      <Reveal index={3}><PrimeSection /></Reveal>
 
-      <ReleasesRows />
+      <Reveal index={4}><ReleasesRows /></Reveal>
 
       {shown.length > 0 && (
         <View style={s.block}>

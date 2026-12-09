@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { View, Text, Pressable, ScrollView, Platform, StyleSheet, Linking, type PressableStateCallbackType } from 'react-native';
+import { View, Text, Pressable, ScrollView, Platform, StyleSheet, Linking, LayoutAnimation, type PressableStateCallbackType } from 'react-native';
 import type { Deal } from '../features/deals';
 import { formatMoney, spokenBestPrice } from '../features/money';
 import { CoverArt } from './CoverArt';
@@ -93,6 +93,7 @@ function DealCarousel({ deals }: { deals: Deal[] }) {
   const count = deals.length;
   const go = (i: number) => {
     const next = (i + count) % count;
+    if (APPLE) LayoutAnimation.configureNext(LayoutAnimation.create(250, 'easeInEaseOut', 'opacity'));
     setIndex(next);
     ref.current?.scrollTo({ x: next * inner, animated: true });
   };
@@ -133,7 +134,7 @@ function DealCarousel({ deals }: { deals: Deal[] }) {
           pagingEnabled
           showsHorizontalScrollIndicator={false}
           scrollEventThrottle={32}
-          onMomentumScrollEnd={(e) => setIndex(Math.round(e.nativeEvent.contentOffset.x / inner))}
+          onMomentumScrollEnd={(e) => { if (APPLE) LayoutAnimation.configureNext(LayoutAnimation.create(250, 'easeInEaseOut', 'opacity')); setIndex(Math.round(e.nativeEvent.contentOffset.x / inner)); }}
           style={{ width: inner }}
         >
           {deals.map((d) => <DealHero key={d.key} deal={d} slideWidth={inner} />)}

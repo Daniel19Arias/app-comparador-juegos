@@ -61,9 +61,9 @@ function PriceChart({ series, currency }: { series: { at: number; price: number 
           const isMin = p.price === min;
           return (
             <View key={`${p.at}-${i}`} style={{ flex: weights[i], height: '100%', justifyContent: 'flex-end' }}>
-              <View style={{ height: y(p.price) * CHART_H, backgroundColor: isMin ? colors.signal : colors.surfaceAlt, borderTopWidth: 3, borderTopColor: isMin ? colors.onSignal : colors.text, overflow: 'hidden', borderTopLeftRadius: APPLE ? 6 : 0, borderTopRightRadius: APPLE ? 6 : 0 }}>
+              <GrowBar index={i} style={{ height: y(p.price) * CHART_H, backgroundColor: isMin ? colors.signal : colors.surfaceAlt, borderTopWidth: 3, borderTopColor: isMin ? colors.onSignal : colors.text, overflow: 'hidden', borderTopLeftRadius: APPLE ? 6 : 0, borderTopRightRadius: APPLE ? 6 : 0 }}>
                 {APPLE && <LinearGradient pointerEvents="none" colors={isMin ? ['rgba(255,255,255,0.4)', 'rgba(120,70,0,0.2)'] : ['rgba(255,255,255,0.14)', 'rgba(0,0,0,0.25)']} style={StyleSheet.absoluteFill} />}
-              </View>
+              </GrowBar>
               {(() => {
                 const inside = weights[i] / wsum >= 0.2; // en tramos estrechos el precio va encima de la barra
                 return (
@@ -88,6 +88,17 @@ function PriceChart({ series, currency }: { series: { at: number; price: number 
       </View>
     </View>
   );
+}
+
+/** Barra del gráfico que crece desde abajo al aparecer (solo iPhone), escalonada por `index`. */
+function GrowBar({ index, style, children }: { index: number; style: object; children?: ReactNode }) {
+  const v = useRef(new Animated.Value(APPLE ? 0 : 1)).current;
+  useEffect(() => {
+    if (!APPLE) return;
+    Animated.spring(v, { toValue: 1, delay: 150 + Math.min(index, 8) * 70, useNativeDriver: true, speed: 9, bounciness: 7 }).start();
+  }, [v, index]);
+  if (!APPLE) return <View style={style}>{children}</View>;
+  return <Animated.View style={[style, { transformOrigin: 'bottom', transform: [{ scaleY: v }] }]}>{children}</Animated.View>;
 }
 
 /** Aviso: el juego está en su precio más bajo registrado. */
