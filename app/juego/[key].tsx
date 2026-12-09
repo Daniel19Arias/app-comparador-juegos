@@ -213,9 +213,13 @@ export default function GameDetail() {
         onBlur={() => setBackFocused(false)}
         accessibilityRole="button"
         accessibilityLabel="Volver a la búsqueda"
-        style={[s.back, focusRing(colors.focus, backFocused)]}
+        style={[s.back, APPLE && s.backApple, APPLE && { backgroundColor: colors.surface }, focusRing(colors.focus, backFocused)]}
       >
-        <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>‹ Volver</Text>
+        {APPLE ? (
+          <Text style={{ color: colors.focus, fontSize: 30, lineHeight: 34, fontWeight: '400', marginTop: -3, marginRight: 2 }}>‹</Text>
+        ) : (
+          <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>‹ Volver</Text>
+        )}
       </Pressable>
 
       {state === 'loading' && <DetailSkeleton />}
@@ -323,6 +327,7 @@ const s = StyleSheet.create({
   page: { width: '100%', maxWidth: GRID_MAX_WIDTH, alignSelf: 'center', padding: GRID_PADDING, paddingBottom: 48 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 16 },
   retry: { minHeight: 44, borderWidth: 1, paddingHorizontal: 14, justifyContent: 'center', alignSelf: 'flex-start', marginTop: 12 },
+  backApple: { width: 40, height: 40, minHeight: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
   back: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
   title: { fontSize: fontSize.xl, fontWeight: '800', marginTop: 16 },
   group: { marginTop: 24 },
