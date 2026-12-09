@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { useOnboarding, ONBOARDING_STEPS } from '../features/onboarding';
-import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE } from '../theme/tokens';
+import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, APPLE } from '../theme/tokens';
 
 /** Bienvenida breve la primera vez; «Entendido» la cierra para siempre en este dispositivo. */
 export function Onboarding() {
   const { colors, radius } = useTheme();
   const { show, dismiss } = useOnboarding();
   const [focused, setFocused] = useState(false);
-  if (!show) return null;
+  if (!show || APPLE) return null; // en iPhone la bienvenida es `OnboardingPager`
   return (
     <View accessibilityRole="summary" accessibilityLabel="Cómo funciona" style={[s.box, { borderColor: colors.border, borderRadius: radius.plate }]}>
       <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: fonts.display, fontSize: fontSize.lg }}>Así funciona</Text>

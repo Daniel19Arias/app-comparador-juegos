@@ -3,6 +3,8 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GlassTabBar } from '../src/components/GlassTabBar';
+import { OnboardingPager } from '../src/components/OnboardingPager';
+import { LaunchIntro } from '../src/components/LaunchIntro';
 import { APPLE, useTheme } from '../src/theme/tokens';
 
 export default function Layout() {
@@ -18,6 +20,8 @@ export default function Layout() {
       {/* La cabecera (wordmark + buscador) es propia y vive en app/index.tsx. */}
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }} />
       <GlassTabBar />
+      <OnboardingPager />
+      <LaunchIntro />
     </View>
   );
 }

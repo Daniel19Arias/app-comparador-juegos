@@ -15,6 +15,14 @@ export const ONBOARDING_STEPS: { title: string; text: string }[] = [
   },
 ];
 
+const listeners = new Set<() => void>();
+
+/** Vuelve a mostrar la bienvenida (la quita de «vista» y avisa a quien la esté escuchando). */
+export function replayOnboarding(): void {
+  Promise.resolve(getAppStorage().setItem(ONBOARDED_KEY, '0')).catch(() => {});
+  listeners.forEach((l) => l());
+}
+
 /** Bienvenida de la primera visita: `show` es null mientras se lee el almacenamiento (no se pinta nada). */
 export function useOnboarding() {
   const [seen, setSeen] = useState<boolean | null>(null);
@@ -23,7 +31,9 @@ export function useOnboarding() {
     Promise.resolve(getAppStorage().getItem(ONBOARDED_KEY))
       .then((v) => { if (alive) setSeen(v === '1'); })
       .catch(() => { if (alive) setSeen(true); });
-    return () => { alive = false; };
+    const again = () => setSeen(false);
+    listeners.add(again);
+    return () => { alive = false; listeners.delete(again); };
   }, []);
   const dismiss = useCallback(() => {
     setSeen(true);
