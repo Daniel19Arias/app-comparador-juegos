@@ -11,7 +11,7 @@ import { UpdateButton } from '../src/components/UpdateButton';
 import { GRID_PADDING } from '../src/components/useGrid';
 import { TAB_BAR_SPACE } from '../src/components/GlassTabBar';
 import { getPushState } from '../src/services/push';
-import { bgSupported, disableBackground, enableBackground, isBackgroundEnabled } from '../src/services/backgroundAlerts';
+import { bgSupported, disableBackground, enableBackground, isBackgroundEnabled, sendTestNotification } from '../src/services/backgroundAlerts';
 import { CONTACT_EMAIL } from '../src/features/legal';
 import { useCountry } from '../src/features/useStoredState';
 import { APPLE, fonts, fontSize, useDepth, useTheme } from '../src/theme/tokens';
@@ -75,6 +75,10 @@ export default function Ajustes() {
     if (r === 'granted') setBg(true);
     else setBgNote('Activa las notificaciones de Gangazo en Ajustes del iPhone para recibir avisos.');
   };
+  const testNotice = async () => {
+    const ok = await sendTestNotification();
+    setBgNote(ok ? 'Enviada: llegará en 8 segundos. Bloquea el móvil o sal de la app para verla.' : 'Activa las notificaciones de Gangazo en Ajustes del iPhone para recibir avisos.');
+  };
   const version = Constants.expoConfig?.version ?? '—';
   return (
     <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={[s.page, { paddingBottom: 48 + TAB_BAR_SPACE }]}>
@@ -96,6 +100,7 @@ export default function Ajustes() {
           <Row first symbol="bell.badge.fill" glyph="🔔" color="#FF3B30" title="Notificaciones de precio y gratis">
             <Switch value={bg} onValueChange={toggleBg} accessibilityLabel="Notificaciones de precio y gratis" />
           </Row>
+          <Row symbol="paperplane.fill" glyph="➤" color="#0A84FF" title="Enviar una notificación de prueba" onPress={testNotice} />
         </Group>
       )}
 

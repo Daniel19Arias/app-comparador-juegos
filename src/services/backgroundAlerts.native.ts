@@ -92,3 +92,15 @@ export async function registerIfEnabled(): Promise<void> {
     await runCheck();
   } catch { /* nunca rompe el arranque */ }
 }
+
+/** Notificación local de prueba a los 8 s (da tiempo a bloquear el móvil o salir de la app). Pide permiso si falta. */
+export async function sendTestNotification(): Promise<boolean> {
+  const cur = await Notifications.getPermissionsAsync();
+  const perm = cur.granted ? cur : await Notifications.requestPermissionsAsync();
+  if (!perm.granted) return false;
+  await Notifications.scheduleNotificationAsync({
+    content: { title: 'Prueba de Gangazo', body: 'Así te avisaremos cuando un juego llegue a tu precio o haya uno gratis.' },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 8 },
+  });
+  return true;
+}
