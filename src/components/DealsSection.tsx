@@ -202,14 +202,14 @@ export function DealsSection({ deals }: { deals: Deal[] | null }) {
   return (
     <View style={s.block}>
       {APPLE ? (
-        <SectionHeader title="Mejores ofertas" action={filtered.length > 5 ? (all ? 'Ver menos' : 'Ver todo') : undefined} onAction={() => setAll(!all)} />
+        <SectionHeader title="Mejores ofertas" action={filtered.length > 0 ? 'Ver todo' : undefined} onAction={() => router.push('/ofertas')} />
       ) : (
         <Text accessibilityRole="header" style={[s.sectionTitle, { color: colors.text, fontFamily: fonts.display }]}>Mejores ofertas</Text>
       )}
       <DealCarousel deals={heroes} />
       {APPLE && (
         <View>
-          {(all ? filtered : filtered.slice(0, 5)).map((d, i, arr) => (
+          {filtered.slice(0, 5).map((d, i, arr) => (
             <StoreRow
               key={d.key}
               uri={d.imageUrl}

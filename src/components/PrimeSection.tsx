@@ -7,6 +7,7 @@ import { CoverArt } from './CoverArt';
 import { APPLE, useTheme, fonts, fontSize, focusRing, focusVisible } from '../theme/tokens';
 import { STORE_COLORS } from '../theme/stores';
 import { useGrid } from './useGrid';
+import { StoreRow } from './StoreRow';
 
 type PressState = PressableStateCallbackType & { hovered?: boolean };
 
@@ -47,6 +48,28 @@ export function PrimeSection() {
   const { games, claimUrl } = parsePrime(primeJson, Date.now());
   if (games.length === 0) return null;
   const grid = width >= 640;
+  if (APPLE) {
+    const list = games.slice(0, 4);
+    return (
+      <View style={s.block}>
+        <Text accessibilityRole="header" style={[s.sectionTitle, { color: colors.text, fontFamily: fonts.display }, appleTitle]}>Con Amazon Prime</Text>
+        <Text style={[s.note, { color: colors.textMuted, fontFamily: fonts.body }]}>Hace falta Prime para canjearlos. Son tuyos para siempre.</Text>
+        <View>
+          {list.map((g, i) => (
+            <StoreRow
+              key={g.key}
+              title={g.title}
+              subtitle={`${PRIME_REDEEM_NAMES[g.redeemOn]} · ${primeWhen(g)}`}
+              action="Canjear"
+              onPress={() => Linking.openURL(claimUrl)}
+              label={`${g.title}. ${primeWhen(g)}. Se canjea en ${PRIME_REDEEM_NAMES[g.redeemOn]} con Amazon Prime`}
+              last={i === list.length - 1}
+            />
+          ))}
+        </View>
+      </View>
+    );
+  }
   return (
     <View style={s.block}>
       <Text accessibilityRole="header" style={[s.sectionTitle, { color: colors.text, fontFamily: fonts.display }, APPLE && appleTitle]}>Con Amazon Prime</Text>

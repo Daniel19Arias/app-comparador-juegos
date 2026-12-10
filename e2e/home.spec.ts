@@ -30,10 +30,10 @@ test.describe('inicio', () => {
     await expect(prime).toBeVisible({ timeout: 15000 });
     const box = await prime.boundingBox();
     expect(box!.x + box!.width).toBeLessThanOrEqual(390);
-    const recent = await page.getByText('Recién salidos', { exact: true }).boundingBox();
-    const upcoming = await page.getByText('Próximos lanzamientos', { exact: true }).boundingBox();
-    // Entre los dos títulos hay una portada y su nombre: más de 120 px (pegados rondaban los 100).
-    expect(upcoming!.y - recent!.y).toBeGreaterThan(140);
+    // Las filas de «Novedades» no se pegan: cada una mide más de 54 px (miniatura) y se separan entre sí.
+    const first = await page.getByText('Fable', { exact: true }).boundingBox();
+    const second = await page.getByText('Grand Theft Auto VI', { exact: true }).boundingBox();
+    expect(second!.y - first!.y).toBeGreaterThan(54);
   });
 
   // Regresión: la cabecera se desbordaba por la derecha en móvil al añadir el botón Novedades, y entre

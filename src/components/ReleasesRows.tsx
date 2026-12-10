@@ -8,6 +8,9 @@ import { CoverArt } from './CoverArt';
 import { STORE_NAMES } from '../theme/stores';
 import { APPLE, useTheme, fonts, fontSize, focusRing, focusVisible } from '../theme/tokens';
 import { Scrim } from './Plates';
+import { StoreRow } from './StoreRow';
+import { SectionHeader } from './SectionHeader';
+import { useRouter } from 'expo-router';
 
 const MANUAL = parseUpcomingList(upcomingJson);
 const CARD_W = 200;
@@ -73,7 +76,33 @@ export function ReleasesRows() {
   }, []);
   const recent = useMemo(() => dedupeNew(stores ?? [], MANUAL).slice(0, MAX_PER_ROW), [stores]);
   const upcoming = useMemo(() => mergeUpcoming(MANUAL, stores ?? []).filter((r) => r.releaseDate).slice(0, MAX_PER_ROW), [stores]);
+  const router = useRouter();
   if (stores === null) return null;
+  if (APPLE) {
+    const rows = [...upcoming.slice(0, 3), ...recent.slice(0, 2)];
+    if (rows.length === 0) return null;
+    return (
+      <View style={s.block}>
+        <SectionHeader title="Novedades" action="Ver todo" onAction={() => router.push('/novedades')} />
+        <View>
+          {rows.map((r, i) => {
+            const url = r.url ?? r.links?.[0]?.url;
+            return (
+              <StoreRow
+                key={r.key}
+                uri={r.imageUrl}
+                title={r.title}
+                subtitle={[releaseStatus(r), r.store ? STORE_NAMES[r.store] : null].filter(Boolean).join(' · ')}
+                onPress={url ? () => Linking.openURL(url) : undefined}
+                label={`${releaseStatus(r)}. ${r.title}${url ? '. Abre la página' : ''}`}
+                last={i === rows.length - 1}
+              />
+            );
+          })}
+        </View>
+      </View>
+    );
+  }
   return (
     <>
       <Row title="Recién salidos" items={recent} />
