@@ -55,6 +55,16 @@ export function parseXboxProducts(json: unknown, country = 'ES', now = new Date(
   });
 }
 
+/** Variantes de la consulta para el autosuggest (busca por inicio de título): la original, con «the» y, si es larga, sus 2 primeras palabras. */
+export function xboxQueryVariants(query: string): string[] {
+  const q = query.trim();
+  const out = [q];
+  if (!/^the\s/i.test(q)) out.push(`the ${q}`);
+  const words = q.split(/\s+/);
+  if (words.length > 3) out.push(words.slice(0, 2).join(' '));
+  return [...new Set(out)];
+}
+
 export const xbox: StoreAdapter = {
   id: 'xbox',
   name: 'Xbox',
@@ -62,7 +72,7 @@ export const xbox: StoreAdapter = {
     const locale = `es-${country}`;
     // El autosuggest de Xbox busca por inicio de título: "witcher" no encuentra "The Witcher".
     // Se prueban variantes de la consulta en paralelo y se unen los resultados sin repetir.
-    const variants = /^the\s/i.test(query) ? [query] : [query, `the ${query}`];
+    const variants = xboxQueryVariants(query);
     const suggestions = await Promise.all(
       variants.map((q) =>
         storeFetchJson(

@@ -24,6 +24,8 @@ jobs:
       - run: npm ci
       - name: Comprobar tiendas
         id: check
+        env:
+          CHECK_STORES_IGNORE: epic
         run: npm run check:stores 2>&1 | tee check-output.txt; exit "${PIPESTATUS[0]}"
       - name: Abrir o actualizar la incidencia
         if: failure() && steps.check.outcome == 'failure'

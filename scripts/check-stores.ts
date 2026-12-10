@@ -13,6 +13,9 @@ const QUERIES = ['the witcher 3', 'hades', 'elden ring'];
 const PAUSE_MS = 500;
 const TIMEOUT_MS = 20000;
 
+// Tiendas que bloquean las IP del runner (p. ej. Epic con su desafío anti-bot): su fallo se informa pero no abre la incidencia.
+const IGNORED = (process.env.CHECK_STORES_IGNORE ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function main(): Promise<void> {
@@ -44,7 +47,9 @@ async function main(): Promise<void> {
     freeBroken = error instanceof StoreError && (error.kind === 'parse' || error.kind === 'http');
     console.error(`\nJuegos gratis de Epic: ${error instanceof Error ? error.message : String(error)}`);
   }
-  if (results.some((r) => !r.ok) || freeBroken) {
+  const ignored = results.filter((r) => !r.ok && IGNORED.includes(r.store));
+  if (ignored.length) console.log(`\nIgnoradas (bloquean las IP del runner): ${ignored.map((r) => r.store).join(', ')}`);
+  if (results.some((r) => !r.ok && !IGNORED.includes(r.store)) || freeBroken) {
     console.error('\nAlguna tienda falla: revisar su adaptador (o comprobar que no bloquea las IP del runner).');
     process.exit(1);
   }
