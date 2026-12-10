@@ -24,6 +24,8 @@ import { FavoritesList } from '../src/components/FavoritesList';
 import { useGrid, GRID_MAX_WIDTH, GRID_PADDING } from '../src/components/useGrid';
 import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, APPLE, useDepth } from '../src/theme/tokens';
 import { applyFilters, availableStores, DEFAULT_FILTERS, hasActiveFilters, type FilterState } from '../src/features/filters';
+import { POPULAR } from '../src/features/suggest';
+import { Icon } from '../src/components/Icon';
 import { useCountry, useFavorites, useAlerts, useFeaturedDeals, useFreeGames, useViewMode, useRecentSearches, useListPrefs, useOnline, useOwned } from '../src/features/useStoredState';
 import { describeFailures } from '../src/features/failures';
 import { TAB_BAR_SPACE } from '../src/components/GlassTabBar';
@@ -283,7 +285,7 @@ export default function Search() {
               <TextInput
                 ref={inputRef}
                 style={[s.input, { color: colors.text, fontFamily: fonts.body, outlineStyle: 'none' } as object]}
-                placeholder="Buscar un juego"
+                placeholder={APPLE ? 'Buscar juegos y ofertas' : 'Buscar un juego'}
                 placeholderTextColor={colors.textMuted}
                 value={q}
                 onChangeText={(text) => {
@@ -304,21 +306,33 @@ export default function Search() {
                   accessibilityLabel="Borrar búsqueda"
                   style={s.clear}
                 >
-                  <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.sm }}>Borrar</Text>
+                  {APPLE ? <Icon symbol="xmark.circle.fill" glyph="✕" size={18} color={colors.textMuted} /> : <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.sm }}>Borrar</Text>}
                 </Pressable>
               )}
               {!APPLE && <View pointerEvents="none" style={[s.line, { backgroundColor: inputFocused ? colors.focus : 'transparent' }]} />}
             </View>
-            <View style={wide && s.countryWide}>
-              <CountrySelect value={country} onChange={setCountry} open={countryOpen} onOpenChange={setCountryOpen} />
-            </View>
+            {APPLE && inputFocused ? (
+              <Pressable
+                onPress={() => { inputRef.current?.blur(); setSuggestOpen(false); }}
+                accessibilityRole="button"
+                accessibilityLabel="Cancelar la búsqueda"
+                style={s.cancel}
+              >
+                <Text style={{ color: colors.focus, fontFamily: fonts.body, fontSize: fontSize.md }}>Cancelar</Text>
+              </Pressable>
+            ) : (
+              <View style={wide && s.countryWide}>
+                <CountrySelect value={country} onChange={setCountry} open={countryOpen} onOpenChange={setCountryOpen} />
+              </View>
+            )}
           </View>
         </View>
       </View>
 
       {suggestOpen && !loading && (
         <Suggestions
-          items={suggest(q, recentSearches, CATALOG)}
+          heading={APPLE && !q ? (recentSearches.length ? 'Recientes' : 'Populares') : undefined}
+          items={suggest(q, recentSearches, CATALOG, undefined, POPULAR)}
           onPick={(t) => { setSuggestOpen(false); pick(t); }}
         />
       )}
@@ -440,7 +454,6 @@ export default function Search() {
                     onPick={pick}
                     deals={deals}
                     freeGames={freeGames}
-                    recent={recentSearches}
                     favorites={favorites}
                     onRemoveFavorite={remove}
                     onShowFavorites={() => setFavView(true)}
@@ -466,6 +479,7 @@ const s = StyleSheet.create({
   searchRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   searchRowWide: { flex: 1 },
   countryWide: { marginLeft: 'auto' },
+  cancel: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 },
   inputWrap: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, paddingHorizontal: 16, overflow: 'hidden' },
   line: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 2 },
   inputApple: { borderWidth: 0 },

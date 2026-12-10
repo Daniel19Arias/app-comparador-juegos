@@ -4,12 +4,15 @@ export interface Suggestion { title: string; kind: 'recent' | 'game' }
 
 export const MAX_SUGGESTIONS = 6;
 
+/** Juegos que se ofrecen con el cuadro vacío y sin búsquedas recientes (lista editorial). */
+export const POPULAR = ['Elden Ring', 'Hades', 'Baldur\'s Gate 3', 'Cyberpunk 2077', 'Stardew Valley', 'Hollow Knight'];
+
 /**
  * Sugerencias para el buscador: sin texto, las búsquedas recientes; con texto, recientes y juegos conocidos
  * cuyo título empieza por lo escrito o contiene una palabra que empieza por ello (sin acentos ni mayúsculas).
  * No devuelve el título idéntico a lo ya escrito.
  */
-export function suggest(query: string, recent: string[], catalog: string[], max = MAX_SUGGESTIONS): Suggestion[] {
+export function suggest(query: string, recent: string[], catalog: string[], max = MAX_SUGGESTIONS, fallback: string[] = []): Suggestion[] {
   const q = normalizeTitle(query);
   const seen = new Set<string>();
   const out: Suggestion[] = [];
@@ -21,6 +24,7 @@ export function suggest(query: string, recent: string[], catalog: string[], max 
   };
   if (!q) {
     for (const r of recent) push(r, 'recent');
+    if (out.length === 0) for (const p of fallback) push(p, 'game');
     return out;
   }
   const matches = (title: string) => {
