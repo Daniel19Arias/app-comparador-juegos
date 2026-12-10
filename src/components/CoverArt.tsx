@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { View, Text, Image, Platform, StyleSheet } from 'react-native';
-import { Image as FastImage } from 'expo-image';
+import { FastImage } from './FastImage';
 import { fonts } from '../theme/tokens';
 
 // Colores mate y oscuros: un juego sin portada recibe siempre el mismo, y el título hace de portada.
