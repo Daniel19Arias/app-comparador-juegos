@@ -1,4 +1,4 @@
-export type TrackingResult = 'ok' | 'full' | 'invalid' | 'error';
+export type TrackingResult = 'ok' | 'full' | 'rate' | 'invalid' | 'error';
 
 export const TRACKING_TIMEOUT_MS = 6000;
 
@@ -24,7 +24,7 @@ export async function requestTracking(title: string, signal?: AbortSignal, timeo
     });
     if (!res.ok) return 'error';
     const body: unknown = await res.json();
-    return body === 'ok' || body === 'full' || body === 'invalid' ? body : 'error';
+    return body === 'ok' || body === 'full' || body === 'rate' || body === 'invalid' ? body : 'error';
   } catch {
     return 'error';
   } finally {
@@ -44,7 +44,7 @@ export async function requestTrackingMany(
   for (const it of items.slice(0, MAX_TRACK_BATCH)) {
     const r = await send(it.title);
     if (r === 'ok') done.push(it.key);
-    else if (r === 'full') return { done, full: true };
+    else if (r === 'full' || r === 'rate') return { done, full: true };
   }
   return { done, full: false };
 }

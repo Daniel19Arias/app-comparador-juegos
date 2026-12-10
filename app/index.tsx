@@ -23,7 +23,7 @@ import { AlertsBanner } from '../src/components/AlertsBanner';
 import { FavoritesGrid } from '../src/components/FavoriteCard';
 import { FavoritesList } from '../src/components/FavoritesList';
 import { useGrid, GRID_MAX_WIDTH, GRID_PADDING } from '../src/components/useGrid';
-import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, APPLE, useDepth } from '../src/theme/tokens';
+import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, APPLE, useDepth, useReducedMotion } from '../src/theme/tokens';
 import { applyFilters, availableStores, DEFAULT_FILTERS, hasActiveFilters, type FilterState } from '../src/features/filters';
 import { POPULAR } from '../src/features/suggest';
 import { Icon } from '../src/components/Icon';
@@ -237,13 +237,14 @@ export default function Search() {
   useEffect(() => { if (games.length > 0) rememberGames(games); }, [games]);
 
   // Título grande que se contrae (solo iPhone): al bajar en la lista se oculta el logotipo y queda el buscador; histéresis para no parpadear.
+  const reducedMotion = useReducedMotion();
   const [collapsed, setCollapsed] = useState(false);
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (!APPLE) return;
     const y = e.nativeEvent.contentOffset.y;
     const next = collapsed ? y > 8 : y > 72;
     if (next !== collapsed) {
-      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+      if (!reducedMotion) LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
       setCollapsed(next);
     }
   };

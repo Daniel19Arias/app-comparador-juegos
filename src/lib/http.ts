@@ -15,6 +15,15 @@ export function storeFetch(url: string, init?: RequestInit): Promise<Response> {
     if (PROXY_KEY) headers.set('apikey', PROXY_KEY);
     return fetch(`${PROXY_URL}?url=${encodeURIComponent(url)}`, { ...init, headers });
   }
+  // Sin proxy (nativo directo, scripts) la clave de Steam no tiene cabecera que la lleve: va en la URL, como exige la API.
+  const steamKey = new Headers(init?.headers).get('x-steam-key');
+  if (steamKey) {
+    const headers = new Headers(init?.headers);
+    headers.delete('x-steam-key');
+    const u = new URL(url);
+    u.searchParams.set('key', steamKey);
+    return fetch(u.toString(), { ...init, headers });
+  }
   return fetch(url, init);
 }
 

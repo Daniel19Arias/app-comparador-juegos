@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Platform, Pressable, StyleSheet, View, type PressableStateCallbackType } from 'react-native';
-import { APPLE, useTheme, focusRing, focusVisible } from '../theme/tokens';
+import { APPLE, useReducedMotion, useTheme, focusRing, focusVisible } from '../theme/tokens';
 import { tapLight } from '../lib/haptics';
 
 type PressState = PressableStateCallbackType & { hovered?: boolean };
@@ -33,14 +33,15 @@ export function BookmarkIcon({ color, notch, filled }: { color: string; notch: s
 export function FavoriteButton({ active, onPress, notch }: { active: boolean; onPress: () => void; notch?: string }) {
   const { colors } = useTheme();
   const [focused, setFocused] = useState(false);
+  const reduced = useReducedMotion();
   const pop = useRef(new Animated.Value(1)).current;
   const first = useRef(true);
   useEffect(() => {
     if (first.current) { first.current = false; return; }
-    if (!APPLE || !active) return;
+    if (!APPLE || !active || reduced) return;
     pop.setValue(0.5);
     Animated.spring(pop, { toValue: 1, useNativeDriver: true, speed: 14, bounciness: 18 }).start();
-  }, [active, pop]);
+  }, [active, pop, reduced]);
   return (
     <Pressable
       onPress={() => { tapLight(); onPress(); }}

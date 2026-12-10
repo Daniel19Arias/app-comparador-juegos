@@ -6,7 +6,7 @@ import { tapLight } from '../lib/haptics';
 import { formatMoney } from '../features/money';
 import { STORE_NAMES } from '../theme/stores';
 import type { Offer } from '../stores/types';
-import { APPLE, fonts, fontSize, useTheme } from '../theme/tokens';
+import { APPLE, fonts, fontSize, useReducedMotion, useTheme } from '../theme/tokens';
 
 /**
  * Barra superior de vidrio que aparece al bajar en la ficha (como las páginas de la App Store):
@@ -14,10 +14,12 @@ import { APPLE, fonts, fontSize, useTheme } from '../theme/tokens';
  */
 export function StickyBuy({ title, best, visible }: { title: string; best: Offer | null; visible: boolean }) {
   const { colors } = useTheme();
+  const reduced = useReducedMotion();
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
+    if (reduced) { v.setValue(visible ? 1 : 0); return; }
     Animated.spring(v, { toValue: visible ? 1 : 0, useNativeDriver: true, speed: 16, bounciness: 4 }).start();
-  }, [visible, v]);
+  }, [visible, v, reduced]);
   if (!APPLE || !best || best.price == null) return null;
   return (
     <Animated.View

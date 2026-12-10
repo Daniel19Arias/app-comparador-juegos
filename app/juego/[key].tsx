@@ -20,7 +20,7 @@ import { OwnedButton } from '../../src/components/OwnedButton';
 import { useAlerts, useCountry, useOwned } from '../../src/features/useStoredState';
 import { formatMoney, spokenMoney } from '../../src/features/money';
 import { STORE_NAMES, STORE_COLORS, STORE_KIND, STORE_KIND_LABEL } from '../../src/theme/stores';
-import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, APPLE, useDepth } from '../../src/theme/tokens';
+import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, APPLE, useDepth, useReducedMotion } from '../../src/theme/tokens';
 import { GRID_MAX_WIDTH, GRID_PADDING } from '../../src/components/useGrid';
 import { TAB_BAR_SPACE } from '../../src/components/GlassTabBar';
 import { Gold, goldGlow } from '../../src/components/Gold';
@@ -96,11 +96,13 @@ function PriceChart({ series, currency }: { series: { at: number; price: number 
 
 /** Barra del gráfico que crece desde abajo al aparecer (solo iPhone), escalonada por `index`. */
 function GrowBar({ index, style, children }: { index: number; style: object; children?: ReactNode }) {
+  const reduced = useReducedMotion();
   const v = useRef(new Animated.Value(APPLE ? 0 : 1)).current;
   useEffect(() => {
     if (!APPLE) return;
+    if (reduced) { v.setValue(1); return; }
     Animated.spring(v, { toValue: 1, delay: 150 + Math.min(index, 8) * 70, useNativeDriver: true, speed: 9, bounciness: 7 }).start();
-  }, [v, index]);
+  }, [v, index, reduced]);
   if (!APPLE) return <View style={style}>{children}</View>;
   return <Animated.View style={[style, { transformOrigin: 'bottom', transform: [{ scaleY: v }] }]}>{children}</Animated.View>;
 }
