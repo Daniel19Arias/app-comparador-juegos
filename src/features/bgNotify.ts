@@ -1,5 +1,6 @@
 import type { AlertHit } from './alerts';
 import { ruleText } from './alerts';
+import type { FavHit, Launch } from './favAlerts';
 import type { FreeGame } from './freeGames';
 import { STORE_NAMES } from '../theme/stores';
 
@@ -34,7 +35,9 @@ export function parseSeen(raw: string | null): string[] {
  * Un aviso de precio vuelve a notificar si cambia el precio o la tienda. Devuelve también la lista de «vistos» actualizada.
  */
 export function planNotices(
-  { hits, free, seen }: { hits: AlertHit[]; free: FreeGame[]; seen: string[] },
+  { hits, free, seen, favHits = [], launches = [] }: {
+    hits: AlertHit[]; free: FreeGame[]; seen: string[]; favHits?: FavHit[]; launches?: Launch[];
+  },
   money: (n: number, currency: string) => string,
 ): { notices: Notice[]; seen: string[] } {
   const known = new Set(seen);
@@ -48,6 +51,20 @@ export function planNotices(
       body: `${money(h.price, h.alert.currency)} en ${h.store} (${ruleText(h.alert, money)})`,
       url: h.url,
     });
+  }
+  for (const h of favHits) {
+    if (known.has(h.id)) continue;
+    const extra = h.kind === 'low' ? 'mínimo histórico' : `-${h.discountPct} %`;
+    notices.push({
+      id: h.id,
+      title: h.kind === 'low' ? `${h.title} está en su mínimo histórico` : `${h.title} baja un ${h.discountPct} %`,
+      body: `${money(h.price, h.currency)} en ${h.store} (${extra})`,
+      url: h.url,
+    });
+  }
+  for (const l of launches) {
+    if (known.has(l.id)) continue;
+    notices.push({ id: l.id, title: `${l.title} ya está a la venta`, body: 'Uno de tus favoritos acaba de salir.', url: l.url });
   }
   for (const g of free) {
     const id = `f|${g.key}`;

@@ -12,6 +12,8 @@ import { GRID_PADDING } from '../src/components/useGrid';
 import { TAB_BAR_SPACE } from '../src/components/GlassTabBar';
 import { getPushState } from '../src/services/push';
 import { bgSupported, disableBackground, enableBackground, isBackgroundEnabled, sendTestNotification } from '../src/services/backgroundAlerts';
+import { FAV_ALERTS_KEY } from '../src/features/favAlerts';
+import { getAppStorage } from '../src/features/storage';
 import { CONTACT_EMAIL } from '../src/features/legal';
 import { useCountry, useOwned, useProfile } from '../src/features/useStoredState';
 import { APPLE, fonts, fontSize, useDepth, useTheme } from '../src/theme/tokens';
@@ -75,6 +77,15 @@ export default function Ajustes() {
     if (r === 'granted') setBg(true);
     else setBgNote('Activa las notificaciones de Gangazo en Ajustes del iPhone para recibir avisos.');
   };
+  const [favAll, setFavAll] = useState(false);
+  useEffect(() => {
+    if (!APPLE) return;
+    getAppStorage().getItem(FAV_ALERTS_KEY).then((v) => setFavAll(v === '1')).catch(() => {});
+  }, []);
+  const toggleFavAll = (on: boolean) => {
+    setFavAll(on);
+    void Promise.resolve(getAppStorage().setItem(FAV_ALERTS_KEY, on ? '1' : '0')).catch(() => {});
+  };
   const testNotice = async () => {
     const ok = await sendTestNotification();
     setBgNote(ok ? 'Enviada: llegará en 8 segundos. Bloquea el móvil o sal de la app para verla.' : 'Activa las notificaciones de Gangazo en Ajustes del iPhone para recibir avisos.');
@@ -116,6 +127,14 @@ export default function Ajustes() {
             <Switch value={bg} onValueChange={toggleBg} accessibilityLabel="Notificaciones de precio y gratis" />
           </Row>
           <Row symbol="paperplane.fill" glyph="➤" color="#0A84FF" title="Enviar una notificación de prueba" onPress={testNotice} />
+        </Group>
+      )}
+
+      {APPLE && (
+        <Group title="Favoritos" footer="Además de los avisos por juego: te avisamos si un favorito llega a su mínimo histórico o baja un 30 % o más, y cuando uno que esperabas sale a la venta. Requiere las notificaciones de arriba; se comprueban como mucho 8 favoritos cada vez.">
+          <Row first symbol="star.circle.fill" glyph="★" color="#FF9F0A" title="Avisar de todos mis favoritos">
+            <Switch value={favAll} onValueChange={toggleFavAll} accessibilityLabel="Avisar de todos mis favoritos" />
+          </Row>
         </Group>
       )}
 

@@ -4,11 +4,14 @@ import * as TaskManager from 'expo-task-manager';
 import { Linking } from 'react-native';
 import { loadAlerts } from '../features/alerts';
 import { BG_ENABLED_KEY, NOTIFIED_KEY, parseSeen, planNotices } from '../features/bgNotify';
+import { FAV_ALERTS_KEY } from '../features/favAlerts';
+import { loadFavorites } from '../features/favorites';
 import { loadCountry } from '../features/country';
 import { formatMoney } from '../features/money';
 import { loadOwned } from '../features/owned';
 import { getAppStorage } from '../features/storage';
 import { checkAlerts } from './alerts';
+import { checkFavorites, checkLaunches } from './favAlerts';
 import { fetchFreeGames } from './freeGames';
 
 export type BgResult = 'granted' | 'denied' | 'unsupported';
@@ -37,11 +40,15 @@ async function runCheck(): Promise<boolean> {
   const [country, alerts, owned, seenRaw] = await Promise.all([
     loadCountry(storage), loadAlerts(storage), loadOwned(storage), storage.getItem(NOTIFIED_KEY),
   ]);
-  const [hits, free] = await Promise.all([
+  const favOn = (await storage.getItem(FAV_ALERTS_KEY)) === '1';
+  const favs = favOn ? await loadFavorites(storage) : [];
+  const [hits, free, favHits, launches] = await Promise.all([
     checkAlerts(alerts.filter((a) => !owned.includes(a.key)), country),
     fetchFreeGames(),
+    favOn ? checkFavorites(favs, owned, country) : Promise.resolve([]),
+    favOn ? checkLaunches(favs, owned) : Promise.resolve([]),
   ]);
-  const { notices, seen } = planNotices({ hits, free, seen: parseSeen(seenRaw) }, formatMoney);
+  const { notices, seen } = planNotices({ hits, free, seen: parseSeen(seenRaw), favHits, launches }, formatMoney);
   for (const n of notices) {
     await Notifications.scheduleNotificationAsync({ content: { title: n.title, body: n.body, data: { url: n.url } }, trigger: null });
   }
