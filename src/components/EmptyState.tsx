@@ -74,7 +74,7 @@ export function EmptyState({
 
       <Reveal index={5} style={s.reveal}><ReleasesRows /></Reveal>
 
-      {shown.length > 0 && (
+      {!APPLE && shown.length > 0 && (
         <View style={s.block}>
           <View style={s.sectionRow}>
             <Text accessibilityRole="header" style={[s.sectionTitle, { color: colors.text, fontFamily: fonts.display }]}>Tus favoritos</Text>
@@ -95,22 +95,22 @@ export function EmptyState({
         </View>
       )}
 
-      <View style={s.stores}>
+      {!APPLE && <View style={s.stores}>
         {COMPARED.map((id) => (
           <View key={id} style={s.store}>
             <View style={[s.dot, { backgroundColor: STORE_COLORS[id] }]} />
             <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs }}>{STORE_NAMES[id]}</Text>
           </View>
         ))}
-      </View>
+      </View>}
 
       <View style={s.footer}>
         <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs, lineHeight: 18 }}>
-          Comparador independiente de tiendas oficiales. Los precios son orientativos: vale el que aparezca en la tienda.
+          {APPLE ? 'Precios orientativos: vale el de la tienda.' : 'Comparador independiente de tiendas oficiales. Los precios son orientativos: vale el que aparezca en la tienda.'}
         </Text>
-        <Pressable onPress={() => router.push('/legal')} accessibilityRole="link" accessibilityLabel="Aviso legal y privacidad" style={s.quickLink}>
+        {!APPLE && <Pressable onPress={() => router.push('/legal')} accessibilityRole="link" accessibilityLabel="Aviso legal y privacidad" style={s.quickLink}>
           <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.xs, fontWeight: '600' }}>Aviso legal y privacidad</Text>
-        </Pressable>
+        </Pressable>}
       </View>
     </View>
   );
