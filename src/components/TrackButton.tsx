@@ -6,7 +6,7 @@ import { addRequested, loadRequested } from '../features/tracking';
 import { getAppStorage } from '../features/storage';
 import { APPLE, useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE } from '../theme/tokens';
 
-type State = 'idle' | 'sending' | 'done' | 'full' | 'error';
+type State = 'idle' | 'sending' | 'done' | 'full' | 'rate' | 'error';
 
 /** "Seguir precio": pide que la ingesta empiece a guardar el historial de este juego. */
 export function TrackButton({ gameKey, title }: { gameKey: string; title: string }) {
@@ -28,12 +28,13 @@ export function TrackButton({ gameKey, title }: { gameKey: string; title: string
     const r = await requestTracking(title);
     if (!alive.current) return;
     if (r === 'ok') { setState('done'); void addRequested(getAppStorage(), gameKey); }
-    else setState(r === 'full' ? 'full' : 'error');
+    else setState(r === 'full' ? 'full' : r === 'rate' ? 'rate' : 'error');
   };
 
   const msg =
     state === 'done' ? 'Pedido. Empezaremos a guardar su historial en la próxima actualización (cada 12 horas).'
     : state === 'full' ? 'Ahora mismo no aceptamos más juegos nuevos. Inténtalo más adelante.'
+    : state === 'rate' ? 'Has pedido demasiados juegos hoy. Inténtalo mañana.'
     : state === 'error' ? 'No se pudo enviar. Inténtalo de nuevo.'
     : null;
 
