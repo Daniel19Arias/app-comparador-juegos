@@ -19,6 +19,8 @@ export interface Backend {
   trailer?: boolean;
   /** Respuesta de IWishlistService/GetWishlist. */
   wishlist?: unknown;
+  /** Steam responde con precio en USD (US) y GBP (GB) y sin resultados en MX («En otros países»). */
+  regional?: boolean;
   /** Respuesta de IPlayerService/GetOwnedGames. */
   library?: unknown;
 }
@@ -68,7 +70,10 @@ export async function mockBackend(page: Page, o: Backend = {}): Promise<void> {
       return json(r, { top_sellers: { items: [{ id: 1145360, name: 'Hades', final_price: 1749, currency: 'EUR', discount_percent: 30 }, { id: 620, name: 'Portal 2', final_price: 0, currency: 'EUR', discount_percent: 0 }] } });
     }
     if (target.includes('steampowered')) {
-      return json(r, { items: [{ id: 1145360, name: 'Hades', price: { final: 1749, initial: 2499, currency: 'EUR' } }] });
+      const cc = new URL(target).searchParams.get('cc');
+      const regional = o.regional && cc ? { US: { final: 1999, initial: 1999, currency: 'USD' }, GB: { final: 1599, initial: 1599, currency: 'GBP' } }[cc] : undefined;
+      if (o.regional && cc === 'MX') return json(r, { items: [] });
+      return json(r, regional ? { items: [{ id: 1145360, name: 'Hades', price: regional }] } : { items: [{ id: 1145360, name: 'Hades', price: { final: 1749, initial: 2499, currency: 'EUR' } }] });
     }
     if (target.includes('catalog.gog.com')) {
       return json(r, { products: [{ id: '1', title: 'Hades', storeLink: 'https://www.gog.com/game/hades', price: { finalMoney: { amount: '12.49', currency: 'EUR' }, baseMoney: { amount: '24.99' } } }] });
