@@ -1,13 +1,10 @@
-import { Platform, Text } from 'react-native';
-import { SymbolView, type SFSymbol } from 'expo-symbols';
+import { Text } from 'react-native';
+import type { SFSymbol } from 'expo-symbols';
 
 /**
- * Icono del sistema (SF Symbols) en iPhone; en web o si no hay símbolo, un glifo de texto de respaldo.
- * SF Symbols es un módulo nativo: exige el .ipa 0.4.0.
+ * Web: solo el glifo de texto de respaldo. SF Symbols vive en Icon.native.tsx; importar `expo-symbols` aquí
+ * metería en el bundle web su tabla de símbolos de Android (~77 KB) sin usarla.
  */
-export function Icon({ symbol, glyph, size = 18, color, weight = 'semibold' }: { symbol: SFSymbol; glyph: string; size?: number; color: string; weight?: 'regular' | 'medium' | 'semibold' | 'bold' }) {
-  if (Platform.OS === 'ios') {
-    return <SymbolView name={symbol} size={size} tintColor={color} weight={weight} resizeMode="scaleAspectFit" style={{ width: size, height: size }} />;
-  }
+export function Icon({ glyph, size = 18, color }: { symbol: SFSymbol; glyph: string; size?: number; color: string; weight?: 'regular' | 'medium' | 'semibold' | 'bold' }) {
   return <Text style={{ color, fontSize: size, fontWeight: '700', lineHeight: size + 2 }}>{glyph}</Text>;
 }
