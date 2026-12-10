@@ -118,3 +118,32 @@ describe('mergeTracked', () => {
     expect(mergeTracked(['A', 'B'], [], 5)).toEqual(['A', 'B']);
   });
 });
+
+import { parseShard, runPool, selectShard, topTitles } from '../ingest';
+describe('ahorro de minutos', () => {
+  it('parseShard', () => {
+    expect(parseShard('2/4')).toEqual({ index: 2, total: 4 });
+    expect(parseShard('5/4')).toBeNull();
+    expect(parseShard('x')).toBeNull();
+    expect(parseShard(undefined)).toBeNull();
+  });
+  it('selectShard reparte sin solapes ni huecos', () => {
+    const items = Array.from({ length: 10 }, (_, i) => i);
+    const parts = [1, 2, 3].map((index) => selectShard(items, { index, total: 3 }));
+    expect(parts.flat().sort((a, b) => a - b)).toEqual(items);
+    expect(selectShard(items, null)).toBe(items);
+  });
+  it('topTitles: pedidos primero, sin repetir', () => {
+    expect(topTitles(['Hades', 'Celeste', 'Doom'], ['Celeste', 'Nuevo'], 3)).toEqual(['Celeste', 'Nuevo', 'Hades']);
+  });
+  it('runPool respeta la concurrencia y procesa todo', async () => {
+    let active = 0; let peak = 0; const done: number[] = [];
+    await runPool([1, 2, 3, 4, 5, 6, 7], 3, async (n) => {
+      active++; peak = Math.max(peak, active);
+      await new Promise((r) => setTimeout(r, 5));
+      active--; done.push(n);
+    });
+    expect(done.sort()).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    expect(peak).toBeLessThanOrEqual(3);
+  });
+});
