@@ -29,11 +29,11 @@ export async function importSteamWishlist(steamId: string, signal?: AbortSignal)
 
 export type LibraryResult = { ok: true; titles: string[] } | { ok: false; reason: 'private' | 'network' };
 
-/** Biblioteca de Steam (nombres). La clave solo se usa en esta petición: la app no la guarda. */
+/** Biblioteca de Steam (nombres). La clave solo se usa en esta petición (cabecera `x-steam-key`, fuera de la URL del proxy): la app no la guarda. */
 export async function importSteamLibrary(steamId: string, apiKey: string, signal?: AbortSignal): Promise<LibraryResult> {
   try {
-    const url = `https://api.steampowered.com/IPlayerService/GetOwnedGames/v1/?key=${encodeURIComponent(apiKey.trim())}&steamid=${steamId}&include_appinfo=1&format=json`;
-    const titles = parseOwnedGames(await storeFetchJson('steam', url, { signal }));
+    const url = `https://api.steampowered.com/IPlayerService/GetOwnedGames/v1/?steamid=${steamId}&include_appinfo=1&format=json`;
+    const titles = parseOwnedGames(await storeFetchJson('steam', url, { signal, headers: { 'x-steam-key': apiKey.trim() } }));
     return titles && titles.length ? { ok: true, titles } : { ok: false, reason: 'private' };
   } catch {
     return { ok: false, reason: 'network' };

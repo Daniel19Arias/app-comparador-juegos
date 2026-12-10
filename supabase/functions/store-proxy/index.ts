@@ -19,7 +19,7 @@ const UPSTREAM_TIMEOUT_MS = 7000;
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "content-type, apikey, x-psn-store-locale-override",
+  "Access-Control-Allow-Headers": "content-type, apikey, x-steam-key, x-psn-store-locale-override",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
 };
 
@@ -41,6 +41,11 @@ Deno.serve(async (req: Request) => {
   if (url.protocol !== "https:" || !ALLOWED_HOSTS.has(url.hostname)) {
     return new Response("host no permitido", { status: 403, headers: CORS });
   }
+
+  // La clave de Steam llega en cabecera (no en la URL, que acaba en logs) y solo se añade para api.steampowered.com.
+  const steamKey = req.headers.get("x-steam-key");
+  const hasKey = !!steamKey && url.hostname === "api.steampowered.com";
+  if (hasKey) url.searchParams.set("key", steamKey);
 
   const allowed = req.method === "GET" || (req.method === "POST" && POST_HOSTS.has(url.hostname));
   if (!allowed) return new Response("método no permitido", { status: 405, headers: CORS });
@@ -72,7 +77,7 @@ Deno.serve(async (req: Request) => {
     }
     const out = new Headers(CORS);
     out.set("content-type", upstream.headers.get("content-type") ?? "application/json");
-    if (req.method === "GET" && upstream.status === 200 && !url.searchParams.has("key")) out.set("Cache-Control", "public, max-age=60");
+    if (req.method === "GET" && upstream.status === 200 && !hasKey && !url.searchParams.has("key")) out.set("Cache-Control", "public, max-age=60");
     return new Response(upstream.body, { status: upstream.status, headers: out });
   } catch {
     return new Response("error al contactar con la tienda", { status: 502, headers: CORS });
