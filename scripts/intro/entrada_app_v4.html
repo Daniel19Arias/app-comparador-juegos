@@ -35,10 +35,13 @@ function frame(t){
  const e=P(t,.05,.7), grow=e?back(e):0, spin=(1-out(e))*-5.2, flip=Math.cos((1-out(e))*Math.PI*3);
  const q=Math.max(0,t-.6), wob=Math.exp(-6*q)*Math.sin(17*q)*.07*(t>.6?1-P(t,1.0,1.2):0);
  const h=t-HIT, jolt=h>0?Math.exp(-9*h)*Math.sin(34*h)*(1-P(t,HIT+.45,HIT+.65)):0;
- const tp=P(t,0,.45);
-  if(tp>0){const ts=.86+.14*back(tp);x.save();x.translate(256,256);x.scale(ts,ts);x.translate(-256,-256);x.globalAlpha=clamp(tp*3);
-   x.shadowColor='rgba(8,8,40,.35)';x.shadowBlur=40;x.shadowOffsetY=18;x.fillStyle='#262468';x.beginPath();x.roundRect(0,0,512,512,TILE_R);x.fill();x.shadowColor='transparent';
-   x.beginPath();x.roundRect(0,0,512,512,TILE_R);x.clip();x.drawImage(tile,0,0);x.restore()}
+ // el icono entero (cuadrado azul + etiqueta + «%» + ondas) se recorta al cuadrado, como un icono de verdad
+ const tp=P(t,0,.45), ts=.86+.14*back(tp);
+ x.save();x.translate(256,256);x.scale(ts,ts);x.translate(-256,-256);
+ if(tp>0){x.save();x.globalAlpha=clamp(tp*3);
+  x.shadowColor='rgba(8,8,40,.35)';x.shadowBlur=40;x.shadowOffsetY=18;x.fillStyle='#262468';x.beginPath();x.roundRect(0,0,512,512,TILE_R);x.fill();x.restore()}
+ x.beginPath();x.roundRect(0,0,512,512,TILE_R);x.clip();
+ if(tp>0){x.globalAlpha=clamp(tp*3);x.drawImage(tile,0,0);x.globalAlpha=1}
   if(e>0){
   x.save();x.translate(jolt*-9,jolt*12);
  x.translate(256,290);x.rotate(spin+wob+jolt*.07);x.scale(grow*(Math.abs(flip)<.08?.08:flip),grow);x.translate(-256,-290);
@@ -50,6 +53,7 @@ function frame(t){
  controller(t);
  x.restore();}
  badge(t,h);
+ x.restore();
  const f=smooth(P(t,2.65,2.95));
  
 }
