@@ -9,6 +9,12 @@ const Q=new URLSearchParams(location.search),BGCOL=Q.get('bg')||'#000000',S=+(Q.
 const I={};
 const clamp=v=>v<0?0:v>1?1:v, P=(t,a,b)=>clamp((t-a)/(b-a));
 const out=p=>1-Math.pow(1-p,3), inn=p=>p*p*p, back=p=>1+2.7*Math.pow(p-1,3)+1.7*Math.pow(p-1,2), smooth=p=>p*p*(3-2*p);
+const tile=document.createElement('canvas');tile.width=tile.height=512;
+(()=>{const g=tile.getContext('2d'),d=g.createImageData(512,512);
+for(let j=0;j<512;j++)for(let i=0;i<512;i++){const u=clamp((i+.5)/511)*2-1,v=clamp((j+.5)/511)*2-1;
+  for(let k=0;k<3;k++)d.data[(j*512+i)*4+k]=M.terms.reduce((s,[a,b],n)=>s+M.coef[k][n]*u**a*v**b,0);d.data[(j*512+i)*4+3]=255}
+g.putImageData(d,0,0)})();
+const TILE_R=512*.2237; // radio de esquina del icono de iOS
 const layer=document.createElement('canvas');layer.width=layer.height=512;const l=layer.getContext('2d');
 function at(g,img,px,py,s=1,r=0,a=1,sy=s){if(a<=0||s<=0)return;g.save();g.globalAlpha=a;g.translate(px,py);g.rotate(r);g.scale(s,sy);g.translate(-px,-py);g.drawImage(img,0,0);g.restore()}
 const [bx,by,BR,BRR]=M.badge,[hx,hy]=M.hole,[cx,cy]=M.ctrl,HIT=2.15;
@@ -29,8 +35,12 @@ function frame(t){
  const e=P(t,.05,.7), grow=e?back(e):0, spin=(1-out(e))*-5.2, flip=Math.cos((1-out(e))*Math.PI*3);
  const q=Math.max(0,t-.6), wob=Math.exp(-6*q)*Math.sin(17*q)*.07*(t>.6?1-P(t,1.0,1.2):0);
  const h=t-HIT, jolt=h>0?Math.exp(-9*h)*Math.sin(34*h)*(1-P(t,HIT+.45,HIT+.65)):0;
- if(e>0){
- x.save();x.translate(jolt*-9,jolt*12);
+ const tp=P(t,0,.45);
+  if(tp>0){const ts=.86+.14*back(tp);x.save();x.translate(256,256);x.scale(ts,ts);x.translate(-256,-256);x.globalAlpha=clamp(tp*3);
+   x.shadowColor='rgba(8,8,40,.35)';x.shadowBlur=40;x.shadowOffsetY=18;x.fillStyle='#262468';x.beginPath();x.roundRect(0,0,512,512,TILE_R);x.fill();x.shadowColor='transparent';
+   x.beginPath();x.roundRect(0,0,512,512,TILE_R);x.clip();x.drawImage(tile,0,0);x.restore()}
+  if(e>0){
+  x.save();x.translate(jolt*-9,jolt*12);
  x.translate(256,290);x.rotate(spin+wob+jolt*.07);x.scale(grow*(Math.abs(flip)<.08?.08:flip),grow);x.translate(-256,-290);
  l.clearRect(0,0,512,512);l.drawImage(I.tag,0,0);
  const sh=P(t,2.35,2.7);
