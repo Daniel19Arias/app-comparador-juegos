@@ -361,7 +361,7 @@ export default function Search() {
             ) : (
               <>
                 {APPLE ? (
-                  <FavoritesList items={favorites} getAlert={getAlert} isOwned={ownedList.isOwned} onRemove={remove} />
+                  <FavoritesList items={favorites} country={country} getAlert={getAlert} isOwned={ownedList.isOwned} onRemove={remove} />
                 ) : (
                   <>
                     <Text style={[s.favNote, { color: colors.textMuted, fontFamily: fonts.body }]}>

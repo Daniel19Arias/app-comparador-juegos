@@ -1,29 +1,60 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { CoverArt } from './CoverArt';
+import { StoreRow } from './StoreRow';
+import { compareGame } from '../services/compare';
+import { savingsPercent } from '../features/filters';
+import { STORE_NAMES } from '../theme/stores';
 import { Icon } from './Icon';
-import { PressableScale } from './PressableScale';
 import { alertKind, ruleText, type PriceAlert } from '../features/alerts';
 import type { Favorite } from '../features/favorites';
 import { formatMoney } from '../features/money';
 import { tapLight, tapSelection } from '../lib/haptics';
-import { fonts, fontSize, useDepth, useTheme } from '../theme/tokens';
+import { fonts, fontSize, useTheme } from '../theme/tokens';
 
 type Tab = 'all' | 'alert';
+
+interface Live { price: number; currency: string; store: keyof typeof STORE_NAMES; saving: number | null }
+
+/** Mejor precio actual de los primeros favoritos (de uno en uno, con la caché de `compareGame`). Los fallos se ignoran. */
+function useLivePrices(items: Favorite[], country: string, isOwned: (k: string) => boolean): Record<string, Live> {
+  const [live, setLive] = useState<Record<string, Live>>({});
+  const sig = items.slice(0, 8).map((f) => f.key).join('|') + country;
+  useEffect(() => {
+    const ctrl = new AbortController();
+    (async () => {
+      for (const f of items.slice(0, 8)) {
+        if (ctrl.signal.aborted) return;
+        if (isOwned(f.key)) continue;
+        try {
+          const res = await compareGame(f.title, country, ctrl.signal);
+          const g = res.games.find((x) => x.key === f.key) ?? res.games[0];
+          if (g?.best && g.best.price != null && !ctrl.signal.aborted) {
+            const best = g.best;
+            setLive((prev) => ({ ...prev, [f.key]: { price: best.price as number, currency: best.currency, store: best.store, saving: savingsPercent(g) } }));
+          }
+        } catch { /* sin precio para este favorito */ }
+      }
+    })();
+    return () => ctrl.abort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sig]);
+  return live;
+}
 
 /**
  * Lista de favoritos en iPhone: título grande con contador, selector «Todos / Con aviso» y filas en una tarjeta agrupada
  * (portada, título, aviso de precio si lo hay y flecha). Tocar abre la ficha; el marcador quita el favorito.
  */
-export function FavoritesList({ items, getAlert, isOwned, onRemove }: {
+export function FavoritesList({ items, country = 'ES', getAlert, isOwned, onRemove }: {
+  country?: string;
   items: Favorite[];
   getAlert: (key: string) => PriceAlert | undefined;
   isOwned: (key: string) => boolean;
   onRemove: (key: string) => void;
 }) {
-  const { colors, radius } = useTheme();
-  const depth = useDepth();
+  const { colors } = useTheme();
+  const live = useLivePrices(items, country, isOwned);
   const router = useRouter();
   const [tab, setTab] = useState<Tab>('all');
   const withAlert = useMemo(() => items.filter((f) => getAlert(f.key)), [items, getAlert]);
@@ -58,40 +89,29 @@ export function FavoritesList({ items, getAlert, isOwned, onRemove }: {
           </Text>
         </View>
       ) : (
-        <View style={[s.card, { backgroundColor: colors.surface, borderRadius: radius.plate }, depth.card]}>
+        <View>
           {shown.map((f, i) => {
             const a = getAlert(f.key);
-            const sub = isOwned(f.key) ? 'Ya lo tienes' : a ? `Aviso: ${ruleText(a, formatMoney)}` : 'Sin aviso de precio';
+            const l = live[f.key];
+            const alertText = a ? `Aviso: ${ruleText(a, formatMoney)}` : null;
+            const sub = isOwned(f.key) ? 'Ya lo tienes' : [l ? STORE_NAMES[l.store] : null, alertText].filter(Boolean).join(' · ') || 'Sin aviso de precio';
             return (
-              <View key={f.key} style={[s.row, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border }]}>
-                <View style={s.mainWrap}>
-                <PressableScale
-                  onPress={() => { tapLight(); router.push({ pathname: '/juego/[key]', params: { key: f.key } }); }}
-                  accessibilityRole="link"
-                  accessibilityLabel={`${f.title}. ${sub}. Abrir ficha`}
-                  scaleTo={0.98}
-                  style={s.main}
-                >
-                  <View style={[s.thumb, { backgroundColor: colors.surfaceAlt }]}>
-                    <CoverArt uri={f.imageUrl} title={f.title} size="sm" label={false} />
-                  </View>
-                  <View style={s.text}>
-                    <Text numberOfLines={2} style={{ color: colors.text, fontFamily: fonts.body, fontSize: fontSize.md, fontWeight: '700', letterSpacing: -0.2 }}>{f.title}</Text>
-                    <Text numberOfLines={1} style={{ color: a && alertKind(a) ? colors.focus : colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs, marginTop: 2 }}>{sub}</Text>
-                  </View>
-                  <Icon symbol="chevron.right" glyph="›" size={14} color={colors.textMuted} weight="bold" />
-                </PressableScale>
-                </View>
-                <Pressable
-                  onPress={() => { tapLight(); onRemove(f.key); }}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Quitar ${f.title} de favoritos`}
-                  hitSlop={6}
-                  style={s.remove}
-                >
-                  <Icon symbol="bookmark.fill" glyph="★" size={18} color={colors.focus} />
-                </Pressable>
-              </View>
+              <StoreRow
+                key={f.key}
+                uri={f.imageUrl}
+                title={f.title}
+                subtitle={sub}
+                action={l ? formatMoney(l.price, l.currency) : null}
+                badge={l?.saving != null ? `-${l.saving}%` : null}
+                onPress={() => router.push({ pathname: '/juego/[key]', params: { key: f.key } })}
+                label={`${f.title}. ${sub}${l ? `. ${formatMoney(l.price, l.currency)}` : ''}. Abrir ficha`}
+                last={i === shown.length - 1}
+                trailing={
+                  <Pressable onPress={() => { tapLight(); onRemove(f.key); }} accessibilityRole="button" accessibilityLabel={`Quitar ${f.title} de favoritos`} hitSlop={8} style={s.remove}>
+                    <Icon symbol="bookmark.fill" glyph="★" size={18} color={colors.focus} />
+                  </Pressable>
+                }
+              />
             );
           })}
         </View>
@@ -104,12 +124,6 @@ const s = StyleSheet.create({
   title: { fontSize: 34, lineHeight: 40, fontWeight: '800', letterSpacing: -0.9, marginTop: 4 },
   segWrap: { flexDirection: 'row', alignSelf: 'flex-start', borderRadius: 999, padding: 4, marginTop: 14, marginBottom: 16 },
   seg: { minHeight: 36, paddingHorizontal: 16, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
-  card: { overflow: 'hidden' },
-  row: { flexDirection: 'row', alignItems: 'center' },
-  mainWrap: { flex: 1 },
-  main: { width: '100%', flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 },
-  thumb: { width: 84, height: 40, borderRadius: 8, overflow: 'hidden' },
-  text: { flex: 1, minWidth: 0 },
-  remove: { width: 48, height: 56, alignItems: 'center', justifyContent: 'center' },
+  remove: { width: 32, height: 44, alignItems: 'center', justifyContent: 'center' },
   empty: { alignItems: 'center', paddingVertical: 48, paddingHorizontal: 24 },
 });
