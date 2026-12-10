@@ -36,11 +36,11 @@ const appleLight: Palette = {
   surfaceAlt: '#E5E5EA',
   border: '#D1D1D6',
   text: '#000000',
-  textMuted: '#6C6C70',
+  textMuted: '#636366',
   signal: '#FFCC00',
   onSignal: '#1C1500',
-  focus: '#007AFF',
-  danger: '#FF3B30',
+  focus: '#0062CC',
+  danger: '#D70015',
 };
 
 /** iOS oscuro: negro puro de OLED, tarjetas #1C1C1E y azul del sistema. */

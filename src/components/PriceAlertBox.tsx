@@ -64,6 +64,7 @@ export function PriceAlertBox({ game, current, onSet, onClear }: { game: GameRes
             key={k}
             onPress={() => { setKind(k); setInvalid(false); setText(''); }}
             accessibilityRole="radio"
+            accessibilityLabel={`Avísame cuando ${label}`}
             accessibilityState={{ checked: kind === k }}
             style={[s.kind, { borderColor: kind === k ? colors.text : colors.border, borderRadius: radius.row }, APPLE && { borderWidth: 0, borderRadius: 999, backgroundColor: kind === k ? colors.focus : colors.surfaceAlt, paddingHorizontal: 14 }]}
           >

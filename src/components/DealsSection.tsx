@@ -3,7 +3,7 @@ import { View, Text, Pressable, ScrollView, Platform, StyleSheet, Linking, Layou
 import type { Deal } from '../features/deals';
 import { formatMoney, spokenBestPrice } from '../features/money';
 import { CoverArt } from './CoverArt';
-import { APPLE, useTheme, useDepth, fonts, fontSize, focusRing, focusVisible, UNDERLINE } from '../theme/tokens';
+import { APPLE, useReducedMotion, useTheme, useDepth, fonts, fontSize, focusRing, focusVisible, UNDERLINE } from '../theme/tokens';
 import { Glass } from './Glass';
 import { Icon } from './Icon';
 import { STORE_NAMES } from '../theme/stores';
@@ -98,11 +98,12 @@ function DealCarousel({ deals }: { deals: Deal[] }) {
   const count = deals.length;
   const go = (i: number) => {
     const next = (i + count) % count;
-    if (APPLE) LayoutAnimation.configureNext(LayoutAnimation.create(250, 'easeInEaseOut', 'opacity'));
+    if (APPLE && !reduced) LayoutAnimation.configureNext(LayoutAnimation.create(250, 'easeInEaseOut', 'opacity'));
     setIndex(next);
     ref.current?.scrollTo({ x: next * inner, animated: true });
   };
-  const reduced = Platform.OS === 'web' && typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const reducedSystem = useReducedMotion();
+  const reduced = reducedSystem || (Platform.OS === 'web' && typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   useEffect(() => {
     if (count < 2 || paused || reduced) return;
     const id = setInterval(() => go(index + 1), AUTOPLAY_MS);
@@ -139,7 +140,7 @@ function DealCarousel({ deals }: { deals: Deal[] }) {
           pagingEnabled
           showsHorizontalScrollIndicator={false}
           scrollEventThrottle={32}
-          onMomentumScrollEnd={(e) => { if (APPLE) LayoutAnimation.configureNext(LayoutAnimation.create(250, 'easeInEaseOut', 'opacity')); setIndex(Math.round(e.nativeEvent.contentOffset.x / inner)); }}
+          onMomentumScrollEnd={(e) => { if (APPLE && !reduced) LayoutAnimation.configureNext(LayoutAnimation.create(250, 'easeInEaseOut', 'opacity')); setIndex(Math.round(e.nativeEvent.contentOffset.x / inner)); }}
           style={{ width: inner }}
         >
           {deals.map((d) => <DealHero key={d.key} deal={d} slideWidth={inner} />)}
@@ -254,7 +255,7 @@ const s = StyleSheet.create({
   arrowGlass: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   arrowText: { color: '#FFFFFF', fontSize: 28, lineHeight: 30, fontWeight: '700' },
   dots: { flexDirection: 'row', justifyContent: 'center', marginTop: 4 },
-  dotHit: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
+  dotHit: { width: 32, height: 44, alignItems: 'center', justifyContent: 'center' },
   dot: { width: 8, height: 8, borderRadius: 4 },
   heroCover: { width: '100%', overflow: 'hidden' },
   heroText: { position: 'absolute', left: 12, right: 12, bottom: 12, gap: 4 },
