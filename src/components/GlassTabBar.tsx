@@ -1,3 +1,4 @@
+import { useAlertBadge } from '../features/badgeStore';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Platform, StyleSheet, Text, View } from 'react-native';
 import { useGlobalSearchParams, usePathname, useRouter } from 'expo-router';
@@ -28,6 +29,7 @@ export function GlassTabBar() {
   const router = useRouter();
   const pathname = usePathname();
   const { fav } = useGlobalSearchParams<{ fav?: string }>();
+  const badge = useAlertBadge();
   const active: TabKey | null =
     pathname === '/novedades' ? 'novedades' : pathname === '/ajustes' ? 'ajustes' : pathname === '/' ? (fav === '1' ? 'favoritos' : 'buscar') : null;
   // Píldora que se desliza (con resorte) hacia la pestaña activa.
@@ -71,7 +73,14 @@ export function GlassTabBar() {
               accessibilityLabel={t.label}
               style={s.tab}
             >
-              <Icon symbol={t.symbol} glyph={t.glyph} size={22} color={on ? colors.focus : colors.textMuted} />
+              <View>
+                <Icon symbol={t.symbol} glyph={t.glyph} size={22} color={on ? colors.focus : colors.textMuted} />
+                {t.key === 'favoritos' && badge > 0 && (
+                  <View style={s.badge} accessibilityLabel={`${badge} avisos cumplidos`}>
+                    <Text style={s.badgeText}>{badge > 9 ? '9+' : badge}</Text>
+                  </View>
+                )}
+              </View>
               <Text style={{ color: on ? colors.focus : colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs, fontWeight: on ? '700' : '500', marginTop: 2 }}>{t.label}</Text>
             </PressableScale>
             </View>
@@ -84,6 +93,8 @@ export function GlassTabBar() {
 
 const s = StyleSheet.create({
   wrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center', zIndex: 50 },
+  badge: { position: 'absolute', top: -4, right: -10, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: '#FF3B30', alignItems: 'center', justifyContent: 'center' },
+  badgeText: { color: '#FFFFFF', fontSize: 11, fontWeight: '800', lineHeight: 14 },
   bar: { flexDirection: 'row', padding: 5, gap: 4, borderRadius: 32 },
   pill: { position: 'absolute', top: 5, bottom: 5, borderRadius: 27 },
   tab: { minWidth: 76, minHeight: 58, paddingHorizontal: 8, paddingVertical: 6, borderRadius: 27, alignItems: 'center', justifyContent: 'center' },

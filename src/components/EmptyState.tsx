@@ -18,6 +18,8 @@ import type { SFSymbol } from 'expo-symbols';
 import { PrimeSection } from './PrimeSection';
 import { SalesSection } from './SalesSection';
 import { ReleasesRows } from './ReleasesRows';
+import { SearchIdeas } from './SearchIdeas';
+import { ForYouSection } from './ForYouSection';
 import type { FreeGame } from '../features/freeGames';
 import type { Favorite } from '../features/favorites';
 import type { Deal } from '../features/deals';
@@ -29,8 +31,10 @@ type PressState = PressableStateCallbackType & { hovered?: boolean };
 
 /** Estado vacío inicial: titular, favoritos guardados (si hay), sugerencias en baldosas y tiendas comparadas. */
 export function EmptyState({
-  onPick, favorites, onRemoveFavorite, onShowFavorites, deals = [], freeGames = [],
+  onPick, favorites, onRemoveFavorite, onShowFavorites, deals = [], freeGames = [], recent = [],
 }: {
+  /** Búsquedas recientes (iPhone: atajos bajo el buscador). */
+  recent?: string[];
   onPick: (q: string) => void;
   favorites: Favorite[];
   onRemoveFavorite: (key: string) => void;
@@ -63,6 +67,10 @@ export function EmptyState({
         {!APPLE && <PushToggle />}
         {!APPLE && <UpdateButton />}
       </View>}
+
+      {APPLE && <Reveal index={0} style={s.reveal}><SearchIdeas recent={recent} onPick={onPick} /></Reveal>}
+
+      {APPLE && <Reveal index={1} style={s.reveal}><ForYouSection deals={deals} favorites={favorites} /></Reveal>}
 
       <Reveal index={1} style={s.reveal}><DealsSection deals={deals} /></Reveal>
 
