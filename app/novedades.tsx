@@ -14,6 +14,8 @@ import { GRID_MAX_WIDTH, GRID_PADDING } from '../src/components/useGrid';
 import { releaseCountdown } from '../src/features/sales';
 import { ScreenHeader } from '../src/components/ScreenHeader';
 import { TAB_BAR_SPACE } from '../src/components/GlassTabBar';
+import { StoreRow } from '../src/components/StoreRow';
+import { appleTitle } from '../src/components/SectionHeader';
 
 const MANUAL = parseUpcomingList(upcomingJson);
 
@@ -25,6 +27,21 @@ function Item({ r }: { r: Release }) {
   const countdown = r.kind === 'upcoming' ? releaseCountdown(r.releaseDate, r.confirmed) : null;
   const sub = [status, r.platforms.join(', ') || null, store].filter(Boolean).join(', ');
   const price = r.price != null && r.currency ? formatMoney(r.price, r.currency) : null;
+  if (APPLE) {
+    const first = r.links?.[0]?.url ?? r.url ?? null;
+    const detail = [status, r.platforms.join(', ') || null, store].filter(Boolean).join(' · ');
+    const cd = countdown ? countdown.charAt(0).toUpperCase() + countdown.slice(1) : null;
+    return (
+      <StoreRow
+        uri={r.imageUrl}
+        title={r.title}
+        subtitle={[cd, detail].filter(Boolean).join(' · ') || undefined}
+        action={price ?? (first ? 'Ver' : null)}
+        onPress={first ? () => Linking.openURL(first) : undefined}
+        label={`${r.title}${detail ? `. ${detail}` : ''}${price ? `. ${price}` : ''}${first ? '. Abre la tienda' : ''}`}
+      />
+    );
+  }
   const body = (
     <>
       <View style={[s.thumb, { borderRadius: radius.row, backgroundColor: colors.surfaceAlt }]}>
@@ -165,10 +182,10 @@ export default function News() {
       )}
       {featured && profile && <Hero r={featured.release} reason={reasonText(featured, profile)} />}
 
-      <Text accessibilityRole="header" style={[s.h2, { color: colors.text, fontFamily: fonts.body }]}>Próximos lanzamientos</Text>
+      <Text accessibilityRole="header" style={[s.h2, { color: colors.text, fontFamily: fonts.body }, APPLE && appleTitle]}>Próximos lanzamientos</Text>
       {upcoming.length === 0 ? <Text style={[s.note, muted]}>No hay próximos lanzamientos por ahora.</Text> : upcoming.map((r) => <Item key={r.key} r={r} />)}
 
-      <Text accessibilityRole="header" style={[s.h2, { color: colors.text, fontFamily: fonts.body }]}>Recién salidos</Text>
+      <Text accessibilityRole="header" style={[s.h2, { color: colors.text, fontFamily: fonts.body }, APPLE && appleTitle]}>Recién salidos</Text>
       {recent.map((r) => <Item key={r.key} r={r} />)}
       {stores === null ? (
         <Text style={[s.note, muted]}>Cargando…</Text>
