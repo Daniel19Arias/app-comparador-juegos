@@ -1,8 +1,12 @@
 name: CI
+# Ahorro de minutos de Actions: solo en PR (la fusión squash de un PR en verde no se repite en main),
+# sin ejecutar nada si solo cambian documentos, y cancelando la ejecución anterior de la misma rama.
 on:
   pull_request:
-  push:
-    branches: [main]
+    paths-ignore: ['**.md', 'docs/**']
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   test:
     runs-on: ubuntu-latest
