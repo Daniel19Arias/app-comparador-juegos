@@ -1,14 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Image, StyleSheet, Text } from 'react-native';
+import { Animated, Easing, Image, Platform, StyleSheet, Text } from 'react-native';
+import { LaunchIntroVideo } from './LaunchIntroVideo';
 import { APPLE, fonts, useReducedMotion, useTheme } from '../theme/tokens';
 
 let played = false; // una vez por arranque de la app (no al volver a montar)
 
+/** En iPhone se reproduce la animación del logotipo en vídeo (`LaunchIntroVideo`); en la web (`?ios=1`), la versión sencilla. */
+export function LaunchIntro() {
+  return Platform.OS === 'ios' ? <LaunchIntroVideo /> : <SpringIntro />;
+}
+
 /**
- * Animación de arranque (solo iPhone): el logotipo entra con un resorte y un giro leve, aparece «Gangazo»
+ * Animación de arranque sencilla (web con `?ios=1`): el logotipo entra con un resorte y un giro leve, aparece «Gangazo»
  * y todo se desvanece hacia la app. Continúa la pantalla de inicio estática del sistema. Dura ~1,6 s.
  */
-export function LaunchIntro() {
+function SpringIntro() {
   const { colors } = useTheme();
   const reduced = useReducedMotion();
   const [done, setDone] = useState(!APPLE || played);
