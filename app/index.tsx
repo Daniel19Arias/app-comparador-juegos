@@ -154,7 +154,7 @@ export default function Search() {
       setResult(res);
       if (res.games.length > 0) recordSearch(query);
       // Las tiendas elegidas pertenecían a la búsqueda anterior.
-      setFiltersState((f) => (f.stores.length ? { ...f, stores: [] } : f));
+      setFiltersState((f) => (f.stores.length || f.platform !== 'all' ? { ...f, stores: [], platform: 'all' } : f));
     } catch (e) {
       if (ctrl.signal.aborted || isAbort(e)) return; // cancelada a propósito: no es un error
       setResult(null);
@@ -452,6 +452,7 @@ export default function Search() {
                   <AlertsBanner hits={alertHits} onDismiss={clearAlert} />
                   <EmptyState
                     onPick={pick}
+                    country={country}
                     deals={deals}
                     freeGames={freeGames}
                     favorites={favorites}

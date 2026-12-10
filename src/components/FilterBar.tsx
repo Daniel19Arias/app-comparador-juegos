@@ -5,11 +5,12 @@ import { useTheme, fonts, fontSize, focusRing, focusVisible, APPLE } from '../th
 import { STORE_NAMES, STORE_COLORS } from '../theme/stores';
 import { GRID_MAX_WIDTH, GRID_PADDING } from './useGrid';
 import { BookmarkIcon, toggleProps } from './FavoriteButton';
-import { SORT_LABELS, toggleStore, type FilterState, type SortMode } from '../features/filters';
+import { PLATFORM_LABELS, SORT_LABELS, toggleStore, type FilterState, type PlatformFilter, type SortMode } from '../features/filters';
 import type { ViewMode } from '../features/viewMode';
 import type { StoreId } from '../stores/types';
 
 type PressState = PressableStateCallbackType & { hovered?: boolean };
+const PLATFORMS: PlatformFilter[] = ['all', 'pc', 'console'];
 const SORTS: SortMode[] = ['relevance', 'price', 'savings'];
 /** Etiquetas cortas para iOS: que el orden quepa en una sola línea. */
 const SHORT_SORT: Record<SortMode, string> = { relevance: 'Relevancia', price: 'Precio', savings: 'Ahorro' };
@@ -202,6 +203,16 @@ export function FilterBar(p: FilterBarProps) {
               <Segment key={m} label={APPLE ? SHORT_SORT[m] : SORT_LABELS[m]} first={i === 0} selected={f.sort === m} onPress={() => p.onChange({ ...f, sort: m })} />
             ))}
           </View>
+          {p.stores.length > 1 && (
+            <>
+              <Divider />
+              <View accessibilityRole="radiogroup" accessibilityLabel="Plataforma" style={[s.segmented, { borderColor: colors.border, backgroundColor: APPLE ? colors.surface : colors.bg }, APPLE && s.segmentedApple]}>
+                {PLATFORMS.map((m, i) => (
+                  <Segment key={m} label={PLATFORM_LABELS[m]} first={i === 0} selected={f.platform === m} onPress={() => p.onChange({ ...f, platform: m })} />
+                ))}
+              </View>
+            </>
+          )}
           {p.stores.length > 1 && (
             <>
               <Divider />

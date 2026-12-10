@@ -19,6 +19,7 @@ import { PrimeSection } from './PrimeSection';
 import { SalesSection } from './SalesSection';
 import { ReleasesRows } from './ReleasesRows';
 import { ForYouSection } from './ForYouSection';
+import { TopSellersSection } from './TopSellersSection';
 import type { FreeGame } from '../features/freeGames';
 import type { Favorite } from '../features/favorites';
 import type { Deal } from '../features/deals';
@@ -30,8 +31,9 @@ type PressState = PressableStateCallbackType & { hovered?: boolean };
 
 /** Estado vacío inicial: titular, favoritos guardados (si hay), sugerencias en baldosas y tiendas comparadas. */
 export function EmptyState({
-  onPick, favorites, onRemoveFavorite, onShowFavorites, deals = [], freeGames = [],
+  onPick, favorites, onRemoveFavorite, onShowFavorites, deals = [], freeGames = [], country = 'ES',
 }: {
+  country?: string;
   onPick: (q: string) => void;
   favorites: Favorite[];
   onRemoveFavorite: (key: string) => void;
@@ -70,6 +72,8 @@ export function EmptyState({
       <Reveal index={1} style={s.reveal}><DealsSection deals={deals} /></Reveal>
 
       <Reveal index={2} style={s.reveal}><FreeGamesSection games={freeGames} /></Reveal>
+
+      {APPLE && <Reveal index={3} style={s.reveal}><TopSellersSection country={country} /></Reveal>}
 
       <Reveal index={3} style={s.reveal}><PrimeSection /></Reveal>
 

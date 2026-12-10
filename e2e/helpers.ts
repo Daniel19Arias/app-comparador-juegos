@@ -64,6 +64,9 @@ export async function mockBackend(page: Page, o: Backend = {}): Promise<void> {
         : undefined;
       return json(r, { [id]: { success: true, data: { type: 'game', name: id === '620' ? 'Portal 2' : 'Hades', movies } } });
     }
+    if (target.includes('featuredcategories')) {
+      return json(r, { top_sellers: { items: [{ id: 1145360, name: 'Hades', final_price: 1749, currency: 'EUR', discount_percent: 30 }, { id: 620, name: 'Portal 2', final_price: 0, currency: 'EUR', discount_percent: 0 }] } });
+    }
     if (target.includes('steampowered')) {
       return json(r, { items: [{ id: 1145360, name: 'Hades', price: { final: 1749, initial: 2499, currency: 'EUR' } }] });
     }
