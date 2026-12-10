@@ -40,7 +40,7 @@ jobs:
             echo 'Nota: las IP de GitHub pueden estar bloqueadas por alguna tienda; comprobar en local con `npm run check:stores`.'
             echo
             echo '```'
-            cat check-output.txt
+            tail -n 80 check-output.txt
             echo '```'
           } > body.md
           NUMBER=$(gh issue list --state open --search "\"$TITLE\" in:title" --json number,title \

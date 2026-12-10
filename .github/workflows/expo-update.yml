@@ -19,12 +19,12 @@ jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - name: Comprobar configuración
         id: cfg
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: |
           if [ -z "$EXPO_TOKEN" ]; then echo "Sin EXPO_TOKEN: no se publica."; echo "go=no" >> "$GITHUB_OUTPUT"; exit 0; fi
           ID=$(node -e "console.log(require('./app.json').expo.extra?.eas?.projectId ?? '')")
@@ -41,6 +41,8 @@ jobs:
         run: cp .env.production .env
       - name: Publicar la actualización
         if: steps.cfg.outputs.go == 'yes'
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: |
           npx --yes eas-cli@latest channel:create production --non-interactive || true
           npx --yes eas-cli@latest update --channel production --platform ios --message "${GITHUB_SHA::7}" --non-interactive
