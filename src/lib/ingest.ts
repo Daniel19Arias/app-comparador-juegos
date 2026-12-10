@@ -120,3 +120,45 @@ export async function withRetry<T>(
     }
   }
 }
+
+/** «2/4» -> { index: 2, total: 4 } (1-based); null si no es válido. */
+export function parseShard(arg: string | undefined): { index: number; total: number } | null {
+  const m = arg ? /^(\d+)\/(\d+)$/.exec(arg) : null;
+  if (!m) return null;
+  const index = Number(m[1]);
+  const total = Number(m[2]);
+  return total >= 1 && index >= 1 && index <= total ? { index, total } : null;
+}
+
+/** Reparte los títulos en `total` tramos estables (por posición) y devuelve el tramo `index`. */
+export function selectShard<T>(items: T[], shard: { index: number; total: number } | null): T[] {
+  if (!shard) return items;
+  return items.filter((_, i) => i % shard.total === shard.index - 1);
+}
+
+/** Los `n` títulos más pedidos por usuarios primero y, si faltan, los de la lista fija; sin repetidos. */
+export function topTitles(fixed: string[], requested: string[], n: number): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of [...requested, ...fixed]) {
+    const t = raw.trim();
+    const k = normalizeTitle(t);
+    if (!t || !k || seen.has(k)) continue;
+    seen.add(k);
+    out.push(t);
+    if (out.length >= n) break;
+  }
+  return out;
+}
+
+/** Ejecuta `fn` sobre todos los elementos con como máximo `concurrency` a la vez (los errores los gestiona `fn`). */
+export async function runPool<T>(items: T[], concurrency: number, fn: (item: T) => Promise<void>): Promise<void> {
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const item = items[next++];
+      await fn(item);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.max(1, Math.min(concurrency, items.length)) }, worker));
+}

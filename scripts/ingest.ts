@@ -3,6 +3,8 @@
  * escribe en Supabase (PostgREST con la service_role key) juegos, ofertas y price_points.
  *
  * Uso (desde la raíz del repo):  npm run ingest -- --dry-run [--limit=5]
+ * Opciones de ahorro de minutos: --shard=i/n (solo el tramo i de n de la lista), --top=N (solo los N más pedidos),
+ *       INGEST_CONCURRENCY (títulos a la vez, 4 por defecto; cada tienda sigue con pausa entre peticiones).
  * Env:  SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (no necesarias con --dry-run),
  *       INGEST_DELAY_MS (pausa entre peticiones, 800 por defecto).
  * La clave nunca se imprime. Requiere aplicar antes la migración 0002.
@@ -13,7 +15,7 @@ import { StoreError } from '../src/stores/errors';
 import type { Offer } from '../src/stores/types';
 import { groupOffers, isExtra, relevance, normalizeTitle } from '../src/services/grouping';
 import {
-  buildGameRow, buildOfferRow, mergeTracked, offerKey, parseTrackedGames, shouldInsertPricePoint, withRetry,
+  buildGameRow, buildOfferRow, mergeTracked, offerKey, parseShard, parseTrackedGames, runPool, selectShard, shouldInsertPricePoint, topTitles, withRetry,
   type OfferRow, type PriceSnapshot,
 } from '../src/lib/ingest';
 
@@ -26,6 +28,10 @@ const args = process.argv.slice(2);
 const dryRun = args.includes('--dry-run');
 const limitArg = args.find((a) => a.startsWith('--limit='));
 const limit = limitArg ? Number(limitArg.split('=')[1]) : Infinity;
+const shard = parseShard(args.find((a) => a.startsWith('--shard='))?.split('=')[1]);
+const topArg = args.find((a) => a.startsWith('--top='));
+const top = topArg ? Number(topArg.split('=')[1]) : 0;
+const concurrency = Math.max(1, Number(process.env.INGEST_CONCURRENCY ?? 4));
 const delayMs = Number(process.env.INGEST_DELAY_MS ?? 800);
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -162,9 +168,10 @@ async function main(): Promise<void> {
       console.warn(`  no se pudieron leer las peticiones de seguimiento: ${e instanceof Error ? e.message : String(e)}`);
     }
   }
-  const titles = mergeTracked(fixed, requested, MAX_REQUESTED_TITLES).slice(0, limit);
-  console.log(`Ingesta${dryRun ? ' (dry-run)' : ''}: ${titles.length} títulos (${fixed.length} fijos + ${titles.length - Math.min(fixed.length, titles.length)} pedidos) x ${COUNTRIES.join(',')}`);
-  for (const title of titles) {
+  const base = top > 0 ? topTitles(fixed, requested, top) : mergeTracked(fixed, requested, MAX_REQUESTED_TITLES);
+  const titles = selectShard(base, shard).slice(0, limit);
+  console.log(`Ingesta${dryRun ? ' (dry-run)' : ''}: ${titles.length} títulos (base ${base.length}${shard ? `, tramo ${shard.index}/${shard.total}` : ''}${top ? `, top ${top}` : ''}, concurrencia ${concurrency}) x ${COUNTRIES.join(',')}`);
+  await runPool(titles, concurrency, async (title) => {
     for (const country of COUNTRIES) {
       console.log(`- ${title} (${country})`);
       try {
@@ -172,10 +179,10 @@ async function main(): Promise<void> {
       } catch (e) {
         // Un título que falla no aborta el resto.
         stats.failedTitles++;
-        console.error(`  ERROR: ${e instanceof Error ? e.message : String(e)}`);
+        console.error(`  ERROR: ${title}: ${e instanceof Error ? e.message : String(e)}`);
       }
     }
-  }
+  });
   console.log(`\nResumen: ${stats.games} juegos, ${stats.offers} ofertas, ${stats.pricePoints} price_points, ${stats.failedTitles} títulos con error`);
   // Si TODO falló (p. ej. migración no aplicada o clave inválida) se marca el job como fallido.
   if (!dryRun && stats.failedTitles === titles.length * COUNTRIES.length && titles.length > 0) process.exit(1);
