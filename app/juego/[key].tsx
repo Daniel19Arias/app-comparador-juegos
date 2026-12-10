@@ -306,9 +306,11 @@ export default function GameDetail() {
             title={game.title}
             priceText={game.best?.price != null ? formatMoney(game.best.price, game.best.currency) : null}
             storeName={game.best ? STORE_NAMES[game.best.store] : null}
+            fill={APPLE}
           />
 
           <OwnedButton
+            fill={APPLE}
             title={game.title}
             owned={owned.isOwned(game.key)}
             onToggle={() => {
@@ -387,7 +389,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 const s = StyleSheet.create({
   storeDot: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center', marginRight: 10 },
   page: { width: '100%', maxWidth: GRID_MAX_WIDTH, alignSelf: 'center', padding: GRID_PADDING, paddingBottom: 48 },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 16 },
+  actions: { flexDirection: 'row', alignItems: 'stretch', gap: 12, marginTop: 14 },
   retry: { minHeight: 44, borderWidth: 1, paddingHorizontal: 14, justifyContent: 'center', alignSelf: 'flex-start', marginTop: 12 },
   backApple: { width: 40, height: 40, minHeight: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
   back: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
