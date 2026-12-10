@@ -82,7 +82,7 @@ async function pushNew(): Promise<void> {
       fetchSubs: () => restJson<PushSub[]>('push_subscriptions?select=endpoint,p256dh,auth&limit=5000'),
       send: async (sub, payload) => {
         try {
-          await webpush.sendNotification({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } }, payload, { TTL: 86400 });
+          await webpush.sendNotification({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } }, payload, { TTL: 86400, timeout: 10_000 });
           return 'ok';
         } catch (e) {
           const code = (e as { statusCode?: number }).statusCode;

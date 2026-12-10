@@ -23,7 +23,7 @@ function parseGogProduct(p: unknown, now: string): Offer | null {
     price: raw, // 0 = gratis
     regularPrice: Number.isFinite(base) ? base : null,
     currency: money.currency,
-    url: typeof p.storeLink === 'string' ? p.storeLink : `https://www.gog.com/es/game/${String(p.slug)}`,
+    url: typeof p.storeLink === 'string' && /^https:\/\//i.test(p.storeLink) ? p.storeLink : `https://www.gog.com/es/game/${String(p.slug)}`,
     imageUrl:
       typeof p.coverHorizontal === 'string' ? p.coverHorizontal
       : typeof p.coverVertical === 'string' ? p.coverVertical

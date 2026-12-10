@@ -64,11 +64,15 @@ Deno.serve(async (req: Request) => {
       method: req.method,
       headers,
       body,
+      redirect: "manual", // la lista blanca solo vale para el primer salto
       signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     });
+    if (upstream.status >= 300 && upstream.status < 400) {
+      return new Response("redirección no permitida", { status: 502, headers: CORS });
+    }
     const out = new Headers(CORS);
     out.set("content-type", upstream.headers.get("content-type") ?? "application/json");
-    if (req.method === "GET" && upstream.status === 200) out.set("Cache-Control", "public, max-age=60");
+    if (req.method === "GET" && upstream.status === 200 && !url.searchParams.has("key")) out.set("Cache-Control", "public, max-age=60");
     return new Response(upstream.body, { status: upstream.status, headers: out });
   } catch {
     return new Response("error al contactar con la tienda", { status: 502, headers: CORS });
