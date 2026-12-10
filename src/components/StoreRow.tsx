@@ -10,7 +10,7 @@ export const ROW_THUMB_W = 96;
  * un botón-cápsula con el precio (o «Gratis»). Los separadores empiezan tras la miniatura.
  */
 export function StoreRow({
-  uri, title, subtitle, action, badge, onPress, onLongPress, label, last = false, trailing,
+  uri, title, subtitle, action, badge, onPress, onLongPress, label, last = false, trailing, thumb,
 }: {
   uri?: string | null;
   title: string;
@@ -24,13 +24,17 @@ export function StoreRow({
   label: string;
   last?: boolean;
   trailing?: React.ReactNode;
+  /** Sustituye a la miniatura (p. ej. un calendario con la fecha de salida). */
+  thumb?: React.ReactNode;
 }) {
   const { colors } = useTheme();
   const body = (
     <>
-      <View style={[s.thumb, { backgroundColor: colors.surfaceAlt }]}>
-        <CoverArt uri={uri} title={title} size="sm" label={false} />
-      </View>
+      {thumb ?? (
+        <View style={[s.thumb, { backgroundColor: colors.surfaceAlt }]}>
+          <CoverArt uri={uri} title={title} size="sm" label={false} />
+        </View>
+      )}
       <View style={[s.main, !last && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border }]}>
         <View style={s.info}>
           <Text style={[s.title, { color: colors.text, fontFamily: fonts.body }]} numberOfLines={2}>{title}</Text>

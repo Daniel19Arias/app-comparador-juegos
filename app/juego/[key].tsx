@@ -12,13 +12,14 @@ import { TrackButton } from '../../src/components/TrackButton';
 import { DetailSkeleton } from '../../src/components/DetailSkeleton';
 import { GameHero } from '../../src/components/GameHero';
 import { AppHeader } from '../../src/components/AppHeader';
+import { PriceStats } from '../../src/components/PriceStats';
 import { ShareButton } from '../../src/components/ShareButton';
 import { PriceAlertBox } from '../../src/components/PriceAlertBox';
 import { TrailerSection } from '../../src/components/TrailerSection';
 import { OwnedButton } from '../../src/components/OwnedButton';
 import { useAlerts, useCountry, useOwned } from '../../src/features/useStoredState';
 import { formatMoney, spokenMoney } from '../../src/features/money';
-import { STORE_NAMES, STORE_KIND, STORE_KIND_LABEL } from '../../src/theme/stores';
+import { STORE_NAMES, STORE_COLORS, STORE_KIND, STORE_KIND_LABEL } from '../../src/theme/stores';
 import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, APPLE, useDepth } from '../../src/theme/tokens';
 import { GRID_MAX_WIDTH, GRID_PADDING } from '../../src/components/useGrid';
 import { TAB_BAR_SPACE } from '../../src/components/GlassTabBar';
@@ -145,10 +146,17 @@ function OfferRow({ offer, best }: { offer: Offer; best: boolean }) {
       ]}
     >
       {best && <Gold radius={radius.row} />}
+      <View style={s.rowLeft}>
+      {APPLE && (
+        <View style={[s.storeDot, { backgroundColor: STORE_COLORS[offer.store] }]}>
+          <Text style={{ color: '#FFFFFF', fontFamily: fonts.body, fontSize: 15, fontWeight: '800' }}>{store.charAt(0)}</Text>
+        </View>
+      )}
       <View style={s.rowName}>
         <Text style={{ color: fg, fontFamily: fonts.body, fontSize: fontSize.md, fontWeight: '800' }}>{store}</Text>
         {best && <Text style={{ color: fg, fontFamily: fonts.body, fontSize: fontSize.xs, fontWeight: '700' }}>Mejor precio</Text>}
         <Text style={{ color: best ? colors.onSignal : colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs }}>{STORE_KIND_LABEL[STORE_KIND[offer.store]]}</Text>
+      </View>
       </View>
       <View style={s.rowEnd}>
         <Text style={{ color: fg, fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: '800', fontVariant: ['tabular-nums'], textAlign: 'right' }}>
@@ -287,6 +295,7 @@ export default function GameDetail() {
             </>
           )}
           {APPLE && historicLow && stats && <LowBanner since={series[0].at} />}
+          {APPLE && <View style={{ marginTop: 14 }}><PriceStats game={game} lowest={stats?.lowest ?? null} lowestCurrency={currency} /></View>}
           {verdict && <VerdictCard verdict={verdict} />}
 
           <View style={APPLE ? s.actions : undefined}>
@@ -374,6 +383,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 const s = StyleSheet.create({
+  storeDot: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center', marginRight: 10 },
   page: { width: '100%', maxWidth: GRID_MAX_WIDTH, alignSelf: 'center', padding: GRID_PADDING, paddingBottom: 48 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 16 },
   retry: { minHeight: 44, borderWidth: 1, paddingHorizontal: 14, justifyContent: 'center', alignSelf: 'flex-start', marginTop: 12 },
@@ -385,6 +395,7 @@ const s = StyleSheet.create({
   groupCard: { padding: 8 },
   h2: { fontSize: fontSize.lg, fontWeight: '800', marginTop: 28, marginBottom: 8 },
   row: { minHeight: 56, borderBottomWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, gap: 8 },
+  rowLeft: { flexDirection: 'row', alignItems: 'center', flexShrink: 1 },
   rowName: { flexShrink: 1, gap: 2 },
   rowEnd: { alignItems: 'flex-end', gap: 2 },
   axis: { flexDirection: 'row', justifyContent: 'space-between', paddingTop: 8 },

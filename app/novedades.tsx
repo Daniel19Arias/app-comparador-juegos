@@ -15,6 +15,7 @@ import { releaseCountdown } from '../src/features/sales';
 import { ScreenHeader } from '../src/components/ScreenHeader';
 import { TAB_BAR_SPACE } from '../src/components/GlassTabBar';
 import { StoreRow } from '../src/components/StoreRow';
+import { DateTile } from '../src/components/DateTile';
 import { appleTitle } from '../src/components/SectionHeader';
 
 const MANUAL = parseUpcomingList(upcomingJson);
@@ -34,6 +35,7 @@ function Item({ r }: { r: Release }) {
     return (
       <StoreRow
         uri={r.imageUrl}
+        thumb={!r.imageUrl && r.kind === 'upcoming' ? <DateTile iso={r.releaseDate} confirmed={r.confirmed} /> : undefined}
         title={r.title}
         subtitle={[cd, detail].filter(Boolean).join(' · ') || undefined}
         action={price ?? (first ? 'Ver' : null)}
@@ -107,6 +109,30 @@ function Hero({ r, reason }: { r: Release; reason: string }) {
   const sub = [status, r.platforms.join(', ') || null, r.store ? STORE_NAMES[r.store] : null].filter(Boolean).join(', ');
   const price = r.price != null && r.currency ? formatMoney(r.price, r.currency) : null;
   const links = r.links?.length ? r.links : r.url ? [{ label: r.store ? STORE_NAMES[r.store] : 'Ver tienda', url: r.url }] : [];
+  if (APPLE) {
+    const cd = r.kind === 'upcoming' ? releaseCountdown(r.releaseDate, r.confirmed) : null;
+    return (
+      <View accessibilityLabel={`Destacado: ${r.title}`} style={[s.aHero, { backgroundColor: colors.surface }]}>
+        <View style={[s.aBanner, { backgroundColor: colors.surfaceAlt }]}>
+          <CoverArt uri={r.imageUrl} title={r.title} size="lg" label={false} />
+          {cd && <View style={s.aPill}><Text style={s.aPillText}>{cd.charAt(0).toUpperCase() + cd.slice(1)}</Text></View>}
+        </View>
+        <View style={s.aBody}>
+          <Text style={{ color: colors.focus, fontFamily: fonts.body, fontSize: 12, fontWeight: '800', letterSpacing: 0.6 }}>{reason.toUpperCase()}</Text>
+          <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: fonts.display, fontSize: 26, lineHeight: 30, fontWeight: '800', letterSpacing: -0.5 }}>{r.title}</Text>
+          {sub ? <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.sm, lineHeight: 20 }}>{sub}</Text> : null}
+          {price ? <Text style={{ color: colors.text, fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: '800' }}>{price}</Text> : null}
+          <View style={s.links}>
+            {links.map((l) => (
+              <Pressable key={l.url} onPress={() => Linking.openURL(l.url)} accessibilityRole="link" accessibilityLabel={`${r.title} en ${l.label}. Abre la tienda`} style={[s.aBtn, { backgroundColor: colors.focus }]}>
+                <Text style={{ color: '#FFFFFF', fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '800' }}>{l.label}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+      </View>
+    );
+  }
   return (
     <View accessibilityLabel={`Destacado: ${r.title}`} style={[s.hero, row && s.heroRow, { borderColor: colors.focus, borderRadius: radius.row, backgroundColor: colors.surface }]}>
       <View style={[s.heroImg, row && s.heroImgRow, !r.imageUrl && (row ? s.heroStripeRow : s.heroStripe), { backgroundColor: colors.surfaceAlt }]}>
@@ -206,6 +232,12 @@ const s = StyleSheet.create({
   itemCol: { borderWidth: 1, padding: 8, marginBottom: 8, gap: 8 },
   itemRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   links: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  aHero: { borderRadius: 18, overflow: 'hidden', marginTop: 16 },
+  aBanner: { width: '100%', aspectRatio: 16 / 9 },
+  aPill: { position: 'absolute', left: 12, bottom: 12, backgroundColor: 'rgba(0,0,0,0.6)', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
+  aPillText: { color: '#FFFFFF', fontSize: 13, fontWeight: '800' },
+  aBody: { padding: 16, gap: 6 },
+  aBtn: { minHeight: 40, borderRadius: 20, paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center' },
   hero: { borderWidth: 1, marginTop: 16, overflow: 'hidden' },
   heroStripe: { aspectRatio: undefined, height: 10 },
   heroStripeRow: { width: 10, aspectRatio: undefined, height: 'auto', alignSelf: 'stretch' },
