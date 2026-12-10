@@ -15,6 +15,7 @@ import { AppHeader } from '../../src/components/AppHeader';
 import { PriceStats } from '../../src/components/PriceStats';
 import { ShareButton } from '../../src/components/ShareButton';
 import { PriceAlertBox } from '../../src/components/PriceAlertBox';
+import { OtherCountries } from '../../src/components/OtherCountries';
 import { TrailerSection } from '../../src/components/TrailerSection';
 import { OwnedButton } from '../../src/components/OwnedButton';
 import { useAlerts, useCountry, useOwned } from '../../src/features/useStoredState';
@@ -331,6 +332,10 @@ export default function GameDetail() {
           </Section>
 
           {APPLE && alertBox}
+
+          <Section title="En otros países">
+            <OtherCountries game={game} />
+          </Section>
 
           <TrailerSection steamAppId={game.offers.find((o) => o.store === 'steam')?.storeGameId ?? null} title={game.title} />
 
