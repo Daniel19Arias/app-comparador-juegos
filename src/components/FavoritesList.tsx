@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import { Swipeable } from 'react-native-gesture-handler';
 import { StoreRow } from './StoreRow';
 import { compareGame } from '../services/compare';
 import { savingsPercent } from '../features/filters';
@@ -117,8 +118,17 @@ export function FavoritesList({ items, country = 'ES', getAlert, isOwned, onRemo
             const alertText = a ? `Aviso: ${ruleText(a, formatMoney)}` : null;
             const sub = isOwned(f.key) ? 'Ya lo tienes' : [l ? STORE_NAMES[l.store] : null, old ? `último precio ${ageText(old.at)}` : null, alertText].filter(Boolean).join(' · ') || 'Sin aviso de precio';
             return (
-              <StoreRow
+              <Swipeable
                 key={f.key}
+                overshootRight={false}
+                renderRightActions={() => (
+                  <Pressable onPress={() => { tapLight(); onRemove(f.key); }} accessibilityRole="button" accessibilityLabel={`Eliminar ${f.title} de favoritos`} style={s.swipeDelete}>
+                    <Icon symbol="trash" glyph="🗑" size={20} color="#FFFFFF" />
+                    <Text style={s.swipeText}>Quitar</Text>
+                  </Pressable>
+                )}
+              >
+              <StoreRow
                 uri={f.imageUrl}
                 title={f.title}
                 subtitle={sub}
@@ -133,6 +143,7 @@ export function FavoritesList({ items, country = 'ES', getAlert, isOwned, onRemo
                   </Pressable>
                 }
               />
+              </Swipeable>
             );
           })}
         </View>
@@ -146,6 +157,8 @@ const s = StyleSheet.create({
   share: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', marginTop: 6 },
   segWrap: { flexDirection: 'row', alignSelf: 'flex-start', borderRadius: 999, padding: 4, marginTop: 14, marginBottom: 16 },
   seg: { minHeight: 36, paddingHorizontal: 16, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
+  swipeDelete: { width: 88, backgroundColor: '#FF3B30', alignItems: 'center', justifyContent: 'center', gap: 2 },
+  swipeText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
   remove: { width: 32, height: 44, alignItems: 'center', justifyContent: 'center' },
   empty: { alignItems: 'center', paddingVertical: 48, paddingHorizontal: 24 },
 });
