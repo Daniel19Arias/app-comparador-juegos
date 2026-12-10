@@ -8,7 +8,7 @@ import { PressableScale } from './PressableScale';
 import { Icon } from './Icon';
 import type { SFSymbol } from 'expo-symbols';
 import { tapSelection } from '../lib/haptics';
-import { APPLE, fonts, fontSize, useTheme } from '../theme/tokens';
+import { APPLE, fonts, fontSize, useReducedMotion, useTheme } from '../theme/tokens';
 
 type TabKey = 'buscar' | 'favoritos' | 'novedades' | 'ajustes';
 
@@ -38,15 +38,16 @@ export function GlassTabBar() {
   const px = useRef(new Animated.Value(0)).current;
   const pw = useRef(new Animated.Value(0)).current;
   const placed = useRef(false);
+  const reduced = useReducedMotion();
   useEffect(() => {
     const l = active ? layouts[active] : undefined;
     if (!l) return;
-    if (!placed.current) { px.setValue(l.x); pw.setValue(l.w); placed.current = true; return; }
+    if (!placed.current || reduced) { px.setValue(l.x); pw.setValue(l.w); placed.current = true; return; }
     Animated.parallel([
       Animated.spring(px, { toValue: l.x, useNativeDriver: false, speed: 14, bounciness: 9 }),
       Animated.spring(pw, { toValue: l.w, useNativeDriver: false, speed: 14, bounciness: 9 }),
     ]).start();
-  }, [active, measured, px, pw, layouts]);
+  }, [active, measured, px, pw, layouts, reduced]);
   if (!APPLE) return null;
   const go = (key: TabKey) => {
     tapSelection();

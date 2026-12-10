@@ -20,6 +20,6 @@ export function ScreenHeader({ title, onBack, backLabel = 'Volver' }: { title: s
 }
 
 const s = StyleSheet.create({
-  back: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
+  back: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
   title: { fontSize: 34, lineHeight: 40, fontWeight: '800', letterSpacing: -0.9, marginTop: 4 },
 });
