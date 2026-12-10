@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { StoreRow } from './StoreRow';
@@ -11,14 +11,21 @@ import type { Favorite } from '../features/favorites';
 import { formatMoney } from '../features/money';
 import { tapLight, tapSelection } from '../lib/haptics';
 import { fonts, fontSize, useTheme } from '../theme/tokens';
+import { ageText, loadLastPrices, saveLastPrices, withLastPrice, type LastPrices } from '../features/lastPrices';
+import { getAppStorage } from '../features/storage';
 
 type Tab = 'all' | 'alert';
 
 interface Live { price: number; currency: string; store: keyof typeof STORE_NAMES; saving: number | null }
 
 /** Mejor precio actual de los primeros favoritos (de uno en uno, con la caché de `compareGame`). Los fallos se ignoran. */
-function useLivePrices(items: Favorite[], country: string, isOwned: (k: string) => boolean): Record<string, Live> {
+function useLivePrices(items: Favorite[], country: string, isOwned: (k: string) => boolean): { live: Record<string, Live>; saved: LastPrices } {
   const [live, setLive] = useState<Record<string, Live>>({});
+  const [saved, setSaved] = useState<LastPrices>({});
+  const savedRef = useRef<LastPrices>({});
+  useEffect(() => {
+    void loadLastPrices(getAppStorage()).then((s) => { savedRef.current = { ...s, ...savedRef.current }; setSaved(savedRef.current); });
+  }, []);
   const sig = items.slice(0, 8).map((f) => f.key).join('|') + country;
   useEffect(() => {
     const ctrl = new AbortController();
@@ -31,7 +38,10 @@ function useLivePrices(items: Favorite[], country: string, isOwned: (k: string) 
           const g = res.games.find((x) => x.key === f.key) ?? res.games[0];
           if (g?.best && g.best.price != null && !ctrl.signal.aborted) {
             const best = g.best;
-            setLive((prev) => ({ ...prev, [f.key]: { price: best.price as number, currency: best.currency, store: best.store, saving: savingsPercent(g) } }));
+            const saving = savingsPercent(g);
+            setLive((prev) => ({ ...prev, [f.key]: { price: best.price as number, currency: best.currency, store: best.store, saving } }));
+            savedRef.current = withLastPrice(savedRef.current, f.key, { price: best.price as number, currency: best.currency, store: best.store, saving, at: Date.now() });
+            void saveLastPrices(getAppStorage(), savedRef.current);
           }
         } catch { /* sin precio para este favorito */ }
       }
@@ -39,7 +49,7 @@ function useLivePrices(items: Favorite[], country: string, isOwned: (k: string) 
     return () => ctrl.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sig]);
-  return live;
+  return { live, saved };
 }
 
 /**
@@ -54,7 +64,7 @@ export function FavoritesList({ items, country = 'ES', getAlert, isOwned, onRemo
   onRemove: (key: string) => void;
 }) {
   const { colors } = useTheme();
-  const live = useLivePrices(items, country, isOwned);
+  const { live, saved } = useLivePrices(items, country, isOwned);
   const router = useRouter();
   const [tab, setTab] = useState<Tab>('all');
   const withAlert = useMemo(() => items.filter((f) => getAlert(f.key)), [items, getAlert]);
@@ -102,9 +112,10 @@ export function FavoritesList({ items, country = 'ES', getAlert, isOwned, onRemo
         <View>
           {shown.map((f, i) => {
             const a = getAlert(f.key);
-            const l = live[f.key];
+            const old = live[f.key] ? null : saved[f.key];
+            const l: Live | undefined = live[f.key] ?? (old ? { price: old.price, currency: old.currency, store: old.store as Live['store'], saving: old.saving } : undefined);
             const alertText = a ? `Aviso: ${ruleText(a, formatMoney)}` : null;
-            const sub = isOwned(f.key) ? 'Ya lo tienes' : [l ? STORE_NAMES[l.store] : null, alertText].filter(Boolean).join(' · ') || 'Sin aviso de precio';
+            const sub = isOwned(f.key) ? 'Ya lo tienes' : [l ? STORE_NAMES[l.store] : null, old ? `último precio ${ageText(old.at)}` : null, alertText].filter(Boolean).join(' · ') || 'Sin aviso de precio';
             return (
               <StoreRow
                 key={f.key}
