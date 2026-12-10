@@ -81,12 +81,22 @@ describe('applyFilters: tiendas', () => {
 
 describe('applyFilters: extras', () => {
   it('oculta bandas sonoras y DLC', () => {
-    const out = applyFilters(games, { ...DEFAULT_FILTERS, hideExtras: true });
+    const out = applyFilters(games, { ...DEFAULT_FILTERS, hideExtras: true, platform: 'all' });
     expect(titles(out)).not.toContain('Gamma Soundtrack');
     expect(out).toHaveLength(games.length - 1);
   });
   it('se combina con tienda y orden', () => {
-    const out = applyFilters(games, { sort: 'price', stores: ['steam'], hideExtras: true });
+    const out = applyFilters(games, { sort: 'price', stores: ['steam'], hideExtras: true, platform: 'all' });
     expect(titles(out)).toEqual(['Beta', 'Gamma', 'Alpha']);
+  });
+  it('plataforma consola: solo juegos con oferta en Xbox/PlayStation y solo esas ofertas', () => {
+    const out = applyFilters(games, { ...DEFAULT_FILTERS, platform: 'console' });
+    expect(titles(out)).toEqual(['Gamma']);
+    expect(out[0].offers.map((o) => o.store)).toEqual(['xbox']);
+  });
+  it('plataforma PC: quita las ofertas de consola', () => {
+    const out = applyFilters(games, { ...DEFAULT_FILTERS, platform: 'pc' });
+    expect(titles(out)).toContain('Gamma');
+    expect(out.flatMap((g) => g.offers.map((o) => o.store))).not.toContain('xbox');
   });
 });

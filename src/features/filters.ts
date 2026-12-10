@@ -1,6 +1,11 @@
 import type { Offer, StoreId } from '../stores/types';
 import { byPrice, dominantCurrency, isExtra, type GameResult } from '../services/grouping';
 
+export type PlatformFilter = 'all' | 'pc' | 'console';
+export const PLATFORM_LABELS: Record<PlatformFilter, string> = { all: 'Todas', pc: 'PC', console: 'Consola' };
+const CONSOLE_STORES: StoreId[] = ['xbox', 'playstation'];
+export const inPlatform = (id: StoreId, p: PlatformFilter): boolean => p === 'all' || (p === 'console') === CONSOLE_STORES.includes(id);
+
 export type SortMode = 'relevance' | 'price' | 'savings';
 
 export interface FilterState {
@@ -8,9 +13,11 @@ export interface FilterState {
   /** Tiendas seleccionadas; vacío = todas. */
   stores: StoreId[];
   hideExtras: boolean;
+  /** Plataforma: PC (Steam/Epic/GOG), consola (Xbox/PlayStation) o todas. */
+  platform: PlatformFilter;
 }
 
-export const DEFAULT_FILTERS: FilterState = { sort: 'relevance', stores: [], hideExtras: false };
+export const DEFAULT_FILTERS: FilterState = { sort: 'relevance', stores: [], hideExtras: false, platform: 'all' };
 
 export const SORT_LABELS: Record<SortMode, string> = {
   relevance: 'Relevancia',
@@ -56,12 +63,19 @@ export function restrictToStores(game: GameResult, stores: StoreId[]): GameResul
   return { ...game, offers, best, mixedCurrency };
 }
 
+const STORES_OF = (g: GameResult, p: PlatformFilter): StoreId[] => [...new Set(g.offers.map((o) => o.store))].filter((s) => inPlatform(s, p));
+
 /** Aplica filtros y orden sin tocar el array de entrada. El orden es estable (empates: relevancia). */
 export function applyFilters(games: GameResult[], f: FilterState): GameResult[] {
   const visible: GameResult[] = [];
   for (const g of games) {
     if (f.hideExtras && isExtra(g.title)) continue;
-    const r = restrictToStores(g, f.stores);
+    let base: GameResult | null = g;
+    if (f.platform !== 'all') {
+      const ids = STORES_OF(g, f.platform);
+      base = ids.length ? restrictToStores(g, ids) : null;
+    }
+    const r = base && restrictToStores(base, f.stores);
     if (r) visible.push(r);
   }
   if (f.sort === 'relevance') return visible;
@@ -86,4 +100,4 @@ export function toggleStore(stores: StoreId[], id: StoreId): StoreId[] {
   return stores.includes(id) ? stores.filter((s) => s !== id) : [...stores, id];
 }
 
-export const hasActiveFilters = (f: FilterState): boolean => f.stores.length > 0 || f.hideExtras;
+export const hasActiveFilters = (f: FilterState): boolean => f.stores.length > 0 || f.hideExtras || f.platform !== 'all';
