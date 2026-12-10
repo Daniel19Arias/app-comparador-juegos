@@ -67,7 +67,12 @@ self.addEventListener('push', (e) => {
 
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
-  const url = (e.notification.data && e.notification.data.url) || '/';
+  // Solo rutas del propio origen: un push no puede abrir otro sitio.
+  let url = '/';
+  try {
+    const u = new URL((e.notification.data && e.notification.data.url) || '/', self.location.origin);
+    if (u.origin === self.location.origin) url = u.href;
+  } catch (_) {}
   e.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((cs) => {
       const c = cs.find((w) => w.url.startsWith(self.location.origin));

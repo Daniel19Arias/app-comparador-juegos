@@ -1,8 +1,35 @@
 node_modules/
 .expo/
 dist/
-.env
 *.log
 dist-e2e/
 test-results/
 playwright-report/
+# Entorno: solo .env.production (valores públicos) se versiona
+.env*
+!.env.production
+# Firma y credenciales
+*.p12
+*.p8
+*.pem
+*.key
+*.mobileprovision
+*.cer
+*.keystore
+*.jks
+credentials.json
+google-services.json
+GoogleService-Info.plist
+# Nativo generado y binarios
+/ios/
+/android/
+*.ipa
+*.apk
+*.aab
+# Locales / agentes
+.omc/
+.claude/settings.local.json
+*.heapsnapshot
+.DS_Store
+.vercel/
+.eas/

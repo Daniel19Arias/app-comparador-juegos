@@ -4,6 +4,8 @@ name: CI
 on:
   pull_request:
     paths-ignore: ['**.md', 'docs/**']
+permissions:
+  contents: read
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true

@@ -13,7 +13,7 @@ import { TAB_BAR_SPACE } from '../src/components/GlassTabBar';
 import { getPushState } from '../src/services/push';
 import { bgSupported, disableBackground, enableBackground, isBackgroundEnabled, sendTestNotification } from '../src/services/backgroundAlerts';
 import { CONTACT_EMAIL } from '../src/features/legal';
-import { useCountry } from '../src/features/useStoredState';
+import { useCountry, useOwned, useProfile } from '../src/features/useStoredState';
 import { APPLE, fonts, fontSize, useDepth, useTheme } from '../src/theme/tokens';
 
 function Group({ title, footer, children }: { title: string; footer?: string; children: ReactNode }) {
@@ -80,9 +80,24 @@ export default function Ajustes() {
     setBgNote(ok ? 'Enviada: llegará en 8 segundos. Bloquea el móvil o sal de la app para verla.' : 'Activa las notificaciones de Gangazo en Ajustes del iPhone para recibir avisos.');
   };
   const version = Constants.expoConfig?.version ?? '—';
+  const profile = useProfile();
+  const owned = useOwned();
+  const tile = (n: number | null, label: string, symbol: SFSymbol, glyph: string, color: string) => (
+    <View key={label} accessible accessibilityLabel={`${label}: ${n ?? 0}`} style={[s.stat, { backgroundColor: colors.surface }]}>
+      <Icon symbol={symbol} glyph={glyph} size={18} color={color} />
+      <Text style={[s.statNum, { color: colors.text, fontFamily: fonts.display }]}>{n ?? '–'}</Text>
+      <Text style={[s.statLabel, { color: colors.textMuted, fontFamily: fonts.body }]}>{label}</Text>
+    </View>
+  );
   return (
     <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={[s.page, { paddingBottom: 48 + TAB_BAR_SPACE }]}>
       <Text accessibilityRole="header" style={[s.title, { color: colors.text, fontFamily: fonts.display }]}>Ajustes</Text>
+
+      <View style={s.stats}>
+        {tile(profile ? profile.favorites.length : null, 'Favoritos', 'star.fill', '★', '#0A84FF')}
+        {tile(profile ? profile.alerts.length : null, 'Avisos', 'bell.fill', '🔔', '#FF9F0A')}
+        {tile(owned.owned.length, 'Los tienes', 'checkmark.circle.fill', '✓', '#34C759')}
+      </View>
 
       <Group title="Tiendas">
         <Row first symbol="globe.europe.africa.fill" glyph="◍" color="#0A84FF" title="País y moneda">
@@ -136,6 +151,10 @@ export default function Ajustes() {
 const s = StyleSheet.create({
   page: { width: '100%', maxWidth: 720, alignSelf: 'center', padding: GRID_PADDING },
   title: { fontSize: 34, lineHeight: 40, fontWeight: '800', letterSpacing: -0.9, marginTop: 8 },
+  stats: { flexDirection: 'row', gap: 8, marginTop: 16 },
+  stat: { flex: 1, borderRadius: 14, paddingVertical: 12, alignItems: 'center', gap: 2 },
+  statNum: { fontSize: 24, lineHeight: 28, fontWeight: '800' },
+  statLabel: { fontSize: 12, fontWeight: '600' },
   group: { marginTop: 24 },
   groupTitle: { fontSize: fontSize.xs, fontWeight: '600', letterSpacing: 0.3, marginBottom: 8, marginLeft: 8, textTransform: 'uppercase' },
   card: { overflow: 'visible' },

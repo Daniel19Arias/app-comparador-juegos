@@ -1,0 +1,6 @@
+-- Solo acepta endpoints de los servicios push reales (evita SSRF ciega y relleno del cupo).
+-- APLICAR A MANO (pide permiso). Sustituye la comprobación '^https://' de subscribe_push.
+-- Para aplicarla: copiar la definición actual de subscribe_push de 0007_push.sql y cambiar la línea
+--   p_endpoint !~ '^https://'
+-- por
+--   p_endpoint !~ '^https://(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|web\.push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)/'

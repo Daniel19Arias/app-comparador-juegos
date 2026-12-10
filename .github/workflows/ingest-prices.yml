@@ -1,10 +1,22 @@
 name: Ingest prices
 # Requiere haber aplicado supabase/migrations/0002_catalog_prices.sql y creado los secretos
 # SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY (ver CLAUDE.md, "Operación de precios").
+# Ahorro de minutos (cupo de 2.000/mes): ingesta en paralelo (INGEST_CONCURRENCY) y repartida en tramos:
+#   - domingo a miércoles 03:23 UTC: un cuarto de la lista fija cada noche (toda la lista cada semana);
+#   - a diario 05:23 UTC: solo los 40 títulos más pedidos (los que más se miran).
 on:
   schedule:
-    - cron: '23 4 * * *'
+    - cron: '23 3 * * 0'
+    - cron: '23 3 * * 1'
+    - cron: '23 3 * * 2'
+    - cron: '23 3 * * 3'
+    - cron: '23 5 * * *'
   workflow_dispatch:
+    inputs:
+      args:
+        description: 'Argumentos de la ingesta (p. ej. --shard=1/4 o --top=40); vacío = todo'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -16,7 +28,7 @@ concurrency:
 jobs:
   ingest:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,7 +36,19 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run ingest
+      - name: Elegir qué ingerir
+        id: pick
+        run: |
+          case "${{ github.event.schedule }}" in
+            '23 3 * * 0') echo "args=--shard=1/4" >> "$GITHUB_OUTPUT" ;;
+            '23 3 * * 1') echo "args=--shard=2/4" >> "$GITHUB_OUTPUT" ;;
+            '23 3 * * 2') echo "args=--shard=3/4" >> "$GITHUB_OUTPUT" ;;
+            '23 3 * * 3') echo "args=--shard=4/4" >> "$GITHUB_OUTPUT" ;;
+            '23 5 * * *') echo "args=--top=40" >> "$GITHUB_OUTPUT" ;;
+            *) echo "args=${{ github.event.inputs.args }}" >> "$GITHUB_OUTPUT" ;;
+          esac
+      - run: npm run ingest -- ${{ steps.pick.outputs.args }}
         env:
+          INGEST_CONCURRENCY: '4'
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}

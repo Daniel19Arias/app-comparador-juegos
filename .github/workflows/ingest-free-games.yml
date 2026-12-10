@@ -4,8 +4,10 @@ name: Ingest free games
 on:
   schedule:
     # Epic rota a las 16:00 UTC (en Navidad, un juego misterioso al día): una pasada justo después y otra de respaldo
-    # (antes eran 4 al día; se recortó para ahorrar minutos de Actions).
+    # (4 al día).
+    - cron: '7 16 * * *'
     - cron: '37 16 * * *'
+    - cron: '17 18 * * *'
     - cron: '17 9 * * *'
   workflow_dispatch:
 
