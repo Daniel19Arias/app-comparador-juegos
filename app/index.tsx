@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
-import { View, TextInput, FlatList, ScrollView, Text, Pressable, StyleSheet, useWindowDimensions, Platform, RefreshControl, Keyboard, LayoutAnimation, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { View, TextInput, FlatList, ScrollView, Text, Pressable, StyleSheet, useWindowDimensions, Platform, RefreshControl, Keyboard, LayoutAnimation, type NativeScrollEvent, type NativeSyntheticEvent, type TextInputInstance } from 'react-native';
 import { compareGame, type CompareResult } from '../src/services/compare';
 import { fetchHistoricLows } from '../src/services/priceHistory';
 import { GameCard } from '../src/components/GameCard';
@@ -112,7 +112,7 @@ export default function Search() {
   const { hits: alertHits, clear: clearAlert, get: getAlert } = useAlerts(country);
   const { recent: recentSearches, record: recordSearch } = useRecentSearches();
   const [suggestOpen, setSuggestOpen] = useState(false);
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
   // Atajo de teclado (web): «/» enfoca el buscador, como en las webs de tiendas.
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof document === 'undefined') return;
@@ -440,7 +440,7 @@ export default function Search() {
               </View>
             }
             ListEmptyComponent={
-              error || allFailed ? null : filtered ? (
+              error || allFailed ? undefined : filtered ? (
                 <StateMessage
                   text="Ningún juego coincide con los filtros"
                   detail="Prueba a quitar alguno para ver más resultados."

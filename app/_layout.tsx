@@ -1,21 +1,14 @@
 import { useEffect } from 'react';
-import { Platform, Text, TextInput, View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { Stack } from 'expo-router';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { GestureRoot } from '../src/components/GestureRoot';
 import { GlassTabBar } from '../src/components/GlassTabBar';
 import { OnboardingPager } from '../src/components/OnboardingPager';
 import { LaunchIntro } from '../src/components/LaunchIntro';
 import { APPLE, useTheme } from '../src/theme/tokens';
 import { registerIfEnabled } from '../src/services/backgroundAlerts';
-
-// Texto grande del sistema (Dynamic Type): se respeta hasta ×1,3; más allá desbordaría chips, barras y precios.
-if (Platform.OS === 'ios') {
-  const cap = { maxFontSizeMultiplier: 1.3 };
-  (Text as unknown as { defaultProps?: object }).defaultProps = { ...(Text as unknown as { defaultProps?: object }).defaultProps, ...cap };
-  (TextInput as unknown as { defaultProps?: object }).defaultProps = { ...(TextInput as unknown as { defaultProps?: object }).defaultProps, ...cap };
-}
 
 export default function Layout() {
   const { colors, isDark } = useTheme();
@@ -27,7 +20,7 @@ export default function Layout() {
   // Si el usuario activó los avisos en segundo plano, se re-registra la tarea y se comprueba al abrir.
   useEffect(() => { void registerIfEnabled(); }, []);
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
+    <GestureRoot>
     <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: native ? insets.top : 0, paddingBottom: native && !APPLE ? insets.bottom : 0 }}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
       {/* La cabecera (wordmark + buscador) es propia y vive en app/index.tsx. */}
@@ -36,6 +29,6 @@ export default function Layout() {
       <OnboardingPager />
       <LaunchIntro />
     </View>
-    </GestureHandlerRootView>
+    </GestureRoot>
   );
 }

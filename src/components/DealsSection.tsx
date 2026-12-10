@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { View, Text, Pressable, ScrollView, Platform, StyleSheet, Linking, LayoutAnimation, type PressableStateCallbackType } from 'react-native';
+import { View, Text, Pressable, ScrollView, Platform, StyleSheet, Linking, LayoutAnimation, type PressableStateCallbackType, type ScrollViewInstance } from 'react-native';
 import type { Deal } from '../features/deals';
 import { formatMoney, spokenBestPrice } from '../features/money';
 import { CoverArt } from './CoverArt';
@@ -92,7 +92,7 @@ const AUTOPLAY_MS = 6000;
 function DealCarousel({ deals }: { deals: Deal[] }) {
   const { colors, radius } = useTheme();
   const { inner } = useGrid();
-  const ref = useRef<ScrollView>(null);
+  const ref = useRef<ScrollViewInstance>(null);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const count = deals.length;

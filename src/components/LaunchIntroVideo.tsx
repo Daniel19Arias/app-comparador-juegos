@@ -51,13 +51,13 @@ function Player({ onDone }: { onDone: () => void }) {
   return (
     <Animated.View style={[s.wrap, { opacity: fade, backgroundColor: colors.bg }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <Pressable style={s.fill} onPress={leave} accessibilityRole="button" accessibilityLabel="Saltar la animación de inicio">
-        <VideoView player={player} nativeControls={false} allowsFullscreen={false} allowsPictureInPicture={false} contentFit="cover" style={s.fill} />
+        <VideoView player={player} nativeControls={false} fullscreenOptions={{ enable: false }} allowsPictureInPicture={false} contentFit="cover" style={s.fill} />
       </Pressable>
     </Animated.View>
   );
 }
 
 const s = StyleSheet.create({
-  wrap: { ...StyleSheet.absoluteFillObject, zIndex: 200 },
-  fill: { ...StyleSheet.absoluteFillObject },
+  wrap: { ...StyleSheet.absoluteFill, zIndex: 200 },
+  fill: { ...StyleSheet.absoluteFill },
 });

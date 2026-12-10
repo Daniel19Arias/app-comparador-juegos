@@ -3,14 +3,14 @@
     "name": "Gangazo",
     "slug": "app-comparador-juegos",
     "scheme": "comparadorjuegos",
-    "version": "0.6.0",
+    "version": "0.7.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "plugins": [
-      "expo-router",
+      ["expo-router", { "asyncRoutes": { "web": false } }],
       "expo-asset",
       "expo-video",
-      "expo-background-fetch"
+      "expo-background-task"
     ],
     "web": {
       "bundler": "metro",
