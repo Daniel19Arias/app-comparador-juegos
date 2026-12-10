@@ -5,7 +5,7 @@ import { gameUrl, shareText } from '../features/share';
 import { APPLE, useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE } from '../theme/tokens';
 
 /** «Compartir»: hoja de compartir del sistema; en web sin ella, copia el enlace al portapapeles. */
-export function ShareButton({ gameKey, title, priceText, storeName }: { gameKey: string; title: string; priceText: string | null; storeName: string | null }) {
+export function ShareButton({ gameKey, title, priceText, storeName, fill }: { gameKey: string; title: string; priceText: string | null; storeName: string | null; fill?: boolean }) {
   const { colors, radius } = useTheme();
   const [focused, setFocused] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
@@ -33,14 +33,14 @@ export function ShareButton({ gameKey, title, priceText, storeName }: { gameKey:
   };
 
   return (
-    <View style={s.wrap}>
+    <View style={[s.wrap, fill && s.fillWrap]}>
       <Pressable
         onPress={onShare}
         onFocus={(e) => setFocused(focusVisible(e))}
         onBlur={() => setFocused(false)}
         accessibilityRole="button"
         accessibilityLabel={`Compartir ${title}`}
-        style={[s.btn, { borderColor: colors.border, borderRadius: radius.row }, APPLE && { borderWidth: 0, borderRadius: 999, backgroundColor: colors.surface, paddingHorizontal: 20 }, focusRing(colors.focus, focused)]}
+        style={[s.btn, { borderColor: colors.border, borderRadius: radius.row }, APPLE && { borderWidth: 0, borderRadius: 999, backgroundColor: colors.surface, paddingHorizontal: 20 }, fill && s.fillBtn, focusRing(colors.focus, focused)]}
       >
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           {APPLE && <Icon symbol="square.and.arrow.up" glyph="↑" size={17} color={colors.focus} />}
@@ -55,5 +55,7 @@ export function ShareButton({ gameKey, title, priceText, storeName }: { gameKey:
 const s = StyleSheet.create({
   wrap: { marginTop: 8, flexDirection: 'row', alignItems: 'center', gap: 12, flexWrap: 'wrap' },
   btn: { minHeight: 44, borderWidth: 1, paddingHorizontal: 14, justifyContent: 'center' },
+  fillWrap: { flex: 1, marginTop: 0 },
+  fillBtn: { flex: 1, alignItems: 'center' },
   msg: { fontSize: fontSize.sm, lineHeight: 20 },
 });
