@@ -33,3 +33,4 @@ GoogleService-Info.plist
 .DS_Store
 .vercel/
 .eas/
+.claude/worktrees/
