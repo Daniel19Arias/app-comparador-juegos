@@ -1,8 +1,9 @@
 /* Service worker mínimo: permite instalar la app y abrirla sin red.
- * - Navegación: red primero; sin red, la última página guardada.
+ * - Navegación: red primero; sin red, esa misma página si se guardó y si no, la portada (la app enruta en el cliente).
+ *   Con la web estática cada ruta tiene su HTML: se guarda cada una por su ruta (sin la consulta).
  * - /_expo/ (archivos con hash, inmutables): caché primero.
  * - Todo lo demás (APIs, tiendas, Supabase, otros dominios): NO se toca. */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL = 'shell-' + VERSION;
 const ASSETS = 'assets-' + VERSION;
 
@@ -29,10 +30,12 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(
       fetch(req)
         .then((res) => {
-          if (res.ok) caches.open(SHELL).then((c) => c.put('/', res.clone()));
+          if (res.ok) caches.open(SHELL).then((c) => c.put(url.pathname, res.clone()));
           return res;
         })
-        .catch(() => caches.match('/').then((r) => r || Response.error())),
+        .catch(() =>
+          caches.open(SHELL).then((c) => c.match(url.pathname).then((r) => r || c.match('/')).then((r) => r || Response.error())),
+        ),
     );
     return;
   }

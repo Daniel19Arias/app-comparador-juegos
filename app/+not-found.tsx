@@ -1,6 +1,10 @@
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTheme, fonts, fontSize, UNDERLINE } from '../src/theme/tokens';
+import { pageMetadata } from '../src/features/seo';
+
+/** Metadatos del HTML prerenderizado (web estática). */
+export const generateMetadata = () => pageMetadata({ title: 'Página no encontrada | Comparador de Juegos', description: 'Esta página no existe.', noindex: true });
 
 /** Ruta que no existe: mensaje claro y vuelta al inicio. */
 export default function NotFound() {

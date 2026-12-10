@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -19,6 +19,12 @@ export default function Layout() {
   const native = Platform.OS !== 'web';
   // Si el usuario activó los avisos en segundo plano, se re-registra la tarea y se comprueba al abrir.
   useEffect(() => { void registerIfEnabled(); }, []);
+  // Web estática: el HTML de cada ruta se prerenderiza solo por su <head> (título, canonical, Open Graph). El contenido
+  // depende de lo guardado en el navegador (tema, país, favoritos, «?ios=1»), así que se pinta al montar en el cliente:
+  // el primer render (servidor e hidratación) es vacío en ambos lados y no hay discrepancias de hidratación.
+  const [mounted, setMounted] = useState(Platform.OS !== 'web');
+  useEffect(() => setMounted(true), []);
+  if (!mounted) return null;
   return (
     <GestureRoot>
     <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: native ? insets.top : 0, paddingBottom: native && !APPLE ? insets.bottom : 0 }}>

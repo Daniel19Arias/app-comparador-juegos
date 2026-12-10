@@ -7,7 +7,8 @@ import { recallGame } from '../../src/services/gameStore';
 import type { GameResult } from '../../src/services/grouping';
 import { fetchPriceHistory } from '../../src/services/priceHistory';
 import { bestOverTime, historyCurrency, historyStats, historyVerdict, isHistoricLow, lowestWithin, saleStats, type HistoryPoint } from '../../src/features/priceHistory';
-import { gameTitleTag } from '../../src/features/seo';
+import { gameDescription, gameTitleTag, pageMetadata, trackedGameTitles } from '../../src/features/seo';
+import trackedJson from '../../data/tracked-games.json';
 import { TrackButton } from '../../src/components/TrackButton';
 import { DetailSkeleton } from '../../src/components/DetailSkeleton';
 import { GameHero } from '../../src/components/GameHero';
@@ -31,6 +32,22 @@ import { buyVerdict } from '../../src/features/verdict';
 import { StickyBuy } from '../../src/components/StickyBuy';
 
 const CHART_H = 132;
+
+const TRACKED = trackedGameTitles((trackedJson as { games: string[] }).games);
+
+/** Web estática: se prerenderiza la ficha de cada juego seguido; las demás claves usan la plantilla `[key].html` (vercel.json). */
+export function generateStaticParams(): { key: string }[] {
+  return [...TRACKED.keys()].map((key) => ({ key }));
+}
+
+/** Metadatos del HTML prerenderizado. La plantilla genérica (clave fuera de la lista) no lleva canonical. */
+export function generateMetadata(_request: unknown, params: Record<string, string | string[]>) {
+  // Llega codificada ("the%20witcher…"), como en useLocalSearchParams. Las claves no llevan «%».
+  const key = decodeURIComponent(String(params.key ?? ''));
+  const title = TRACKED.get(key);
+  if (!title) return pageMetadata({ title: 'Ficha del juego | Comparador de Juegos', description: 'Compara el precio de este juego en Steam, Epic Games, GOG, Xbox y PlayStation.' });
+  return pageMetadata({ title: gameTitleTag(title, null), description: gameDescription(title), path: `/juego/${encodeURIComponent(key)}` });
+}
 
 /** Gráfico en escalones: el precio se mantiene hasta el siguiente cambio. Eje desde cerca del mínimo para que se vea la bajada. */
 function PriceChart({ series, currency }: { series: { at: number; price: number }[]; currency: string }) {

@@ -31,6 +31,7 @@ import { useCountry, useFavorites, useAlerts, useFeaturedDeals, useFreeGames, us
 import { describeFailures } from '../src/features/failures';
 import { TAB_BAR_SPACE } from '../src/components/GlassTabBar';
 import { tapLight } from '../src/lib/haptics';
+import { HOME_DESCRIPTION, HOME_TITLE, pageMetadata } from '../src/features/seo';
 
 /** Aviso discreto de tiendas caídas: qué falló y reintento de la búsqueda actual (los fallos no se cachean). */
 function FailedStores({ summary, detail, onRetry }: { summary: string; detail: string; onRetry: () => void }) {
@@ -67,6 +68,9 @@ function FailedStores({ summary, detail, onRetry }: { summary: string; detail: s
 }
 
 const isAbort = (e: unknown) => !!e && typeof e === 'object' && (e as { name?: string }).name === 'AbortError';
+
+/** Metadatos del HTML prerenderizado (web estática). */
+export const generateMetadata = () => pageMetadata({ title: HOME_TITLE, description: HOME_DESCRIPTION, path: '/' });
 
 export default function Search() {
   const { colors, radius } = useTheme();

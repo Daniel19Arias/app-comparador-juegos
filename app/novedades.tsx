@@ -17,6 +17,7 @@ import { TAB_BAR_SPACE } from '../src/components/GlassTabBar';
 import { StoreRow } from '../src/components/StoreRow';
 import { DateTile } from '../src/components/DateTile';
 import { appleTitle } from '../src/components/SectionHeader';
+import { pageMetadata } from '../src/features/seo';
 
 const MANUAL = parseUpcomingList(upcomingJson);
 
@@ -161,6 +162,9 @@ function Hero({ r, reason }: { r: Release; reason: string }) {
     </View>
   );
 }
+
+/** Metadatos del HTML prerenderizado (web estática). */
+export const generateMetadata = () => pageMetadata({ title: 'Novedades: recién salidos y próximos lanzamientos | Comparador de Juegos', description: 'Juegos recién salidos y próximos lanzamientos de Steam y GOG, con su precio en cada tienda.', path: '/novedades' });
 
 export default function News() {
   const { colors } = useTheme();

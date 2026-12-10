@@ -15,6 +15,7 @@ import { bgSupported, disableBackground, enableBackground, isBackgroundEnabled, 
 import { CONTACT_EMAIL } from '../src/features/legal';
 import { useCountry, useOwned, useProfile } from '../src/features/useStoredState';
 import { APPLE, fonts, fontSize, useDepth, useTheme } from '../src/theme/tokens';
+import { pageMetadata } from '../src/features/seo';
 
 function Group({ title, footer, children }: { title: string; footer?: string; children: ReactNode }) {
   const { colors, radius } = useTheme();
@@ -50,6 +51,9 @@ function Row({ symbol, glyph, color, title, onPress, first, children }: {
     <View style={style}>{body}</View>
   );
 }
+
+/** Metadatos del HTML prerenderizado (web estática). */
+export const generateMetadata = () => pageMetadata({ title: 'Ajustes | Comparador de Juegos', description: 'País, moneda, avisos y datos guardados en este dispositivo.', path: '/ajustes', noindex: true });
 
 /** Ajustes: país, datos, avisos, actualización y aviso legal agrupados (pestaña de la barra inferior en iPhone). */
 export default function Ajustes() {

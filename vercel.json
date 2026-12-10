@@ -1,4 +1,5 @@
 {
+  "cleanUrls": true,
   "headers": [
     {
       "source": "/(.*)",
@@ -68,8 +69,8 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!_expo|assets|favicon|manifest|.*\\..*).*)",
-      "destination": "/index.html"
+      "source": "/juego/:key",
+      "destination": "/juego/[key].html"
     }
   ]
 }

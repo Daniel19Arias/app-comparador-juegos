@@ -10,6 +10,10 @@ import { useCountry, useFeaturedDeals } from '../src/features/useStoredState';
 import { normalizeTitle } from '../src/services/grouping';
 import { STORE_NAMES } from '../src/theme/stores';
 import { fonts, fontSize, useTheme } from '../src/theme/tokens';
+import { pageMetadata } from '../src/features/seo';
+
+/** Metadatos del HTML prerenderizado (web estática). */
+export const generateMetadata = () => pageMetadata({ title: 'Mejores ofertas | Comparador de Juegos', description: 'Las mejores ofertas del momento en Steam, Epic Games, GOG, Xbox y PlayStation, ordenadas por descuento.', path: '/ofertas' });
 
 /** «Ver todo» de las mejores ofertas: lista completa con filtro por tienda (los chips solo salen aquí). */
 export default function Ofertas() {

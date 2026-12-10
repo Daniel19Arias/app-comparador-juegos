@@ -6,6 +6,10 @@ import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, APPLE } 
 import { GRID_PADDING } from '../src/components/useGrid';
 import { ScreenHeader } from '../src/components/ScreenHeader';
 import { TAB_BAR_SPACE } from '../src/components/GlassTabBar';
+import { pageMetadata } from '../src/features/seo';
+
+/** Metadatos del HTML prerenderizado (web estática). */
+export const generateMetadata = () => pageMetadata({ title: 'Aviso legal y privacidad | Comparador de Juegos', description: 'Aviso legal, privacidad y fuentes de datos del Comparador de Juegos: sin cuentas, sin cookies y sin analítica.', path: '/legal' });
 
 /** Aviso legal y privacidad. */
 export default function Legal() {
