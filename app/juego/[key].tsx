@@ -11,6 +11,7 @@ import { gameTitleTag } from '../../src/features/seo';
 import { TrackButton } from '../../src/components/TrackButton';
 import { DetailSkeleton } from '../../src/components/DetailSkeleton';
 import { GameHero } from '../../src/components/GameHero';
+import { AppHeader } from '../../src/components/AppHeader';
 import { ShareButton } from '../../src/components/ShareButton';
 import { PriceAlertBox } from '../../src/components/PriceAlertBox';
 import { TrailerSection } from '../../src/components/TrailerSection';
@@ -24,7 +25,6 @@ import { TAB_BAR_SPACE } from '../../src/components/GlassTabBar';
 import { Gold, goldGlow } from '../../src/components/Gold';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Icon } from '../../src/components/Icon';
-import { PriceHeadline } from '../../src/components/PriceHeadline';
 import { VerdictCard } from '../../src/components/VerdictCard';
 import { buyVerdict } from '../../src/features/verdict';
 import { StickyBuy } from '../../src/components/StickyBuy';
@@ -232,6 +232,7 @@ export default function GameDetail() {
   );
   const historicLow = game?.best ? isHistoricLow(stats, game.best.price, game.best.currency, currency) : false;
 
+  const alertBox = game && !owned.isOwned(game.key) ? <PriceAlertBox game={game} current={alerts.get(game.key)} onSet={alerts.set} onClear={() => alerts.clear(game.key)} /> : null;
   const text = { color: colors.text, fontFamily: fonts.body };
   const muted = { color: colors.textMuted, fontFamily: fonts.body };
 
@@ -276,12 +277,16 @@ export default function GameDetail() {
 
       {game && state === 'ready' && (
         <>
-          <Animated.View style={APPLE ? { transform: [{ scale: scrollY.interpolate({ inputRange: [-200, 0], outputRange: [1.1, 1], extrapolate: 'clamp' }) }] } : undefined}>
-            <GameHero game={game} historicLow={historicLow} />
-          </Animated.View>
-          {historicLow && stats && <LowBanner since={series[0].at} />}
-          <Text accessibilityRole="header" style={[s.title, { color: colors.text, fontFamily: fonts.display }, APPLE && { letterSpacing: -0.8, fontSize: 34, lineHeight: 40 }]}>{game.title}</Text>
-          <PriceHeadline game={game} />
+          {APPLE ? (
+            <AppHeader game={game} historicLow={historicLow} />
+          ) : (
+            <>
+              <GameHero game={game} historicLow={historicLow} />
+              {historicLow && stats && <LowBanner since={series[0].at} />}
+              <Text accessibilityRole="header" style={[s.title, { color: colors.text, fontFamily: fonts.display }]}>{game.title}</Text>
+            </>
+          )}
+          {APPLE && historicLow && stats && <LowBanner since={series[0].at} />}
           {verdict && <VerdictCard verdict={verdict} />}
 
           <View style={APPLE ? s.actions : undefined}>
@@ -304,13 +309,15 @@ export default function GameDetail() {
 
           </View>
 
-          {!owned.isOwned(game.key) && <PriceAlertBox game={game} current={alerts.get(game.key)} onSet={alerts.set} onClear={() => alerts.clear(game.key)} />}
+          {!APPLE && alertBox}
 
           <Section title="Dónde comprarlo">
             {game.offers.map((o) => (
               <OfferRow key={`${o.store}-${o.storeGameId}`} offer={o} best={o === game.best} />
             ))}
           </Section>
+
+          {APPLE && alertBox}
 
           <TrailerSection steamAppId={game.offers.find((o) => o.store === 'steam')?.storeGameId ?? null} title={game.title} />
 
