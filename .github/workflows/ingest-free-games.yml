@@ -3,10 +3,9 @@ name: Ingest free games
 # SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY (ver CLAUDE.md, "Operación de precios").
 on:
   schedule:
-    # Epic rota a las 16:00 UTC (en Navidad, un juego misterioso al día): varias pasadas tras el cambio.
-    - cron: '7 16 * * *'
+    # Epic rota a las 16:00 UTC (en Navidad, un juego misterioso al día): una pasada justo después y otra de respaldo
+    # (antes eran 4 al día; se recortó para ahorrar minutos de Actions).
     - cron: '37 16 * * *'
-    - cron: '17 18 * * *'
     - cron: '17 9 * * *'
   workflow_dispatch:
 
