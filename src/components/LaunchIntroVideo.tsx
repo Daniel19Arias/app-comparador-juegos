@@ -1,20 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet } from 'react-native';
 import { useVideoPlayer, VideoView } from 'expo-video';
-import { useReducedMotion } from '../theme/tokens';
+import { useReducedMotion, useTheme } from '../theme/tokens';
 
 let played = false; // una vez por arranque de la app (no al volver a montar)
 
-/** Color del fondo del vídeo: tapa la pantalla mientras carga el primer fotograma. */
-const BG = '#0c0f24';
-const FADE_MS = 350;
+// Un vídeo por tema: logo pequeño sobre el fondo plano de la app (#F2F2F7 en claro, #000 en oscuro), 2,25 s.
+const VIDEO_LIGHT = require('../../assets/intro-light.mp4');
+const VIDEO_DARK = require('../../assets/intro-dark.mp4');
+const FADE_MS = 250;
 /** Por si el vídeo no termina nunca (fallo de decodificación): la intro no puede bloquear la app. */
-const FAILSAFE_MS = 6000;
+const FAILSAFE_MS = 4500;
 
 /**
- * Animación de arranque en iPhone: vídeo a pantalla completa (la etiqueta con el mando y el «%», 3,7 s, sin sonido).
+ * Animación de arranque en iPhone: la etiqueta con el mando y el «%» sobre el fondo de la app (vídeo sin sonido, 2,25 s).
  * Se salta tocando la pantalla y se desvanece hacia la app al terminar. Se omite con «reducir movimiento».
- * El vídeo (`assets/intro.mp4`) se generó fotograma a fotograma desde la animación original en canvas.
+ * Los vídeos (`assets/intro-light.mp4` / `intro-dark.mp4`) salen de la animación original en canvas (`scripts/intro`).
  */
 export function LaunchIntroVideo() {
   const reduced = useReducedMotion();
@@ -27,9 +28,10 @@ export function LaunchIntroVideo() {
 }
 
 function Player({ onDone }: { onDone: () => void }) {
+  const { colors, isDark } = useTheme();
   const fade = useRef(new Animated.Value(1)).current;
   const leaving = useRef(false);
-  const player = useVideoPlayer(require('../../assets/intro.mp4'), (p) => {
+  const player = useVideoPlayer(isDark ? VIDEO_DARK : VIDEO_LIGHT, (p) => {
     p.muted = true;
     p.loop = false;
     p.play();
@@ -47,7 +49,7 @@ function Player({ onDone }: { onDone: () => void }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [player]);
   return (
-    <Animated.View style={[s.wrap, { opacity: fade }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <Animated.View style={[s.wrap, { opacity: fade, backgroundColor: colors.bg }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <Pressable style={s.fill} onPress={leave} accessibilityRole="button" accessibilityLabel="Saltar la animación de inicio">
         <VideoView player={player} nativeControls={false} allowsFullscreen={false} allowsPictureInPicture={false} contentFit="cover" style={s.fill} />
       </Pressable>
@@ -56,6 +58,6 @@ function Player({ onDone }: { onDone: () => void }) {
 }
 
 const s = StyleSheet.create({
-  wrap: { ...StyleSheet.absoluteFillObject, zIndex: 200, backgroundColor: BG },
+  wrap: { ...StyleSheet.absoluteFillObject, zIndex: 200 },
   fill: { ...StyleSheet.absoluteFillObject },
 });
