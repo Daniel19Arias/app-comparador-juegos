@@ -47,7 +47,7 @@ function SpringIntro() {
 }
 
 const s = StyleSheet.create({
-  wrap: { ...StyleSheet.absoluteFillObject, zIndex: 200, alignItems: 'center', justifyContent: 'center', gap: 18 },
+  wrap: { ...StyleSheet.absoluteFill, zIndex: 200, alignItems: 'center', justifyContent: 'center', gap: 18 },
   mark: { width: 120, height: 120, borderRadius: 28 },
   word: { fontSize: 38, fontWeight: '800', letterSpacing: -1 },
 });

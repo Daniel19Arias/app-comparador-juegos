@@ -7,7 +7,7 @@ import { tapLight } from '../lib/haptics';
 
 function Player({ src }: { src: string }) {
   const player = useVideoPlayer(src, (p) => { p.play(); });
-  return <VideoView player={player} nativeControls allowsFullscreen contentFit="contain" style={s.video} />;
+  return <VideoView player={player} nativeControls fullscreenOptions={{ enable: true }} contentFit="contain" style={s.video} />;
 }
 
 /** Tráiler dentro de la app: póster y, al pulsar, vídeo HLS con controles y pantalla completa. */

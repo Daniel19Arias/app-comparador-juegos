@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Swipeable } from 'react-native-gesture-handler';
+import { SwipeToRemove } from './SwipeToRemove';
 import { StoreRow } from './StoreRow';
 import { CoverArt } from './CoverArt';
 import type { SFSymbol } from 'expo-symbols';
@@ -170,10 +170,9 @@ export function FavoritesList({ items, country = 'ES', getAlert, isOwned, onRemo
             const alertText = a ? `Aviso: ${ruleText(a, formatMoney)}` : null;
             const sub = isOwned(f.key) ? 'Ya lo tienes' : [l ? STORE_NAMES[l.store] : null, old ? `último precio ${ageText(old.at)}` : null, alertText].filter(Boolean).join(' · ') || 'Sin aviso de precio';
             return (
-              <Swipeable
+              <SwipeToRemove
                 key={f.key}
-                overshootRight={false}
-                renderRightActions={() => (
+                actions={() => (
                   <Pressable onPress={() => { tapLight(); onRemove(f.key); }} accessibilityRole="button" accessibilityLabel={`Eliminar ${f.title} de favoritos`} style={s.swipeDelete}>
                     <Icon symbol="trash" glyph="🗑" size={20} color="#FFFFFF" />
                     <Text style={s.swipeText}>Quitar</Text>
@@ -195,7 +194,7 @@ export function FavoritesList({ items, country = 'ES', getAlert, isOwned, onRemo
                   </Pressable>
                 }
               />
-              </Swipeable>
+              </SwipeToRemove>
             );
           })}
         </View>

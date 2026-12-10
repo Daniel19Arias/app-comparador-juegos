@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Animated, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Animated, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { SFSymbol } from 'expo-symbols';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -25,7 +25,7 @@ export function OnboardingPager() {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const x = useRef(new Animated.Value(0)).current;
-  const ref = useRef<ScrollView>(null);
+  const ref = useRef<ScrollViewInstance>(null);
   const [page, setPage] = useState(0);
   const [h, setH] = useState(0);
   if (!APPLE || !show) return null;
@@ -87,7 +87,7 @@ export function OnboardingPager() {
 }
 
 const s = StyleSheet.create({
-  wrap: { ...StyleSheet.absoluteFillObject, zIndex: 150 },
+  wrap: { ...StyleSheet.absoluteFill, zIndex: 150 },
   skip: { alignSelf: 'flex-end', paddingHorizontal: 20, paddingVertical: 8 },
   pager: { flex: 1 },
   page: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 36, gap: 36 },
