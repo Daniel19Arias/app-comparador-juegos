@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Platform, Text, TextInput, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -6,6 +7,7 @@ import { GlassTabBar } from '../src/components/GlassTabBar';
 import { OnboardingPager } from '../src/components/OnboardingPager';
 import { LaunchIntro } from '../src/components/LaunchIntro';
 import { APPLE, useTheme } from '../src/theme/tokens';
+import { registerIfEnabled } from '../src/services/backgroundAlerts';
 
 // Texto grande del sistema (Dynamic Type): se respeta hasta ×1,3; más allá desbordaría chips, barras y precios.
 if (Platform.OS === 'ios') {
@@ -21,6 +23,8 @@ export default function Layout() {
   // En web no se aplica: el navegador ya reserva ese espacio. Con la barra flotante (estilo Apple) es ella
   // quien respeta el borde inferior y el contenido pasa por debajo, con relleno al final de cada pantalla.
   const native = Platform.OS !== 'web';
+  // Si el usuario activó los avisos en segundo plano, se re-registra la tarea y se comprueba al abrir.
+  useEffect(() => { void registerIfEnabled(); }, []);
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: native ? insets.top : 0, paddingBottom: native && !APPLE ? insets.bottom : 0 }}>
       <StatusBar style={isDark ? 'light' : 'dark'} />

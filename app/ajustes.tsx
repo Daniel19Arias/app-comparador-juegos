@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Linking, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, Platform, ScrollView, Switch, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import Constants from 'expo-constants';
 import type { SFSymbol } from 'expo-symbols';
@@ -11,6 +11,7 @@ import { UpdateButton } from '../src/components/UpdateButton';
 import { GRID_PADDING } from '../src/components/useGrid';
 import { TAB_BAR_SPACE } from '../src/components/GlassTabBar';
 import { getPushState } from '../src/services/push';
+import { bgSupported, disableBackground, enableBackground, isBackgroundEnabled } from '../src/services/backgroundAlerts';
 import { CONTACT_EMAIL } from '../src/features/legal';
 import { useCountry } from '../src/features/useStoredState';
 import { APPLE, fonts, fontSize, useDepth, useTheme } from '../src/theme/tokens';
@@ -64,6 +65,16 @@ export default function Ajustes() {
     getPushState().then((st) => { if (alive) setPushOk(st !== 'unsupported'); });
     return () => { alive = false; };
   }, []);
+  const [bg, setBg] = useState(false);
+  const [bgNote, setBgNote] = useState<string | null>(null);
+  useEffect(() => { if (bgSupported) void isBackgroundEnabled().then(setBg); }, []);
+  const toggleBg = async (on: boolean) => {
+    setBgNote(null);
+    if (!on) { setBg(false); await disableBackground(); return; }
+    const r = await enableBackground();
+    if (r === 'granted') setBg(true);
+    else setBgNote('Activa las notificaciones de Gangazo en Ajustes del iPhone para recibir avisos.');
+  };
   const version = Constants.expoConfig?.version ?? '—';
   return (
     <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={[s.page, { paddingBottom: 48 + TAB_BAR_SPACE }]}>
@@ -80,7 +91,15 @@ export default function Ajustes() {
         <Row symbol="bookmark.fill" glyph="★" color="#FF9F0A" title="Favoritos y avisos de precio" onPress={() => router.navigate({ pathname: '/', params: { fav: '1' } })} />
       </Group>
 
-      {pushOk && (
+      {bgSupported && (
+        <Group title="Avisos en el iPhone" footer={bgNote ?? 'Te avisamos cuando un juego con aviso llega a tu precio y cuando hay uno gratis nuevo. iOS decide cuándo comprobarlo: puede tardar horas y no es instantáneo.'}>
+          <Row first symbol="bell.badge.fill" glyph="🔔" color="#FF3B30" title="Notificaciones de precio y gratis">
+            <Switch value={bg} onValueChange={toggleBg} accessibilityLabel="Notificaciones de precio y gratis" />
+          </Row>
+        </Group>
+      )}
+
+      {pushOk && Platform.OS === 'web' && (
         <Group title="Avisos de juegos gratis">
           <View style={s.padded}>
             <PushToggle />
