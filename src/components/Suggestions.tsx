@@ -2,15 +2,17 @@ import { View, Text, Pressable, StyleSheet } from 'react-native';
 import type { Suggestion } from '../features/suggest';
 import { useTheme, fonts, fontSize, APPLE } from '../theme/tokens';
 import { Glass } from './Glass';
+import { Icon } from './Icon';
 import { GRID_MAX_WIDTH, GRID_PADDING } from './useGrid';
 
 /** Sugerencias bajo el buscador: búsquedas recientes y juegos conocidos. Pulsar una lanza la búsqueda. */
-export function Suggestions({ items, onPick }: { items: Suggestion[]; onPick: (title: string) => void }) {
+export function Suggestions({ items, onPick, heading }: { items: Suggestion[]; onPick: (title: string) => void; heading?: string }) {
   const { colors } = useTheme();
   if (items.length === 0) return null;
   return (
     <Wrap style={[s.wrap, { backgroundColor: APPLE ? 'transparent' : colors.surface, borderBottomColor: colors.border }]}>
       <View style={s.inner} accessibilityRole="list">
+        {!!heading && <Text accessibilityRole="header" style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs, fontWeight: '700', paddingTop: 10, paddingBottom: 2 }}>{heading}</Text>}
         {items.map((it) => (
           <Pressable
             key={it.title}
@@ -19,8 +21,9 @@ export function Suggestions({ items, onPick }: { items: Suggestion[]; onPick: (t
             accessibilityLabel={`${it.kind === 'recent' ? 'Búsqueda reciente' : 'Sugerencia'}: ${it.title}`}
             style={({ pressed }) => [s.row, pressed && { backgroundColor: colors.surfaceAlt }]}
           >
+            {APPLE && <Icon symbol={it.kind === 'recent' ? 'clock.arrow.circlepath' : 'magnifyingglass'} glyph={it.kind === 'recent' ? '↺' : '⌕'} size={15} color={colors.textMuted} />}
             <Text style={{ color: colors.text, fontFamily: fonts.body, fontSize: fontSize.md, flex: 1 }} numberOfLines={1}>{it.title}</Text>
-            {it.kind === 'recent' && <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs }}>Reciente</Text>}
+            {!APPLE && it.kind === 'recent' && <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs }}>Reciente</Text>}
           </Pressable>
         ))}
       </View>

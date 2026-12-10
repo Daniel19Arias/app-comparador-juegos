@@ -13,7 +13,7 @@ import { APPLE, fonts, fontSize, useTheme } from '../theme/tokens';
 type TabKey = 'buscar' | 'favoritos' | 'novedades' | 'ajustes';
 
 const TABS: { key: TabKey; label: string; symbol: SFSymbol; glyph: string }[] = [
-  { key: 'buscar', label: 'Buscar', symbol: 'magnifyingglass', glyph: '⌕' },
+  { key: 'buscar', label: 'Inicio', symbol: 'house.fill', glyph: '⌂' },
   { key: 'favoritos', label: 'Favoritos', symbol: 'bookmark.fill', glyph: '★' },
   { key: 'novedades', label: 'Novedades', symbol: 'sparkles', glyph: '✦' },
   { key: 'ajustes', label: 'Ajustes', symbol: 'gearshape.fill', glyph: '⚙' },

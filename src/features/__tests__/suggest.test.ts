@@ -22,4 +22,9 @@ describe('suggest', () => {
   it('respeta el máximo', () => {
     expect(suggest('', Array.from({ length: 20 }, (_, i) => `juego ${i}`), catalog)).toHaveLength(6);
   });
+
+  it('sin texto ni recientes ofrece los populares', () => {
+    expect(suggest('', [], [], 6, ['Hades', 'Celeste']).map((s) => s.title)).toEqual(['Hades', 'Celeste']);
+    expect(suggest('', ['Doom'], [], 6, ['Hades']).map((s) => s.title)).toEqual(['Doom']);
+  });
 });

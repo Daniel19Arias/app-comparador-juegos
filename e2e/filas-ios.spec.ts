@@ -24,13 +24,16 @@ test('iPhone: «Ver todo» de las ofertas abre la lista completa con filtro por 
   await expect(page.getByRole('link', { name: /Juego 0\./ })).toHaveCount(0);
 });
 
-test('iPhone: el inicio ofrece búsquedas rápidas y las ofertas de tus favoritos', async ({ page }) => {
+test('iPhone: el inicio muestra las ofertas de tus favoritos y el buscador sugiere juegos populares', async ({ page }) => {
   const deal = (n: string) => ({ game_title: n, store: 'gog', url: 'https://x/' + n, image_url: null, price: 10, currency: 'EUR', regular_price: 20, discount_pct: 50, updated_at: new Date().toISOString() });
   await mockBackend(page, { deals: [deal('Hades'), deal('Celeste')] });
   await page.addInitScript(() => localStorage.setItem('favorites.v1', JSON.stringify([{ key: 'hades', title: 'Hades' }])));
   await page.goto('/?ios=1');
   await expect(page.getByRole('heading', { name: 'De tus favoritos' })).toBeVisible({ timeout: 15000 });
   await expect(page.getByRole('link', { name: /Hades, de tus favoritos/ })).toBeVisible();
-  await page.getByRole('button', { name: 'Buscar Elden Ring' }).click();
+  // Sin recientes, al enfocar el buscador salen juegos populares.
+  await page.getByLabel('Buscar juego').focus();
+  await expect(page.getByRole('heading', { name: 'Populares' })).toBeVisible();
+  await page.getByRole('button', { name: 'Sugerencia: Elden Ring' }).click();
   await expect(page.getByLabel('Buscar juego')).toHaveValue('Elden Ring');
 });
