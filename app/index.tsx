@@ -8,6 +8,7 @@ import { Reveal } from '../src/components/Reveal';
 import { GameRow } from '../src/components/GameRow';
 import { GameCardSkeleton } from '../src/components/GameCardSkeleton';
 import { LibraryImport } from '../src/components/LibraryImport';
+import { ImportCenter } from '../src/components/ImportCenter';
 import { SteamImport } from '../src/components/SteamImport';
 import { EmptyState, StateMessage } from '../src/components/EmptyState';
 import { Suggestions } from '../src/components/Suggestions';
@@ -387,8 +388,14 @@ export default function Search() {
               </>
             )}
             {/* Fuera del condicional: al importar, la lista pasa de vacía a llena y el mensaje no debe perderse. */}
-            <SteamImport onImport={addMany} />
-            <LibraryImport onAdd={ownedList.addMany} count={ownedList.owned.length} />
+            {APPLE ? (
+              <ImportCenter onImportFavorites={addMany} onAddOwned={ownedList.addMany} ownedCount={ownedList.owned.length} />
+            ) : (
+              <>
+                <SteamImport onImport={addMany} />
+                <LibraryImport onAdd={ownedList.addMany} count={ownedList.owned.length} />
+              </>
+            )}
           </ScrollView>
         ) : loading && !gotPartial ? (
           <View style={s.inner}>

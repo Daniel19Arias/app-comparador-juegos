@@ -3,6 +3,8 @@ import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Swipeable } from 'react-native-gesture-handler';
 import { StoreRow } from './StoreRow';
+import { CoverArt } from './CoverArt';
+import type { SFSymbol } from 'expo-symbols';
 import { compareGame } from '../services/compare';
 import { savingsPercent } from '../features/filters';
 import { STORE_NAMES } from '../theme/stores';
@@ -15,7 +17,8 @@ import { fonts, fontSize, useTheme } from '../theme/tokens';
 import { ageText, loadLastPrices, saveLastPrices, withLastPrice, type LastPrices } from '../features/lastPrices';
 import { getAppStorage } from '../features/storage';
 
-type Tab = 'all' | 'alert';
+type Tab = 'all' | 'alert' | 'sale';
+type Mode = 'list' | 'grid';
 
 interface Live { price: number; currency: string; store: keyof typeof STORE_NAMES; saving: number | null }
 
@@ -69,7 +72,16 @@ export function FavoritesList({ items, country = 'ES', getAlert, isOwned, onRemo
   const router = useRouter();
   const [tab, setTab] = useState<Tab>('all');
   const withAlert = useMemo(() => items.filter((f) => getAlert(f.key)), [items, getAlert]);
-  const shown = tab === 'alert' ? withAlert : items;
+  const [mode, setMode] = useState<Mode>('list');
+  const onSale = useMemo(() => items.filter((f) => (live[f.key]?.saving ?? 0) > 0), [items, live]);
+  const shown = tab === 'alert' ? withAlert : tab === 'sale' ? onSale : items;
+  const stat = (n: number, label: string, symbol: SFSymbol, glyph: string, color: string) => (
+    <View key={label} accessible accessibilityLabel={`${label}: ${n}`} style={[s.stat, { backgroundColor: colors.surface }]}>
+      <Icon symbol={symbol} glyph={glyph} size={18} color={color} />
+      <Text style={[s.statNum, { color: colors.text, fontFamily: fonts.display }]}>{n}</Text>
+      <Text style={[s.statLabel, { color: colors.textMuted, fontFamily: fonts.body }]}>{label}</Text>
+    </View>
+  );
   const seg = (id: Tab, label: string, n: number) => {
     const on = tab === id;
     return (
@@ -98,16 +110,56 @@ export function FavoritesList({ items, country = 'ES', getAlert, isOwned, onRemo
         <Icon symbol="square.and.arrow.up" glyph="↑" size={15} color={colors.focus} />
         <Text style={{ color: colors.focus, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Compartir lista</Text>
       </Pressable>
-      <View style={[s.segWrap, { backgroundColor: colors.surface }]}>
-        {seg('all', 'Todos', items.length)}
-        {seg('alert', 'Con aviso', withAlert.length)}
+      <View style={s.stats}>
+        {stat(items.length, 'Juegos', 'star.fill', '★', colors.focus)}
+        {stat(withAlert.length, 'Con aviso', 'bell.fill', '🔔', '#FF9F0A')}
+        {stat(onSale.length, 'En oferta', 'tag.fill', '%', '#34C759')}
+      </View>
+      <View style={s.toolbar}>
+        <View style={[s.segWrap, { backgroundColor: colors.surface }]}>
+          {seg('all', 'Todos', items.length)}
+          {seg('alert', 'Aviso', withAlert.length)}
+          {seg('sale', 'Oferta', onSale.length)}
+        </View>
+        <View style={[s.modeWrap, { backgroundColor: colors.surface }]}>
+          {(['list', 'grid'] as Mode[]).map((m) => (
+            <Pressable key={m} onPress={() => { tapSelection(); setMode(m); }} accessibilityRole="button" accessibilityState={{ selected: mode === m }} accessibilityLabel={m === 'list' ? 'Ver en lista' : 'Ver en cuadrícula'} style={[s.modeBtn, mode === m && { backgroundColor: colors.focus }]}>
+              <Icon symbol={m === 'list' ? 'list.bullet' : 'square.grid.2x2.fill'} glyph={m === 'list' ? '☰' : '▦'} size={16} color={mode === m ? '#FFFFFF' : colors.textMuted} />
+            </Pressable>
+          ))}
+        </View>
       </View>
       {shown.length === 0 ? (
         <View style={s.empty}>
           <Icon symbol="bell.slash" glyph="🔕" size={34} color={colors.textMuted} />
           <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.md, textAlign: 'center', marginTop: 10 }}>
-            Ningún favorito tiene aviso de precio. Ábrelo y toca «Avísame cuando».
+            {tab === 'sale' ? 'Ningún favorito está en oferta ahora mismo.' : 'Ningún favorito tiene aviso de precio. Ábrelo y toca «Avísame cuando».'}
           </Text>
+        </View>
+      ) : mode === 'grid' ? (
+        <View style={s.grid}>
+          {shown.map((f) => {
+            const old = live[f.key] ? null : saved[f.key];
+            const l: Live | undefined = live[f.key] ?? (old ? { price: old.price, currency: old.currency, store: old.store as Live['store'], saving: old.saving } : undefined);
+            const owned = isOwned(f.key);
+            return (
+              <Pressable key={f.key} onPress={() => { tapLight(); router.push({ pathname: '/juego/[key]', params: { key: f.key } }); }} accessibilityRole="link" accessibilityLabel={`${f.title}${l ? `. ${formatMoney(l.price, l.currency)}` : ''}${owned ? '. Ya lo tienes' : ''}. Abrir ficha`} style={s.card}>
+                <View style={[s.cover, { backgroundColor: colors.surfaceAlt }]}>
+                  <CoverArt uri={f.imageUrl} title={f.title} size="sm" label={false} />
+                  {l?.saving != null && l.saving > 0 && (
+                    <View style={[s.save, { backgroundColor: colors.signal }]}><Text style={{ color: colors.onSignal, fontFamily: fonts.body, fontSize: 12, fontWeight: '800' }}>-{l.saving}%</Text></View>
+                  )}
+                  <Pressable onPress={() => { tapLight(); onRemove(f.key); }} accessibilityRole="button" accessibilityLabel={`Quitar ${f.title} de favoritos`} hitSlop={6} style={s.star}>
+                    <Icon symbol="bookmark.fill" glyph="★" size={15} color="#FFFFFF" />
+                  </Pressable>
+                </View>
+                <Text numberOfLines={1} style={[s.cardTitle, { color: colors.text, fontFamily: fonts.body }]}>{f.title}</Text>
+                <Text numberOfLines={1} style={[s.cardSub, { color: owned ? '#34C759' : colors.focus, fontFamily: fonts.body }]}>
+                  {owned ? 'Ya lo tienes' : l ? `${formatMoney(l.price, l.currency)} · ${STORE_NAMES[l.store]}` : 'Sin precio aún'}
+                </Text>
+              </Pressable>
+            );
+          })}
         </View>
       ) : (
         <View>
@@ -155,10 +207,24 @@ export function FavoritesList({ items, country = 'ES', getAlert, isOwned, onRemo
 const s = StyleSheet.create({
   title: { fontSize: 34, lineHeight: 40, fontWeight: '800', letterSpacing: -0.9, marginTop: 4 },
   share: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', marginTop: 6 },
-  segWrap: { flexDirection: 'row', alignSelf: 'flex-start', borderRadius: 999, padding: 4, marginTop: 14, marginBottom: 16 },
-  seg: { minHeight: 36, paddingHorizontal: 16, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
+  segWrap: { flexDirection: 'row', alignSelf: 'flex-start', borderRadius: 999, padding: 4 },
+  seg: { minHeight: 36, paddingHorizontal: 12, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
   swipeDelete: { width: 88, backgroundColor: '#FF3B30', alignItems: 'center', justifyContent: 'center', gap: 2 },
   swipeText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
+  stats: { flexDirection: 'row', gap: 8, marginTop: 14 },
+  stat: { flex: 1, borderRadius: 14, paddingVertical: 12, alignItems: 'center', gap: 2 },
+  statNum: { fontSize: 24, lineHeight: 28, fontWeight: '800' },
+  statLabel: { fontSize: 12, fontWeight: '600' },
+  toolbar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 14, marginBottom: 16, gap: 8 },
+  modeWrap: { flexDirection: 'row', borderRadius: 999, padding: 4 },
+  modeBtn: { width: 36, height: 36, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  card: { width: '48%', gap: 4 },
+  cover: { aspectRatio: 16 / 9, borderRadius: 14, overflow: 'hidden' },
+  save: { position: 'absolute', left: 8, bottom: 8, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
+  star: { position: 'absolute', right: 8, top: 8, width: 28, height: 28, borderRadius: 14, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },
+  cardTitle: { fontSize: 15, fontWeight: '700', marginTop: 6 },
+  cardSub: { fontSize: 13, fontWeight: '600' },
   remove: { width: 32, height: 44, alignItems: 'center', justifyContent: 'center' },
   empty: { alignItems: 'center', paddingVertical: 48, paddingHorizontal: 24 },
 });
