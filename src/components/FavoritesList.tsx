@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { StoreRow } from './StoreRow';
 import { compareGame } from '../services/compare';
@@ -77,6 +77,16 @@ export function FavoritesList({ items, country = 'ES', getAlert, isOwned, onRemo
   return (
     <View>
       <Text accessibilityRole="header" style={[s.title, { color: colors.text, fontFamily: fonts.display }]}>Favoritos</Text>
+      <Pressable
+        onPress={() => { tapLight(); void Share.share({ message: `Mis favoritos en Gangazo:\n${items.map((f) => `• ${f.title}`).join('\n')}` }); }}
+        accessibilityRole="button"
+        accessibilityLabel="Compartir mi lista de favoritos"
+        hitSlop={8}
+        style={s.share}
+      >
+        <Icon symbol="square.and.arrow.up" glyph="↑" size={15} color={colors.focus} />
+        <Text style={{ color: colors.focus, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Compartir lista</Text>
+      </Pressable>
       <View style={[s.segWrap, { backgroundColor: colors.surface }]}>
         {seg('all', 'Todos', items.length)}
         {seg('alert', 'Con aviso', withAlert.length)}
@@ -122,6 +132,7 @@ export function FavoritesList({ items, country = 'ES', getAlert, isOwned, onRemo
 
 const s = StyleSheet.create({
   title: { fontSize: 34, lineHeight: 40, fontWeight: '800', letterSpacing: -0.9, marginTop: 4 },
+  share: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', marginTop: 6 },
   segWrap: { flexDirection: 'row', alignSelf: 'flex-start', borderRadius: 999, padding: 4, marginTop: 14, marginBottom: 16 },
   seg: { minHeight: 36, paddingHorizontal: 16, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
   remove: { width: 32, height: 44, alignItems: 'center', justifyContent: 'center' },

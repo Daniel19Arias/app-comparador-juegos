@@ -1,3 +1,4 @@
+import { setAlertBadge } from './badgeStore';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { DEFAULT_COUNTRY, loadCountry, saveCountry } from './country';
 import { addFavorite, isFavorite, loadFavorites, removeFavorite, saveFavorites, snapshotOf, type Favorite } from './favorites';
@@ -159,6 +160,8 @@ export function useAlerts(country: string) {
       .then((h) => { if (!ctrl.signal.aborted) setHits(h); });
     return () => ctrl.abort();
   }, [loaded, country]);
+
+  useEffect(() => { setAlertBadge(hits.length); }, [hits]);
 
   const set = useCallback((a: PriceAlert) => {
     touched.current = true;

@@ -440,6 +440,7 @@ export default function Search() {
                     onPick={pick}
                     deals={deals}
                     freeGames={freeGames}
+                    recent={recentSearches}
                     favorites={favorites}
                     onRemoveFavorite={remove}
                     onShowFavorites={() => setFavView(true)}
