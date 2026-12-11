@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GlassTabBar } from '../src/components/GlassTabBar';
 import { OnboardingPager } from '../src/components/OnboardingPager';
 import { LaunchIntro } from '../src/components/LaunchIntro';
+import { AutoUpdate } from '../src/components/AutoUpdate';
 import { APPLE, useTheme } from '../src/theme/tokens';
 import { registerIfEnabled } from '../src/services/backgroundAlerts';
 
@@ -35,6 +36,7 @@ export default function Layout() {
       <GlassTabBar />
       <OnboardingPager />
       <LaunchIntro />
+      <AutoUpdate />
     </View>
     </GestureHandlerRootView>
   );
