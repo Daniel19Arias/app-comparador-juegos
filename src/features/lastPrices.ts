@@ -4,7 +4,7 @@ import type { FavoritesStorage } from './favorites';
 export const LAST_PRICES_KEY = 'lastprices.v1';
 export const MAX_LAST_PRICES = 60;
 
-export interface LastPrice { price: number; currency: string; store: string; saving: number | null; at: number }
+export interface LastPrice { price: number; currency: string; store: string; saving: number | null; at: number; prev?: number }
 export type LastPrices = Record<string, LastPrice>;
 
 export function parseLastPrices(raw: string | null): LastPrices {
@@ -16,7 +16,7 @@ export function parseLastPrices(raw: string | null): LastPrices {
     for (const [k, v] of Object.entries(data as Record<string, unknown>)) {
       const p = v as Partial<LastPrice> | null;
       if (p && typeof p.price === 'number' && typeof p.currency === 'string' && typeof p.store === 'string' && typeof p.at === 'number') {
-        out[k] = { price: p.price, currency: p.currency, store: p.store, saving: typeof p.saving === 'number' ? p.saving : null, at: p.at };
+        out[k] = { price: p.price, currency: p.currency, store: p.store, saving: typeof p.saving === 'number' ? p.saving : null, at: p.at, ...(typeof p.prev === 'number' ? { prev: p.prev } : {}) };
       }
     }
     return out;
@@ -27,7 +27,10 @@ export function parseLastPrices(raw: string | null): LastPrices {
 
 /** Guarda/actualiza un precio y conserva solo los `MAX_LAST_PRICES` más recientes. */
 export function withLastPrice(all: LastPrices, key: string, p: LastPrice): LastPrices {
-  const entries = Object.entries({ ...all, [key]: p }).sort((a, b) => b[1].at - a[1].at).slice(0, MAX_LAST_PRICES);
+  // Si el precio cambió respecto al guardado (misma moneda), se recuerda el anterior para mostrar la bajada o subida.
+  const old = all[key];
+  const prev = old && old.currency === p.currency ? (old.price !== p.price ? old.price : old.prev) : undefined;
+  const entries = Object.entries({ ...all, [key]: prev != null ? { ...p, prev } : p }).sort((a, b) => b[1].at - a[1].at).slice(0, MAX_LAST_PRICES);
   return Object.fromEntries(entries);
 }
 
@@ -45,4 +48,11 @@ export function ageText(at: number, now = Date.now()): string {
   if (m < 60) return 'hace un momento';
   const h = Math.round(m / 60);
   return h < 48 ? `hace ${h} h` : `hace ${Math.round(h / 24)} d`;
+}
+
+/** Cambio respecto al precio anterior: «bajó 5,00 €» / «subió 2,00 €»; null si no hay cambio o dato. */
+export function changeText(p: Pick<LastPrice, 'price' | 'currency' | 'prev'>, fmt: (n: number, c: string) => string): string | null {
+  if (p.prev == null || p.prev === p.price) return null;
+  const d = Math.abs(p.price - p.prev);
+  return `${p.price < p.prev ? 'bajó' : 'subió'} ${fmt(d, p.currency)}`;
 }
