@@ -115,3 +115,8 @@ export async function saveAlerts(storage: FavoritesStorage, list: PriceAlert[]):
     return false;
   }
 }
+
+/** Objetivos de un toque para el aviso de precio: 20 % y 35 % por debajo del actual, a céntimos redondos (nunca por debajo de 0,5). */
+export function suggestTargets(price: number): number[] {
+  return [0.8, 0.65].map((f) => Math.max(0.5, Math.floor(price * f * 100) / 100)).filter((t, i, a) => t < price && a.indexOf(t) === i);
+}
