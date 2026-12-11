@@ -14,7 +14,7 @@ export function InstantGamingLink({ title }: { title: string }) {
       style={({ pressed }) => [s.row, { borderTopColor: colors.border }, pressed && { opacity: 0.7 }]}
     >
       <Text style={{ color: colors.focus, fontFamily: fonts.body, fontSize: fontSize.md, fontWeight: '600', textDecorationLine: APPLE ? 'none' : 'underline' }}>Buscar en Instant Gaming ↗</Text>
-      <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs, marginTop: 2 }}>Reventa de claves · enlace de afiliado: puede darnos una comisión sin coste para ti. Sin precios.</Text>
+      <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs, marginTop: 2 }}>Reventa de claves · enlace de afiliado: puede darnos una comisión sin coste para ti. No muestra sus precios.</Text>
     </Pressable>
   );
 }
