@@ -3,7 +3,7 @@ import { byPrice, dominantCurrency, isExtra, type GameResult } from '../services
 
 export type PlatformFilter = 'all' | 'pc' | 'console';
 export const PLATFORM_LABELS: Record<PlatformFilter, string> = { all: 'Todas', pc: 'PC', console: 'Consola' };
-const CONSOLE_STORES: StoreId[] = ['xbox', 'playstation'];
+const CONSOLE_STORES: StoreId[] = ['xbox', 'playstation', 'nintendo'];
 export const inPlatform = (id: StoreId, p: PlatformFilter): boolean => p === 'all' || (p === 'console') === CONSOLE_STORES.includes(id);
 
 export type SortMode = 'relevance' | 'price' | 'savings';

@@ -10,6 +10,7 @@ const ALLOWED_HOSTS = new Set([
   "store.epicgames.com",
   "displaycatalog.mp.microsoft.com",
   "web.np.playstation.com", // búsqueda de PlayStation Store (GraphQL persistido, GET)
+  "searching.nintendo-europe.com", // buscador de Nintendo eShop (Europa, EUR; Solr, GET)
 ]);
 
 // Solo Epic usa POST (GraphQL); el resto de hosts solo acepta GET.

@@ -9,19 +9,22 @@ import { StoreError } from '../src/stores/errors';
 import { EPIC_FREE_URL, parseEpicFreeGames } from '../src/lib/freeGames';
 import { evaluateStore, formatReport, type QueryOutcome } from '../src/lib/storeHealth';
 
+// «hades» y «the witcher 3» también están en Nintendo eShop (Switch), así que cubren las 6 tiendas.
 const QUERIES = ['the witcher 3', 'hades', 'elden ring'];
 const PAUSE_MS = 500;
 const TIMEOUT_MS = 20000;
 
 // Tiendas que bloquean las IP del runner (p. ej. Epic con su desafío anti-bot): su fallo se informa pero no abre la incidencia.
 const IGNORED = (process.env.CHECK_STORES_IGNORE ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+// Para probar solo algunas tiendas en local: CHECK_STORES_ONLY=nintendo npm run check:stores
+const ONLY = (process.env.CHECK_STORES_ONLY ?? '').split(',').map((s) => s.trim()).filter(Boolean);
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function main(): Promise<void> {
   // Tiendas en paralelo; las consultas de cada tienda, en serie y con pausa para no abusar.
   const results = await Promise.all(
-    adapters.map(async (a) => {
+    adapters.filter((a) => !ONLY.length || ONLY.includes(a.id)).map(async (a) => {
       const outcomes: QueryOutcome[] = [];
       for (const query of QUERIES) {
         try {
