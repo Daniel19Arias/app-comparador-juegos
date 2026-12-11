@@ -216,7 +216,7 @@ export function FilterBar(p: FilterBarProps) {
           {p.stores.length > 1 && (
             <>
               <Divider />
-              <View accessibilityRole="toolbar" accessibilityLabel="Filtrar por tienda" style={s.group}>
+              <View accessibilityRole="toolbar" accessibilityLabel="Filtrar por tienda" style={[s.group, wrap && s.groupWrap]}>
                 {p.stores.map((id) => (
                   <Chip
                     key={id}
@@ -260,6 +260,8 @@ const s = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   wrapRow: { flexWrap: 'wrap', rowGap: 4 },
   group: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  // Con 6 tiendas los chips no caben en una línea del móvil: en la barra que se reparte en líneas, también ellos.
+  groupWrap: { flexWrap: 'wrap', rowGap: 8, maxWidth: '100%' },
   divider: { width: 1, height: 24, marginHorizontal: 4 },
   chip: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, borderWidth: 1 },
   chipText: { fontSize: fontSize.sm },
