@@ -7,8 +7,14 @@ export const LEGAL_SECTIONS: LegalSection[] = [
   {
     title: 'Qué es este sitio',
     body: [
-      'Comparador de Juegos es un comparador independiente de precios de videojuegos. No está afiliado a Steam, Epic Games, GOG, Xbox, PlayStation ni a ninguna otra tienda: sus nombres y marcas pertenecen a sus propietarios. Solo comparamos tiendas oficiales de las plataformas; no incluimos tiendas de reventa de claves.',
+      'Comparador de Juegos es un comparador independiente de precios de videojuegos. No está afiliado a Steam, Epic Games, GOG, Xbox, PlayStation ni a ninguna otra tienda: sus nombres y marcas pertenecen a sus propietarios. Los precios que comparamos son de tiendas oficiales de las plataformas. El único enlace a una tienda de reventa de claves es el acceso directo a Instant Gaming de la ficha de cada juego, sin precios.',
       'Los precios son orientativos y pueden haber cambiado desde que se consultaron. La compra se hace siempre en la tienda, y es el precio que allí aparezca el que vale. No garantizamos que la información esté completa ni al día.',
+    ],
+  },
+  {
+    title: 'Enlaces de afiliado',
+    body: [
+      'El enlace «Buscar en Instant Gaming» es un enlace de afiliado: si compras allí, Instant Gaming puede darnos una comisión sin coste adicional para ti. Eso no cambia los precios que mostramos ni su orden. Instant Gaming es una tienda de reventa de claves: revisa sus condiciones antes de comprar.',
     ],
   },
   {

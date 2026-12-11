@@ -30,6 +30,7 @@ import { Icon } from '../../src/components/Icon';
 import { VerdictCard } from '../../src/components/VerdictCard';
 import { buyVerdict } from '../../src/features/verdict';
 import { StickyBuy } from '../../src/components/StickyBuy';
+import { InstantGamingLink } from '../../src/components/InstantGamingLink';
 
 const CHART_H = 132;
 
@@ -330,6 +331,7 @@ export default function GameDetail() {
             {game.offers.map((o) => (
               <OfferRow key={`${o.store}-${o.storeGameId}`} offer={o} best={o === game.best} />
             ))}
+            <InstantGamingLink title={game.title} />
           </Section>
 
           {APPLE && alertBox}
