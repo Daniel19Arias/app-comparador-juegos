@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { View, Text, Image, Platform, StyleSheet } from 'react-native';
 import { FastImage } from './FastImage';
 import { fonts } from '../theme/tokens';
+import { findCover } from '../services/coverLookup';
 
 // Colores mate y oscuros: un juego sin portada recibe siempre el mismo, y el título hace de portada.
 const SWATCHES = ['#34463A', '#4A3434', '#343A4B', '#4B4132', '#3F334B', '#2F4549'];
@@ -15,13 +16,28 @@ export function swatchFor(title: string): string {
 /** Portada del juego; si falta o falla la imagen, una portada tipográfica con su título. */
 export function CoverArt({ uri, title, size = 'md', label = true }: { uri?: string | null; title: string; size?: 'sm' | 'md' | 'lg'; label?: boolean }) {
   const [failed, setFailed] = useState(false);
+  const [found, setFound] = useState<string | null>(null);
+  const [foundFailed, setFoundFailed] = useState(false);
   useEffect(() => setFailed(false), [uri]);
-  if (uri && !failed) {
+  // Sin imagen (o si falla): se busca la portada por título en Steam.
+  const needs = !uri || failed;
+  useEffect(() => {
+    setFound(null);
+    setFoundFailed(false);
+    if (!needs) return;
+    let alive = true;
+    findCover(title).then((u) => { if (alive && u) setFound(u); });
+    return () => { alive = false; };
+  }, [needs, title]);
+  const src = !needs ? uri : foundFailed ? null : found;
+  const onError = () => (needs ? setFoundFailed(true) : setFailed(true));
+  if (src) {
+    const uri = src;
     if (Platform.OS === 'ios') {
       // expo-image: caché en memoria y disco, y aparece con un fundido.
-      return <FastImage source={{ uri }} style={s.fill} contentFit="cover" transition={250} cachePolicy="memory-disk" onError={() => setFailed(true)} />;
+      return <FastImage source={{ uri }} style={s.fill} contentFit="cover" transition={250} cachePolicy="memory-disk" onError={onError} />;
     }
-    return <Image source={{ uri }} style={s.fill} resizeMode="cover" onError={() => setFailed(true)} accessibilityIgnoresInvertColors />;
+    return <Image source={{ uri }} style={s.fill} resizeMode="cover" onError={onError} accessibilityIgnoresInvertColors />;
   }
   // label=false: el título ya está escrito junto a la portada; solo se pone el color.
   if (!label) return <View style={[s.fill, { backgroundColor: swatchFor(title) }]} />;
