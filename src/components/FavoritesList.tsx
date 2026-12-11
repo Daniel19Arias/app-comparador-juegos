@@ -14,6 +14,7 @@ import type { Favorite } from '../features/favorites';
 import { formatMoney } from '../features/money';
 import { tapLight, tapSelection } from '../lib/haptics';
 import { fonts, fontSize, useTheme } from '../theme/tokens';
+import { sortFavorites, FAV_SORTS, type FavSort } from '../features/favSort';
 import { ageText, changeText, loadLastPrices, saveLastPrices, withLastPrice, type LastPrices } from '../features/lastPrices';
 import { getAppStorage } from '../features/storage';
 
@@ -74,7 +75,9 @@ export function FavoritesList({ items, country = 'ES', getAlert, isOwned, onRemo
   const withAlert = useMemo(() => items.filter((f) => getAlert(f.key)), [items, getAlert]);
   const [mode, setMode] = useState<Mode>('list');
   const onSale = useMemo(() => items.filter((f) => (live[f.key]?.saving ?? 0) > 0), [items, live]);
-  const shown = tab === 'alert' ? withAlert : tab === 'sale' ? onSale : items;
+  const [sort, setSort] = useState<FavSort>('added');
+  const base = tab === 'alert' ? withAlert : tab === 'sale' ? onSale : items;
+  const shown = useMemo(() => sortFavorites(base, sort, (k) => live[k] ?? saved[k]), [base, sort, live, saved]);
   const stat = (n: number, label: string, symbol: SFSymbol, glyph: string, color: string) => (
     <View key={label} accessible accessibilityLabel={`${label}: ${n}`} style={[s.stat, { backgroundColor: colors.surface }]}>
       <Icon symbol={symbol} glyph={glyph} size={18} color={color} />
@@ -128,6 +131,13 @@ export function FavoritesList({ items, country = 'ES', getAlert, isOwned, onRemo
             </Pressable>
           ))}
         </View>
+      </View>
+      <View style={s.sortRow} accessibilityRole="radiogroup">
+        {FAV_SORTS.map(([id, label]) => (
+          <Pressable key={id} hitSlop={6} onPress={() => { tapSelection(); setSort(id); }} accessibilityRole="radio" accessibilityState={{ checked: sort === id }} accessibilityLabel={`Ordenar: ${label}`} style={[s.sortChip, { backgroundColor: sort === id ? colors.focus : colors.surface }]}>
+            <Text style={{ color: sort === id ? '#FFFFFF' : colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs, fontWeight: '700' }}>{label}</Text>
+          </Pressable>
+        ))}
       </View>
       {shown.length === 0 ? (
         <View style={s.empty}>
@@ -206,6 +216,8 @@ export function FavoritesList({ items, country = 'ES', getAlert, isOwned, onRemo
 }
 
 const s = StyleSheet.create({
+  sortRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 10 },
+  sortChip: { minHeight: 32, paddingHorizontal: 12, borderRadius: 999, justifyContent: 'center' },
   title: { fontSize: 34, lineHeight: 40, fontWeight: '800', letterSpacing: -0.9, marginTop: 4 },
   share: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', marginTop: 6 },
   segWrap: { flexDirection: 'row', alignSelf: 'flex-start', borderRadius: 999, padding: 4 },
