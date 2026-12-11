@@ -150,7 +150,7 @@ test('el aviso legal se abre desde el pie del inicio y una ruta inexistente mues
   await expect(page).toHaveURL(/\/legal$/);
   await expect(page.getByRole('heading', { name: 'Aviso legal y privacidad' })).toBeVisible();
   await expect(page.getByText(/No hay cuentas, ni publicidad/)).toBeVisible();
-  await expect(page.getByRole('link', { name: /Contacto: .+@.+/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Contacto/ })).toHaveCount(0);
   await page.goto('/esto/no/existe');
   await expect(page.getByRole('heading', { name: 'Esta página no existe' })).toBeVisible();
   await page.getByRole('link', { name: 'Ir al inicio' }).click();
