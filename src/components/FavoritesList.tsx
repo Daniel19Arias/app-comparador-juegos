@@ -14,7 +14,7 @@ import type { Favorite } from '../features/favorites';
 import { formatMoney } from '../features/money';
 import { tapLight, tapSelection } from '../lib/haptics';
 import { fonts, fontSize, useTheme } from '../theme/tokens';
-import { ageText, loadLastPrices, saveLastPrices, withLastPrice, type LastPrices } from '../features/lastPrices';
+import { ageText, changeText, loadLastPrices, saveLastPrices, withLastPrice, type LastPrices } from '../features/lastPrices';
 import { getAppStorage } from '../features/storage';
 
 type Tab = 'all' | 'alert' | 'sale';
@@ -168,7 +168,8 @@ export function FavoritesList({ items, country = 'ES', getAlert, isOwned, onRemo
             const old = live[f.key] ? null : saved[f.key];
             const l: Live | undefined = live[f.key] ?? (old ? { price: old.price, currency: old.currency, store: old.store as Live['store'], saving: old.saving } : undefined);
             const alertText = a ? `Aviso: ${ruleText(a, formatMoney)}` : null;
-            const sub = isOwned(f.key) ? 'Ya lo tienes' : [l ? STORE_NAMES[l.store] : null, old ? `último precio ${ageText(old.at)}` : null, alertText].filter(Boolean).join(' · ') || 'Sin aviso de precio';
+            const chg = isOwned(f.key) ? null : changeText(live[f.key] ? { ...live[f.key], prev: saved[f.key]?.prev ?? (saved[f.key] && saved[f.key].price !== live[f.key].price ? saved[f.key].price : undefined) } : old ?? { price: 0, currency: '' }, formatMoney);
+            const sub = isOwned(f.key) ? 'Ya lo tienes' : [l ? STORE_NAMES[l.store] : null, chg, old ? `último precio ${ageText(old.at)}` : null, alertText].filter(Boolean).join(' · ') || 'Sin aviso de precio';
             return (
               <Swipeable
                 key={f.key}

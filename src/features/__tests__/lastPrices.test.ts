@@ -21,3 +21,20 @@ describe('lastPrices', () => {
     expect(ageText(0, 5 * 86400_000)).toBe('hace 5 d');
   });
 });
+
+import { withLastPrice as wlp, changeText as ct } from '../lastPrices';
+describe('cambio de precio', () => {
+  const base = { currency: 'EUR', store: 'steam', saving: null };
+  it('recuerda el anterior al cambiar y lo conserva si no cambia', () => {
+    const a = wlp({}, 'k', { ...base, price: 20, at: 1 });
+    const b = wlp(a, 'k', { ...base, price: 15, at: 2 });
+    expect(b.k.prev).toBe(20);
+    expect(wlp(b, 'k', { ...base, price: 15, at: 3 }).k.prev).toBe(20);
+  });
+  it('texto bajó/subió', () => {
+    const f = (n: number) => `${n} €`;
+    expect(ct({ price: 15, currency: 'EUR', prev: 20 }, f)).toBe('bajó 5 €');
+    expect(ct({ price: 25, currency: 'EUR', prev: 20 }, f)).toBe('subió 5 €');
+    expect(ct({ price: 15, currency: 'EUR' }, f)).toBeNull();
+  });
+});
