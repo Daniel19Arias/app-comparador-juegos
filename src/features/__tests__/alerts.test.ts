@@ -77,3 +77,10 @@ describe('reglas de aviso', () => {
     expect(ruleText(disc(25), () => '')).toBe('25 % de descuento o más');
   });
 });
+
+import { suggestTargets as st } from '../alerts';
+import { it as it2, expect as expect2 } from 'vitest';
+it2('suggestTargets da dos objetivos por debajo del precio', () => {
+  expect2(st(20)).toEqual([16, 13]);
+  expect2(st(0.6)).toEqual([0.5]);
+});

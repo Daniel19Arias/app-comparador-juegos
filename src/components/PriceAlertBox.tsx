@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { tapSuccess } from '../lib/haptics';
 import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
 import type { GameResult } from '../services/grouping';
-import { parseTarget, parsePct, ruleText, type AlertKind, type PriceAlert } from '../features/alerts';
+import { parseTarget, parsePct, ruleText, suggestTargets, type AlertKind, type PriceAlert } from '../features/alerts';
 import { formatMoney } from '../features/money';
 import { APPLE, useTheme, useDepth, fonts, fontSize, focusRing, focusVisible, UNDERLINE } from '../theme/tokens';
 
@@ -96,6 +96,21 @@ export function PriceAlertBox({ game, current, onSet, onClear }: { game: GameRes
           <Text style={{ color: APPLE ? '#FFFFFF' : colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Avisarme</Text>
         </Pressable>
       </View>
+      {kind === 'price' && (
+        <View style={s.kinds}>
+          {suggestTargets(best.price).map((t) => (
+            <Pressable
+              key={t}
+              onPress={() => { tapSuccess(); onSet({ key: game.key, title: game.title, currency: best.currency, target: t }); }}
+              accessibilityRole="button"
+              accessibilityLabel={`Avisarme si baja de ${formatMoney(t, best.currency)}`}
+              style={[s.kind, { borderColor: colors.border, borderRadius: radius.row }, APPLE && { borderWidth: 0, borderRadius: 999, backgroundColor: colors.surfaceAlt, paddingHorizontal: 14 }]}
+            >
+              <Text style={{ color: colors.text, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Si baja de {formatMoney(t, best.currency)}</Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
       {invalid && <Text style={[s.hint, { color: colors.danger, fontFamily: fonts.body }]}>{kind === 'price' ? 'Escribe un importe válido, por ejemplo 19,99.' : 'Escribe un descuento entre 5 y 95, por ejemplo 30.'}</Text>}
       <Text style={[s.hint, { color: colors.textMuted, fontFamily: fonts.body }]}>Precio actual: {formatMoney(best.price, best.currency)}. El aviso se muestra al abrir la app y solo vive en este dispositivo.</Text>
     </View>
