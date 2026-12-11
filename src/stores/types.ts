@@ -1,5 +1,5 @@
 export type StoreId =
-  | 'steam' | 'epic' | 'gog' | 'playstation' | 'xbox'
+  | 'steam' | 'epic' | 'gog' | 'playstation' | 'xbox' | 'nintendo'
   | 'instantgaming' | 'g2a';
 
 export interface Offer {

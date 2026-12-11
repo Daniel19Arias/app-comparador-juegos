@@ -60,10 +60,14 @@ async function rest<T>(method: 'GET' | 'POST', path: string, body?: unknown, pre
   return (text ? JSON.parse(text) : []) as T;
 }
 
+// Tiendas presentes en la tabla `stores` (null = no se comprobó: dry-run). Una tienda nueva cuya fila aún no
+// existe (p. ej. Nintendo sin la migración 0011) se omite: su oferta violaría la clave foránea y haría fallar el título entero.
+let knownStores: Set<string> | null = null;
+
 /** Ofertas con precio de un juego en un país, una consulta por tienda (con pausa y reintentos). */
 async function fetchOffers(query: string, country: string): Promise<Offer[]> {
   const all: Offer[] = [];
-  for (const a of adapters) {
+  for (const a of adapters.filter((s) => !knownStores || knownStores.has(s.id))) {
     try {
       const offers = await withRetry(() => a.search(query, country, AbortSignal.timeout(SEARCH_TIMEOUT_MS)), {
         // Un cambio de formato no se arregla reintentando.
@@ -166,6 +170,13 @@ async function main(): Promise<void> {
     } catch (e) {
       // Sin la migración 0005 (o con un fallo puntual) se sigue solo con la lista fija.
       console.warn(`  no se pudieron leer las peticiones de seguimiento: ${e instanceof Error ? e.message : String(e)}`);
+    }
+    try {
+      knownStores = new Set((await rest<{ id: unknown }[]>('GET', 'stores?select=id')).map((r) => String(r.id)));
+      const missing = adapters.filter((a) => !knownStores?.has(a.id)).map((a) => a.id);
+      if (missing.length) console.warn(`  tiendas sin fila en «stores» (falta su migración), se omiten: ${missing.join(', ')}`);
+    } catch (e) {
+      console.warn(`  no se pudo leer la tabla stores (se consultan todas): ${e instanceof Error ? e.message : String(e)}`);
     }
   }
   const base = top > 0 ? topTitles(fixed, requested, top) : mergeTracked(fixed, requested, MAX_REQUESTED_TITLES);

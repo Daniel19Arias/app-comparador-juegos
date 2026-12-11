@@ -99,4 +99,9 @@ describe('applyFilters: extras', () => {
     expect(titles(out)).toContain('Gamma');
     expect(out.flatMap((g) => g.offers.map((o) => o.store))).not.toContain('xbox');
   });
+  it('Nintendo cuenta como consola', () => {
+    const gs = groupOffers([offer('steam', 'Hades', 17.49), offer('nintendo', 'Hades', 24.99)], 'hades');
+    expect(applyFilters(gs, { ...DEFAULT_FILTERS, platform: 'console' })[0].offers.map((o) => o.store)).toEqual(['nintendo']);
+    expect(applyFilters(gs, { ...DEFAULT_FILTERS, platform: 'pc' })[0].offers.map((o) => o.store)).toEqual(['steam']);
+  });
 });

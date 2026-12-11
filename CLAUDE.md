@@ -1,7 +1,7 @@
 # app-comparador-juegos
 
 App móvil (Android/iOS) que compara precios de videojuegos entre tiendas:
-Steam, Epic, GOG, PlayStation, Xbox. Futuro: Instant Gaming, G2A, etc.
+Steam, Epic, GOG, PlayStation, Xbox, Nintendo eShop (Europa). Futuro: Instant Gaming, G2A, etc.
 
 ## Stack
 - React Native + Expo (SDK 52) + TypeScript estricto, navegación con Expo Router (`app/`).
@@ -18,6 +18,7 @@ Steam, Epic, GOG, PlayStation, Xbox. Futuro: Instant Gaming, G2A, etc.
 - GOG: catálogo público `catalog.gog.com/v1/catalog` (implementado y verificado; el antiguo `embed.gog.com/.../filtered` ignoraba la búsqueda).
 - Xbox: endpoints públicos de `displaycatalog.mp.microsoft.com` (implementado y verificado; el autosuggest busca por inicio de título).
 - PlayStation: consulta GraphQL persistida que usa la propia web de Sony (`web.np.playstation.com/api/graphql/v1/op`, GET, `getSearchResults` con `sha256Hash` en `PS_SEARCH_HASH`; exige cabecera `content-type`). Verificada con la red real (dic 2026). Solo juegos completos, paquetes y ediciones (`storeDisplayClassification`). Si Sony publica otra versión de su web el hash puede caducar (error `PersistedQueryNotFound` → «Stores health» avisa): abrir store.playstation.com, buscar algo y copiar el `sha256Hash` de la petición `getSearchResults`. En web/nativo va por `store-proxy`: la versión DESPLEGADA debe incluir `web.np.playstation.com` en la lista blanca (hasta entonces PlayStation falla sin romper el resto).
+- Nintendo eShop (Europa, `src/stores/nintendo.ts`): buscador Solr público de la web europea (`searching.nintendo-europe.com/es/select?q=…&fq=type:GAME&wt=json&fl=…`, GET, sin autenticación). NO es un feed oficial: puede cambiar sin aviso («Stores health» lo vigila; `CHECK_STORES_ONLY=nintendo npm run check:stores` prueba solo esta tienda). Formato verificado con la red real (dic 2026; fixture en `src/stores/__tests__/nintendo.fixture.json`). Es el catálogo europeo en EUR sin filtro de país: solo se consulta con país ES (en US/GB/MX devuelve [] sin petición). `price` = `price_lowest_f` (precio actual; -1/ausente = no se vende), `regularPrice` = `price_regular_f`. Se saltan los de precio 0: el feed no distingue gratuitos de paquetes de mejora («Nintendo Switch 2 Edition»), así que los free-to-play de Switch no salen. `add_on_content_b` NO sirve para quitar DLC (significa «tiene DLC»); se filtra con `fq=type:GAME`. Cuenta como consola en el filtro de plataforma. Las ediciones de Switch 2 («… – Nintendo Switch 2 Edition») quedan en su propia tarjeta. Va por `store-proxy`: la versión DESPLEGADA debe incluir `searching.nintendo-europe.com` en la lista blanca (ya está en el repo; hasta desplegar el proxy, Nintendo falla sin romper el resto). Ingesta: `offers.store_id` referencia `stores`, así que hay que aplicar a mano `supabase/migrations/0011_nintendo_store.sql` (pide permiso); hasta entonces `scripts/ingest.ts` omite Nintendo con un aviso.
 - Web: la app se despliega como web en Vercel y las tiendas se consultan vía la Edge Function `store-proxy` (CORS, lista blanca de hosts) en `supabase/functions/`.
 - Instant Gaming / G2A: probable afiliación o scraping; mantener tras el adaptador.
 

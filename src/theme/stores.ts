@@ -6,6 +6,7 @@ export const STORE_NAMES: Record<StoreId, string> = {
   gog: 'GOG',
   playstation: 'PlayStation',
   xbox: 'Xbox',
+  nintendo: 'Nintendo',
   instantgaming: 'Instant Gaming',
   g2a: 'G2A',
 };
@@ -17,6 +18,7 @@ export const STORE_COLORS: Record<StoreId, string> = {
   gog: '#A855E0',
   playstation: '#2F7FD6',
   xbox: '#2FA82F',
+  nintendo: '#E4000F',
   instantgaming: '#E8743A',
   g2a: '#E8743A',
 };
@@ -30,6 +32,7 @@ export const STORE_KIND: Record<StoreId, StoreKind> = {
   gog: 'official',
   playstation: 'official',
   xbox: 'official',
+  nintendo: 'official',
   instantgaming: 'keys',
   g2a: 'keys',
 };
