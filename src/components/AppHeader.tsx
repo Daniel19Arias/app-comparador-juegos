@@ -1,4 +1,6 @@
-import { View, Text, Pressable, Linking, StyleSheet } from 'react-native';
+import { useState } from 'react';
+import { View, Text, Pressable, Linking, Modal, StyleSheet, useWindowDimensions } from 'react-native';
+import { FavoriteButton } from './FavoriteButton';
 import { CoverArt } from './CoverArt';
 import { savingsPercent } from '../features/filters';
 import { formatMoney } from '../features/money';
@@ -8,8 +10,10 @@ import type { GameResult } from '../services/grouping';
 import { fonts, useTheme } from '../theme/tokens';
 
 /** Cabecera de la ficha en iPhone, como la de una app en la App Store: miniatura, título, precio y «Comprar». */
-export function AppHeader({ game, historicLow = false }: { game: GameResult; historicLow?: boolean }) {
+export function AppHeader({ game, historicLow = false, favorite = false, onToggleFavorite }: { game: GameResult; historicLow?: boolean; favorite?: boolean; onToggleFavorite?: () => void }) {
   const { colors } = useTheme();
+  const [zoom, setZoom] = useState(false);
+  const { width } = useWindowDimensions();
   const best = game.best;
   const priced = !!best && best.price != null;
   const saving = savingsPercent(game);
@@ -17,11 +21,22 @@ export function AppHeader({ game, historicLow = false }: { game: GameResult; his
   return (
     <View style={s.wrap}>
       <View style={s.top}>
-        <View style={[s.thumb, { backgroundColor: colors.surfaceAlt }, historicLow && { borderWidth: 2, borderColor: colors.signal }]}>
+        <Pressable
+          onPress={() => { tapLight(); setZoom(true); }}
+          accessibilityRole="button"
+          accessibilityLabel="Ver la imagen más grande"
+          style={[s.thumb, { backgroundColor: colors.surfaceAlt }, historicLow && { borderWidth: 2, borderColor: colors.signal }]}
+        >
           <CoverArt uri={game.imageUrl} title={game.title} size="sm" label={false} />
-        </View>
+        </Pressable>
         <View style={s.info}>
           <Text accessibilityRole="header" style={[s.title, { color: colors.text, fontFamily: fonts.display }]} numberOfLines={3}>{game.title}</Text>
+          {onToggleFavorite && (
+            <View style={[s.fav, { backgroundColor: favorite ? colors.focus : colors.surfaceAlt }]}>
+              <FavoriteButton active={favorite} onPress={onToggleFavorite} notch={favorite ? colors.focus : colors.surfaceAlt} />
+              <Text style={{ color: favorite ? '#FFFFFF' : colors.text, fontFamily: fonts.body, fontSize: 14, fontWeight: '700' }}>{favorite ? 'En favoritos' : 'Favorito'}</Text>
+            </View>
+          )}
           {best && <Text style={[s.sub, { color: colors.textMuted, fontFamily: fonts.body }]}>{priced ? `Mejor precio en ${store}` : `En ${store}`}</Text>}
         </View>
       </View>
@@ -50,11 +65,20 @@ export function AppHeader({ game, historicLow = false }: { game: GameResult; his
           </Pressable>
         </View>
       )}
+      <Modal visible={zoom} transparent animationType="fade" onRequestClose={() => setZoom(false)}>
+        <Pressable style={s.backdrop} onPress={() => setZoom(false)} accessibilityRole="button" accessibilityLabel="Cerrar imagen">
+          <View style={{ width: width - 24, height: Math.round((width - 24) * 0.47), borderRadius: 14, overflow: 'hidden' }}>
+            <CoverArt uri={game.imageUrl} title={game.title} size="lg" />
+          </View>
+        </Pressable>
+      </Modal>
     </View>
   );
 }
 
 const s = StyleSheet.create({
+  fav: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', borderRadius: 22, paddingRight: 14, marginTop: 6 },
+  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.88)', alignItems: 'center', justifyContent: 'center' },
   wrap: { gap: 16, marginTop: 4 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   thumb: { width: 132, height: 62, borderRadius: 14, overflow: 'hidden' },
