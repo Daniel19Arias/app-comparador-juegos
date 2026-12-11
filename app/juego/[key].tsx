@@ -18,7 +18,7 @@ import { PriceAlertBox } from '../../src/components/PriceAlertBox';
 import { OtherCountries } from '../../src/components/OtherCountries';
 import { TrailerSection } from '../../src/components/TrailerSection';
 import { OwnedButton } from '../../src/components/OwnedButton';
-import { useAlerts, useCountry, useOwned } from '../../src/features/useStoredState';
+import { useAlerts, useCountry, useFavorites, useOwned } from '../../src/features/useStoredState';
 import { formatMoney, spokenMoney } from '../../src/features/money';
 import { STORE_NAMES, STORE_COLORS, STORE_KIND, STORE_KIND_LABEL } from '../../src/theme/stores';
 import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, APPLE, useDepth, useReducedMotion } from '../../src/theme/tokens';
@@ -184,6 +184,7 @@ export default function GameDetail() {
   const [country] = useCountry();
   const alerts = useAlerts(country);
   const owned = useOwned();
+  const favs = useFavorites();
   const [game, setGame] = useState<GameResult | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'missing'>('loading');
   const [history, setHistory] = useState<HistoryPoint[]>([]);
@@ -289,7 +290,7 @@ export default function GameDetail() {
       {game && state === 'ready' && (
         <>
           {APPLE ? (
-            <AppHeader game={game} historicLow={historicLow} />
+            <AppHeader game={game} historicLow={historicLow} favorite={favs.has(game.key)} onToggleFavorite={() => favs.toggleGame(game)} />
           ) : (
             <>
               <GameHero game={game} historicLow={historicLow} />
