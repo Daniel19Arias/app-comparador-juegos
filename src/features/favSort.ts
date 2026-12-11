@@ -20,3 +20,8 @@ export function sortFavorites(items: Favorite[], sort: FavSort, info: (key: stri
   };
   return [...items].sort((a, b) => cmp(a, b) || (idx.get(a.key) ?? 0) - (idx.get(b.key) ?? 0));
 }
+
+export const FAV_SORT_KEY = 'favsort.v1';
+export function parseFavSort(raw: string | null): FavSort {
+  return FAV_SORTS.some(([id]) => id === raw) ? (raw as FavSort) : 'added';
+}

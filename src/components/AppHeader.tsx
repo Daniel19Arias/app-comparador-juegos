@@ -3,6 +3,7 @@ import { View, Text, Pressable, Linking, Modal, StyleSheet, useWindowDimensions 
 import { FavoriteButton } from './FavoriteButton';
 import { CoverArt } from './CoverArt';
 import { savingsPercent } from '../features/filters';
+import { gapToNext } from '../features/gap';
 import { formatMoney } from '../features/money';
 import { STORE_NAMES } from '../theme/stores';
 import { tapLight } from '../lib/haptics';
@@ -18,6 +19,7 @@ export function AppHeader({ game, historicLow = false, favorite = false, onToggl
   const priced = !!best && best.price != null;
   const saving = savingsPercent(game);
   const store = best ? STORE_NAMES[best.store] : '';
+  const gap = gapToNext(game);
   return (
     <View style={s.wrap}>
       <View style={s.top}>
@@ -38,6 +40,7 @@ export function AppHeader({ game, historicLow = false, favorite = false, onToggl
             </View>
           )}
           {best && <Text style={[s.sub, { color: colors.textMuted, fontFamily: fonts.body }]}>{priced ? `Mejor precio en ${store}` : `En ${store}`}</Text>}
+          {gap && <Text style={[s.sub, { color: colors.textMuted, fontFamily: fonts.body }]}>{formatMoney(gap.amount, gap.currency)} menos que en {STORE_NAMES[gap.store as keyof typeof STORE_NAMES]}</Text>}
         </View>
       </View>
       {best && priced && (

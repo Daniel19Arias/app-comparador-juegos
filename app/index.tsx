@@ -110,7 +110,7 @@ export default function Search() {
   const deals = useFeaturedDeals(country, reloadKey);
   const freeGames = useFreeGames(reloadKey);
   const { hits: alertHits, clear: clearAlert, get: getAlert } = useAlerts(country);
-  const { recent: recentSearches, record: recordSearch } = useRecentSearches();
+  const { recent: recentSearches, record: recordSearch, clear: clearSearches } = useRecentSearches();
   const [suggestOpen, setSuggestOpen] = useState(false);
   const inputRef = useRef<TextInput>(null);
   // Atajo de teclado (web): «/» enfoca el buscador, como en las webs de tiendas.
@@ -335,6 +335,7 @@ export default function Search() {
         <Suggestions
           heading={APPLE && !q ? (recentSearches.length ? 'Recientes' : 'Populares') : undefined}
           items={suggest(q, recentSearches, CATALOG, undefined, POPULAR)}
+          onClear={APPLE && !q && recentSearches.length ? clearSearches : undefined}
           onPick={(t) => { setSuggestOpen(false); pick(t); }}
         />
       )}

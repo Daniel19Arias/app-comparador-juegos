@@ -14,7 +14,7 @@ import type { Favorite } from '../features/favorites';
 import { formatMoney } from '../features/money';
 import { tapLight, tapSelection } from '../lib/haptics';
 import { fonts, fontSize, useTheme } from '../theme/tokens';
-import { sortFavorites, FAV_SORTS, type FavSort } from '../features/favSort';
+import { sortFavorites, parseFavSort, FAV_SORTS, FAV_SORT_KEY, type FavSort } from '../features/favSort';
 import { ageText, changeText, loadLastPrices, saveLastPrices, withLastPrice, type LastPrices } from '../features/lastPrices';
 import { getAppStorage } from '../features/storage';
 
@@ -75,7 +75,11 @@ export function FavoritesList({ items, country = 'ES', getAlert, isOwned, onRemo
   const withAlert = useMemo(() => items.filter((f) => getAlert(f.key)), [items, getAlert]);
   const [mode, setMode] = useState<Mode>('list');
   const onSale = useMemo(() => items.filter((f) => (live[f.key]?.saving ?? 0) > 0), [items, live]);
-  const [sort, setSort] = useState<FavSort>('added');
+  const [sort, setSortState] = useState<FavSort>('added');
+  useEffect(() => {
+    void Promise.resolve(getAppStorage().getItem(FAV_SORT_KEY)).then((v) => setSortState(parseFavSort(v))).catch(() => {});
+  }, []);
+  const setSort = (id: FavSort) => { setSortState(id); void Promise.resolve(getAppStorage().setItem(FAV_SORT_KEY, id)).catch(() => {}); };
   const base = tab === 'alert' ? withAlert : tab === 'sale' ? onSale : items;
   const shown = useMemo(() => sortFavorites(base, sort, (k) => live[k] ?? saved[k]), [base, sort, live, saved]);
   const stat = (n: number, label: string, symbol: SFSymbol, glyph: string, color: string) => (

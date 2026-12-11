@@ -202,7 +202,13 @@ export function useRecentSearches() {
     setRecent(next);
     void saveSearches(getAppStorage(), next);
   }, []);
-  return { recent, record };
+  const clear = useCallback(() => {
+    touched.current = true;
+    listRef.current = [];
+    setRecent([]);
+    void saveSearches(getAppStorage(), []);
+  }, []);
+  return { recent, record, clear };
 }
 
 /** Lo que el usuario ha guardado o buscado (favoritos, avisos, búsquedas), leído una vez; null mientras carga. */
