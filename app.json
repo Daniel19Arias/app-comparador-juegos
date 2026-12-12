@@ -10,7 +10,8 @@
       "expo-router",
       "expo-asset",
       "expo-video",
-      "expo-background-fetch"
+      "expo-background-fetch",
+      "expo-font"
     ],
     "web": {
       "bundler": "metro",

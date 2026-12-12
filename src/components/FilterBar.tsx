@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { PressableScale } from './PressableScale';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type PressableStateCallbackType } from 'react-native';
-import { useTheme, fonts, fontSize, focusRing, focusVisible, APPLE } from '../theme/tokens';
+import { ANDROID, useTheme, fonts, fontSize, focusRing, focusVisible, APPLE } from '../theme/tokens';
 import { STORE_NAMES, STORE_COLORS } from '../theme/stores';
 import { GRID_MAX_WIDTH, GRID_PADDING } from './useGrid';
 import { BookmarkIcon, toggleProps } from './FavoriteButton';
@@ -140,7 +140,7 @@ function Switch({ label, value, onChange }: { label: string; value: boolean; onC
       style={[s.switchRow, APPLE && s.compact, focusRing(colors.focus, focused)]}
     >
       {APPLE ? (
-        <View style={[s.trackApple, { backgroundColor: value ? '#34C759' : colors.surfaceAlt }]}>
+        <View style={[s.trackApple, { backgroundColor: value ? (ANDROID ? colors.focus : '#34C759') : colors.surfaceAlt }]}>
           <View style={[s.thumbApple, { left: value ? 22 : 2 }]} />
         </View>
       ) : (

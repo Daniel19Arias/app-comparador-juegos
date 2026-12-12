@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { BlurView } from 'expo-blur';
-import { APPLE, useTheme } from '../theme/tokens';
+import { ANDROID, IOS, useTheme } from '../theme/tokens';
 
 /**
  * Superficie de «vidrio»: material translúcido con desenfoque del sistema (UIBlurEffect) y borde de luz,
@@ -9,7 +9,7 @@ import { APPLE, useTheme } from '../theme/tokens';
  */
 export function Glass({ style, intensity = 70, children }: { style?: StyleProp<ViewStyle>; intensity?: number; children?: ReactNode }) {
   const { colors, isDark } = useTheme();
-  if (!APPLE) return <View style={[{ backgroundColor: colors.surface }, style]}>{children}</View>;
+  if (!IOS) return <View style={[{ backgroundColor: colors.surface }, ANDROID && { elevation: 2 }, style]}>{children}</View>;
   return (
     <BlurView
       intensity={intensity}

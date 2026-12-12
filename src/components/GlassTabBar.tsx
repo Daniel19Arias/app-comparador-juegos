@@ -8,7 +8,7 @@ import { PressableScale } from './PressableScale';
 import { Icon } from './Icon';
 import type { SFSymbol } from 'expo-symbols';
 import { tapSelection } from '../lib/haptics';
-import { APPLE, fonts, fontSize, useReducedMotion, useTheme } from '../theme/tokens';
+import { ANDROID, APPLE, fonts, fontSize, useReducedMotion, useTheme } from '../theme/tokens';
 
 type TabKey = 'buscar' | 'favoritos' | 'novedades' | 'ajustes';
 
@@ -20,7 +20,7 @@ const TABS: { key: TabKey; label: string; symbol: SFSymbol; glyph: string }[] = 
 ];
 
 /** Espacio que ocupa la barra flotante: súmalo al final del contenido de cada pantalla para que nada quede debajo. */
-export const TAB_BAR_SPACE = APPLE ? 100 : 0;
+export const TAB_BAR_SPACE = ANDROID ? 88 : APPLE ? 100 : 0;
 
 /** Barra de pestañas flotante de vidrio (estilo iOS). Solo en el estilo Apple; en la web normal no se pinta. */
 export function GlassTabBar() {
@@ -55,6 +55,37 @@ export function GlassTabBar() {
     else if (key === 'ajustes') router.navigate('/ajustes');
     else router.navigate({ pathname: '/', params: { fav: key === 'favoritos' ? '1' : '0' } });
   };
+  if (ANDROID) {
+    // Material 3 NavigationBar: pegada abajo, ancho completo, indicador en píldora tras el icono activo.
+    const indicator = isDark ? '#2F4B7C' : '#D3E3FD';
+    return (
+      <View style={[s.navBar, { backgroundColor: colors.surface, paddingBottom: Platform.OS === 'web' ? 8 : Math.max(insets.bottom, 8) }]} accessibilityRole="tablist">
+        {TABS.map((t) => {
+          const on = t.key === active;
+          return (
+            <PressableScale
+              key={t.key}
+              onPress={() => go(t.key)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: on }}
+              accessibilityLabel={t.label}
+              style={s.navItem}
+            >
+              <View style={[s.navIndicator, { backgroundColor: on ? indicator : 'transparent' }]}>
+                <Icon symbol={t.symbol} glyph={t.glyph} size={22} color={on ? colors.text : colors.textMuted} />
+                {t.key === 'favoritos' && badge > 0 && (
+                  <View style={s.badge} accessibilityLabel={`${badge} avisos cumplidos`}>
+                    <Text style={s.badgeText}>{badge > 9 ? '9+' : badge}</Text>
+                  </View>
+                )}
+              </View>
+              <Text style={{ color: on ? colors.text : colors.textMuted, fontFamily: fonts.body, fontSize: 12, fontWeight: on ? '700' : '500', marginTop: 4 }}>{t.label}</Text>
+            </PressableScale>
+          );
+        })}
+      </View>
+    );
+  }
   const bottom = Platform.OS === 'web' ? 12 : Math.max(insets.bottom - 14, 10);
   return (
     <View pointerEvents="box-none" style={[s.wrap, { bottom }]}>
@@ -93,6 +124,9 @@ export function GlassTabBar() {
 }
 
 const s = StyleSheet.create({
+  navBar: { position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 50, flexDirection: 'row', paddingTop: 12, elevation: 8 },
+  navItem: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 56 },
+  navIndicator: { width: 64, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   wrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center', zIndex: 50 },
   badge: { position: 'absolute', top: -4, right: -10, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: '#FF3B30', alignItems: 'center', justifyContent: 'center' },
   badgeText: { color: '#FFFFFF', fontSize: 11, fontWeight: '800', lineHeight: 14 },
