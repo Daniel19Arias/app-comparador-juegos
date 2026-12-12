@@ -4,7 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import type { Offer } from '../../src/stores/types';
 import { compareGame } from '../../src/services/compare';
 import { recallGame } from '../../src/services/gameStore';
-import type { GameResult } from '../../src/services/grouping';
+import { findGameForKey, type GameResult } from '../../src/services/grouping';
 import { fetchPriceHistory } from '../../src/services/priceHistory';
 import { bestOverTime, historyCurrency, historyStats, historyVerdict, isHistoricLow, lowestWithin, saleStats, storeHistory, type HistoryPoint } from '../../src/features/priceHistory';
 import { gameTitleTag } from '../../src/features/seo';
@@ -210,7 +210,7 @@ export default function GameDetail() {
     setState('loading');
     compareGame(key, country, ctrl.signal)
       .then((r) => {
-        const g = r.games.find((x) => x.key === key) ?? null;
+        const g = findGameForKey(r.games, key);
         setGame(g);
         setState(g ? 'ready' : 'missing');
         if (g) void loadHistory(g);

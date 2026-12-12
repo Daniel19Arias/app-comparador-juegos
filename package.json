@@ -12,7 +12,7 @@
     "ingest": "tsx --tsconfig scripts/tsconfig.json scripts/ingest.ts",
     "ingest:free": "tsx --tsconfig scripts/tsconfig.json scripts/ingest-free.ts",
     "ingest:releases": "tsx --tsconfig scripts/tsconfig.json scripts/ingest-releases.ts",
-    "build:web:e2e": "EXPO_PUBLIC_ACCOUNTS=1 EXPO_PUBLIC_GOOGLE_LOGIN=1 expo export --platform web --clear --output-dir dist-e2e",
+    "build:web:e2e": "EXPO_PUBLIC_ACCOUNTS=1 EXPO_PUBLIC_GOOGLE_LOGIN=1 EXPO_PUBLIC_FEEDBACK=1 expo export --platform web --clear --output-dir dist-e2e",
     "test:e2e": "playwright test"
   },
   "dependencies": {

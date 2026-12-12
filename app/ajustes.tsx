@@ -15,7 +15,7 @@ import { bgSupported, disableBackground, enableBackground, isBackgroundEnabled, 
 import { FAV_ALERTS_KEY } from '../src/features/favAlerts';
 import { getAppStorage } from '../src/features/storage';
 import { CONTACT_EMAIL } from '../src/features/legal';
-import { ACCOUNTS_ENABLED } from '../src/features/accountsConfig';
+import { ACCOUNTS_ENABLED, FEEDBACK_ENABLED } from '../src/features/accountsConfig';
 import { useSession } from '../src/services/auth';
 import { useCountry, useOwned, useProfile } from '../src/features/useStoredState';
 import { ANDROID, APPLE, fonts, fontSize, useDepth, useTheme } from '../src/theme/tokens';
@@ -165,6 +165,12 @@ export default function Ajustes() {
           <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.sm }}>{version}</Text>
         </Row>
       </Group>
+
+      {FEEDBACK_ENABLED && (
+        <Group title="Ayúdanos a mejorar" footer="Cuéntanos un comentario, un error o una mejora. Los leemos todos.">
+          <Row first symbol="bubble.left.fill" glyph="✎" color="#34C759" title="Enviar comentarios" onPress={() => router.push('/comentarios')} />
+        </Group>
+      )}
 
       <Group title="Legal">
         <Row first symbol="doc.text.fill" glyph="§" color="#5E5CE6" title="Aviso legal y privacidad" onPress={() => router.push('/legal')} />

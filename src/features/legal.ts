@@ -1,11 +1,11 @@
 /** Correo de contacto que se muestra en el aviso legal. null = no se muestra la línea. */
 export const CONTACT_EMAIL: string | null = null;
 
-import { ACCOUNTS_ENABLED } from './accountsConfig';
+import { ACCOUNTS_ENABLED, FEEDBACK_ENABLED } from './accountsConfig';
 
 export interface LegalSection { title: string; body: string[] }
 
-const BASE_SECTIONS: LegalSection[] = [
+const RAW_SECTIONS: LegalSection[] = [
   {
     title: 'Qué es este sitio',
     body: [
@@ -62,5 +62,14 @@ function withAccounts(sections: LegalSection[]): LegalSection[] {
     ];
   });
 }
+
+/** Con los comentarios activos, la sección de datos explica qué se guarda al enviar uno. */
+function withFeedback(sections: LegalSection[]): LegalSection[] {
+  return sections.map((sec) => (sec.title === 'Qué datos se guardan'
+    ? { ...sec, body: [...sec.body, 'Si nos envías un comentario, error o mejora desde la app, guardamos el texto, su tipo, la versión de la app y tu sistema (Android, iPhone o web), y el correo solo si lo escribes para que podamos responderte. Lo usamos únicamente para mejorar la app.'] }
+    : sec));
+}
+
+const BASE_SECTIONS: LegalSection[] = FEEDBACK_ENABLED ? withFeedback(RAW_SECTIONS) : RAW_SECTIONS;
 
 export const LEGAL_SECTIONS: LegalSection[] = ACCOUNTS_ENABLED ? withAccounts(BASE_SECTIONS) : BASE_SECTIONS;

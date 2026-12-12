@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { groupOffers, normalizeTitle, isExtra, splitEdition } from '../grouping';
+import { groupOffers, normalizeTitle, isExtra, splitEdition, findGameForKey } from '../grouping';
 import type { Offer, StoreId } from '../../stores/types';
 
 const offer = (store: StoreId, gameTitle: string, price: number | null, currency = 'EUR'): Offer => ({
@@ -92,5 +92,22 @@ describe('PlayStation «Edición Definitiva» = Ultimate de otras tiendas', () =
   });
   it('sin Ultimate en otra tienda no se toca', () => {
     expect(groupOffers([o('playstation', 'Juego X: Edición Definitiva', 20), o('xbox', 'Juego X', 30)], 'juego x')).toHaveLength(2);
+  });
+});
+
+describe('findGameForKey', () => {
+  const mk = (key: string, ...titles: string[]) => ({ key, offers: titles.map((gameTitle) => ({ gameTitle })) });
+  it('clave exacta primero', () => {
+    const games = [mk('red dead redemption 2', 'Red Dead Redemption 2'), mk('red dead redemption 2 ultimate edition', 'Red Dead Redemption 2: Edición Definitiva')];
+    expect(findGameForKey(games, 'red dead redemption 2')?.key).toBe('red dead redemption 2');
+  });
+  it('título de una oferta de tienda: la «Edición Definitiva» de PlayStation vive bajo la clave «ultimate edition»', () => {
+    const games = [mk('red dead online', 'Red Dead Online'), mk('red dead redemption 2 ultimate edition', 'Red Dead Redemption 2: Edición Definitiva', 'Red Dead Redemption 2 Ultimate Edition')];
+    expect(findGameForKey(games, 'red dead redemption 2 edicion definitiva')?.key).toBe('red dead redemption 2 ultimate edition');
+  });
+  it('un único grupo que empieza por la clave; con varios o ninguno, null', () => {
+    expect(findGameForKey([mk('hades ii', 'Hades II')], 'hades')?.key).toBe('hades ii');
+    expect(findGameForKey([mk('hades ii', 'a'), mk('hades iii', 'b')], 'hades')).toBeNull();
+    expect(findGameForKey([mk('portal', 'Portal')], 'hades')).toBeNull();
   });
 });
