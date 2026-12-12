@@ -25,7 +25,7 @@ jobs:
       - name: Generar proyecto Android
         run: npx expo prebuild --platform android --no-install
       - name: Kotlin 1.9.25 (el compilador de Compose de expo-modules-core lo exige)
-        run: echo "android.kotlinVersion=1.9.25" >> android/gradle.properties
+        run: sed -i "s#kotlin-gradle-plugin')#kotlin-gradle-plugin:1.9.25')#" android/build.gradle && grep -n "kotlin-gradle-plugin" android/build.gradle
       - name: Compilar APK (release)
         working-directory: android
         run: ./gradlew assembleRelease --no-daemon
