@@ -23,7 +23,7 @@ import { AlertsBanner } from '../src/components/AlertsBanner';
 import { FavoritesGrid } from '../src/components/FavoriteCard';
 import { FavoritesList } from '../src/components/FavoritesList';
 import { useGrid, GRID_MAX_WIDTH, GRID_PADDING } from '../src/components/useGrid';
-import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, APPLE, useDepth, useReducedMotion } from '../src/theme/tokens';
+import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, APPLE, IOS, useDepth, useReducedMotion } from '../src/theme/tokens';
 import { applyFilters, availableStores, DEFAULT_FILTERS, hasActiveFilters, type FilterState } from '../src/features/filters';
 import { POPULAR } from '../src/features/suggest';
 import { Icon } from '../src/components/Icon';
@@ -240,7 +240,8 @@ export default function Search() {
   const reducedMotion = useReducedMotion();
   const [collapsed, setCollapsed] = useState(false);
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    if (!APPLE) return;
+    // Solo iPhone: en Android, cambiar la altura de la cabecera mientras se desliza hace que el scroll se trabe.
+    if (!IOS) return;
     const y = e.nativeEvent.contentOffset.y;
     const next = collapsed ? y > 8 : y > 72;
     if (next !== collapsed) {
@@ -426,6 +427,9 @@ export default function Search() {
             keyboardDismissMode="on-drag"
             onScroll={onScroll}
             scrollEventThrottle={16}
+            initialNumToRender={8}
+            windowSize={7}
+            removeClippedSubviews={Platform.OS === 'android'}
             {...(Platform.OS !== 'web' ? { refreshControl: <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.textMuted} /> } : {})}
             contentContainerStyle={[s.inner, { paddingBottom: GRID_PADDING + TAB_BAR_SPACE }]}
             ListHeaderComponent={

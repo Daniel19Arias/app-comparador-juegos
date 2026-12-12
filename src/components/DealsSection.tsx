@@ -3,7 +3,7 @@ import { View, Text, Pressable, ScrollView, Platform, StyleSheet, Linking, Layou
 import type { Deal } from '../features/deals';
 import { formatMoney, spokenBestPrice } from '../features/money';
 import { CoverArt } from './CoverArt';
-import { APPLE, useReducedMotion, useTheme, useDepth, fonts, fontSize, focusRing, focusVisible, UNDERLINE } from '../theme/tokens';
+import { APPLE, IOS, useReducedMotion, useTheme, useDepth, fonts, fontSize, focusRing, focusVisible, UNDERLINE } from '../theme/tokens';
 import { Glass } from './Glass';
 import { Icon } from './Icon';
 import { STORE_NAMES } from '../theme/stores';
@@ -98,7 +98,7 @@ function DealCarousel({ deals }: { deals: Deal[] }) {
   const count = deals.length;
   const go = (i: number) => {
     const next = (i + count) % count;
-    if (APPLE && !reduced) LayoutAnimation.configureNext(LayoutAnimation.create(250, 'easeInEaseOut', 'opacity'));
+    if (IOS && !reduced) LayoutAnimation.configureNext(LayoutAnimation.create(250, 'easeInEaseOut', 'opacity'));
     setIndex(next);
     ref.current?.scrollTo({ x: next * inner, animated: true });
   };
@@ -140,7 +140,7 @@ function DealCarousel({ deals }: { deals: Deal[] }) {
           pagingEnabled
           showsHorizontalScrollIndicator={false}
           scrollEventThrottle={32}
-          onMomentumScrollEnd={(e) => { if (APPLE && !reduced) LayoutAnimation.configureNext(LayoutAnimation.create(250, 'easeInEaseOut', 'opacity')); setIndex(Math.round(e.nativeEvent.contentOffset.x / inner)); }}
+          onMomentumScrollEnd={(e) => { if (IOS && !reduced) LayoutAnimation.configureNext(LayoutAnimation.create(250, 'easeInEaseOut', 'opacity')); setIndex(Math.round(e.nativeEvent.contentOffset.x / inner)); }}
           style={{ width: inner }}
         >
           {deals.map((d) => <DealHero key={d.key} deal={d} slideWidth={inner} />)}
