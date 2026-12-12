@@ -1,13 +1,13 @@
 import { StyleSheet, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { APPLE } from '../theme/tokens';
+import { IOS } from '../theme/tokens';
 
 /**
  * Relieve para superficies amarillas (estilo Apple): degradado de brillo arriba a sombra cálida abajo y borde de luz.
  * Se pone como hijo de la superficie amarilla (que ya tiene su color).
  */
 export function Gold({ radius = 0 }: { radius?: number }) {
-  if (!APPLE) return null;
+  if (!IOS) return null;
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: radius, overflow: 'hidden' }]}>
       <LinearGradient
@@ -21,6 +21,6 @@ export function Gold({ radius = 0 }: { radius?: number }) {
 }
 
 /** Sombra amarilla de resplandor bajo una superficie amarilla (va en el estilo del View que la contiene). */
-export const goldGlow = APPLE
+export const goldGlow = IOS
   ? { shadowColor: '#FFC800', shadowOpacity: 0.45, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } }
   : {};

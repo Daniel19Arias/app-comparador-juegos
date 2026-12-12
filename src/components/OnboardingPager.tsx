@@ -7,12 +7,12 @@ import { Icon } from './Icon';
 import { PressableScale } from './PressableScale';
 import { useOnboarding } from '../features/onboarding';
 import { tapLight, tapSelection } from '../lib/haptics';
-import { APPLE, fonts, fontSize, useTheme } from '../theme/tokens';
+import { ANDROID, APPLE, fonts, fontSize, useTheme } from '../theme/tokens';
 
 const SLIDES: { symbol: SFSymbol; glyph: string; colors: [string, string]; title: string; text: string }[] = [
   { symbol: 'magnifyingglass', glyph: '⌕', colors: ['#0A84FF', '#5E5CE6'], title: 'Compara al instante', text: 'Busca un juego y mira su precio en Steam, Epic, GOG, Xbox y PlayStation a la vez.' },
   { symbol: 'bell.badge.fill', glyph: '🔔', colors: ['#FFD60A', '#FF9F0A'], title: 'Guarda y te avisamos', text: 'Marca favoritos y pon un aviso de precio: te lo decimos al abrir la app.' },
-  { symbol: 'lock.shield.fill', glyph: '✓', colors: ['#30D158', '#0A9B8A'], title: 'Sin cuenta, sin rastro', text: 'Todo se queda en tu iPhone. Nada de registros ni cuentas.' },
+  { symbol: 'lock.shield.fill', glyph: '✓', colors: ['#30D158', '#0A9B8A'], title: 'Sin cuenta, sin rastro', text: `Todo se queda en tu ${ANDROID ? 'móvil' : 'iPhone'}. Nada de registros ni cuentas.` },
 ];
 
 /**

@@ -16,7 +16,7 @@ import { FAV_ALERTS_KEY } from '../src/features/favAlerts';
 import { getAppStorage } from '../src/features/storage';
 import { CONTACT_EMAIL } from '../src/features/legal';
 import { useCountry, useOwned, useProfile } from '../src/features/useStoredState';
-import { APPLE, fonts, fontSize, useDepth, useTheme } from '../src/theme/tokens';
+import { ANDROID, APPLE, fonts, fontSize, useDepth, useTheme } from '../src/theme/tokens';
 
 function Group({ title, footer, children }: { title: string; footer?: string; children: ReactNode }) {
   const { colors, radius } = useTheme();
@@ -75,7 +75,7 @@ export default function Ajustes() {
     if (!on) { setBg(false); await disableBackground(); return; }
     const r = await enableBackground();
     if (r === 'granted') setBg(true);
-    else setBgNote('Activa las notificaciones de Gangazo en Ajustes del iPhone para recibir avisos.');
+    else setBgNote('Activa las notificaciones de Gangazo en los ajustes del móvil para recibir avisos.');
   };
   const [favAll, setFavAll] = useState(false);
   useEffect(() => {
@@ -88,7 +88,7 @@ export default function Ajustes() {
   };
   const testNotice = async () => {
     const ok = await sendTestNotification();
-    setBgNote(ok ? 'Enviada: llegará en 8 segundos. Bloquea el móvil o sal de la app para verla.' : 'Activa las notificaciones de Gangazo en Ajustes del iPhone para recibir avisos.');
+    setBgNote(ok ? 'Enviada: llegará en 8 segundos. Bloquea el móvil o sal de la app para verla.' : 'Activa las notificaciones de Gangazo en los ajustes del móvil para recibir avisos.');
   };
   const version = Constants.expoConfig?.version ?? '—';
   const profile = useProfile();
@@ -122,7 +122,7 @@ export default function Ajustes() {
       </Group>
 
       {bgSupported && (
-        <Group title="Avisos en el iPhone" footer={bgNote ?? 'Te avisamos cuando un juego con aviso llega a tu precio y cuando hay uno gratis nuevo. iOS decide cuándo comprobarlo: puede tardar horas y no es instantáneo.'}>
+        <Group title={ANDROID ? 'Avisos en el móvil' : 'Avisos en el iPhone'} footer={bgNote ?? 'Te avisamos cuando un juego con aviso llega a tu precio y cuando hay uno gratis nuevo. El sistema decide cuándo comprobarlo: puede tardar horas y no es instantáneo.'}>
           <Row first symbol="bell.badge.fill" glyph="🔔" color="#FF3B30" title="Notificaciones de precio y gratis">
             <Switch value={bg} onValueChange={toggleBg} accessibilityLabel="Notificaciones de precio y gratis" />
           </Row>

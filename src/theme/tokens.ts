@@ -57,6 +57,34 @@ const appleDark: Palette = {
   danger: '#FF453A',
 };
 
+/** Android claro: Material 3 (fondo y contenedores tonales azulados, azul primario de Google). */
+const androidLight: Palette = {
+  bg: '#F8F9FF',
+  surface: '#EEF1F9',
+  surfaceAlt: '#DDE3F0',
+  border: '#C4C8D2',
+  text: '#191C20',
+  textMuted: '#44474F',
+  signal: '#FFC531',
+  onSignal: '#241A00',
+  focus: '#0B57D0',
+  danger: '#B3261E',
+};
+
+/** Android oscuro: Material 3 (gris azulado, primario azul legible con texto blanco encima). */
+const androidDark: Palette = {
+  bg: '#111318',
+  surface: '#1D2024',
+  surfaceAlt: '#2E3138',
+  border: '#43474F',
+  text: '#E2E2E9',
+  textMuted: '#C3C6CF',
+  signal: '#FFC531',
+  onSignal: '#241A00',
+  focus: '#4285F4',
+  danger: '#F2B8B5',
+};
+
 export const darkPalette: Palette = {
   bg: '#111111',
   surface: '#1A1A1A',
@@ -71,27 +99,37 @@ export const darkPalette: Palette = {
 };
 
 /**
- * Estilo Apple (iOS): colores del sistema, esquinas más redondeadas, enlaces sin subrayar y tipografía SF.
- * Solo en la app de iPhone. En web se puede previsualizar con `?ios=1` (se recuerda en la sesión).
+ * Plataforma de la interfaz «de app»: iOS nativo (o web con `?ios=1`) y Android nativo (o web con `?android=1`).
+ * La elegida en la web se recuerda en `sessionStorage`; pedir una quita la otra.
  */
-function detectApple(): boolean {
-  if (Platform.OS === 'ios') return true;
-  if (Platform.OS !== 'web' || typeof window === 'undefined') return false;
+function detectPlatform(): 'ios' | 'android' | null {
+  if (Platform.OS === 'ios') return 'ios';
+  if (Platform.OS === 'android') return 'android';
+  if (Platform.OS !== 'web' || typeof window === 'undefined') return null;
   try {
-    if (new URLSearchParams(window.location.search).has('ios')) window.sessionStorage.setItem('theme.apple', '1');
-    return window.sessionStorage.getItem('theme.apple') === '1';
+    const q = new URLSearchParams(window.location.search);
+    if (q.has('ios')) { window.sessionStorage.setItem('theme.platform', 'ios'); }
+    else if (q.has('android')) { window.sessionStorage.setItem('theme.platform', 'android'); }
+    const v = window.sessionStorage.getItem('theme.platform');
+    return v === 'ios' || v === 'android' ? v : null;
   } catch {
-    return false;
+    return null;
   }
 }
-export const APPLE = detectApple();
+const PLATFORM = detectPlatform();
+/** Estilo iOS (colores del sistema, vidrio, SF Symbols). */
+export const IOS = PLATFORM === 'ios';
+/** Estilo Android (Material 3: barra de navegación, ondas al tocar, iconos Material). */
+export const ANDROID = PLATFORM === 'android';
+/** Interfaz «de app» (listas con miniatura, pestañas inferiores, tarjetas): iOS o Android. La web normal conserva «estantería». */
+export const APPLE = IOS || ANDROID;
 
 /** Los enlaces de iOS no se subrayan: van en el azul del sistema. */
 export const UNDERLINE: 'none' | 'underline' = APPLE ? 'none' : 'underline';
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 } as const;
 /** Radios por jerarquía: portada, placa de precio, filas/insignias. */
-export const radius = APPLE ? { cover: 14, plate: 12, row: 10 } : { cover: 2, plate: 2, row: 2 } as const;
+export const radius = ANDROID ? { cover: 16, plate: 16, row: 12 } : IOS ? { cover: 14, plate: 12, row: 10 } : { cover: 2, plate: 2, row: 2 } as const;
 
 /** Antes recortaba una esquina (toque HUD); se quitó por ser decoración. Se conserva para no tocar a los llamadores. */
 export const cutCorner: object = {};
@@ -141,7 +179,7 @@ export interface Theme {
 
 export function useTheme(): Theme {
   const isDark = useColorScheme() === 'dark';
-  const colors = APPLE ? (isDark ? appleDark : appleLight) : isDark ? darkPalette : lightPalette;
+  const colors = ANDROID ? (isDark ? androidDark : androidLight) : IOS ? (isDark ? appleDark : appleLight) : isDark ? darkPalette : lightPalette;
   return { colors, spacing, radius, isDark };
 }
 
@@ -163,7 +201,8 @@ export function useReducedMotion(): boolean {
 /** Relieve del estilo Apple (sombras suaves y borde de luz). Fuera de Apple devuelve objetos vacíos. */
 export function useDepth() {
   const { isDark } = useTheme();
-  if (!APPLE) return { card: {}, soft: {}, glow: (_c: string) => ({}), hairline: {} };
+  if (ANDROID) return { card: { elevation: 2 }, soft: { elevation: 1 }, glow: (_c: string) => ({}), hairline: {} };
+  if (!IOS) return { card: {}, soft: {}, glow: (_c: string) => ({}), hairline: {} };
   const edge = isDark ? 'rgba(255,255,255,0.09)' : 'rgba(0,0,0,0.05)';
   return {
     /** Tarjeta elevada: sombra grande y difusa + borde de luz. Sin overflow:hidden en el mismo View (iOS lo recorta). */

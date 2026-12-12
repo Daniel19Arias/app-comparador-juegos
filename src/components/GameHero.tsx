@@ -5,7 +5,7 @@ import { savingsPercent } from '../features/filters';
 import { formatMoney, spokenBestPrice } from '../features/money';
 import { STORE_NAMES } from '../theme/stores';
 import { CoverArt } from './CoverArt';
-import { useTheme, useDepth, fonts, fontSize, focusRing, focusVisible, APPLE } from '../theme/tokens';
+import { useTheme, useDepth, fonts, fontSize, focusRing, focusVisible, APPLE, IOS } from '../theme/tokens';
 import { PressableScale } from './PressableScale';
 import { tapLight } from '../lib/haptics';
 import { Scrim, SavingTag, PricePlate, StoreChip } from './Plates';
@@ -55,7 +55,7 @@ export function GameHero({ game, historicLow = false }: { game: GameResult; hist
               focusRing(colors.text, focused),
             ]}
           >
-            {APPLE && <View pointerEvents="none" style={[s.sheenFine, { borderRadius: radius.row }]} />}
+            {IOS && <View pointerEvents="none" style={[s.sheenFine, { borderRadius: radius.row }]} />}
             <Text style={{ color: APPLE ? '#FFFFFF' : onFocus, fontFamily: fonts.body, fontSize: APPLE ? 17 : fontSize.md, fontWeight: '700', letterSpacing: APPLE ? -0.2 : 0 }}>
               {APPLE ? `Comprar en ${store}` : `Ir a ${store}`}
             </Text>

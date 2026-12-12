@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Image, Platform, StyleSheet, Text } from 'react-native';
 import { LaunchIntroVideo } from './LaunchIntroVideo';
-import { APPLE, fonts, useReducedMotion, useTheme } from '../theme/tokens';
+import { IOS, fonts, useReducedMotion, useTheme } from '../theme/tokens';
 
 let played = false; // una vez por arranque de la app (no al volver a montar)
 
@@ -17,7 +17,7 @@ export function LaunchIntro() {
 function SpringIntro() {
   const { colors } = useTheme();
   const reduced = useReducedMotion();
-  const [done, setDone] = useState(!APPLE || played);
+  const [done, setDone] = useState(!IOS || played);
   const mark = useRef(new Animated.Value(0)).current;
   const word = useRef(new Animated.Value(0)).current;
   const out = useRef(new Animated.Value(1)).current;
