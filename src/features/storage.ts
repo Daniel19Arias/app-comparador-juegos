@@ -10,6 +10,19 @@ import {
 
 let instance: FavoritesStorage | null = null;
 
+/** Aviso de escritura (lo usa la sincronización de la cuenta). Solo hay un oyente. */
+let writeListener: ((key: string) => void) | null = null;
+export function onStorageWrite(fn: ((key: string) => void) | null): void {
+  writeListener = fn;
+}
+
+/** Almacenamiento «crudo» (sin avisar de escrituras): lo usa la sincronización para aplicar datos remotos. */
+let rawInstance: FavoritesStorage | null = null;
+export function getRawStorage(): FavoritesStorage {
+  getAppStorage();
+  return rawInstance as FavoritesStorage;
+}
+
 function webStore(): WebStorageLike | undefined {
   try {
     return typeof window !== 'undefined' ? window.localStorage : undefined;
@@ -37,6 +50,16 @@ function nativeStorage(): FavoritesStorage {
  * - Nativo: AsyncStorage (persiste al cerrar la app).
  */
 export function getAppStorage(): FavoritesStorage {
-  if (!instance) instance = Platform.OS === 'web' ? createWebStorage(webStore) : nativeStorage();
+  if (!instance) {
+    const base = Platform.OS === 'web' ? createWebStorage(webStore) : nativeStorage();
+    rawInstance = base;
+    instance = {
+      getItem: (k) => base.getItem(k),
+      setItem: async (k, v) => {
+        await base.setItem(k, v);
+        try { writeListener?.(k); } catch { /* la sincronización nunca rompe un guardado */ }
+      },
+    };
+  }
   return instance;
 }

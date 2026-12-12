@@ -15,15 +15,18 @@ import { addOwned, loadOwned, saveOwned, toggleOwned } from './owned';
 import { checkAlerts } from '../services/alerts';
 import { addSearch, loadSearches, saveSearches } from './searches';
 import type { Profile } from './featured';
+import { useSyncTick } from '../services/sync';
 
 /** Favoritos locales: carga al montar y guarda en cada cambio (si falla, sigue en memoria). */
 export function useFavorites() {
   const [list, setList] = useState<Favorite[]>([]);
   const listRef = useRef<Favorite[]>([]);
   const touched = useRef(false);
+  const syncTick = useSyncTick();
 
   useEffect(() => {
     let alive = true;
+    if (syncTick > 0) touched.current = false; // la sincronización trajo datos nuevos
     loadFavorites(getAppStorage()).then((saved) => {
       // Si el usuario ya tocó algo antes de que termine la carga, no se pisa su cambio.
       if (alive && !touched.current) {
@@ -34,7 +37,7 @@ export function useFavorites() {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [syncTick]);
 
   const commit = useCallback((next: Favorite[]) => {
     touched.current = true;
@@ -140,16 +143,18 @@ export function useAlerts(country: string) {
   const listRef = useRef<PriceAlert[]>([]);
   const touched = useRef(false);
   const [loaded, setLoaded] = useState(false);
+  const syncTick = useSyncTick();
 
   useEffect(() => {
     let alive = true;
+    if (syncTick > 0) touched.current = false;
     loadAlerts(getAppStorage()).then((saved) => {
       if (!alive) return;
       if (!touched.current) { listRef.current = saved; setList(saved); }
       setLoaded(true);
     });
     return () => { alive = false; };
-  }, []);
+  }, [syncTick]);
 
   useEffect(() => {
     if (!loaded) return;
@@ -268,13 +273,15 @@ export function useOwned() {
   const [list, setList] = useState<string[]>([]);
   const listRef = useRef<string[]>([]);
   const touched = useRef(false);
+  const syncTick = useSyncTick();
   useEffect(() => {
     let alive = true;
+    if (syncTick > 0) touched.current = false;
     loadOwned(getAppStorage()).then((saved) => {
       if (alive && !touched.current) { listRef.current = saved; setList(saved); }
     });
     return () => { alive = false; };
-  }, []);
+  }, [syncTick]);
   const toggle = useCallback((key: string) => {
     touched.current = true;
     const next = toggleOwned(listRef.current, key);

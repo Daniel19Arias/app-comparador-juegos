@@ -15,6 +15,8 @@ import { bgSupported, disableBackground, enableBackground, isBackgroundEnabled, 
 import { FAV_ALERTS_KEY } from '../src/features/favAlerts';
 import { getAppStorage } from '../src/features/storage';
 import { CONTACT_EMAIL } from '../src/features/legal';
+import { ACCOUNTS_ENABLED } from '../src/features/accountsConfig';
+import { useSession } from '../src/services/auth';
 import { useCountry, useOwned, useProfile } from '../src/features/useStoredState';
 import { ANDROID, APPLE, fonts, fontSize, useDepth, useTheme } from '../src/theme/tokens';
 
@@ -92,6 +94,7 @@ export default function Ajustes() {
   };
   const version = Constants.expoConfig?.version ?? '—';
   const profile = useProfile();
+  const { session } = useSession();
   const owned = useOwned();
   const tile = (n: number | null, label: string, symbol: SFSymbol, glyph: string, color: string) => (
     <View key={label} accessible accessibilityLabel={`${label}: ${n ?? 0}`} style={[s.stat, { backgroundColor: colors.surface }]}>
@@ -110,13 +113,19 @@ export default function Ajustes() {
         {tile(owned.owned.length, 'Los tienes', 'checkmark.circle.fill', '✓', '#34C759')}
       </View>
 
+      {ACCOUNTS_ENABLED && (
+        <Group title="Cuenta" footer="Opcional. Con una cuenta, tus favoritos, avisos y juegos que ya tienes se sincronizan entre dispositivos.">
+          <Row first symbol="person.crop.circle.fill" glyph="☺" color="#0A84FF" title={session ? (session.email || 'Mi cuenta') : 'Iniciar sesión o crear cuenta'} onPress={() => router.push('/cuenta')} />
+        </Group>
+      )}
+
       <Group title="Tiendas">
         <Row first symbol="globe.europe.africa.fill" glyph="◍" color="#0A84FF" title="País y moneda">
           <CountrySelect value={country} onChange={setCountry} open={countryOpen} onOpenChange={setCountryOpen} />
         </Row>
       </Group>
 
-      <Group title="Tus datos" footer="Todo se guarda solo en este dispositivo: favoritos, avisos y lo que ya tienes.">
+      <Group title="Tus datos" footer={ACCOUNTS_ENABLED ? 'Se guarda en este dispositivo; con una cuenta, también se sincroniza.' : 'Todo se guarda solo en este dispositivo: favoritos, avisos y lo que ya tienes.'}>
         <Row first symbol="square.and.arrow.down.fill" glyph="⇩" color="#30D158" title="Importar biblioteca y lista de deseos" onPress={() => router.navigate({ pathname: '/', params: { fav: '1' } })} />
         <Row symbol="bookmark.fill" glyph="★" color="#FF9F0A" title="Favoritos y avisos de precio" onPress={() => router.navigate({ pathname: '/', params: { fav: '1' } })} />
       </Group>
