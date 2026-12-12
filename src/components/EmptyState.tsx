@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ACCOUNTS_ENABLED } from '../features/accountsConfig';
+import { ACCOUNTS_ENABLED, FEEDBACK_ENABLED } from '../features/accountsConfig';
 import { View, Text, Pressable, StyleSheet, useWindowDimensions, type PressableStateCallbackType } from 'react-native';
 import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, APPLE } from '../theme/tokens';
 import { STORE_NAMES, STORE_COLORS } from '../theme/stores';
@@ -116,6 +116,9 @@ export function EmptyState({
         <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs, lineHeight: 18 }}>
           {APPLE ? 'Precios orientativos: vale el de la tienda.' : 'Comparador independiente de tiendas oficiales. Los precios son orientativos: vale el que aparezca en la tienda.'}
         </Text>
+        {!APPLE && FEEDBACK_ENABLED && <Pressable onPress={() => router.push('/comentarios')} accessibilityRole="link" accessibilityLabel="Enviar comentarios" style={s.quickLink}>
+          <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.xs, fontWeight: '600' }}>Comentarios y sugerencias</Text>
+        </Pressable>}
         {!APPLE && ACCOUNTS_ENABLED && <Pressable onPress={() => router.push('/cuenta')} accessibilityRole="link" accessibilityLabel="Cuenta" style={s.quickLink}>
           <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.xs, fontWeight: '600' }}>Cuenta (sincronizar)</Text>
         </Pressable>}

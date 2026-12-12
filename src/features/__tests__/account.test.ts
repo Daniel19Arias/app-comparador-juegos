@@ -70,3 +70,18 @@ describe('fusión de datos sincronizados', () => {
     expect(mergeKey('["a"]', undefined, remote('["a"]'))).toEqual({ local: null, push: null });
   });
 });
+
+import { cleanFeedback, feedbackError } from '../feedback';
+describe('comentarios', () => {
+  it('valida el texto', () => {
+    expect(cleanFeedback('  hola  ')).toBeNull();
+    expect(cleanFeedback('  una idea  ')).toBe('una idea');
+    expect(cleanFeedback('x'.repeat(1001))).toBeNull();
+  });
+  it('traduce el resultado de la función', () => {
+    expect(feedbackError('ok')).toBeNull();
+    expect(feedbackError('rate')).toMatch(/mañana/);
+    expect(feedbackError('invalid')).toMatch(/entre 5 y 1000/);
+    expect(feedbackError('lo-que-sea')).toMatch(/No se pudo enviar/);
+  });
+});
