@@ -30,7 +30,7 @@ jobs:
           ID=$(node -e "console.log(require('./app.json').expo.extra?.eas?.projectId ?? '')")
           if [ -z "$ID" ]; then echo "Sin projectId en app.json: no se publica."; echo "go=no" >> "$GITHUB_OUTPUT"; exit 0; fi
           echo "go=yes" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: steps.cfg.outputs.go == 'yes'
         with:
           node-version: 22
