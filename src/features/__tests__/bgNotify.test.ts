@@ -32,3 +32,10 @@ describe('parseSeen', () => {
     expect(parseSeen('[1,"a"]')).toEqual(['a']);
   });
 });
+
+import { lowestNotified as ln } from '../bgNotify';
+import { it as it3, expect as expect3 } from 'vitest';
+it3('lowestNotified saca el menor precio avisado de un juego', () => {
+  expect3(ln(['a|hades|20|steam', 'a|hades|15.5|gog', 'a|celeste|3|steam'], 'hades')).toBe(15.5);
+  expect3(ln(['a|celeste|3|steam'], 'hades')).toBeNull();
+});

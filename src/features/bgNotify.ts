@@ -20,6 +20,18 @@ export interface Notice {
   url: string;
 }
 
+/** Menor precio ya avisado de un juego (a partir de los ids `a|clave|precio|tienda`); null si nunca se avisó. */
+export function lowestNotified(seen: string[], key: string): number | null {
+  const prefix = `a|${key}|`;
+  let min: number | null = null;
+  for (const id of seen) {
+    if (!id.startsWith(prefix)) continue;
+    const price = Number(id.slice(prefix.length).split('|')[0]);
+    if (Number.isFinite(price) && (min == null || price < min)) min = price;
+  }
+  return min;
+}
+
 export function parseSeen(raw: string | null): string[] {
   if (!raw) return [];
   try {
@@ -32,7 +44,7 @@ export function parseSeen(raw: string | null): string[] {
 
 /**
  * Decide qué notificar: avisos de precio cumplidos y juegos gratis nuevos, sin repetir lo ya avisado.
- * Un aviso de precio vuelve a notificar si cambia el precio o la tienda. Devuelve también la lista de «vistos» actualizada.
+ * Un aviso de precio vuelve a notificar solo si el precio es menor que el último avisado de ese juego. Devuelve también la lista de «vistos» actualizada.
  */
 export function planNotices(
   { hits, free, seen, favHits = [], launches = [] }: {
@@ -45,6 +57,9 @@ export function planNotices(
   for (const h of hits) {
     const id = `a|${h.alert.key}|${h.price}|${h.store}`;
     if (known.has(id)) continue;
+    // Solo se vuelve a avisar si el precio es menor que el último ya avisado de ese juego (no por subidas ni cambios de tienda a más caro).
+    const lastMin = lowestNotified(seen, h.alert.key);
+    if (lastMin != null && h.price >= lastMin) continue;
     notices.push({
       id,
       title: `${h.alert.title} cumple tu aviso`,

@@ -96,3 +96,14 @@ describe('lowestWithin / saleStats', () => {
     expect(saleStats([{ at: 1, price: 5 }, { at: 2, price: 9 }])).toBeNull();
   });
 });
+
+import { storeHistory as sh } from '../priceHistory';
+import { it as it4, expect as expect4 } from 'vitest';
+it4('storeHistory resume por tienda y omite las de un solo punto', () => {
+  const pts = [
+    { store: 'steam', price: 20, currency: 'EUR', at: 1 }, { store: 'steam', price: 10, currency: 'EUR', at: 2 }, { store: 'steam', price: 15, currency: 'EUR', at: 3 },
+    { store: 'gog', price: 12, currency: 'EUR', at: 1 },
+    { store: 'epic', price: 9, currency: 'USD', at: 1 }, { store: 'epic', price: 8, currency: 'USD', at: 2 },
+  ] as never;
+  expect4(sh(pts, 'EUR')).toEqual([{ store: 'steam', current: 15, lowest: 10, drops: 1 }]);
+});
