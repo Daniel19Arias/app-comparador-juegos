@@ -19,6 +19,21 @@ export function normalizeTitle(title: string): string {
     .trim();
 }
 
+/**
+ * Ficha de un juego por clave. Las ofertas del inicio llevan el título de UNA tienda («Red Dead Redemption 2: Edición
+ * Definitiva» de PlayStation), pero al buscar ese título las ediciones equivalentes se unen bajo otra clave
+ * («… ultimate edition»). Orden: clave exacta; el grupo con una oferta cuyo título normalizado es la clave;
+ * el único grupo que empieza por la clave. null si no hay un candidato claro.
+ */
+export function findGameForKey<G extends { key: string; offers: { gameTitle: string }[] }>(games: G[], key: string): G | null {
+  const exact = games.find((g) => g.key === key);
+  if (exact) return exact;
+  const byOffer = games.find((g) => g.offers.some((o) => normalizeTitle(o.gameTitle) === key));
+  if (byOffer) return byOffer;
+  const prefixed = games.filter((g) => g.key.startsWith(`${key} `));
+  return prefixed.length === 1 ? prefixed[0] : null;
+}
+
 export type Edition = 'standard' | 'deluxe' | 'ultimate' | 'complete' | 'goty';
 
 const EDITION_RULES: [Edition, RegExp][] = [
