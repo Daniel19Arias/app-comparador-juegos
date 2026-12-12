@@ -37,7 +37,7 @@ export function CoverArt({ uri, title, size = 'md', label = true }: { uri?: stri
       // expo-image: caché en memoria y disco, y aparece con un fundido.
       return <FastImage source={{ uri }} style={s.fill} contentFit="cover" transition={250} cachePolicy="memory-disk" onError={onError} />;
     }
-    return <Image source={{ uri }} style={s.fill} resizeMode="cover" onError={onError} accessibilityIgnoresInvertColors />;
+    return <Image source={{ uri }} style={s.fill} resizeMode="cover" resizeMethod="resize" onError={onError} accessibilityIgnoresInvertColors />;
   }
   // label=false: el título ya está escrito junto a la portada; solo se pone el color.
   if (!label) return <View style={[s.fill, { backgroundColor: swatchFor(title) }]} />;
