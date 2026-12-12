@@ -6,7 +6,7 @@ import { compareGame } from '../../src/services/compare';
 import { recallGame } from '../../src/services/gameStore';
 import type { GameResult } from '../../src/services/grouping';
 import { fetchPriceHistory } from '../../src/services/priceHistory';
-import { bestOverTime, historyCurrency, historyStats, historyVerdict, isHistoricLow, lowestWithin, saleStats, type HistoryPoint } from '../../src/features/priceHistory';
+import { bestOverTime, historyCurrency, historyStats, historyVerdict, isHistoricLow, lowestWithin, saleStats, storeHistory, type HistoryPoint } from '../../src/features/priceHistory';
 import { gameTitleTag } from '../../src/features/seo';
 import { TrackButton } from '../../src/components/TrackButton';
 import { DetailSkeleton } from '../../src/components/DetailSkeleton';
@@ -238,6 +238,7 @@ export default function GameDetail() {
     ].filter((x): x is { label: string; low: { price: number; at: number } } => x.low != null);
   }, [series]);
   const sales = useMemo(() => saleStats(series), [series]);
+  const perStore = useMemo(() => (currency ? storeHistory(history, currency) : []), [history, currency]);
 
   const verdict = useMemo(
     () => (game?.best ? buyVerdict({ price: game.best.price, currency: game.best.currency, regularPrice: game.best.regularPrice ?? null, stats, historyCurrency: currency, drops: sales?.drops ?? null }) : null),
@@ -359,6 +360,11 @@ export default function GameDetail() {
                   Ha bajado {sales.drops} {sales.drops === 1 ? 'vez' : 'veces'}; en oferta suele quedar en {formatMoney(sales.typical, currency)}.
                 </Text>
               )}
+              {perStore.length > 1 && perStore.map((h) => (
+                <Text key={h.store} style={[s.note, muted]}>
+                  {STORE_NAMES[h.store]}: ahora {formatMoney(h.current, currency)}, mínimo {formatMoney(h.lowest, currency)}{h.drops > 0 ? `, ha bajado ${h.drops} ${h.drops === 1 ? 'vez' : 'veces'}` : ''}.
+                </Text>
+              ))}
             </>
           ) : (
             <>

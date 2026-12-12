@@ -144,3 +144,23 @@ export function historicLowKeys(
   }
   return out;
 }
+
+export interface StoreHistory { store: StoreId; current: number; lowest: number; drops: number }
+
+/** Resumen por tienda (misma moneda): precio actual, mínimo y cuántas veces ha bajado. Solo tiendas con 2+ puntos, ordenadas por mínimo. */
+export function storeHistory(points: HistoryPoint[], currency: string): StoreHistory[] {
+  const by = new Map<StoreId, number[]>();
+  for (const p of points.filter((x) => x.currency === currency).sort((a, b) => a.at - b.at)) {
+    const list = by.get(p.store);
+    if (list) list.push(p.price);
+    else by.set(p.store, [p.price]);
+  }
+  const out: StoreHistory[] = [];
+  for (const [store, prices] of by) {
+    if (prices.length < 2) continue;
+    let drops = 0;
+    for (let i = 1; i < prices.length; i++) if (prices[i] < prices[i - 1]) drops++;
+    out.push({ store, current: prices[prices.length - 1], lowest: Math.min(...prices), drops });
+  }
+  return out.sort((a, b) => a.lowest - b.lowest);
+}
