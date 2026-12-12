@@ -8,6 +8,7 @@ const MATERIAL: Record<string, string> = {
   bookmark: 'bookmark-border',
   sparkles: 'auto-awesome',
   'gearshape.fill': 'settings',
+  'person.crop.circle.fill': 'account-circle',
   magnifyingglass: 'search',
   'xmark.circle.fill': 'cancel',
   xmark: 'close',

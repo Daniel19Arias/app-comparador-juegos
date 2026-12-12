@@ -1,9 +1,11 @@
 /** Correo de contacto que se muestra en el aviso legal. null = no se muestra la línea. */
 export const CONTACT_EMAIL: string | null = null;
 
+import { ACCOUNTS_ENABLED } from './accountsConfig';
+
 export interface LegalSection { title: string; body: string[] }
 
-export const LEGAL_SECTIONS: LegalSection[] = [
+const BASE_SECTIONS: LegalSection[] = [
   {
     title: 'Qué es este sitio',
     body: [
@@ -41,3 +43,24 @@ export const LEGAL_SECTIONS: LegalSection[] = [
     ],
   },
 ];
+
+/** Texto de privacidad cuando las cuentas están activas: sustituye «No hay cuentas…» y añade la sección de la cuenta. */
+function withAccounts(sections: LegalSection[]): LegalSection[] {
+  return sections.flatMap((sec) => {
+    if (sec.title !== 'Qué datos se guardan') return [sec];
+    const body = sec.body.map((p) => (p.startsWith('No hay cuentas') ? 'No hay publicidad, ni analítica, ni cookies de seguimiento. Las cuentas son opcionales: la app funciona igual sin ellas.' : p.startsWith('Tus favoritos, avisos') ? 'Sin cuenta, tus favoritos, avisos de precio, país, orden de la lista, juegos que ya tienes y búsquedas recientes se guardan solo en tu dispositivo (almacenamiento local del navegador o de la app). Puedes borrarlos limpiando los datos del sitio en tu navegador.' : p));
+    return [
+      { ...sec, body },
+      {
+        title: 'Cuenta (opcional)',
+        body: [
+          'Si creas una cuenta (con correo y contraseña o con Google) guardamos tu correo y tu identificador de usuario para que puedas entrar. Las contraseñas se almacenan cifradas (no podemos verlas). Si entras con Google, recibimos de Google tu correo y nada más.',
+          'Con la cuenta iniciada se sincronizan tus favoritos, avisos de precio y juegos que ya tienes: se guardan en nuestra base de datos (Supabase) asociados a tu cuenta, solo para mostrártelos en tus dispositivos. No los usamos para otra cosa ni los compartimos.',
+          'Puedes cerrar sesión cuando quieras (tus datos siguen en el dispositivo) y borrar tu cuenta desde Cuenta > «Borrar mi cuenta»: se eliminan tu correo y todos los datos sincronizados del servidor.',
+        ],
+      },
+    ];
+  });
+}
+
+export const LEGAL_SECTIONS: LegalSection[] = ACCOUNTS_ENABLED ? withAccounts(BASE_SECTIONS) : BASE_SECTIONS;

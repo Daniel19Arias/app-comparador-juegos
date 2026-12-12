@@ -8,6 +8,7 @@ import { GlassTabBar } from '../src/components/GlassTabBar';
 import { OnboardingPager } from '../src/components/OnboardingPager';
 import { LaunchIntro } from '../src/components/LaunchIntro';
 import { AutoUpdate } from '../src/components/AutoUpdate';
+import { AccountLinks } from '../src/components/AccountLinks';
 import { APPLE, useTheme } from '../src/theme/tokens';
 import { registerIfEnabled } from '../src/services/backgroundAlerts';
 
@@ -33,6 +34,7 @@ export default function Layout() {
       <StatusBar style={isDark ? 'light' : 'dark'} />
       {/* La cabecera (wordmark + buscador) es propia y vive en app/index.tsx. */}
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }} />
+      <AccountLinks />
       <GlassTabBar />
       <OnboardingPager />
       <AutoUpdate>
