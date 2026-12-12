@@ -1,5 +1,5 @@
 /** Correo de contacto que se muestra en el aviso legal. null = no se muestra la línea. */
-export const CONTACT_EMAIL: string | null = null;
+export const CONTACT_EMAIL: string | null = 'danielsetita29@gmail.com';
 
 import { ACCOUNTS_ENABLED, FEEDBACK_ENABLED } from './accountsConfig';
 
