@@ -35,8 +35,9 @@ export default function Layout() {
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }} />
       <GlassTabBar />
       <OnboardingPager />
-      <LaunchIntro />
-      <AutoUpdate />
+      <AutoUpdate>
+        <LaunchIntro />
+      </AutoUpdate>
     </View>
     </GestureHandlerRootView>
   );

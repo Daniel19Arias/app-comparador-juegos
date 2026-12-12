@@ -1,4 +1,6 @@
-/** Comprobación automática de actualizaciones por aire: solo app nativa; en web no hace nada. */
-export function AutoUpdate() {
-  return null;
+import type { ReactNode } from 'react';
+
+/** Comprobación de actualizaciones por aire antes de mostrar `children` (la intro): solo app nativa; en web deja pasar. */
+export function AutoUpdate({ children }: { children?: ReactNode }) {
+  return <>{children}</>;
 }

@@ -20,7 +20,7 @@ import { TrailerSection } from '../../src/components/TrailerSection';
 import { OwnedButton } from '../../src/components/OwnedButton';
 import { useAlerts, useCountry, useFavorites, useOwned } from '../../src/features/useStoredState';
 import { formatMoney, spokenMoney } from '../../src/features/money';
-import { STORE_NAMES, STORE_COLORS, STORE_KIND, STORE_KIND_LABEL } from '../../src/theme/stores';
+import { STORE_NAMES, STORE_KIND, STORE_KIND_LABEL } from '../../src/theme/stores';
 import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, APPLE, useDepth, useReducedMotion } from '../../src/theme/tokens';
 import { GRID_MAX_WIDTH, GRID_PADDING } from '../../src/components/useGrid';
 import { TAB_BAR_SPACE } from '../../src/components/GlassTabBar';
@@ -30,6 +30,7 @@ import { Icon } from '../../src/components/Icon';
 import { VerdictCard } from '../../src/components/VerdictCard';
 import { buyVerdict } from '../../src/features/verdict';
 import { StickyBuy } from '../../src/components/StickyBuy';
+import { StoreLogo } from '../../src/components/StoreLogo';
 import { InstantGamingLink } from '../../src/components/InstantGamingLink';
 
 const CHART_H = 132;
@@ -152,8 +153,8 @@ function OfferRow({ offer, best }: { offer: Offer; best: boolean }) {
       {best && <Gold radius={radius.row} />}
       <View style={s.rowLeft}>
       {APPLE && (
-        <View style={[s.storeDot, { backgroundColor: STORE_COLORS[offer.store] }]}>
-          <Text style={{ color: '#FFFFFF', fontFamily: fonts.body, fontSize: 15, fontWeight: '800' }}>{store.charAt(0)}</Text>
+        <View style={s.storeDot}>
+          <StoreLogo store={offer.store} size={36} radius={10} />
         </View>
       )}
       <View style={s.rowName}>
@@ -401,7 +402,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 const s = StyleSheet.create({
-  storeDot: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center', marginRight: 10 },
+  storeDot: { marginRight: 10 },
   page: { width: '100%', maxWidth: GRID_MAX_WIDTH, alignSelf: 'center', padding: GRID_PADDING, paddingBottom: 48 },
   actions: { flexDirection: 'row', alignItems: 'stretch', gap: 12, marginTop: 14 },
   retry: { minHeight: 44, borderWidth: 1, paddingHorizontal: 14, justifyContent: 'center', alignSelf: 'flex-start', marginTop: 12 },
