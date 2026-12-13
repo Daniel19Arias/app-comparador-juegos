@@ -1,11 +1,11 @@
 name: Expo update (OTA)
-# Publica el código JS en Expo EAS Update tras cada cambio en main: la app instalada lo descarga sola
+# Publica el código JS (iOS y Android) en Expo EAS Update tras cada cambio en main: la app instalada lo descarga sola
 # al abrirse (se aplica en el siguiente arranque). Sin EXPO_TOKEN no hace nada. Los cambios nativos
 # (iconos, permisos, módulos) NO llegan por aquí: requieren un .ipa nuevo (workflow «iOS sin firmar»).
 on:
   push:
     branches: [main]
-    paths: ['src/**', 'app/**', 'data/**', 'assets/**', 'package.json', 'app.json']
+    paths: ['src/**', 'app/**', 'data/**', 'assets/**', 'package.json', 'app.json', '.env.production']
   workflow_dispatch:
 
 permissions:
@@ -45,4 +45,4 @@ jobs:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: |
           npx --yes eas-cli@latest channel:create production --non-interactive || true
-          npx --yes eas-cli@latest update --channel production --platform ios --message "${GITHUB_SHA::7}" --non-interactive
+          npx --yes eas-cli@latest update --channel production --platform all --message "${GITHUB_SHA::7}" --non-interactive
