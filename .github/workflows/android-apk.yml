@@ -26,6 +26,10 @@ jobs:
         run: npx expo prebuild --platform android --no-install
       - name: Kotlin 1.9.25 (el compilador de Compose de expo-modules-core lo exige)
         run: sed -i "s#kotlin-gradle-plugin')#kotlin-gradle-plugin:1.9.25')#" android/build.gradle && grep -n "kotlin-gradle-plugin" android/build.gradle
+      - name: Minificar con R8 (APK más pequeño y rápido)
+        run: |
+          sed -i '/enableProguardInReleaseBuilds/d;/enableShrinkResourcesInReleaseBuilds/d' android/gradle.properties
+          printf '\nandroid.enableProguardInReleaseBuilds=true\nandroid.enableShrinkResourcesInReleaseBuilds=true\n' >> android/gradle.properties
       - name: Compilar APK (release)
         working-directory: android
         run: ./gradlew assembleRelease --no-daemon
