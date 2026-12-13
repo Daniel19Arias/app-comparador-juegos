@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing } from 'react-native';
-import { APPLE, useReducedMotion } from '../theme/tokens';
+import { ANDROID, APPLE, useReducedMotion } from '../theme/tokens';
 
 /** Número que sube desde 0 hasta `value` al montarse (solo iPhone); fuera de él devuelve `value` tal cual. */
 export function useCountUp(value: number, duration = 700): number {
   const reduced = useReducedMotion();
-  const on = APPLE && !reduced;
+  const on = APPLE && !ANDROID && !reduced;
   const v = useRef(new Animated.Value(0)).current;
   const [shown, setShown] = useState(on ? 0 : value);
   useEffect(() => {

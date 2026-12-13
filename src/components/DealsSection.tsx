@@ -3,7 +3,7 @@ import { View, Text, Pressable, ScrollView, Platform, StyleSheet, Linking, Layou
 import type { Deal } from '../features/deals';
 import { formatMoney, spokenBestPrice } from '../features/money';
 import { CoverArt } from './CoverArt';
-import { APPLE, IOS, useReducedMotion, useTheme, useDepth, fonts, fontSize, focusRing, focusVisible, UNDERLINE } from '../theme/tokens';
+import { ANDROID, APPLE, IOS, useReducedMotion, useTheme, useDepth, fonts, fontSize, focusRing, focusVisible, UNDERLINE } from '../theme/tokens';
 import { Glass } from './Glass';
 import { Icon } from './Icon';
 import { STORE_NAMES } from '../theme/stores';
@@ -105,7 +105,7 @@ function DealCarousel({ deals }: { deals: Deal[] }) {
   const reducedSystem = useReducedMotion();
   const reduced = reducedSystem || (Platform.OS === 'web' && typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   useEffect(() => {
-    if (count < 2 || paused || reduced) return;
+    if (count < 2 || paused || reduced || ANDROID) return; // Android: sin avance automático (evita redibujar cada 6 s)
     const id = setInterval(() => go(index + 1), AUTOPLAY_MS);
     return () => clearInterval(id);
   });

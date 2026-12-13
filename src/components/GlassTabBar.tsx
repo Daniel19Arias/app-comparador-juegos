@@ -42,7 +42,7 @@ export function GlassTabBar() {
   useEffect(() => {
     const l = active ? layouts[active] : undefined;
     if (!l) return;
-    if (!placed.current || reduced) { px.setValue(l.x); pw.setValue(l.w); placed.current = true; return; }
+    if (!placed.current || reduced || ANDROID) { px.setValue(l.x); pw.setValue(l.w); placed.current = true; return; }
     Animated.parallel([
       Animated.spring(px, { toValue: l.x, useNativeDriver: false, speed: 14, bounciness: 9 }),
       Animated.spring(pw, { toValue: l.w, useNativeDriver: false, speed: 14, bounciness: 9 }),
