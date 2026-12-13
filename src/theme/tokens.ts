@@ -201,7 +201,7 @@ export function useReducedMotion(): boolean {
 /** Relieve del estilo Apple (sombras suaves y borde de luz). Fuera de Apple devuelve objetos vacíos. */
 export function useDepth() {
   const { isDark } = useTheme();
-  if (ANDROID) return { card: { elevation: 2 }, soft: { elevation: 1 }, glow: (_c: string) => ({}), hairline: {} };
+  if (ANDROID) return { card: { elevation: 1 }, soft: { elevation: 0 }, glow: (_c: string) => ({}), hairline: {} };
   if (!IOS) return { card: {}, soft: {}, glow: (_c: string) => ({}), hairline: {} };
   const edge = isDark ? 'rgba(255,255,255,0.09)' : 'rgba(0,0,0,0.05)';
   return {
