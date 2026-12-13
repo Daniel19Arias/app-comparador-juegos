@@ -113,7 +113,7 @@ Steam, Epic, GOG, PlayStation, Xbox, Nintendo eShop (Europa). Futuro: Instant Ga
 - Ficha: cada fila de tienda muestra el precio normal tachado y «-N%» cuando hay `regularPrice`. Web: la tecla «/» enfoca el buscador.
 
 ## Actualizaciones por aire (app nativa de iPhone)
-- `expo-updates` + EAS Update (cuenta gratuita de Expo). Workflows: `expo-init.yml` (una vez: crea el proyecto con el secreto `EXPO_TOKEN` y muestra el `projectId`; hay que copiarlo a `app.json` en `expo.extra.eas.projectId` y `expo.updates.url` = `https://u.expo.dev/<projectId>`) y `expo-update.yml` (tras cada cambio en `main` publica el JS en el canal `production`; sin `EXPO_TOKEN` o sin `projectId` no hace nada).
+- `expo-updates` + EAS Update (cuenta gratuita de Expo). Workflows: `expo-init.yml` (una vez: crea el proyecto con el secreto `EXPO_TOKEN` y muestra el `projectId`; hay que copiarlo a `app.json` en `expo.extra.eas.projectId` y `expo.updates.url` = `https://u.expo.dev/<projectId>`) y `expo-update.yml` (tras cada cambio en `main` publica el JS de iOS Y Android en el canal `production` con `--platform all` — antes era solo `ios` y el Android nunca recibía nada; también se dispara al cambiar `.env.production`; sin `EXPO_TOKEN` o sin `projectId` no hace nada).
 - La app descarga la actualización al abrirse y la aplica en el SIGUIENTE arranque. Solo llegan cambios de JS/recursos: iconos, permisos y módulos nativos exigen un .ipa nuevo y subir `version` (la `runtimeVersion` sigue a `version`).
 - NO probado en un iPhone real. La firma gratuita sigue caducando a los 7 días.
 
