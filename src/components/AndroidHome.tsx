@@ -1,0 +1,72 @@
+import { FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { useTheme, fonts, fontSize } from '../theme/tokens';
+import { GRID_MAX_WIDTH, GRID_PADDING } from './useGrid';
+import { TAB_BAR_SPACE } from './GlassTabBar';
+import { DealsSection } from './DealsSection';
+import { FreeGamesSection } from './FreeGamesSection';
+import { PrimeSection } from './PrimeSection';
+import { SalesSection } from './SalesSection';
+import { ReleasesRows } from './ReleasesRows';
+import { ForYouSection } from './ForYouSection';
+import { TopSellersSection } from './TopSellersSection';
+import type { ReactNode } from 'react';
+import type { Deal } from '../features/deals';
+import type { FreeGame } from '../features/freeGames';
+import type { Favorite } from '../features/favorites';
+
+type SectionId = 'banner' | 'forYou' | 'deals' | 'free' | 'top' | 'prime' | 'sales' | 'releases' | 'footer';
+const SECTIONS: SectionId[] = ['banner', 'forYou', 'deals', 'free', 'top', 'prime', 'sales', 'releases', 'footer'];
+
+/**
+ * Inicio de Android: una lista VIRTUALIZADA de secciones. En el inicio común todas las secciones se montan de golpe
+ * (siete bloques con sus peticiones y sus imágenes); aquí solo se montan las primeras y el resto según se hace scroll.
+ */
+export function AndroidHome({
+  banner, deals, freeGames, favorites, country, refreshing, onRefresh,
+}: {
+  banner: ReactNode;
+  deals: Deal[] | null;
+  freeGames: FreeGame[];
+  favorites: Favorite[];
+  country: string;
+  refreshing: boolean;
+  onRefresh: () => void;
+}) {
+  const { colors } = useTheme();
+  const render = (id: SectionId): ReactNode => {
+    switch (id) {
+      case 'banner': return banner;
+      case 'forYou': return <ForYouSection deals={deals} favorites={favorites} />;
+      case 'deals': return <DealsSection deals={deals} />;
+      case 'free': return <FreeGamesSection games={freeGames} />;
+      case 'top': return <TopSellersSection country={country} />;
+      case 'prime': return <PrimeSection />;
+      case 'sales': return <SalesSection />;
+      case 'releases': return <ReleasesRows />;
+      case 'footer':
+        return <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs, lineHeight: 18 }}>Precios orientativos: vale el de la tienda.</Text>;
+    }
+  };
+  return (
+    <FlatList
+      data={SECTIONS}
+      keyExtractor={(id) => id}
+      renderItem={({ item }) => <View style={s.section}>{render(item)}</View>}
+      initialNumToRender={2}
+      maxToRenderPerBatch={1}
+      updateCellsBatchingPeriod={90}
+      windowSize={9}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.textMuted} />}
+      contentContainerStyle={s.inner}
+      style={s.list}
+    />
+  );
+}
+
+const s = StyleSheet.create({
+  list: { flex: 1 },
+  inner: { width: '100%', maxWidth: GRID_MAX_WIDTH, alignSelf: 'center', padding: GRID_PADDING, paddingTop: 12, paddingBottom: GRID_PADDING + TAB_BAR_SPACE },
+  section: { marginBottom: 24 },
+});
