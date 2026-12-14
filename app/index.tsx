@@ -373,7 +373,7 @@ export default function Search() {
 
       <View style={s.body}>
         {favView ? (
-          <ScrollView key="favs" contentContainerStyle={[s.inner, { paddingBottom: GRID_PADDING + TAB_BAR_SPACE }]} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" onScroll={onScroll} scrollEventThrottle={16}>
+          <ScrollView key="favs" contentContainerStyle={[s.inner, { paddingBottom: GRID_PADDING + TAB_BAR_SPACE }]} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" onScroll={IOS ? onScroll : undefined} scrollEventThrottle={16}>
             {favorites.length === 0 ? (
               <StateMessage icon={{ symbol: 'bookmark', glyph: '★' }} text="Aún no tienes favoritos" detail="Toca el marcador junto al título de un juego para guardarlo aquí." />
             ) : (
@@ -425,7 +425,7 @@ export default function Search() {
             }
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode="on-drag"
-            onScroll={onScroll}
+            onScroll={IOS ? onScroll : undefined}
             scrollEventThrottle={16}
             initialNumToRender={8}
             windowSize={7}
