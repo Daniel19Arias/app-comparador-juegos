@@ -1,5 +1,12 @@
-/** Claves locales que se sincronizan con la cuenta. */
-export const SYNC_KEYS = ['favorites.v1', 'alerts.v1', 'owned.v1'] as const;
+/**
+ * Claves locales que se sincronizan con la cuenta: datos (favoritos, avisos, «ya lo tengo», búsquedas recientes)
+ * y ajustes (país, orden y vista de listas, orden de favoritos, aviso de favoritos, bienvenida vista).
+ * La lista debe coincidir con el `check` de `user_data.key` (migraciones 0012 y 0015).
+ */
+export const SYNC_KEYS = [
+  'favorites.v1', 'alerts.v1', 'owned.v1',
+  'searches.v1', 'country.v1', 'listprefs.v1', 'view.v1', 'favsort.v1', 'favalerts.v1', 'onboarded.v1',
+] as const;
 export type SyncKey = (typeof SYNC_KEYS)[number];
 export const isSyncKey = (k: string): k is SyncKey => (SYNC_KEYS as readonly string[]).includes(k);
 
