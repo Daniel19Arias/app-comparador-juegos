@@ -8,6 +8,7 @@ import { GlassTabBar } from '../src/components/GlassTabBar';
 import { OnboardingPager } from '../src/components/OnboardingPager';
 import { LaunchIntro } from '../src/components/LaunchIntro';
 import { AutoUpdate } from '../src/components/AutoUpdate';
+import { PerfHud } from '../src/components/PerfHud';
 import { AccountLinks } from '../src/components/AccountLinks';
 import { APPLE, useTheme } from '../src/theme/tokens';
 import { registerIfEnabled } from '../src/services/backgroundAlerts';
@@ -37,6 +38,7 @@ export default function Layout() {
       <AccountLinks />
       <GlassTabBar />
       <OnboardingPager />
+      <PerfHud />
       <AutoUpdate>
         <LaunchIntro />
       </AutoUpdate>
