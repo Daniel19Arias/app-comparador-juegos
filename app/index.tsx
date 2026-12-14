@@ -20,10 +20,11 @@ import { NewsLink } from '../src/components/NewsLink';
 import { CountrySelect } from '../src/components/CountrySelect';
 import { FilterBar } from '../src/components/FilterBar';
 import { AlertsBanner } from '../src/components/AlertsBanner';
+import { AndroidHome } from '../src/components/AndroidHome';
 import { FavoritesGrid } from '../src/components/FavoriteCard';
 import { FavoritesList } from '../src/components/FavoritesList';
 import { useGrid, GRID_MAX_WIDTH, GRID_PADDING } from '../src/components/useGrid';
-import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, APPLE, IOS, useDepth, useReducedMotion } from '../src/theme/tokens';
+import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, ANDROID, APPLE, IOS, useDepth, useReducedMotion } from '../src/theme/tokens';
 import { applyFilters, availableStores, DEFAULT_FILTERS, hasActiveFilters, type FilterState } from '../src/features/filters';
 import { POPULAR } from '../src/features/suggest';
 import { Icon } from '../src/components/Icon';
@@ -404,6 +405,16 @@ export default function Search() {
           <View style={s.inner}>
             <GameCardSkeleton count={numColumns * 2} />
           </View>
+        ) : ANDROID && !result && !error && !allFailed ? (
+          <AndroidHome
+            banner={<AlertsBanner hits={alertHits} onDismiss={clearAlert} />}
+            deals={deals}
+            freeGames={freeGames}
+            favorites={favorites}
+            country={country}
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+          />
         ) : (
           <FlatList
             key={listMode ? 'list' : numColumns}
