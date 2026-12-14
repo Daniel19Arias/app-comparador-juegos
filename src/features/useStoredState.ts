@@ -16,6 +16,10 @@ import { checkAlerts } from '../services/alerts';
 import { addSearch, loadSearches, saveSearches } from './searches';
 import type { Profile } from './featured';
 import { useSyncTick } from '../services/sync';
+import { publishLive, subscribeLive } from './liveData';
+import { FAVORITES_KEY } from './favorites';
+import { ALERTS_KEY } from './alerts';
+import { OWNED_KEY } from './owned';
 
 /** Favoritos locales: carga al montar y guarda en cada cambio (si falla, sigue en memoria). */
 export function useFavorites() {
@@ -23,6 +27,12 @@ export function useFavorites() {
   const listRef = useRef<Favorite[]>([]);
   const touched = useRef(false);
   const syncTick = useSyncTick();
+  const me = useRef({}).current;
+  useEffect(() => subscribeLive(FAVORITES_KEY, (v, from) => {
+    if (from === me) return;
+    listRef.current = v as Favorite[];
+    setList(v as Favorite[]);
+  }), [me]);
 
   useEffect(() => {
     let alive = true;
@@ -44,7 +54,8 @@ export function useFavorites() {
     listRef.current = next;
     setList(next);
     void saveFavorites(getAppStorage(), next);
-  }, []);
+    publishLive(FAVORITES_KEY, next, me);
+  }, [me]);
 
   const toggle = useCallback(
     (fav: Favorite) => {
@@ -144,6 +155,12 @@ export function useAlerts(country: string) {
   const touched = useRef(false);
   const [loaded, setLoaded] = useState(false);
   const syncTick = useSyncTick();
+  const me = useRef({}).current;
+  useEffect(() => subscribeLive(ALERTS_KEY, (v, from) => {
+    if (from === me) return;
+    listRef.current = v as PriceAlert[];
+    setList(v as PriceAlert[]);
+  }), [me]);
 
   useEffect(() => {
     let alive = true;
@@ -174,7 +191,8 @@ export function useAlerts(country: string) {
     listRef.current = next;
     setList(next);
     void saveAlerts(getAppStorage(), next);
-  }, []);
+    publishLive(ALERTS_KEY, next, me);
+  }, [me]);
   const clear = useCallback((key: string) => {
     touched.current = true;
     const next = removeAlert(listRef.current, key);
@@ -182,7 +200,8 @@ export function useAlerts(country: string) {
     setList(next);
     setHits((h) => h.filter((x) => x.alert.key !== key));
     void saveAlerts(getAppStorage(), next);
-  }, []);
+    publishLive(ALERTS_KEY, next, me);
+  }, [me]);
 
   return { alerts: list, hits, set, clear, get: (key: string) => list.find((a) => a.key === key) };
 }
@@ -274,6 +293,12 @@ export function useOwned() {
   const listRef = useRef<string[]>([]);
   const touched = useRef(false);
   const syncTick = useSyncTick();
+  const me = useRef({}).current;
+  useEffect(() => subscribeLive(OWNED_KEY, (v, from) => {
+    if (from === me) return;
+    listRef.current = v as string[];
+    setList(v as string[]);
+  }), [me]);
   useEffect(() => {
     let alive = true;
     if (syncTick > 0) touched.current = false;
@@ -288,7 +313,8 @@ export function useOwned() {
     listRef.current = next;
     setList(next);
     void saveOwned(getAppStorage(), next);
-  }, []);
+    publishLive(OWNED_KEY, next, me);
+  }, [me]);
   /** Marca varios juegos como tenidos; devuelve cuántos eran nuevos. */
   const addMany = useCallback((keys: string[]): number => {
     touched.current = true;
@@ -296,7 +322,8 @@ export function useOwned() {
     listRef.current = next;
     setList(next);
     void saveOwned(getAppStorage(), next);
+    publishLive(OWNED_KEY, next, me);
     return added;
-  }, []);
+  }, [me]);
   return { owned: list, addMany, isOwned: (key: string) => list.includes(key), toggle };
 }

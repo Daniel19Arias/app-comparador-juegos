@@ -21,7 +21,7 @@ import { OwnedButton } from '../../src/components/OwnedButton';
 import { useAlerts, useCountry, useFavorites, useOwned } from '../../src/features/useStoredState';
 import { formatMoney, spokenMoney } from '../../src/features/money';
 import { STORE_NAMES, STORE_KIND, STORE_KIND_LABEL } from '../../src/theme/stores';
-import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, APPLE, useDepth, useReducedMotion } from '../../src/theme/tokens';
+import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, ANDROID, APPLE, useDepth, useReducedMotion } from '../../src/theme/tokens';
 import { GRID_MAX_WIDTH, GRID_PADDING } from '../../src/components/useGrid';
 import { TAB_BAR_SPACE } from '../../src/components/GlassTabBar';
 import { Gold, goldGlow } from '../../src/components/Gold';
@@ -257,7 +257,7 @@ export default function GameDetail() {
     <Animated.ScrollView
       style={{ backgroundColor: colors.bg }}
       contentContainerStyle={[s.page, { paddingBottom: 48 + TAB_BAR_SPACE }]}
-      scrollEventThrottle={16}
+      scrollEventThrottle={ANDROID ? 100 : 16}
       onScroll={APPLE ? Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: Platform.OS !== 'web', listener: (e: { nativeEvent: { contentOffset: { y: number } } }) => { const y = e.nativeEvent.contentOffset.y; setScrolled((was) => (was ? y > 220 : y > 300)); } }) : undefined}
     >
       <Pressable
