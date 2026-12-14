@@ -373,7 +373,7 @@ export default function Search() {
 
       <View style={s.body}>
         {favView ? (
-          <ScrollView contentContainerStyle={[s.inner, { paddingBottom: GRID_PADDING + TAB_BAR_SPACE }]} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" onScroll={onScroll} scrollEventThrottle={16}>
+          <ScrollView key="favs" contentContainerStyle={[s.inner, { paddingBottom: GRID_PADDING + TAB_BAR_SPACE }]} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" onScroll={onScroll} scrollEventThrottle={16}>
             {favorites.length === 0 ? (
               <StateMessage icon={{ symbol: 'bookmark', glyph: '★' }} text="Aún no tienes favoritos" detail="Toca el marcador junto al título de un juego para guardarlo aquí." />
             ) : (
@@ -429,7 +429,6 @@ export default function Search() {
             scrollEventThrottle={16}
             initialNumToRender={8}
             windowSize={7}
-            removeClippedSubviews={Platform.OS === 'android'}
             {...(Platform.OS !== 'web' ? { refreshControl: <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.textMuted} /> } : {})}
             contentContainerStyle={[s.inner, { paddingBottom: GRID_PADDING + TAB_BAR_SPACE }]}
             ListHeaderComponent={
