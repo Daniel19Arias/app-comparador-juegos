@@ -8,6 +8,8 @@ import { Icon } from '../src/components/Icon';
 import { PressableScale } from '../src/components/PressableScale';
 import { PushToggle } from '../src/components/PushToggle';
 import { UpdateButton } from '../src/components/UpdateButton';
+import { updateInfo } from '../src/features/buildInfo';
+import { usePerfHud } from '../src/features/perfHud';
 import { GRID_PADDING } from '../src/components/useGrid';
 import { TAB_BAR_SPACE } from '../src/components/GlassTabBar';
 import { getPushState } from '../src/services/push';
@@ -93,6 +95,8 @@ export default function Ajustes() {
     setBgNote(ok ? 'Enviada: llegará en 8 segundos. Bloquea el móvil o sal de la app para verla.' : 'Activa las notificaciones de Gangazo en los ajustes del móvil para recibir avisos.');
   };
   const version = Constants.expoConfig?.version ?? '—';
+  const upd = updateInfo();
+  const [hud, setHud] = usePerfHud();
   const profile = useProfile();
   const { session } = useSession();
   const owned = useOwned();
@@ -164,6 +168,16 @@ export default function Ajustes() {
         <Row first={Platform.OS === 'web'} symbol="info.circle.fill" glyph="i" color="#8E8E93" title="Versión">
           <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.sm }}>{version}</Text>
         </Row>
+        {upd && (
+          <Row symbol="arrow.triangle.2.circlepath" glyph="↻" color="#8E8E93" title="Actualización">
+            <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.sm }}>{upd.id} · {upd.date}</Text>
+          </Row>
+        )}
+        {Platform.OS !== 'web' && (
+          <Row symbol="speedometer" glyph="⏱" color="#8E8E93" title="Medidor de rendimiento">
+            <Switch value={hud} onValueChange={setHud} accessibilityLabel="Medidor de rendimiento" />
+          </Row>
+        )}
       </Group>
 
       {FEEDBACK_ENABLED && (
