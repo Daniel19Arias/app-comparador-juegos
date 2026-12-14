@@ -82,15 +82,17 @@ export function useFavorites() {
 export function useCountry() {
   const [country, setCountryState] = useState(DEFAULT_COUNTRY);
   const touched = useRef(false);
+  const syncTick = useSyncTick();
   useEffect(() => {
     let alive = true;
+    if (syncTick > 0) touched.current = false;
     loadCountry(getAppStorage()).then((c) => {
       if (alive && !touched.current) setCountryState(c);
     });
     return () => {
       alive = false;
     };
-  }, []);
+  }, [syncTick]);
   const setCountry = useCallback((code: string) => {
     touched.current = true;
     setCountryState(code);
@@ -103,15 +105,17 @@ export function useCountry() {
 export function useViewMode() {
   const [mode, setModeState] = useState<ViewMode>(DEFAULT_VIEW_MODE);
   const touched = useRef(false);
+  const syncTick = useSyncTick();
   useEffect(() => {
     let alive = true;
+    if (syncTick > 0) touched.current = false;
     loadViewMode(getAppStorage()).then((m) => {
       if (alive && !touched.current) setModeState(m);
     });
     return () => {
       alive = false;
     };
-  }, []);
+  }, [syncTick]);
   const setMode = useCallback((m: ViewMode) => {
     touched.current = true;
     setModeState(m);
@@ -211,13 +215,15 @@ export function useRecentSearches() {
   const [recent, setRecent] = useState<string[]>([]);
   const listRef = useRef<string[]>([]);
   const touched = useRef(false);
+  const syncTick = useSyncTick();
   useEffect(() => {
     let alive = true;
+    if (syncTick > 0) touched.current = false;
     loadSearches(getAppStorage()).then((saved) => {
       if (alive && !touched.current) { listRef.current = saved; setRecent(saved); }
     });
     return () => { alive = false; };
-  }, []);
+  }, [syncTick]);
   const record = useCallback((query: string) => {
     touched.current = true;
     const next = addSearch(listRef.current, query);
@@ -253,15 +259,17 @@ export function useProfile(): Profile | null {
 export function useListPrefs(): [ListPrefs, (p: ListPrefs) => void] {
   const [prefs, setState] = useState<ListPrefs>(DEFAULT_PREFS);
   const touched = useRef(false);
+  const syncTick = useSyncTick();
   useEffect(() => {
     let alive = true;
+    if (syncTick > 0) touched.current = false;
     loadPrefs(getAppStorage()).then((p) => {
       if (alive && !touched.current) setState(p);
     });
     return () => {
       alive = false;
     };
-  }, []);
+  }, [syncTick]);
   const set = useCallback((p: ListPrefs) => {
     touched.current = true;
     setState(p);
