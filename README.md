@@ -1,15 +1,90 @@
-# Comparador de Juegos
+# Gangazo · Comparador de juegos
 
-Compara el precio de un videojuego entre **Steam, Epic, GOG, Xbox y PlayStation**, con ofertas del momento, juegos gratis, novedades, historial de precios y avisos. Funciona como web instalable (PWA) y como app (Expo / React Native).
+Compara el precio de un videojuego entre **Steam, Epic, GOG, Xbox, PlayStation y Nintendo eShop** y encuentra dónde sale más barato. Con ofertas del momento, juegos gratis, novedades, historial de precios y avisos de bajada.
 
-Web: https://app-comparador-juegos.vercel.app
+Es un proyecto personal, gratuito y sin anuncios. Hay app para **Android**, app para **iPhone** y una versión web.
 
-## Qué incluye
-- Búsqueda progresiva en varias tiendas a la vez (una tienda caída no rompe las demás).
-- Inicio con carrusel de mejores ofertas, filtro por tienda, recién salidos, próximos lanzamientos, gratis de Epic y Amazon Prime.
-- Ficha de cada juego: dónde comprarlo, historial, mínimos por periodo y «Mínimo histórico».
-- Avisos de precio (baja de X, mínimo histórico, descuento mínimo), favoritos, «Ya lo tengo» e importación desde Steam.
-- Sin cuentas, sin anuncios, sin analítica: todo lo personal se guarda en el dispositivo.
+## Qué hace
+- Busca un juego en varias tiendas a la vez (si una falla, las demás siguen).
+- **Inicio:** mejores ofertas, juegos gratis de Epic, Amazon Prime, más vendidos, novedades y próximos lanzamientos.
+- **Ficha de cada juego:** dónde comprarlo, historial de precios, mínimo histórico, veredicto «¿Merece la pena?» y precios en otros países.
+- **Avisos:** te avisa cuando un juego baja de un precio, llega a su mínimo o supera un descuento.
+- **Favoritos** y «Ya lo tengo», con importación desde Steam, Epic y GOG.
+- **Cuenta opcional** para tener favoritos y ajustes en varios dispositivos. Sin cuenta, todo se guarda solo en tu móvil.
+
+## Descargar la última versión
+Siempre están aquí las últimas versiones compiladas, con enlace fijo:
+
+| Plataforma | Descarga |
+|---|---|
+| **Android** (APK) | [Gangazo-android.apk](https://github.com/Daniel19Arias/app-comparador-juegos/releases/download/app-latest/Gangazo-android.apk) |
+| **iPhone** (IPA sin firmar) | [Gangazo-iPhone.ipa](https://github.com/Daniel19Arias/app-comparador-juegos/releases/download/app-latest/Gangazo-iPhone.ipa) |
+
+Todas las descargas: [página de la release](https://github.com/Daniel19Arias/app-comparador-juegos/releases/tag/app-latest).
+
+> Una vez instalada, la app se actualiza sola al abrirla (los cambios de código llegan «por aire»). Solo hace falta descargar un archivo nuevo cuando cambia algo nativo; en ese caso, este mismo enlace tendrá la última versión.
+
+## Instalar en Android
+Necesitas Android 7 o superior.
+
+1. Descarga el APK desde el móvil (enlace de arriba) o pásalo desde el ordenador.
+2. Ábrelo. Si Android lo pide, permite **instalar apps de este origen** (Ajustes → Seguridad o «Instalar apps desconocidas»).
+3. Si aparece un aviso de **Play Protect** («app no verificada»), pulsa **Instalar de todas formas**: el APK no viene de Google Play y por eso aparece.
+4. Abre **Gangazo**. Cierra y abre la app un par de veces la primera vez para que baje las últimas mejoras.
+
+No caduca: no hace falta volver a instalarla.
+
+## Instalar en iPhone
+Apple no permite instalar un archivo `.ipa` suelto: hay que **firmarlo** con tu Apple ID. Con un Apple ID **gratuito** funciona, pero con estas condiciones:
+
+- La firma dura **7 días**; después hay que volver a firmarla con el mismo procedimiento (tus datos se conservan).
+- Máximo 3 apps instaladas así a la vez.
+- Necesitas un ordenador (Windows o Mac) con el iPhone conectado por USB la primera vez.
+- Sin notificaciones push de Apple (los avisos de precio funcionan de forma local en la app).
+
+### Qué necesitas
+- Un iPhone con iOS 15.1 o superior.
+- Un ordenador con **Windows o macOS** y un cable USB.
+- Un **Apple ID** (vale el de siempre).
+- El archivo [Gangazo-iPhone.ipa](https://github.com/Daniel19Arias/app-comparador-juegos/releases/download/app-latest/Gangazo-iPhone.ipa).
+
+### Opción recomendada: Sideloadly (Windows y Mac)
+[Sideloadly](https://sideloadly.io) es un programa gratuito que firma e instala el `.ipa`.
+
+**En Windows**
+1. Instala **iTunes** y **iCloud** descargándolos de la web de Apple (no de la Microsoft Store: las versiones de la tienda no sirven).
+2. Instala Sideloadly y ábrelo.
+3. Conecta el iPhone por USB y pulsa «Confiar en este ordenador» en el móvil.
+4. Arrastra `Gangazo-iPhone.ipa` a Sideloadly, escribe tu Apple ID y pulsa **Start**.
+
+**En Mac**
+1. Instala Sideloadly (versión macOS) y ábrelo.
+2. Conecta el iPhone por USB y confía en el ordenador.
+3. Arrastra el `.ipa`, escribe tu Apple ID y pulsa **Start**.
+
+### Pasos finales en el iPhone (siempre)
+1. **Modo desarrollador** (iOS 16 o superior): Ajustes → Privacidad y seguridad → **Modo de desarrollador** → activar y reiniciar.
+2. **Confiar en tu perfil:** Ajustes → General → **VPN y gestión de dispositivos** → tu Apple ID → **Confiar**.
+3. Abre **Gangazo**.
+
+### Cada 7 días: volver a firmar
+Repite el paso de Sideloadly con el mismo `.ipa` y el mismo Apple ID, sin desinstalar la app. Si el `.ipa` cambió, te lo indicará la propia release. Conviene poner un aviso en el calendario.
+
+### Otras formas de firmar
+- **[AltStore](https://altstore.io)** (Windows y Mac): instala AltServer en el ordenador y la app AltStore en el iPhone; puede volver a firmar sola cada semana si el ordenador está en la misma Wi-Fi.
+- **Xcode (solo Mac):** con Xcode y un Apple ID gratuito puedes firmar el `.ipa` o compilar el proyecto tú mismo (`npx expo prebuild --platform ios` y abrir `ios/*.xcworkspace`).
+- **Linux:** [xtool](https://github.com/xtool-org/xtool) o Sideloader hacen lo mismo desde Linux.
+
+Si tienes cuenta de pago de Apple Developer, puedes firmar con ella y la firma dura un año.
+
+## Ver la versión web
+La versión web está desplegada en Vercel. Si quieres verla o probarla, **contáctame a través de GitHub**: abre un *Issue* en este repositorio o escríbeme desde mi perfil, y te paso el enlace.
+
+## Privacidad
+- Los favoritos, avisos y ajustes se guardan en tu dispositivo. La cuenta es opcional.
+- La web cuenta visitas de forma anónima y agregada, sin cookies. La app móvil envía una señal diaria anónima (identificador aleatorio, sistema y versión) solo para saber cuántas personas la usan.
+- Los enlaces de «Buscar en Instant Gaming» son de afiliado. Instant Gaming es reventa de claves: revisa sus condiciones antes de comprar.
+- Los precios son orientativos; vale el de la tienda. Proyecto independiente, sin afiliación con las tiendas.
 
 ## Desarrollo
 ```bash
@@ -20,13 +95,9 @@ npm test              # vitest
 npm run build:web:e2e && npm run test:e2e   # Playwright (npx playwright install chromium)
 ```
 
-## Estructura
-- `app/`: pantallas (Expo Router). `src/stores/`: un adaptador por tienda (`StoreAdapter`). `src/features/`: lógica pura y hooks. `src/components/`: interfaz.
-- `supabase/`: migraciones y función `store-proxy` (CORS y lista blanca de hosts para la web).
-- `scripts/` y `.github/workflows/`: ingestas (precios, gratis, novedades) y monitor de tiendas.
-- `data/`: juegos seguidos, lista manual de próximos lanzamientos y Amazon Prime.
+- `app/`: pantallas (Expo Router). `src/stores/`: un adaptador por tienda. `src/features/`: lógica y hooks. `src/components/`: interfaz.
+- `supabase/`: migraciones y la función `store-proxy`.
+- `scripts/` y `.github/workflows/`: ingestas de precios, juegos gratis y novedades, monitor de tiendas, y compilación del APK (`Android APK`) y del IPA (`iOS sin firmar`), que publican en la release `app-latest`.
+- `data/`: juegos seguidos y listas manuales.
 
-Arquitectura, decisiones y operación (secretos, migraciones, ingestas) en [`CLAUDE.md`](CLAUDE.md).
-
-## Aviso
-Proyecto independiente, sin afiliación con las tiendas. Los precios son orientativos; vale el de la tienda. Detalles en `/legal` dentro de la web.
+Arquitectura, decisiones y operación en [`CLAUDE.md`](CLAUDE.md).
