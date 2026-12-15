@@ -12,6 +12,7 @@ import { PerfHud } from '../src/components/PerfHud';
 import { AccountLinks } from '../src/components/AccountLinks';
 import { APPLE, useTheme } from '../src/theme/tokens';
 import { registerIfEnabled } from '../src/services/backgroundAlerts';
+import { pingApp } from '../src/services/appPing';
 
 // Texto grande del sistema (Dynamic Type): se respeta hasta ×1,3; más allá desbordaría chips, barras y precios.
 if (Platform.OS === 'ios') {
@@ -29,6 +30,8 @@ export default function Layout() {
   const native = Platform.OS !== 'web';
   // Si el usuario activó los avisos en segundo plano, se re-registra la tarea y se comprueba al abrir.
   useEffect(() => { void registerIfEnabled(); }, []);
+  // Medición anónima: una señal al día (solo iOS/Android).
+  useEffect(() => { void pingApp(); }, []);
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
     <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: native ? insets.top : 0, paddingBottom: native && !APPLE ? insets.bottom : 0 }}>
