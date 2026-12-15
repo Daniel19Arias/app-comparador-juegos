@@ -41,6 +41,8 @@ export async function mockBackend(page: Page, o: Backend = {}): Promise<void> {
   if (!o.firstVisit) await page.addInitScript(() => { try { if (!localStorage.getItem('onboarded.v1')) localStorage.setItem('onboarded.v1', '1'); } catch { /* sin almacenamiento */ } });
   // El primero que se registra es el último que se consulta: aquí cae lo que nadie más atendió.
   await page.route('**/*', (route) => (new URL(route.request().url()).hostname === 'localhost' ? route.continue() : route.abort()));
+  // La analítica de Vercel solo existe en producción: en las pruebas devolvería la página HTML y daría un error de sintaxis.
+  await page.route('**/_vercel/**', (r) => r.fulfill({ status: 204, body: '' }));
 
   await page.route('**/cdn.cloudflare.steamstatic.com/**', (r) => r.fulfill({ body: PNG, contentType: 'image/png' }));
 
