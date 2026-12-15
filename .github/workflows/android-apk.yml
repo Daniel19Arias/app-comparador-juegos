@@ -1,11 +1,11 @@
 name: Android APK
 # Compila un APK instalable (firmado con la clave de depuración que genera Expo: sirve para instalar a mano,
-# NO para Google Play). Manual. Repo público: los runners de GitHub son gratis. El JS posterior llega por EAS Update.
+# NO para Google Play). Manual. Publica el APK en la release fija «app-latest» (siempre el último, enlace estable). Repo público: los runners de GitHub son gratis. El JS posterior llega por EAS Update.
 on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write # publicar el APK en la release «app-latest»
 
 jobs:
   apk:
@@ -38,3 +38,12 @@ jobs:
           name: Gangazo-android-apk
           path: android/app/build/outputs/apk/release/*.apk
           retention-days: 14
+      - name: Publicar en la release «app-latest» (enlace fijo para descargar)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/release/*.apk Gangazo-android.apk
+          gh release view app-latest >/dev/null 2>&1 || gh release create app-latest --latest=false \
+            --title "Últimas apps: Android e iPhone" \
+            --notes "Siempre la última versión compilada. Guía de instalación en el README." || true
+          gh release upload app-latest Gangazo-android.apk --clobber

@@ -1,12 +1,12 @@
 name: iOS sin firmar
 # Genera un .ipa SIN firmar para instalarlo en un iPhone con un Apple ID gratuito (xtool, AltStore o Sideloadly).
 # Solo manual: las máquinas macOS gastan minutos de Actions (en repo privado cuentan x10). NO probado en un iPhone.
-# Resultado: artefacto «ComparadorJuegos-ios» (zip con el .ipa), disponible 7 días en la ejecución.
+# Resultado: artefacto «ComparadorJuegos-ios» (7 días) y además el .ipa en la release fija «app-latest» (siempre el último).
 on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write # publicar el .ipa en la release «app-latest»
 
 concurrency:
   group: ios-sin-firmar
@@ -80,3 +80,12 @@ jobs:
           name: ComparadorJuegos-ios
           path: out/ComparadorJuegos.ipa
           retention-days: 7
+      - name: Publicar en la release «app-latest» (enlace fijo para descargar)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp out/ComparadorJuegos.ipa Gangazo-iPhone.ipa
+          gh release view app-latest >/dev/null 2>&1 || gh release create app-latest --latest=false \
+            --title "Últimas apps: Android e iPhone" \
+            --notes "Siempre la última versión compilada. Guía de instalación en el README." || true
+          gh release upload app-latest Gangazo-iPhone.ipa --clobber
