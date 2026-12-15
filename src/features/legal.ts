@@ -22,7 +22,7 @@ const RAW_SECTIONS: LegalSection[] = [
   {
     title: 'Qué datos se guardan',
     body: [
-      'No hay cuentas, ni publicidad, ni analítica, ni cookies de seguimiento.',
+      'No hay cuentas, ni publicidad, ni cookies de seguimiento. La web cuenta las visitas de forma anónima y agregada (Vercel Web Analytics: sin cookies ni identificadores personales); la app del móvil no mide nada.',
       'Tus favoritos, avisos de precio, país, orden de la lista, juegos que ya tienes y búsquedas recientes se guardan solo en tu dispositivo (almacenamiento local del navegador o de la app). No salen de él. Puedes borrarlos limpiando los datos del sitio en tu navegador.',
       'Si importas tu biblioteca de Steam, la clave de API que escribes se usa una sola vez para esa petición y no se guarda.',
       'Si pulsas «Seguir el precio» en un juego, o marcas «Seguir también su precio» al importar tu lista de deseos, el título de cada juego se guarda en nuestra base de datos (sin ningún dato tuyo) para empezar a registrar su historial de precios.',
@@ -48,7 +48,7 @@ const RAW_SECTIONS: LegalSection[] = [
 function withAccounts(sections: LegalSection[]): LegalSection[] {
   return sections.flatMap((sec) => {
     if (sec.title !== 'Qué datos se guardan') return [sec];
-    const body = sec.body.map((p) => (p.startsWith('No hay cuentas') ? 'No hay publicidad, ni analítica, ni cookies de seguimiento. Las cuentas son opcionales: la app funciona igual sin ellas.' : p.startsWith('Tus favoritos, avisos') ? 'Sin cuenta, tus favoritos, avisos de precio, país, orden de la lista, juegos que ya tienes y búsquedas recientes se guardan solo en tu dispositivo (almacenamiento local del navegador o de la app). Puedes borrarlos limpiando los datos del sitio en tu navegador.' : p));
+    const body = sec.body.map((p) => (p.startsWith('No hay cuentas') ? 'No hay publicidad ni cookies de seguimiento. La web cuenta las visitas de forma anónima y agregada (Vercel Web Analytics: sin cookies ni identificadores personales); la app del móvil no mide nada. Las cuentas son opcionales: la app funciona igual sin ellas.' : p.startsWith('Tus favoritos, avisos') ? 'Sin cuenta, tus favoritos, avisos de precio, país, orden de la lista, juegos que ya tienes y búsquedas recientes se guardan solo en tu dispositivo (almacenamiento local del navegador o de la app). Puedes borrarlos limpiando los datos del sitio en tu navegador.' : p));
     return [
       { ...sec, body },
       {
