@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Linking, Platform, ScrollView, Switch, StyleSheet, Text, View } from 'react-native';
+import { Linking, Platform, Share, ScrollView, Switch, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import Constants from 'expo-constants';
 import type { SFSymbol } from 'expo-symbols';
@@ -17,6 +17,7 @@ import { bgSupported, disableBackground, enableBackground, isBackgroundEnabled, 
 import { FAV_ALERTS_KEY } from '../src/features/favAlerts';
 import { getAppStorage } from '../src/features/storage';
 import { CONTACT_EMAIL } from '../src/features/legal';
+import { PUBLIC_BASE_URL, appShareText } from '../src/features/share';
 import { ACCOUNTS_ENABLED, FEEDBACK_ENABLED } from '../src/features/accountsConfig';
 import { useSession } from '../src/services/auth';
 import { useCountry, useOwned, useProfile } from '../src/features/useStoredState';
@@ -107,6 +108,21 @@ export default function Ajustes() {
       <Text style={[s.statLabel, { color: colors.textMuted, fontFamily: fonts.body }]}>{label}</Text>
     </View>
   );
+  const shareApp = async () => {
+    const text = appShareText();
+    try {
+      if (Platform.OS === 'web') {
+        const nav = navigator as Navigator & { share?: (d: { title: string; text: string; url: string }) => Promise<void> };
+        if (nav.share) await nav.share({ title: 'Gangazo', text, url: PUBLIC_BASE_URL });
+        else await navigator.clipboard.writeText(PUBLIC_BASE_URL);
+      } else {
+        await Share.share({ message: `${text}\n${PUBLIC_BASE_URL}`, url: PUBLIC_BASE_URL });
+      }
+    } catch {
+      // cerró la hoja de compartir o no está disponible: sin aviso
+    }
+  };
+
   return (
     <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={[s.page, { paddingBottom: 48 + TAB_BAR_SPACE }]}>
       <Text accessibilityRole="header" style={[s.title, { color: colors.text, fontFamily: fonts.display }]}>Ajustes</Text>
@@ -185,6 +201,10 @@ export default function Ajustes() {
           <Row first symbol="bubble.left.fill" glyph="✎" color="#34C759" title="Enviar comentarios" onPress={() => router.push('/comentarios')} />
         </Group>
       )}
+
+      <Group title="Corre la voz" footer="Si te sirve, compártela con quien compre juegos.">
+        <Row first symbol="square.and.arrow.up.fill" glyph="↑" color="#0A84FF" title="Compartir Gangazo" onPress={shareApp} />
+      </Group>
 
       <Group title="Legal">
         <Row first symbol="doc.text.fill" glyph="§" color="#5E5CE6" title="Aviso legal y privacidad" onPress={() => router.push('/legal')} />
