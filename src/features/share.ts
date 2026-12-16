@@ -10,3 +10,8 @@ export function gameUrl(key: string, base: string = PUBLIC_BASE_URL): string {
 export function shareText(title: string, priceText: string | null, storeName: string | null): string {
   return priceText && storeName ? `${title}: ${priceText} en ${storeName}` : title;
 }
+
+/** Mensaje para invitar a otros a probar la app («Compartir Gangazo» en Ajustes). */
+export function appShareText(): string {
+  return 'Gangazo: compara el precio de un juego en Steam, Epic, GOG, Xbox, PlayStation y Nintendo. Gratis y sin anuncios.';
+}
