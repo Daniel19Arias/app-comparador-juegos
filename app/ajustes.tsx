@@ -17,7 +17,7 @@ import { bgSupported, disableBackground, enableBackground, isBackgroundEnabled, 
 import { FAV_ALERTS_KEY } from '../src/features/favAlerts';
 import { getAppStorage } from '../src/features/storage';
 import { CONTACT_EMAIL } from '../src/features/legal';
-import { PUBLIC_BASE_URL, appShareText } from '../src/features/share';
+import { PUBLIC_BASE_URL, appShareMessage } from '../src/features/share';
 import { ACCOUNTS_ENABLED, FEEDBACK_ENABLED } from '../src/features/accountsConfig';
 import { useSession } from '../src/services/auth';
 import { useCountry, useOwned, useProfile } from '../src/features/useStoredState';
@@ -109,14 +109,14 @@ export default function Ajustes() {
     </View>
   );
   const shareApp = async () => {
-    const text = appShareText();
+    const message = appShareMessage();
     try {
       if (Platform.OS === 'web') {
         const nav = navigator as Navigator & { share?: (d: { title: string; text: string; url: string }) => Promise<void> };
-        if (nav.share) await nav.share({ title: 'Gangazo', text, url: PUBLIC_BASE_URL });
-        else await navigator.clipboard.writeText(PUBLIC_BASE_URL);
+        if (nav.share) await nav.share({ title: 'Gangazo', text: message, url: PUBLIC_BASE_URL });
+        else await navigator.clipboard.writeText(message);
       } else {
-        await Share.share({ message: `${text}\n${PUBLIC_BASE_URL}`, url: PUBLIC_BASE_URL });
+        await Share.share({ message });
       }
     } catch {
       // cerró la hoja de compartir o no está disponible: sin aviso
