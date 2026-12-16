@@ -6,6 +6,13 @@ Es un proyecto personal, gratuito y sin anuncios. Hay app para **Android**, app 
 
 ### 👉 [Probar ahora en la web](https://app-comparador-juegos.vercel.app) — sin instalar nada, también se puede añadir a la pantalla de inicio del móvil.
 
+## Capturas
+<p align="center">
+  <img src="docs/capturas/inicio.png" width="220" alt="Inicio con las mejores ofertas">
+  <img src="docs/capturas/busqueda.png" width="220" alt="Búsqueda entre tiendas">
+  <img src="docs/capturas/ficha.png" width="220" alt="Ficha con el precio en cada tienda">
+</p>
+
 ## Qué hace
 - Busca un juego en varias tiendas a la vez (si una falla, las demás siguen).
 - **Inicio:** mejores ofertas, juegos gratis de Epic, Amazon Prime, más vendidos, novedades y próximos lanzamientos.
