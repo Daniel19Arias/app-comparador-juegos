@@ -27,6 +27,7 @@ Jugadores de 16–40 años en España que compran juegos digitales y quieren aho
 ## Formato de los vídeos
 - Vertical 9:16, 15–25 s, subtítulos siempre, voz en off o texto en pantalla.
 - 0–2 s gancho con el dato (juego + precio o «gratis»). 2–18 s la app como prueba. Final con una frase de cierre y una sola llamada a la acción: «enlace en mi perfil».
+- **Decidido por Daniel:** sin cara ni voz propia. Locución con la voz IA de CapCut y texto grande en pantalla que refuerza el dato. Los guiones se escriben para leerse en 15–25 s y pegarse tal cual en CapCut.
 - La grabación de pantalla de la app la genera una herramienta propia (clips `.webm` sin audio); tú pones guion, titular, pie y música/voz.
 
 ## Qué te enviará Daniel cada vez
