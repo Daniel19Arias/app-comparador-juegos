@@ -4,6 +4,8 @@ Compara el precio de un videojuego entre **Steam, Epic, GOG, Xbox, PlayStation y
 
 Es un proyecto personal, gratuito y sin anuncios. Hay app para **Android**, app para **iPhone** y una versión web.
 
+### 👉 [Probar ahora en la web](https://app-comparador-juegos.vercel.app) — sin instalar nada, también se puede añadir a la pantalla de inicio del móvil.
+
 ## Qué hace
 - Busca un juego en varias tiendas a la vez (si una falla, las demás siguen).
 - **Inicio:** mejores ofertas, juegos gratis de Epic, Amazon Prime, más vendidos, novedades y próximos lanzamientos.
@@ -78,7 +80,11 @@ Repite el paso de Sideloadly con el mismo `.ipa` y el mismo Apple ID, sin desins
 Si tienes cuenta de pago de Apple Developer, puedes firmar con ella y la firma dura un año.
 
 ## Ver la versión web
-La versión web está desplegada en Vercel. Si quieres verla o probarla, **contáctame a través de GitHub**: abre un *Issue* en este repositorio o escríbeme desde mi perfil, y te paso el enlace.
+**https://app-comparador-juegos.vercel.app**
+
+Funciona en cualquier navegador y no hace falta instalar nada. En el móvil puedes **añadirla a la pantalla de inicio** (iPhone: Safari → Compartir → «Añadir a pantalla de inicio»; Android: menú de Chrome → «Instalar app») y se comporta como una app.
+
+¿Te gusta o echas algo en falta? Abre un *Issue* aquí o deja un comentario desde Ajustes → «Ayúdanos a mejorar». Si te ha servido, una ⭐ al repositorio ayuda mucho.
 
 ## Privacidad
 - Los favoritos, avisos y ajustes se guardan en tu dispositivo. La cuenta es opcional.
