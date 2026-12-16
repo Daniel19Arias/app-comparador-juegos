@@ -178,3 +178,12 @@ test('la tecla «/» enfoca el buscador', async ({ page }) => {
   await page.keyboard.type('hades');
   await expect(page.getByLabel('Buscar juego')).toHaveValue('hades');
 });
+
+test('la portada confirma la marca, dice qué hace y enlaza a instalar la app', async ({ page }) => {
+  await mockBackend(page);
+  await page.goto('/');
+  await expect(page.getByText('Gangazo', { exact: true }).first()).toBeVisible();
+  await expect(page.getByText(/Compara su precio en Steam, Epic, GOG, Xbox, PlayStation y Nintendo/)).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Instalar la app para Android y iPhone' })).toBeVisible();
+  expect(await hasNoHorizontalOverflow(page)).toBe(true);
+});
