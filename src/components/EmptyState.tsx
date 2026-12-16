@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { Linking } from 'react-native';
+import { GITHUB_URL } from '../features/share';
 import { ACCOUNTS_ENABLED, FEEDBACK_ENABLED } from '../features/accountsConfig';
 import { View, Text, Pressable, StyleSheet, useWindowDimensions, type PressableStateCallbackType } from 'react-native';
 import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, APPLE } from '../theme/tokens';
@@ -59,6 +61,22 @@ export function EmptyState({
       >
         ¿Qué juego buscas?
       </Text>}
+
+      {!APPLE && (
+        <View style={s.tagline}>
+          <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.md, lineHeight: 24 }}>
+            Compara su precio en Steam, Epic, GOG, Xbox, PlayStation y Nintendo. Gratis y sin anuncios.
+          </Text>
+          <Pressable
+            onPress={() => { void Linking.openURL(GITHUB_URL); }}
+            accessibilityRole="link"
+            accessibilityLabel="Instalar la app para Android y iPhone"
+            style={s.installLink}
+          >
+            <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Instalar la app (Android y iPhone) ↗</Text>
+          </Pressable>
+        </View>
+      )}
 
       <Onboarding />
 
@@ -188,6 +206,8 @@ const s = StyleSheet.create({
   sectionTitle: { fontSize: fontSize.lg, fontWeight: '600' },
   seeAll: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 },
   headline: { fontWeight: '700' },
+  tagline: { gap: 8 },
+  installLink: { minHeight: 44, justifyContent: 'center' },
   stores: { flexDirection: 'row', flexWrap: 'wrap', gap: 24 },
   store: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   dot: { width: 8, height: 8, borderRadius: 4 },

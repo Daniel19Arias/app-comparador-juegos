@@ -14,7 +14,7 @@ export function Brand() {
         <View style={[s.bar, { width: 10, backgroundColor: colors.bg }]} />
       </View>
       )}
-      <Text style={[s.word, APPLE && s.wordApple, { color: colors.text, fontFamily: fonts.display }]}>{APPLE ? 'Gangazo' : 'Comparador de Juegos'}</Text>
+      <Text style={[s.word, APPLE && s.wordApple, { color: colors.text, fontFamily: fonts.display }]}>Gangazo</Text>
     </View>
   );
 }

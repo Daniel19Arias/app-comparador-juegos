@@ -4,7 +4,9 @@ Compara el precio de un videojuego entre **Steam, Epic, GOG, Xbox, PlayStation y
 
 Es un proyecto personal, gratuito y sin anuncios. Hay app para **Android**, app para **iPhone** y una versión web.
 
-### 👉 [Probar ahora en la web](https://app-comparador-juegos.vercel.app) — sin instalar nada, también se puede añadir a la pantalla de inicio del móvil.
+### 👉 [Probar ahora en la web](https://app-comparador-juegos.vercel.app) — sin instalar nada. En el móvil puedes añadirla a la pantalla de inicio y se usa como una app.
+
+Proyecto personal, código público en GitHub, sin anuncios y sin cuenta obligatoria. Tus favoritos y avisos se quedan en tu móvil.
 
 ## Capturas
 <p align="center">
@@ -12,14 +14,15 @@ Es un proyecto personal, gratuito y sin anuncios. Hay app para **Android**, app 
   <img src="docs/capturas/busqueda.png" width="220" alt="Búsqueda entre tiendas">
   <img src="docs/capturas/ficha.png" width="220" alt="Ficha con el precio en cada tienda">
 </p>
+<p align="center"><sub><b>Ofertas y gratis de la semana</b> · <b>Busca en 6 tiendas a la vez</b> · <b>Historial y mínimo histórico antes de comprar</b></sub></p>
 
-## Qué hace
-- Busca un juego en varias tiendas a la vez (si una falla, las demás siguen).
-- **Inicio:** mejores ofertas, juegos gratis de Epic, Amazon Prime, más vendidos, novedades y próximos lanzamientos.
-- **Ficha de cada juego:** dónde comprarlo, historial de precios, mínimo histórico, veredicto «¿Merece la pena?» y precios en otros países.
-- **Avisos:** te avisa cuando un juego baja de un precio, llega a su mínimo o supera un descuento.
-- **Favoritos** y «Ya lo tengo», con importación desde Steam, Epic y GOG.
-- **Cuenta opcional** para tener favoritos y ajustes en varios dispositivos. Sin cuenta, todo se guarda solo en tu móvil.
+## Qué te aporta
+- **No pagues de más:** escribe un juego y ve su precio en Steam, Epic, GOG, Xbox, PlayStation y Nintendo a la vez, con el descuento. Si una tienda falla, las demás siguen.
+- **¿Es buen momento para comprar?** Historial de precios, mínimo histórico y un veredicto «¿Merece la pena?».
+- **Que te avise él:** avisos cuando un juego baja de tu precio, llega a su mínimo o supera un descuento, sin mirar cada día.
+- **Gratis y novedades:** juegos gratis de Epic de la semana, los de Amazon Prime, más vendidos y próximos lanzamientos.
+- **Tus listas:** favoritos y «Ya lo tengo», con importación desde Steam, Epic y GOG. Los precios en otros países, bajo demanda.
+- **Cuenta opcional** para sincronizar entre dispositivos. Sin cuenta, todo se guarda solo en tu móvil.
 
 ## Descargar la última versión
 Siempre están aquí las últimas versiones compiladas, con enlace fijo:
@@ -36,6 +39,8 @@ Todas las descargas: [página de la release](https://github.com/Daniel19Arias/ap
 ## Instalar en Android
 Necesitas Android 7 o superior.
 
+> **Android te avisará de que la app no viene de Google Play.** Es normal en apps instaladas fuera de la tienda: pulsa **Instalar de todas formas**. ¿Prefieres no instalar nada? Usa la [web](https://app-comparador-juegos.vercel.app).
+
 1. Descarga el APK desde el móvil (enlace de arriba) o pásalo desde el ordenador.
 2. Ábrelo. Si Android lo pide, permite **instalar apps de este origen** (Ajustes → Seguridad o «Instalar apps desconocidas»).
 3. Si aparece un aviso de **Play Protect** («app no verificada»), pulsa **Instalar de todas formas**: el APK no viene de Google Play y por eso aparece.
@@ -44,6 +49,8 @@ Necesitas Android 7 o superior.
 No caduca: no hace falta volver a instalarla.
 
 ## Instalar en iPhone
+> **¿Solo quieres probarla?** Abre la [web](https://app-comparador-juegos.vercel.app) en Safari → Compartir → **Añadir a pantalla de inicio**. Funciona como una app, sin firmar nada y sin caducar. La instalación de abajo es la opción avanzada (app nativa).
+
 Apple no permite instalar un archivo `.ipa` suelto: hay que **firmarlo** con tu Apple ID. Con un Apple ID **gratuito** funciona, pero con estas condiciones:
 
 - La firma dura **7 días**; después hay que volver a firmarla con el mismo procedimiento (tus datos se conservan).

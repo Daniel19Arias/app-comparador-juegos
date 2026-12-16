@@ -16,10 +16,10 @@ export function shareText(title: string, priceText: string | null, storeName: st
 
 /** Mensaje para invitar a otros a probar la app («Compartir Gangazo» en Ajustes). */
 export function appShareText(): string {
-  return 'Gangazo: compara el precio de un juego en Steam, Epic, GOG, Xbox, PlayStation y Nintendo. Gratis y sin anuncios.';
+  return 'Estoy usando Gangazo para no pagar de más: compara el precio de un juego en Steam, Epic, GOG, Xbox, PlayStation y Nintendo, con historial y avisos de bajada. Gratis y sin anuncios.';
 }
 
 /** Mensaje completo: web para probarla al momento y GitHub para instalar la app (Android/iPhone). */
 export function appShareMessage(): string {
-  return `${appShareText()}\n\nProbar en la web: ${PUBLIC_BASE_URL}\nInstalar la app (Android y iPhone): ${GITHUB_URL}`;
+  return `${appShareText()}\n\nPruébalo sin instalar: ${PUBLIC_BASE_URL}\nInstalar la app (Android y iPhone): ${GITHUB_URL}`;
 }
