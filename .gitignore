@@ -34,3 +34,4 @@ GoogleService-Info.plist
 .vercel/
 .eas/
 .claude/worktrees/
+marketing/out/
