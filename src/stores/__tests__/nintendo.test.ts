@@ -27,6 +27,12 @@ describe('parseNintendo', () => {
     const out = parseNintendo({ response: { docs: [null, { title: '' }, { ...ok, url: 'https://x' }, { ...ok, price_lowest_f: '9' }, ok] } });
     expect(out).toHaveLength(1);
   });
+  it('salta descuentos inverosímiles (>80 %), pero no los legítimos', () => {
+    const ok = fixture.response.docs[0];
+    const mk = (price: number, regular: number) => ({ ...ok, price_lowest_f: price, price_regular_f: regular });
+    const out = parseNintendo({ response: { docs: [mk(5.99, 69.99), mk(17.99, 69.99), mk(14, 69.99)] } });
+    expect(out.map((o) => o.price)).toEqual([17.99, 14]);
+  });
   it('forma inválida -> StoreError parse; vacío legítimo -> []', () => {
     expect(() => parseNintendo({})).toThrow(StoreError);
     expect(() => parseNintendo({ response: {} })).toThrow(StoreError);

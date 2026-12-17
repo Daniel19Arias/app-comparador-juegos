@@ -8,6 +8,11 @@ const row = (over: Record<string, unknown> = {}) => ({
 });
 
 describe('parseDeal', () => {
+  it('descarta ofertas de Nintendo con más del 80 % (feed no fiable) y deja las de otras tiendas', () => {
+    expect(parseDeal(row({ store: 'nintendo', discount_pct: 91 }))).toBeNull();
+    expect(parseDeal(row({ store: 'nintendo', discount_pct: 60 }))).not.toBeNull();
+    expect(parseDeal(row({ store: 'steam', discount_pct: 91 }))).not.toBeNull();
+  });
   it('mapea una fila válida', () => {
     expect(parseDeal(row())).toMatchObject({ title: 'Hades', store: 'gog', price: 12.49, regularPrice: 24.99, discountPct: 50, currency: 'EUR' });
   });
