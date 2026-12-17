@@ -50,6 +50,13 @@ describe('pack de marketing', () => {
     const p = buildPack([deal('Hades', 90), deal('Dying Light', 80)], [], NOW, { exclude: ['Hades'] });
     expect(p.map((x) => x.game)).toEqual(['Dying Light']);
   });
+  it('no propone ofertas de Nintendo por encima del 80 % ni las marca como mínimo', () => {
+    const nin = (t: string, pct: number): Deal => ({ ...deal(t, pct), store: 'nintendo' });
+    const p = buildPack([nin('Hades', 91), nin('Dying Light', 60), deal('Frostpunk', 50)], [], NOW, { lows: new Set(['dying light', 'frostpunk']) });
+    expect(p.map((x) => x.game).sort()).toEqual(['Dying Light', 'Frostpunk']);
+    expect(p.find((x) => x.game === 'Dying Light')?.atLow).toBe(false);
+    expect(p.find((x) => x.game === 'Frostpunk')?.atLow).toBe(true);
+  });
   it('las ideas salen para texto en pantalla, con locución y comprobaciones', () => {
     const i = dealIdea(deal('Hades', 90), true);
     expect(i.beats.length).toBeGreaterThanOrEqual(3);

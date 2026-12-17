@@ -3,11 +3,11 @@
  * Uso: npm run marketing:pack  →  marketing/out/AAAA-MM-DD/pack.json y pack.md
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { parseDeals } from '../../src/features/deals';
+import { parseDeals, type Deal } from '../../src/features/deals';
 import { parseFreeGames } from '../../src/features/freeGames';
 import { buildPack, knownMatcher, looksLikeDlc, packToMarkdown } from '../../src/features/marketing';
-import { fetchHistoricLows } from '../../src/services/priceHistory';
-import { normalizeTitle, type GameResult } from '../../src/services/grouping';
+import { historicLowKeys, parseHistory } from '../../src/features/priceHistory';
+import { normalizeTitle } from '../../src/services/grouping';
 
 function env(name: string): string {
   const fromProc = process.env[name];
@@ -25,6 +25,20 @@ async function get(path: string): Promise<unknown> {
   return res.json();
 }
 
+/** Mínimos del historial SIN contar Nintendo (su feed no es fiable) y sin marcar ofertas de Nintendo. Nunca lanza. */
+async function historicLows(candidates: Deal[]): Promise<Set<string>> {
+  const list = candidates.filter((d) => d.store !== 'nintendo' && normalizeTitle(d.title)).slice(0, 24);
+  if (list.length === 0) return new Set();
+  try {
+    const filters = list.map((d) => `game_title.ilike.*${normalizeTitle(d.title).split(' ').join('*')}*`).join(',');
+    const rows = await get(`price_history?select=game_title,store,currency,price,valid_from&country=eq.ES&or=(${encodeURIComponent(filters)})&order=valid_from.asc&limit=1000`);
+    const points = parseHistory(rows).filter((p) => p.store !== 'nintendo');
+    return historicLowKeys(list.map((d) => ({ key: normalizeTitle(d.title), price: d.price, currency: d.currency })), points, normalizeTitle);
+  } catch {
+    return new Set();
+  }
+}
+
 async function main() {
   const now = Date.now();
   const [dealsRaw, freeRaw] = await Promise.all([
@@ -35,15 +49,10 @@ async function main() {
   const tracked = (JSON.parse(readFileSync('data/tracked-games.json', 'utf8')) as { games: string[] }).games;
   const isKnown = knownMatcher(tracked);
   // Mínimo del historial: solo para candidatos que ya pasan el filtro (una petición a `price_history`).
-  process.env.EXPO_PUBLIC_SUPABASE_URL = env('EXPO_PUBLIC_SUPABASE_URL');
-  process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY = env('EXPO_PUBLIC_SUPABASE_ANON_KEY');
   const exclude = existsSync('marketing/exclude.json') ? (JSON.parse(readFileSync('marketing/exclude.json', 'utf8')) as { titles: string[] }).titles : [];
   const held = knownMatcher(exclude);
   const candidates = deals.filter((d) => !looksLikeDlc(d.title) && !held(d.title) && isKnown(d.title));
-  const lows = await fetchHistoricLows(
-    candidates.map((d) => ({ key: normalizeTitle(d.title), title: d.title, best: { price: d.price, currency: d.currency } }) as unknown as GameResult),
-    'ES',
-  );
+  const lows = await historicLows(candidates);
   console.log(`${deals.length} ofertas → ${candidates.length} de títulos conocidos sin DLC → ${lows.size} en mínimo del historial`);
   const ideas = buildPack(deals, parseFreeGames(freeRaw, now), now, { isKnown, lows, exclude });
   const day = new Date(now).toISOString().slice(0, 10);

@@ -42,6 +42,9 @@ const norm = (t: string) =>
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
 
+/** Nintendo: el feed no es oficial y ya coló un precio dudoso (Hogwarts Legacy −91 %). Sus descuentos por encima de esto no se proponen. */
+export const NINTENDO_MAX_DISCOUNT = 80;
+
 const DLC_RE = /\b(dlc|season pass|expansion|soundtrack|ost|upgrade|add on|addon|content pack|costume|skin pack|artbook|character pack|booster pack|bonus content|missions and monsters|demo|beta)\b/;
 
 /** Heurística por título: DLC, bandas sonoras, pases, mejoras… No son vídeos de «juego». */
@@ -129,9 +132,10 @@ export function buildPack(deals: Deal[], free: FreeGame[], now: number, opts: Pa
   const out: VideoIdea[] = free.filter((g) => !looksLikeDlc(g.title)).slice(0, 2).map((g) => freeIdea(g, now));
   const seen = new Set(out.map((i) => i.game.toLowerCase()));
   const held = knownMatcher(opts.exclude ?? []);
-  const isLow = (d: Deal) => opts.lows?.has(norm(d.title)) ?? false;
+  // Una oferta de Nintendo nunca cuenta como mínimo: su feed no es fiable.
+  const isLow = (d: Deal) => d.store !== 'nintendo' && (opts.lows?.has(norm(d.title)) ?? false);
   const ranked = deals
-    .filter((d) => !looksLikeDlc(d.title) && !held(d.title) && (!opts.isKnown || opts.isKnown(d.title)))
+    .filter((d) => !looksLikeDlc(d.title) && !held(d.title) && !(d.store === 'nintendo' && d.discountPct > NINTENDO_MAX_DISCOUNT) && (!opts.isKnown || opts.isKnown(d.title)))
     .sort((a, b) => Number(isLow(b)) - Number(isLow(a)) || b.discountPct - a.discountPct);
   for (const d of ranked) {
     if (out.filter((i) => i.kind === 'oferta').length >= 3) break;
