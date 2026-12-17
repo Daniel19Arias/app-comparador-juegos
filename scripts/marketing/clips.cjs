@@ -38,7 +38,10 @@ const slug = (t) => t.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-')
         await page.waitForTimeout(6500);
         await page.getByText(idea.game, { exact: false }).first().click().catch(() => {});
         await page.waitForTimeout(5000);
+        // Ficha: portada y precio arriba; después «Dónde comprarlo» y el historial.
         await page.mouse.wheel(0, 450);
+        await page.waitForTimeout(2500);
+        await page.mouse.wheel(0, 550);
         await page.waitForTimeout(2500);
       }
     } catch (e) {
