@@ -1,5 +1,6 @@
 import { storeFetchJson } from '../lib/http';
 import { StoreError } from './errors';
+import { isSuspectNintendoDiscount } from './nintendoGuard';
 import type { StoreAdapter, Offer } from './types';
 
 // Sin API oficial: buscador Solr público que usa la web europea de Nintendo (`searching.nintendo-europe.com`).
@@ -24,6 +25,7 @@ function parseNintendoDoc(d: unknown, now: string): Offer | null {
   const price = positive(d.price_lowest_f);
   if (price === null) return null;
   const regular = positive(d.price_regular_f);
+  if (isSuspectNintendoDiscount(price, regular)) return null; // descuento inverosímil: el feed no es fiable
   const path = typeof d.url === 'string' && d.url.startsWith('/') ? d.url : null;
   const nsuid = Array.isArray(d.nsuid_txt) && typeof d.nsuid_txt[0] === 'string' ? d.nsuid_txt[0] : null;
   if (!path) return null; // sin ficha a la que enlazar

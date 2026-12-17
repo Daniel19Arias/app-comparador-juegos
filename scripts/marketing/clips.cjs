@@ -51,6 +51,12 @@ async function scrollToText(page, re, top) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'es-ES', reducedMotion: 'reduce', // sin intro de arranque ni animaciones de entrada
        serviceWorkers: 'block', recordVideo: { dir, size: { width: 390, height: 844 } } });
     const page = await ctx.newPage();
+    // Diagnóstico de portadas: cuántas imágenes cargan y de qué hosts fallan.
+    const imgOk = new Set();
+    const imgBad = new Map();
+    const host = (u) => { try { return new URL(u).host; } catch { return u; } };
+    page.on('response', (r) => { if (r.request().resourceType() === 'image') (r.ok() ? imgOk.add(r.url()) : imgBad.set(host(r.url()), `HTTP ${r.status()}`)); });
+    page.on('requestfailed', (r) => { if (r.resourceType() === 'image') imgBad.set(host(r.url()), r.failure()?.errorText || 'fallo'); });
     await page.addInitScript(() => { try { localStorage.setItem('onboarded.v1', '1'); } catch {} });
     try {
       await page.goto(`${base}/?${mode}`);
@@ -84,6 +90,7 @@ async function scrollToText(page, re, top) {
     } catch (e) {
       console.warn(`Clip ${n + 1} (${idea.game}):`, String(e).split('\n')[0]);
     }
+    console.log(`  portadas: ${imgOk.size} cargadas${imgBad.size ? `; FALLAN → ${[...imgBad].map(([h, e]) => `${h} (${e})`).join(', ')}` : ''}`);
     const video = page.video();
     await ctx.close();
     const out = path.join(dir, `${String(n + 1).padStart(2, '0')}-${slug(idea.game)}.webm`);

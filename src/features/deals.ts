@@ -1,4 +1,5 @@
 import type { StoreId } from '../stores/types';
+import { NINTENDO_MAX_DISCOUNT_PCT } from '../stores/nintendoGuard';
 import { STORE_NAMES } from '../theme/stores';
 
 /** Oferta destacada ya validada (vista pública `featured_deals`). */
@@ -42,6 +43,7 @@ export function parseDeal(row: unknown): Deal | null {
   const regular = num(r.regular_price);
   const currency = typeof r.currency === 'string' ? r.currency.trim().toUpperCase() : '';
   if (!title || !isStoreId(r.store) || price == null || price < 0 || discount == null) return null;
+  if (r.store === 'nintendo' && discount > NINTENDO_MAX_DISCOUNT_PCT) return null; // filas ya guardadas con un precio dudoso
   if (discount < 1 || discount > 100 || !/^[A-Z]{3}$/.test(currency) || !isHttpUrl(r.url)) return null;
   return {
     key: `${r.store}|${title.toLowerCase()}`,
