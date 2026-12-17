@@ -15,34 +15,71 @@ const base = arg('url', 'https://app-comparador-juegos.vercel.app');
 const mode = process.argv.includes('--android') ? 'android=1' : 'ios=1';
 const slug = (t) => t.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
 
+/** Espera a que las imágenes terminen de cargar (con tope, para no colgarse si una CDN falla). */
+async function settle(page) {
+  await page.waitForFunction(() => [...document.images].every((i) => i.complete), null, { timeout: 6000 }).catch(() => {});
+  await page.waitForTimeout(800);
+}
+
+/** Desplazamiento suave con la rueda (pasos pequeños), para que se lea en vídeo. */
+async function smoothScroll(page, dy) {
+  await page.mouse.move(195, 520); // la rueda actúa sobre lo que hay bajo el puntero
+  for (let d = 0; d < dy; d += 24) {
+    await page.mouse.wheel(0, 24);
+    await page.waitForTimeout(16);
+  }
+}
+
+/** Baja suave hasta dejar el texto cerca de la parte alta (top = px desde arriba). Si no aparece, no hace nada. */
+async function scrollToText(page, re, top) {
+  const loc = page.getByText(re).last();
+  // La sección puede tardar en montarse (ofertas y gratis llegan por red).
+  if (!(await loc.waitFor({ timeout: 10000 }).then(() => true).catch(() => false))) return;
+  for (let i = 0; i < 40; i++) {
+    const box = await loc.boundingBox().catch(() => null);
+    if (!box || box.y <= top) return;
+    await smoothScroll(page, Math.min(box.y - top, 240));
+  }
+}
+
 (async () => {
   const ideas = JSON.parse(fs.readFileSync(pack, 'utf8'));
   const dir = path.join(path.dirname(pack), 'clips');
   fs.mkdirSync(dir, { recursive: true });
   const browser = await chromium.launch(process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {});
   for (const [n, idea] of ideas.entries()) {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'es-ES', serviceWorkers: 'block', recordVideo: { dir, size: { width: 390, height: 844 } } });
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'es-ES', reducedMotion: 'reduce', // sin intro de arranque ni animaciones de entrada
+       serviceWorkers: 'block', recordVideo: { dir, size: { width: 390, height: 844 } } });
     const page = await ctx.newPage();
     await page.addInitScript(() => { try { localStorage.setItem('onboarded.v1', '1'); } catch {} });
     try {
       await page.goto(`${base}/?${mode}`);
-      await page.waitForTimeout(2500);
+      await settle(page);
       if (idea.kind === 'gratis') {
-        await page.mouse.wheel(0, 500);
-        await page.waitForTimeout(3500);
+        // Baja suave hasta «Gratis esta semana» y se queda ahí con las portadas ya cargadas.
+        await scrollToText(page, /Gratis esta semana/i, 120);
+        await settle(page);
+        await page.waitForTimeout(9000);
       } else {
         const box = page.getByRole('textbox').first();
         await box.click();
         await box.pressSequentially(idea.game, { delay: 90 });
         await box.press('Enter');
-        await page.waitForTimeout(6500);
+        await page.waitForTimeout(4000);
+        await settle(page); // portadas de los resultados
+        await page.waitForTimeout(3000);
         await page.getByText(idea.game, { exact: false }).first().click().catch(() => {});
-        await page.waitForTimeout(5000);
-        // Ficha: portada y precio arriba; después «Dónde comprarlo» y el historial.
-        await page.mouse.wheel(0, 450);
-        await page.waitForTimeout(2500);
-        await page.mouse.wheel(0, 550);
-        await page.waitForTimeout(2500);
+        await page.waitForTimeout(1500);
+        await settle(page); // cabecera de la ficha con portada y precio
+        await page.waitForTimeout(4500);
+        // Ficha: «Dónde comprarlo» y, si lo hay, el historial, con pausa para leer cada uno.
+        await scrollToText(page, /Dónde comprarlo/i, 140);
+        await page.waitForTimeout(4500);
+        // Sin historial sale «Aún no hay historial» y el plano quedaría vacío.
+        if (!(await page.getByText(/Aún no hay historial/i).count())) {
+          await scrollToText(page, /Historial de precios/i, 140);
+          await page.waitForTimeout(5000);
+        }
       }
     } catch (e) {
       console.warn(`Clip ${n + 1} (${idea.game}):`, String(e).split('\n')[0]);
