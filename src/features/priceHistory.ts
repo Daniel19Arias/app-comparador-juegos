@@ -27,7 +27,10 @@ function num(v: unknown): number | null {
   return typeof n === 'number' && Number.isFinite(n) ? n : null;
 }
 
-/** Valida filas; descarta las inválidas. Devuelve [] si no es una lista. Orden cronológico. */
+/**
+ * Valida filas; descarta las inválidas y los puntos de Nintendo (su feed no es oficial y ya colocó un precio falso:
+ * un punto erróneo en el historial marcaría un «mínimo histórico» falso). Devuelve [] si no es una lista. Orden cronológico.
+ */
 export function parseHistory(body: unknown): HistoryPoint[] {
   if (!Array.isArray(body)) return [];
   const out: HistoryPoint[] = [];
@@ -37,6 +40,7 @@ export function parseHistory(body: unknown): HistoryPoint[] {
     const price = num(r.price);
     const at = typeof r.valid_from === 'string' ? Date.parse(r.valid_from) : NaN;
     const currency = typeof r.currency === 'string' ? r.currency.trim().toUpperCase() : '';
+    if (r.store === 'nintendo') continue;
     if (!isStoreId(r.store) || price == null || price < 0 || !Number.isFinite(at) || !/^[A-Z]{3}$/.test(currency)) continue;
     out.push({ store: r.store, price, currency, at, title: typeof r.game_title === 'string' ? r.game_title : undefined });
   }
