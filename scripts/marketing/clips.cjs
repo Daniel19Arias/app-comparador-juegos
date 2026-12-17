@@ -12,7 +12,7 @@ const arg = (n, d) => (process.argv.find((a) => a.startsWith(`--${n}=`)) || '').
 const day = new Date().toISOString().slice(0, 10);
 const pack = arg('pack', `marketing/out/${day}/pack.json`);
 const base = arg('url', 'https://app-comparador-juegos.vercel.app');
-const mode = process.argv.includes('--android') ? 'android=1' : 'ios=1';
+const mode = (process.argv.includes('--android') ? 'android=1' : 'ios=1') + '&nointro=1';
 const slug = (t) => t.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
 
 /** Espera a que las imágenes terminen de cargar (con tope, para no colgarse si una CDN falla). */
@@ -48,7 +48,7 @@ async function scrollToText(page, re, top) {
   fs.mkdirSync(dir, { recursive: true });
   const browser = await chromium.launch(process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {});
   for (const [n, idea] of ideas.entries()) {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'es-ES', reducedMotion: 'reduce', // sin intro de arranque ni animaciones de entrada
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'es-ES',
        serviceWorkers: 'block', recordVideo: { dir, size: { width: 390, height: 844 } } });
     const page = await ctx.newPage();
     // Diagnóstico de portadas: cuántas imágenes cargan y de qué hosts fallan.
@@ -58,6 +58,16 @@ async function scrollToText(page, re, top) {
     page.on('response', (r) => { if (r.request().resourceType() === 'image') (r.ok() ? imgOk.add(r.url()) : imgBad.set(host(r.url()), `HTTP ${r.status()}`)); });
     page.on('requestfailed', (r) => { if (r.resourceType() === 'image') imgBad.set(host(r.url()), r.failure()?.errorText || 'fallo'); });
     await page.addInitScript(() => { try { localStorage.setItem('onboarded.v1', '1'); } catch {} });
+    // Círculo que se expande en cada toque, como en las grabaciones de pantalla del móvil.
+    await page.addInitScript(() => {
+      addEventListener('pointerdown', (e) => {
+        const d = document.createElement('div');
+        d.style.cssText = `position:fixed;left:${e.clientX - 22}px;top:${e.clientY - 22}px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.55);border:2px solid rgba(0,0,0,.25);pointer-events:none;z-index:2147483647;transition:transform .5s ease-out,opacity .5s ease-out`;
+        document.documentElement.appendChild(d);
+        requestAnimationFrame(() => { d.style.transform = 'scale(1.9)'; d.style.opacity = '0'; });
+        setTimeout(() => d.remove(), 600);
+      }, true);
+    });
     try {
       await page.goto(`${base}/?${mode}`);
       await settle(page);
