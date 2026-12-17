@@ -20,6 +20,12 @@ export interface VideoIdea {
   /** Título del juego sobre el que va el vídeo (también es lo que se busca en la app al grabar). */
   game: string;
   hook: string;
+  /** Nombre de la tienda (rótulo del clip). */
+  store: string;
+  /** Precio tal como se enseña («2,49 €») o «GRATIS»: el clip le hace zoom. */
+  priceText: string;
+  /** Portada para los primeros segundos del clip (la de la oferta o el juego gratis). */
+  imageUrl?: string;
   /** Texto en pantalla por tramos. */
   beats: Beat[];
   /** Locución para la voz IA de CapCut (una sola frase corrida, ≈20 s). */
@@ -78,11 +84,14 @@ export function dealIdea(d: Deal, atLow = false): VideoIdea {
     kind: 'oferta',
     game: d.title,
     hook: `${d.title} ahora a ${now}${was ? ` (antes ${was})` : ''}`,
+    store,
+    priceText: now,
+    imageUrl: d.imageUrl,
     beats: [
-      { at: '0-2 s', text: `${d.title} a ${now}`, screen: `Buscar «${d.title}» en la app` },
-      { at: '2-8 s', text: `${was ? `Antes ${was} · ` : ''}${store}${d.discountPct > 0 ? ` · −${d.discountPct} %` : ''}`, screen: 'Resultados: precios por tienda' },
-      third,
-      { at: '15-20 s', text: 'Gratis y sin anuncios. Enlace en mi perfil', screen: 'Pantalla de inicio de la app' },
+      { at: '0-2,5 s', text: `${d.title} a ${now}`, screen: 'Portada del juego a pantalla completa con título y tienda' },
+      { at: '2,5-6 s', text: `${was ? `Antes ${was} · ` : ''}${store}${d.discountPct > 0 ? ` · −${d.discountPct} %` : ''}`, screen: 'Búsqueda del juego en la app' },
+      { ...third, at: '6-11 s', screen: 'Ficha con zoom y círculo en el precio' },
+      { at: '11-16 s', text: 'Gratis y sin anuncios. Enlace en mi perfil', screen: '«Dónde comprarlo»: precios por tienda' },
     ],
     voice: `${d.title} está a ${now} en ${store}${d.discountPct > 0 ? `, un ${d.discountPct} por ciento menos` : ''}.${atLow ? ' Es el precio más bajo que hemos registrado.' : ' Compara en todas las tiendas antes de comprar.'} Gratis y sin anuncios, enlace en mi perfil.`,
     checks: ['Abre la tienda y comprueba que el precio sigue igual (los datos pueden tener horas).', ...(atLow ? ['«Más bajo registrado» es el historial de Gangazo, no de la tienda: no decir «mínimo histórico absoluto».'] : [])],
@@ -100,11 +109,14 @@ export function freeIdea(g: FreeGame, now: number): VideoIdea {
     kind: 'gratis',
     game: g.title,
     hook: `${g.title} es gratis en ${store}${ends ? `, ${ends}` : ''}`,
+    store,
+    priceText: 'GRATIS',
+    imageUrl: g.imageUrl,
     beats: [
-      { at: '0-2 s', text: `GRATIS: ${g.title}`, screen: '«Gratis esta semana» en el inicio de la app' },
-      { at: '2-8 s', text: `En ${store}${ends ? ` · ${ends}` : ''}`, screen: 'Tarjeta del juego gratis' },
-      { at: '8-15 s', text: 'Se queda en tu biblioteca para siempre', screen: `Botón de canjear en ${store}` },
-      { at: '15-20 s', text: 'Activa el aviso del próximo. Enlace en mi perfil', screen: 'Aviso de juegos gratis en la app' },
+      { at: '0-2,5 s', text: `GRATIS: ${g.title}`, screen: 'Portada del juego a pantalla completa con título y tienda' },
+      { at: '2,5-7 s', text: `En ${store}${ends ? ` · ${ends}` : ''}`, screen: '«Gratis esta semana» en la app, con zoom y círculo en «Gratis»' },
+      { at: '7-12 s', text: 'Se queda en tu biblioteca para siempre', screen: 'Tarjeta del juego gratis' },
+      { at: '12-16 s', text: 'Activa el aviso del próximo. Enlace en mi perfil', screen: 'Sección «Gratis esta semana»' },
     ],
     voice: `${g.title} es gratis en ${store}${ends ? `, ${ends}` : ''}. Canjéalo y es tuyo. Activa el aviso en la app y no te pierdas el próximo.`,
     checks: [`Abre ${store} y comprueba que sigue a 0 € y que el plazo es el indicado.`],

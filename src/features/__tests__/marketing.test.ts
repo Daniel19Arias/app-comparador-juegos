@@ -57,6 +57,11 @@ describe('pack de marketing', () => {
     expect(p.find((x) => x.game === 'Dying Light')?.atLow).toBe(false);
     expect(p.find((x) => x.game === 'Frostpunk')?.atLow).toBe(true);
   });
+  it('el clip recibe tienda, precio y portada para el zoom y el rótulo', () => {
+    const d = { ...deal('Hades', 90), imageUrl: 'https://img.test/h.jpg' };
+    expect(dealIdea(d)).toMatchObject({ store: 'Steam', priceText: '4,99 €', imageUrl: 'https://img.test/h.jpg' });
+    expect(buildPack([], [{ ...free, imageUrl: 'https://img.test/f.jpg' }], NOW)[0]).toMatchObject({ priceText: 'GRATIS', imageUrl: 'https://img.test/f.jpg' });
+  });
   it('las ideas salen para texto en pantalla, con locución y comprobaciones', () => {
     const i = dealIdea(deal('Hades', 90), true);
     expect(i.beats.length).toBeGreaterThanOrEqual(3);
