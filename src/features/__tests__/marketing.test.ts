@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildPack, dealIdea, packToMarkdown } from '../marketing';
+import { buildPack, dealIdea, knownMatcher, looksLikeDlc, packToMarkdown } from '../marketing';
 import type { Deal } from '../deals';
 import type { FreeGame } from '../freeGames';
 
@@ -24,5 +24,40 @@ describe('pack de marketing', () => {
   it('sin datos devuelve vacío y el markdown no falla', () => {
     expect(buildPack([], [], NOW)).toEqual([]);
     expect(packToMarkdown([], '2026-12-16')).toContain('2026-12-16');
+  });
+  it('detecta DLC por el título', () => {
+    expect(looksLikeDlc("Fell Seal: Arbiter's Mark - Missions and Monsters")).toBe(true);
+    expect(looksLikeDlc('Game Season Pass')).toBe(true);
+    expect(looksLikeDlc('Dying Light')).toBe(false);
+  });
+  it('conocido = título de la lista o una edición suya', () => {
+    const known = knownMatcher(['Dying Light', 'Hades']);
+    expect(known('Dying Light: Enhanced Edition')).toBe(true);
+    expect(known('dying light')).toBe(true);
+    expect(known('Dying Lightning')).toBe(false);
+    expect(known('Hades Quartet')).toBe(false);
+    expect(known('Fell Seal')).toBe(false);
+  });
+  it('descarta DLC y desconocidos, y prioriza el mínimo del historial', () => {
+    const deals = [deal('Hades', 50), deal('Dying Light', 90), deal('Hades Soundtrack DLC', 99), deal('Juego Raro', 95)];
+    const known = knownMatcher(['Hades', 'Dying Light']);
+    const p = buildPack(deals, [], NOW, { isKnown: known, lows: new Set(['hades']) });
+    expect(p.map((x) => x.game)).toEqual(['Hades', 'Dying Light']);
+    expect(p[0].atLow).toBe(true);
+    expect(p[1].atLow).toBe(false);
+  });
+  it('respeta la cuarentena', () => {
+    const p = buildPack([deal('Hades', 90), deal('Dying Light', 80)], [], NOW, { exclude: ['Hades'] });
+    expect(p.map((x) => x.game)).toEqual(['Dying Light']);
+  });
+  it('las ideas salen para texto en pantalla, con locución y comprobaciones', () => {
+    const i = dealIdea(deal('Hades', 90), true);
+    expect(i.beats.length).toBeGreaterThanOrEqual(3);
+    expect(i.beats[0].text).toContain('Hades');
+    expect(i.voice).toContain('más bajo que hemos registrado');
+    const md = packToMarkdown([i], '2026-12-17');
+    expect(md).toContain('Texto en pantalla');
+    expect(md).toContain('Locución (CapCut)');
+    expect(md).not.toContain('dicho en cámara');
   });
 });
