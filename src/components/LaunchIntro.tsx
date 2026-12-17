@@ -5,6 +5,9 @@ import { IOS, fonts, useReducedMotion, useTheme } from '../theme/tokens';
 
 let played = false; // una vez por arranque de la app (no al volver a montar)
 
+/** Web: `?nointro=1` salta la intro (la usan las grabaciones de marketing para no grabarla). */
+const skipIntro = () => Platform.OS === 'web' && typeof location !== 'undefined' && /[?&]nointro=1\b/.test(location.search);
+
 /** En iPhone se reproduce la animación del logotipo en vídeo (`LaunchIntroVideo`); en la web (`?ios=1`), la versión sencilla. */
 export function LaunchIntro() {
   return Platform.OS === 'ios' ? <LaunchIntroVideo /> : <SpringIntro />;
@@ -17,7 +20,7 @@ export function LaunchIntro() {
 function SpringIntro() {
   const { colors } = useTheme();
   const reduced = useReducedMotion();
-  const [done, setDone] = useState(!IOS || played);
+  const [done, setDone] = useState(!IOS || played || skipIntro());
   const mark = useRef(new Animated.Value(0)).current;
   const word = useRef(new Animated.Value(0)).current;
   const out = useRef(new Animated.Value(1)).current;
