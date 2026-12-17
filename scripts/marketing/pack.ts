@@ -32,7 +32,7 @@ async function historicLows(candidates: Deal[]): Promise<Set<string>> {
   try {
     const filters = list.map((d) => `game_title.ilike.*${normalizeTitle(d.title).split(' ').join('*')}*`).join(',');
     const rows = await get(`price_history?select=game_title,store,currency,price,valid_from&country=eq.ES&or=(${encodeURIComponent(filters)})&order=valid_from.asc&limit=1000`);
-    const points = parseHistory(rows).filter((p) => p.store !== 'nintendo');
+    const points = parseHistory(rows);
     return historicLowKeys(list.map((d) => ({ key: normalizeTitle(d.title), price: d.price, currency: d.currency })), points, normalizeTitle);
   } catch {
     return new Set();

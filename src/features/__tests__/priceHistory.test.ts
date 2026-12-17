@@ -5,6 +5,16 @@ const row = (store: string, price: unknown, day: number, currency = 'EUR') => ({
   store, price, currency, valid_from: new Date(Date.UTC(2026, 0, day)).toISOString(),
 });
 
+describe('historial sin Nintendo', () => {
+  it('parseHistory descarta los puntos de Nintendo (feed no fiable) y conserva el resto', () => {
+    const rows = [
+      { store: 'nintendo', price: 5.99, currency: 'EUR', valid_from: '2026-12-01T00:00:00Z', game_title: 'Hogwarts Legacy' },
+      { store: 'steam', price: 29.99, currency: 'EUR', valid_from: '2026-12-02T00:00:00Z', game_title: 'Hogwarts Legacy' },
+    ];
+    expect(parseHistory(rows).map((p) => p.store)).toEqual(['steam']);
+  });
+});
+
 describe('parseHistory', () => {
   it('valida, convierte numeric-string y ordena', () => {
     const out = parseHistory([row('gog', '10.5', 3), row('steam', 20, 1), row('nope', 1, 1), row('gog', null, 2), { x: 1 }, null]);
