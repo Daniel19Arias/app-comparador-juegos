@@ -1,7 +1,8 @@
 /**
  * Graba clips verticales (390x844) de la web real para los vídeos, de 15-20 s y con ritmo:
- *   0-2,5 s  portada del juego a pantalla completa con rótulo (título, tienda y precio)
+ *   0-3 s    gancho a pantalla completa: tráiler del juego de fondo (Steam; sin él, la portada con zoom lento) con título, tienda y precio
  *   después  la app como prueba: búsqueda → ficha con zoom y círculo en el precio (o «Gratis esta semana» con zoom en «Gratis»)
+ *   final    cierre con el logotipo de Gangazo (≈ 13-15 s en total)
  * Un rótulo con el juego y la tienda queda abajo durante toda la parte de la app. En los clips de ofertas se oculta el
  * enlace «Buscar en Instant Gaming». Los textos grandes y la voz se añaden al editar (CapCut).
  * Uso:  npm run marketing:clips [-- --pack=marketing/out/AAAA-MM-DD/pack.json] [--url=https://...] [--android]
@@ -18,7 +19,31 @@ const pack = arg('pack', `marketing/out/${day}/pack.json`);
 const base = arg('url', 'https://app-comparador-juegos.vercel.app');
 const mode = (process.argv.includes('--android') ? 'android=1' : 'ios=1') + '&nointro=1';
 const slug = (t) => t.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
-const COVER_MS = 2500; // tiempo mínimo de la portada a pantalla completa
+const logoFile = path.join(__dirname, '..', '..', 'assets', 'brand-mark.png');
+const logo = fs.existsSync(logoFile) ? `data:image/png;base64,${fs.readFileSync(logoFile).toString('base64')}` : null;
+const norm = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+/**
+ * Tráiler corto del juego para el gancho: el del propio juego en Steam (appdetails, público). Se saca el appid de la portada
+ * de Steam o, si no, buscando el título exacto. Devuelve la URL HLS (o mp4/webm) o null: sin tráiler el clip usa la portada.
+ */
+async function findTrailer(idea) {
+  if (idea.trailerUrl) return idea.trailerUrl;
+  try {
+    let appid = (idea.imageUrl || '').match(/steam\/apps\/(\d+)\//)?.[1];
+    if (!appid) {
+      const r = await fetch(`https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(idea.game)}&cc=es&l=spanish`);
+      const hit = ((await r.json()).items || []).find((i) => norm(i.name) === norm(idea.game));
+      appid = hit && String(hit.id);
+    }
+    if (!appid) return null;
+    const d = await (await fetch(`https://store.steampowered.com/api/appdetails?appids=${appid}&filters=movies`)).json();
+    const m = d?.[appid]?.data?.movies?.[0];
+    return m?.mp4?.max || m?.mp4?.['480'] || m?.webm?.max || m?.hls_h264 || null;
+  } catch {
+    return null;
+  }
+}
 
 /** Se ejecuta DENTRO de la página en cada navegación: portada, rótulo, zoom, círculo, toques y Instant Gaming oculto. */
 function pageKit({ idea, hideIG }) {
@@ -33,21 +58,36 @@ function pageKit({ idea, hideIG }) {
   const FONT = 'Archivo,system-ui,-apple-system,Segoe UI,sans-serif';
   const esc = (t) => String(t || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const style = document.createElement('style');
-  style.textContent = `@keyframes clipPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.07);opacity:.85}}` + (hideIG ? `[aria-label*="Instant Gaming"]{display:none!important}` : '');
+  style.textContent = `@keyframes clipPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.07);opacity:.85}}@keyframes clipKB{from{transform:scale(1)}to{transform:scale(1.16)}}` + (hideIG ? `[aria-label*="Instant Gaming"]{display:none!important}` : '');
   root.appendChild(style);
 
-  // Portada a pantalla completa: imagen nítida sobre su versión desenfocada, y debajo título, tienda y precio.
-  const cover = mk(`position:fixed;inset:0;z-index:2147483646;background:#0b0b10;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:22px;padding:28px;font-family:${FONT};transition:opacity .35s ease`);
-  const img = idea.imageUrl ? `<div style="position:absolute;inset:-40px;background:url('${esc(idea.imageUrl)}') center/cover;filter:blur(30px) brightness(.5)"></div><img src="${esc(idea.imageUrl)}" style="position:relative;width:100%;max-height:46%;object-fit:contain;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.6)" onerror="this.style.display='none'">` : '';
+  // Gancho a pantalla completa: tráiler de fondo si lo hay (si no, la portada con zoom lento) y encima título, tienda y precio.
+  const cover = mk(`position:fixed;inset:0;z-index:2147483646;background:#0b0b10;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:20px;padding:28px 28px 120px;font-family:${FONT};transition:opacity .35s ease`);
+  const url = esc(idea.imageUrl);
+  const media = idea.imageUrl
+    ? `<div style="position:absolute;inset:-40px;background:url('${url}') center/cover;filter:blur(30px) brightness(.5)"></div><img src="${url}" style="position:absolute;left:0;top:14%;width:100%;object-fit:contain;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.6)" onerror="this.style.display='none'">`
+    : '';
+  const vid = idea.trailerUrl ? `<video id="clipVid" muted playsinline loop style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s"></video>` : '';
   cover.innerHTML =
-    img +
-    `<div style="position:relative;text-align:center;color:#fff;font-size:${idea.game.length > 28 ? 36 : 46}px;line-height:1.05;font-weight:800;letter-spacing:-1px;text-shadow:0 3px 18px rgba(0,0,0,.7)">${esc(idea.game)}</div>` +
+    `<div style="position:absolute;inset:0;animation:clipKB 3.4s ease-out forwards">${media}${vid}</div>` +
+    `<div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.25) 0%,rgba(0,0,0,0) 30%,rgba(0,0,0,.8) 78%)"></div>` +
+    `<div style="position:relative;text-align:center;color:#fff;font-size:${idea.game.length > 28 ? 38 : 48}px;line-height:1.05;font-weight:800;letter-spacing:-1px;text-shadow:0 3px 18px rgba(0,0,0,.8)">${esc(idea.game)}</div>` +
     `<div style="position:relative;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center">` +
     (idea.store ? `<span style="background:#fff;color:#111;font-weight:800;font-size:22px;padding:8px 16px;border-radius:999px">${esc(idea.store)}</span>` : '') +
     (idea.priceText ? `<span style="background:#FFD60A;color:#111;font-weight:800;font-size:30px;padding:8px 20px;border-radius:999px">${esc(idea.priceText)}</span>` : '') +
     `</div>`;
   root.appendChild(cover);
   window.__coverAt = performance.now();
+  window.__trailer = 'no';
+  if (idea.trailerUrl) {
+    const v = cover.querySelector('#clipVid');
+    // HLS nativo (Chromium reciente y Safari). Salta los primeros segundos (logos) y solo se muestra si de verdad reproduce.
+    v.addEventListener('loadedmetadata', () => { try { v.currentTime = Math.min(5, (v.duration || 10) * 0.3); } catch {} }, { once: true });
+    v.addEventListener('playing', () => { v.style.opacity = '1'; window.__trailer = 'sí'; }, { once: true });
+    v.addEventListener('error', () => { window.__trailer = 'error'; });
+    v.src = idea.trailerUrl;
+    v.play().catch(() => { window.__trailer = 'bloqueado'; });
+  }
 
   // Rótulo fijo con el juego y la tienda (parte inferior, sobre la barra de pestañas).
   const banner = mk(`position:fixed;left:12px;right:12px;bottom:14px;z-index:2147483645;background:rgba(0,0,0,.78);color:#fff;border-radius:16px;padding:11px 14px;display:none;align-items:center;gap:10px;font-family:${FONT};pointer-events:none`,
@@ -58,7 +98,18 @@ function pageKit({ idea, hideIG }) {
   let ring = null;
   const appRoot = () => document.getElementById('root') || document.body.firstElementChild;
   window.__clip = {
-    coverLeft: () => Math.max(0, 2500 - (performance.now() - window.__coverAt)),
+    coverLeft: () => Math.max(0, 2800 - (performance.now() - window.__coverAt)),
+    trailerState: () => window.__trailer,
+    /** Cierre: logotipo de Gangazo y la llamada a la acción. */
+    outro: () => {
+      banner.style.display = 'none';
+      const o = mk(`position:fixed;inset:0;z-index:2147483647;background:linear-gradient(160deg,#0b1d4a,#050b1f);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font-family:${FONT};color:#fff;opacity:0;transition:opacity .25s ease`,
+        (idea.logo ? `<img src="${idea.logo}" style="width:150px;height:150px;border-radius:34px;box-shadow:0 14px 40px rgba(0,0,0,.5)">` : '') +
+        `<div style="font-size:54px;font-weight:800;letter-spacing:-1.5px">Gangazo</div>` +
+        `<div style="font-size:22px;font-weight:600;opacity:.9;text-align:center;padding:0 30px">Compara el precio en 6 tiendas<br>Enlace en mi perfil</div>`);
+      root.appendChild(o);
+      requestAnimationFrame(() => { o.style.opacity = '1'; });
+    },
     hideCover: () => { cover.style.opacity = '0'; setTimeout(() => cover.remove(), 400); banner.style.display = 'flex'; },
     /** Zoom: lleva el centro (cx,cy) del elemento a (195,300) con escala s, y rodea el elemento con un círculo. */
     zoom: (cx, cy, w, h, s) => {
@@ -138,7 +189,8 @@ async function scrollTo(page, re, margin = 110) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'es-ES', serviceWorkers: 'block', recordVideo: { dir, size: { width: 390, height: 844 } } });
     const page = await ctx.newPage();
     await page.addInitScript(() => { try { localStorage.setItem('onboarded.v1', '1'); } catch {} });
-    await page.addInitScript(pageKit, { idea: { ...idea, game: idea.game || '' }, hideIG: idea.kind !== 'gratis' });
+    const trailerUrl = await findTrailer(idea);
+    await page.addInitScript(pageKit, { idea: { ...idea, game: idea.game || '', trailerUrl, logo }, hideIG: idea.kind !== 'gratis' });
     // Diagnóstico de portadas: cuántas imágenes cargan y de qué hosts fallan.
     const imgOk = new Set();
     const imgBad = new Map();
@@ -150,6 +202,7 @@ async function scrollTo(page, re, margin = 110) {
       // La app carga detrás de la portada; se quita cuando ya pasó el tiempo mínimo.
       await page.getByRole('textbox').first().waitFor({ timeout: 15000 });
       await page.waitForTimeout(await page.evaluate(() => window.__clip.coverLeft()));
+      console.log(`  tráiler: ${trailerUrl ? await page.evaluate(() => window.__clip.trailerState()) : 'no hay (portada con zoom)'}`);
       await page.evaluate(() => window.__clip.hideCover());
       await page.waitForTimeout(400);
 
@@ -159,9 +212,9 @@ async function scrollTo(page, re, margin = 110) {
           await settle(page, 1500);
           const head = await visibleBox(page, /Gratis esta semana/i, 0, 400);
           const pill = await visibleBox(page, /^\s*Gratis\s*$/i, (head?.y ?? 100) + 20, 500);
-          await zoomOn(page, pill, 2.2, 2400);
+          await zoomOn(page, pill, 2.2, 1800);
         }
-        await page.waitForTimeout(5500);
+        await page.waitForTimeout(3600);
       } else {
         const box = page.getByRole('textbox').first();
         await box.click();
@@ -176,11 +229,13 @@ async function scrollTo(page, re, margin = 110) {
         await settle(page, 1500);
         await page.waitForTimeout(400);
         // Zoom con círculo en el precio de la cabecera de la ficha.
-        if (idea.priceText) await zoomOn(page, await visibleBox(page, rx(idea.priceText), 60, 420), 1.8, 2000);
+        if (idea.priceText) await zoomOn(page, await visibleBox(page, rx(idea.priceText), 60, 420), 1.8, 1300);
         // Después, «Dónde comprarlo» (sin Instant Gaming: está oculto).
-        if (await scrollTo(page, /Dónde comprarlo/i, 110)) await page.waitForTimeout(3000);
-        await page.waitForTimeout(600);
+        if (await scrollTo(page, /Dónde comprarlo/i, 110)) await page.waitForTimeout(1400);
       }
+      // Cierre con el logotipo.
+      await page.evaluate(() => window.__clip.outro());
+      await page.waitForTimeout(1900);
     } catch (e) {
       console.warn(`Clip ${n + 1} (${idea.game}):`, String(e).split('\n')[0]);
     }
