@@ -1,6 +1,8 @@
-import { useWindowDimensions } from 'react-native';
+import { Platform, useWindowDimensions } from 'react-native';
+import { APPLE } from '../theme/tokens';
 
-export const GRID_MAX_WIDTH = 1200;
+/** Ancho máximo del contenido. La web con estilo app (como el iPhone) usa una columna de 880 px centrada; la «estantería» clásica, 1200. */
+export const GRID_MAX_WIDTH = Platform.OS === 'web' && APPLE ? 880 : 1200;
 export const GRID_PADDING = 16;
 
 /** Columnas (2 / 3 / 4), separación (múltiplos de 8) y ancho de celda según el ancho de ventana. */

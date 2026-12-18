@@ -1,6 +1,6 @@
 import { useAlertBadge } from '../features/badgeStore';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Platform, StyleSheet, Text, View } from 'react-native';
+import { Animated, Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useGlobalSearchParams, usePathname, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Glass } from './Glass';
@@ -30,6 +30,9 @@ export function GlassTabBar() {
   const pathname = usePathname();
   const { fav } = useGlobalSearchParams<{ fav?: string }>();
   const badge = useAlertBadge();
+  // En pantallas de 320-380 px las 4 pestañas de 76 px se salían de la pantalla: se reparten el ancho disponible.
+  const winW = useWindowDimensions().width;
+  const tabW = Math.max(60, Math.min(76, Math.floor((winW - 16 - 10 - 12) / 4)));
   const active: TabKey | null =
     pathname === '/novedades' ? 'novedades' : pathname === '/ajustes' ? 'ajustes' : pathname === '/' ? (fav === '1' ? 'favoritos' : 'buscar') : null;
   // Píldora que se desliza (con resorte) hacia la pestaña activa.
@@ -103,7 +106,7 @@ export function GlassTabBar() {
               accessibilityRole="tab"
               accessibilityState={{ selected: on }}
               accessibilityLabel={t.label}
-              style={s.tab}
+              style={[s.tab, { minWidth: tabW, paddingHorizontal: tabW < 76 ? 2 : 8 }]}
             >
               <View>
                 <Icon symbol={t.symbol} glyph={t.glyph} size={22} color={on ? colors.focus : colors.textMuted} />
