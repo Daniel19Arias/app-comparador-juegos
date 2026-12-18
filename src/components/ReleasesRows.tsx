@@ -58,7 +58,7 @@ function Row({ title, items }: { title: string; items: Release[] }) {
   if (items.length === 0) return null;
   return (
     <View style={s.block}>
-      <Text accessibilityRole="header" style={[s.sectionTitle, { color: colors.text, fontFamily: fonts.display }, APPLE && appleTitle]}>{title}</Text>
+      <Text accessibilityRole="header" aria-level={2} style={[s.sectionTitle, { color: colors.text, fontFamily: fonts.display }, APPLE && appleTitle]}>{title}</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.bleed} contentContainerStyle={s.row}>
         {items.map((r) => <ReleaseCard key={r.key} r={r} />)}
       </ScrollView>

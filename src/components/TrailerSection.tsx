@@ -84,7 +84,7 @@ function WebPlayer({ trailer, title, steamUrl }: { trailer: Trailer; title: stri
 
 /** Tráiler del juego (de Steam). Web: reproductor bajo demanda; nativo: reproductor dentro de la app. Sin tráiler no se muestra nada. */
 export function TrailerSection({ steamAppId, title }: { steamAppId: string | null; title: string }) {
-  const { colors, radius } = useTheme();
+  const { colors } = useTheme();
   const [trailer, setTrailer] = useState<Trailer | null>(null);
   useEffect(() => {
     setTrailer(null);

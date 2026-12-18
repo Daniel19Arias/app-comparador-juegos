@@ -94,7 +94,8 @@ export default function Search() {
   const setFilters = (next: FilterState) => {
     if (next.sort !== filters.sort || next.hideExtras !== filters.hideExtras) setPrefs({ sort: next.sort, hideExtras: next.hideExtras });
     setFiltersState(next);
-  };  const { fav: favParam } = useLocalSearchParams<{ fav?: string }>();
+  };
+  const { fav: favParam, q: qParam } = useLocalSearchParams<{ fav?: string; q?: string }>();
   const [favView, setFavView] = useState(false);
   // La pestaña «Favoritos» de la barra inferior navega con ?fav=1 (y «Buscar» con ?fav=0).
   useEffect(() => {
@@ -184,6 +185,29 @@ export default function Search() {
     };
   }, [q]);
 
+  // Enlace compartible (web): la búsqueda vive en la URL (`/?q=hades`). Al abrir con `q` se lanza sola; al buscar se
+  // actualiza la dirección sin añadir entradas al historial del navegador.
+  const urlQueryRead = useRef(false);
+  useEffect(() => {
+    if (urlQueryRead.current || typeof qParam !== 'string') return;
+    urlQueryRead.current = true;
+    const wanted = qParam.trim().slice(0, 80);
+    if (wanted.length >= MIN_CHARS) {
+      skipDebounceFor.current = wanted;
+      setFavView(false);
+      setQ(wanted);
+    }
+  }, [qParam]);
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+    if (!urlQueryRead.current && typeof qParam === 'string' && q === '') return; // aún no se ha aplicado el `q` de la dirección
+    const t = q.trim();
+    const url = new URL(window.location.href);
+    if (t.length >= MIN_CHARS) url.searchParams.set('q', t);
+    else url.searchParams.delete('q');
+    if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url.toString());
+  }, [q, qParam]);
+
   // Cambiar de país relanza la búsqueda actual sin esperar al debounce.
   const firstCountry = useRef(true);
   useEffect(() => {
@@ -233,8 +257,8 @@ export default function Search() {
     return () => ctrl.abort();
   }, [result, country, loading]);
 
-  const games = result?.games ?? [];
-  const visible = useMemo(() => applyFilters(games, filters), [result, filters]);
+  const games = useMemo(() => result?.games ?? [], [result]);
+  const visible = useMemo(() => applyFilters(games, filters), [games, filters]);
   useEffect(() => { if (games.length > 0) rememberGames(games); }, [games]);
 
   // Título grande que se contrae (solo iPhone): al bajar en la lista se oculta el logotipo y queda el buscador; histéresis para no parpadear.
@@ -250,7 +274,7 @@ export default function Search() {
       setCollapsed(next);
     }
   };
-  const storesPresent = useMemo(() => availableStores(games), [result]);
+  const storesPresent = useMemo(() => availableStores(games), [games]);
   const hasResults = !!result && games.length > 0;
   // En iOS los favoritos se abren desde la barra inferior: la barra de filtros solo sale con resultados.
   const showBar = APPLE ? hasResults && !favView : hasResults || favorites.length > 0 || favView;

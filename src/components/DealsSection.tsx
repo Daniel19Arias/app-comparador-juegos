@@ -205,7 +205,7 @@ export function DealsSection({ deals }: { deals: Deal[] | null }) {
       {APPLE ? (
         <SectionHeader title="Mejores ofertas" action={filtered.length > 0 ? 'Ver todo' : undefined} onAction={() => router.push('/ofertas')} />
       ) : (
-        <Text accessibilityRole="header" style={[s.sectionTitle, { color: colors.text, fontFamily: fonts.display }]}>Mejores ofertas</Text>
+        <Text accessibilityRole="header" aria-level={2} style={[s.sectionTitle, { color: colors.text, fontFamily: fonts.display }]}>Mejores ofertas</Text>
       )}
       <DealCarousel deals={heroes} />
       {APPLE && (

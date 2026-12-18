@@ -9,7 +9,7 @@ export function SectionHeader({ title, action, onAction }: { title: string; acti
   const { colors } = useTheme();
   return (
     <View style={s.row}>
-      <Text accessibilityRole="header" style={[{ color: colors.text, fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: '600' }, APPLE && appleTitle]}>{title}</Text>
+      <Text accessibilityRole="header" aria-level={2} style={[{ color: colors.text, fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: '600' }, APPLE && appleTitle]}>{title}</Text>
       {!!action && onAction && (
         <Pressable onPress={onAction} accessibilityRole="button" accessibilityLabel={`${action}: ${title}`} hitSlop={10}>
           <Text style={{ color: colors.focus, fontFamily: fonts.body, fontSize: 16 }}>{action}</Text>

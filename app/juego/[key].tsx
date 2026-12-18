@@ -388,14 +388,14 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   if (!APPLE) {
     return (
       <>
-        <Text accessibilityRole="header" style={[s.h2, { color: colors.text, fontFamily: fonts.body }]}>{title}</Text>
+        <Text accessibilityRole="header" aria-level={2} style={[s.h2, { color: colors.text, fontFamily: fonts.body }]}>{title}</Text>
         {children}
       </>
     );
   }
   return (
     <View style={s.group}>
-      <Text accessibilityRole="header" style={[s.groupTitle, { color: colors.textMuted, fontFamily: fonts.body }]}>{title}</Text>
+      <Text accessibilityRole="header" aria-level={3} style={[s.groupTitle, { color: colors.textMuted, fontFamily: fonts.body }]}>{title}</Text>
       <View style={[s.groupCard, { backgroundColor: colors.surface, borderRadius: radius.cover }, depth.card]}>{children}</View>
     </View>
   );

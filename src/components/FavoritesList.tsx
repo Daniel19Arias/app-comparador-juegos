@@ -9,7 +9,7 @@ import { compareGame } from '../services/compare';
 import { savingsPercent } from '../features/filters';
 import { STORE_NAMES } from '../theme/stores';
 import { Icon } from './Icon';
-import { alertKind, ruleText, type PriceAlert } from '../features/alerts';
+import { ruleText, type PriceAlert } from '../features/alerts';
 import type { Favorite } from '../features/favorites';
 import { formatMoney } from '../features/money';
 import { tapLight, tapSelection } from '../lib/haptics';

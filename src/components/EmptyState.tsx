@@ -2,10 +2,9 @@ import { useState } from 'react';
 import { Linking } from 'react-native';
 import { GITHUB_URL } from '../features/share';
 import { ACCOUNTS_ENABLED, FEEDBACK_ENABLED } from '../features/accountsConfig';
-import { View, Text, Pressable, StyleSheet, useWindowDimensions, type PressableStateCallbackType } from 'react-native';
+import { View, Text, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
 import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, APPLE } from '../theme/tokens';
 import { STORE_NAMES, STORE_COLORS } from '../theme/stores';
-import { CoverArt } from './CoverArt';
 import { useGrid } from './useGrid';
 import { FavoritesGrid } from './FavoriteCard';
 import { DealsSection } from './DealsSection';
@@ -30,7 +29,6 @@ import type { StoreId } from '../stores/types';
 
 const COMPARED: StoreId[] = ['steam', 'epic', 'gog', 'xbox', 'playstation', 'nintendo'];
 
-type PressState = PressableStateCallbackType & { hovered?: boolean };
 
 /** Estado vacío inicial: titular, favoritos guardados (si hay), sugerencias en baldosas y tiendas comparadas. */
 export function EmptyState({
@@ -103,7 +101,7 @@ export function EmptyState({
       {!APPLE && shown.length > 0 && (
         <View style={s.block}>
           <View style={s.sectionRow}>
-            <Text accessibilityRole="header" style={[s.sectionTitle, { color: colors.text, fontFamily: fonts.display }]}>Tus favoritos</Text>
+            <Text accessibilityRole="header" aria-level={2} style={[s.sectionTitle, { color: colors.text, fontFamily: fonts.display }]}>Tus favoritos</Text>
             {favorites.length > shown.length && (
               <Pressable
                 onPress={onShowFavorites}

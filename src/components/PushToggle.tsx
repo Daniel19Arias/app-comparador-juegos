@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Text, Pressable, Platform, StyleSheet } from 'react-native';
+import { Text, Platform, StyleSheet } from 'react-native';
 import { ActionPill } from './ActionPill';
 import { disablePush, enablePush, getPushState, type PushState } from '../services/push';
-import { useTheme, fonts, fontSize, UNDERLINE } from '../theme/tokens';
+import { useTheme, fonts, fontSize } from '../theme/tokens';
 
 /** Activa o quita los avisos push de juegos gratis de Epic (solo web instalable/compatible; si no, no se muestra). */
 export function PushToggle() {
