@@ -197,6 +197,8 @@ Steam, Epic, GOG, PlayStation, Xbox, Nintendo eShop (Europa). Futuro: Instant Ga
 
 - `RouteHead` NO pinta nada fuera de la web: `Head` de Expo Router en iOS intenta indexar la pantalla (Spotlight) y, sin `origin` en el plugin de expo-router, lanza el alert «Expo Head». No usar `expo-router/head` en código que corra en nativo.
 
+- Ofertas del inicio con fallo (JS, llega por aire): `fetchFeaturedDealsResult` (`src/services/deals.ts`) distingue FALLO (sin red, timeout, HTTP no OK) de «sin ofertas»; `useFeaturedDeals` devuelve `{ deals, failed }` y el inicio (`EmptyState`, `AndroidHome`) y `app/ofertas.tsx` muestran «No hemos podido cargar las ofertas» con «Reintentar» (`StateMessage`). Antes un fallo dejaba el inicio vacío sin explicación. Con lista vacía no sale ningún aviso. Prueba: `e2e/ofertas-reintentar.spec.ts`.
+
 ## Auditoría y mejoras (dic 2026)
 - Búsqueda compartible (web): la búsqueda vive en la URL (`/?q=hades`; `app/index.tsx`). Al abrir con `q` se lanza sola; al buscar o borrar se actualiza con `history.replaceState` (sin entradas nuevas en el historial). Recargar mantiene la búsqueda: para ver los favoritos del inicio hay que ir a `/`. El `canonical` sigue siendo `/` y `public/index.html` declara un `SearchAction` (JSON-LD) apuntando a `?q=`.
 - Titulares: un solo `h1` por pantalla; las secciones usan `aria-level={2}` (y 3 los subgrupos) y `Brand` ya no es un título. Las portadas de `CoverArt` llevan `alt=""` (decorativas: el título está al lado).

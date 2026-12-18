@@ -3,6 +3,7 @@ import { useTheme, fonts, fontSize } from '../theme/tokens';
 import { GRID_MAX_WIDTH, GRID_PADDING } from './useGrid';
 import { TAB_BAR_SPACE } from './GlassTabBar';
 import { DealsSection } from './DealsSection';
+import { StateMessage } from './EmptyState';
 import { FreeGamesSection } from './FreeGamesSection';
 import { PrimeSection } from './PrimeSection';
 import { SalesSection } from './SalesSection';
@@ -22,10 +23,12 @@ const SECTIONS: SectionId[] = ['banner', 'forYou', 'deals', 'free', 'top', 'prim
  * (siete bloques con sus peticiones y sus imágenes); aquí solo se montan las primeras y el resto según se hace scroll.
  */
 export function AndroidHome({
-  banner, deals, freeGames, favorites, country, refreshing, onRefresh,
+  banner, deals, freeGames, favorites, country, refreshing, onRefresh, dealsFailed = false, onRetryDeals,
 }: {
   banner: ReactNode;
   deals: Deal[] | null;
+  dealsFailed?: boolean;
+  onRetryDeals?: () => void;
   freeGames: FreeGame[];
   favorites: Favorite[];
   country: string;
@@ -37,7 +40,7 @@ export function AndroidHome({
     switch (id) {
       case 'banner': return banner;
       case 'forYou': return <ForYouSection deals={deals} favorites={favorites} />;
-      case 'deals': return <DealsSection deals={deals} />;
+      case 'deals': return dealsFailed ? <StateMessage text="No hemos podido cargar las ofertas" detail="Comprueba tu conexión e inténtalo de nuevo." onRetry={onRetryDeals} icon={{ symbol: 'wifi.slash', glyph: '!' }} /> : <DealsSection deals={deals} />;
       case 'free': return <FreeGamesSection games={freeGames} />;
       case 'top': return <TopSellersSection country={country} />;
       case 'prime': return <PrimeSection />;

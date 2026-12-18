@@ -32,8 +32,11 @@ const COMPARED: StoreId[] = ['steam', 'epic', 'gog', 'xbox', 'playstation', 'nin
 
 /** Estado vacío inicial: titular, favoritos guardados (si hay), sugerencias en baldosas y tiendas comparadas. */
 export function EmptyState({
-  onPick, favorites, onRemoveFavorite, onShowFavorites, deals = [], freeGames = [], country = 'ES',
+  onPick, favorites, onRemoveFavorite, onShowFavorites, deals = [], freeGames = [], country = 'ES', dealsFailed = false, onRetryDeals,
 }: {
+  /** La petición de ofertas falló: se avisa con «Reintentar» en vez de dejar el inicio vacío. */
+  dealsFailed?: boolean;
+  onRetryDeals?: () => void;
   country?: string;
   onPick: (q: string) => void;
   favorites: Favorite[];
@@ -86,6 +89,7 @@ export function EmptyState({
 
       {APPLE && <Reveal index={1} style={s.reveal}><ForYouSection deals={deals} favorites={favorites} /></Reveal>}
 
+      {dealsFailed && <StateMessage text="No hemos podido cargar las ofertas" detail="Comprueba tu conexión e inténtalo de nuevo." onRetry={onRetryDeals} icon={{ symbol: 'wifi.slash', glyph: '!' }} />}
       <Reveal index={1} style={s.reveal}><DealsSection deals={deals} /></Reveal>
 
       <Reveal index={2} style={s.reveal}><FreeGamesSection games={freeGames} /></Reveal>
