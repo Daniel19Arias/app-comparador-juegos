@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Animated, View, Text, Pressable, StyleSheet, Linking, Platform, type PressableStateCallbackType } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { trackedKeys } from '../../src/features/staticGames';
 import type { Offer } from '../../src/stores/types';
 import { compareGame } from '../../src/services/compare';
 import { recallGame } from '../../src/services/gameStore';
@@ -176,6 +177,11 @@ function OfferRow({ offer, best }: { offer: Offer; best: boolean }) {
       </View>
     </Pressable>
   );
+}
+
+/** Exportación estática: una página prerenderizada por cada juego seguido (el resto cae a la plantilla `[key]`). */
+export function generateStaticParams() {
+  return trackedKeys().map((key) => ({ key }));
 }
 
 export default function GameDetail() {
