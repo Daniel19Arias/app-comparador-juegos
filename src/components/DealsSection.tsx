@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { View, Text, Pressable, ScrollView, Platform, StyleSheet, Linking, LayoutAnimation, type PressableStateCallbackType } from 'react-native';
+import { View, Text, Pressable, ScrollView, Platform, StyleSheet, LayoutAnimation, type PressableStateCallbackType } from 'react-native';
 import type { Deal } from '../features/deals';
 import { formatMoney, spokenBestPrice } from '../features/money';
 import { CoverArt } from './CoverArt';
@@ -17,17 +17,18 @@ import { SectionHeader } from './SectionHeader';
 type PressState = PressableStateCallbackType & { hovered?: boolean };
 
 function DealCard({ deal, width }: { deal: Deal; width: number }) {
+  const router = useRouter();
   const { colors, radius } = useTheme();
   const [focused, setFocused] = useState(false);
   const store = STORE_NAMES[deal.store];
   const narrow = width < 240;
   return (
     <Pressable
-      onPress={() => Linking.openURL(deal.url)}
+      onPress={() => router.push({ pathname: '/juego/[key]', params: { key: normalizeTitle(deal.title) } })}
       onFocus={(e) => setFocused(focusVisible(e))}
       onBlur={() => setFocused(false)}
       accessibilityRole="link"
-      accessibilityLabel={`${deal.title}. ${spokenBestPrice(deal.price, deal.currency, store, deal.discountPct)}. Abre la tienda`}
+      accessibilityLabel={`${deal.title}. ${spokenBestPrice(deal.price, deal.currency, store, deal.discountPct)}. Abre la ficha`}
       style={(st: PressState) => [
         { width, borderWidth: 1, borderRadius: radius.cover, borderColor: st.hovered || st.pressed || focused ? colors.focus : 'transparent' },
         focusRing(colors.focus, focused),
@@ -56,11 +57,11 @@ function DealHero({ deal, slideWidth }: { deal: Deal; slideWidth: number }) {
   const wide = width >= 640;
   return (
     <Pressable
-      onPress={() => (APPLE ? router.push({ pathname: '/juego/[key]', params: { key: normalizeTitle(deal.title) } }) : Linking.openURL(deal.url))}
+      onPress={() => router.push({ pathname: '/juego/[key]', params: { key: normalizeTitle(deal.title) } })}
       onFocus={(e) => setFocused(focusVisible(e))}
       onBlur={() => setFocused(false)}
       accessibilityRole="link"
-      accessibilityLabel={`Mejor oferta: ${deal.title}. ${spokenBestPrice(deal.price, deal.currency, store, deal.discountPct)}. Abre la tienda`}
+      accessibilityLabel={`Mejor oferta: ${deal.title}. ${spokenBestPrice(deal.price, deal.currency, store, deal.discountPct)}. Abre la ficha`}
       style={(st: PressState) => [
         { width: slideWidth, borderWidth: 1, borderRadius: radius.cover, borderColor: st.hovered || st.pressed || focused ? colors.focus : 'transparent' },
         focusRing(colors.focus, focused),

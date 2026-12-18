@@ -133,13 +133,13 @@ export function GameCard({ game, favorite, onToggleFavorite, historicLow = false
     <View>
       {best ? (
         <Pressable
-          onPress={() => Linking.openURL(best.url)}
+          onPress={() => router.push({ pathname: '/juego/[key]', params: { key: game.key } })}
           onLongPress={() => openCardMenu({ game, favorite, onToggleFavorite: () => onToggleFavorite(game), onOpenDetail: () => router.push({ pathname: '/juego/[key]', params: { key: game.key } }) })}
           delayLongPress={350}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           accessibilityRole="link"
-          accessibilityLabel={`${game.title}. ${best.price != null ? spokenBestPrice(best.price, best.currency, STORE_NAMES[best.store], saving) : STORE_NAMES[best.store]}.${historicLow ? ' En su mínimo histórico.' : ''} Abre la tienda`}
+          accessibilityLabel={`${game.title}. ${best.price != null ? spokenBestPrice(best.price, best.currency, STORE_NAMES[best.store], saving) : STORE_NAMES[best.store]}.${historicLow ? ' En su mínimo histórico.' : ''} Abre la ficha`}
           style={main}
         >
           {mainBody}

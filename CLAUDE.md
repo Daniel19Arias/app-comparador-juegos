@@ -199,6 +199,8 @@ Steam, Epic, GOG, PlayStation, Xbox, Nintendo eShop (Europa). Futuro: Instant Ga
 
 - Ofertas del inicio con fallo (JS, llega por aire): `fetchFeaturedDealsResult` (`src/services/deals.ts`) distingue FALLO (sin red, timeout, HTTP no OK) de «sin ofertas»; `useFeaturedDeals` devuelve `{ deals, failed }` y el inicio (`EmptyState`, `AndroidHome`) y `app/ofertas.tsx` muestran «No hemos podido cargar las ofertas» con «Reintentar» (`StateMessage`). Antes un fallo dejaba el inicio vacío sin explicación. Con lista vacía no sale ningún aviso. Prueba: `e2e/ofertas-reintentar.spec.ts`.
 
+- Portadas → ficha (web, dic 2026): tocar la portada de una oferta del inicio (`DealCard`, `DealHero`) o de un resultado (`GameCard`, `GameRow`) abre `/juego/<clave>` en TODAS las plataformas (antes en web abría la tienda en otra pestaña y la ficha quedaba escondida; en iPhone ya era así). La compra sigue a un toque en la ficha («Comprar»), en las filas de otras tiendas de `GameCard` y en «Gratis esta semana»/Prime (esos sí abren la tienda). Prueba: `e2e/portada-ficha.spec.ts`.
+
 ## Auditoría y mejoras (dic 2026)
 - Búsqueda compartible (web): la búsqueda vive en la URL (`/?q=hades`; `app/index.tsx`). Al abrir con `q` se lanza sola; al buscar o borrar se actualiza con `history.replaceState` (sin entradas nuevas en el historial). Recargar mantiene la búsqueda: para ver los favoritos del inicio hay que ir a `/`. El `canonical` sigue siendo `/` y `public/index.html` declara un `SearchAction` (JSON-LD) apuntando a `?q=`.
 - Titulares: un solo `h1` por pantalla; las secciones usan `aria-level={2}` (y 3 los subgrupos) y `Brand` ya no es un título. Las portadas de `CoverArt` llevan `alt=""` (decorativas: el título está al lado).
