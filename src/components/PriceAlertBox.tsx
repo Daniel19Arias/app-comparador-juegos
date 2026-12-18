@@ -1,3 +1,4 @@
+import { announce } from '../lib/announce';
 import { useState } from 'react';
 import { tapSuccess } from '../lib/haptics';
 import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
@@ -86,7 +87,7 @@ export function PriceAlertBox({ game, current, onSet, onClear }: { game: GameRes
           />
         )}
         <Pressable
-          onPress={() => { tapSuccess(); save(); }}
+          onPress={() => { tapSuccess(); announce('Aviso de precio guardado'); save(); }}
           onFocus={(e) => setF1(focusVisible(e))}
           onBlur={() => setF1(false)}
           accessibilityRole="button"
@@ -101,7 +102,7 @@ export function PriceAlertBox({ game, current, onSet, onClear }: { game: GameRes
           {suggestTargets(best.price).map((t) => (
             <Pressable
               key={t}
-              onPress={() => { tapSuccess(); onSet({ key: game.key, title: game.title, currency: best.currency, target: t }); }}
+              onPress={() => { tapSuccess(); announce('Aviso de precio guardado'); onSet({ key: game.key, title: game.title, currency: best.currency, target: t }); }}
               accessibilityRole="button"
               accessibilityLabel={`Avisarme si baja de ${formatMoney(t, best.currency)}`}
               style={[s.kind, { borderColor: colors.border, borderRadius: radius.row }, APPLE && { borderWidth: 0, borderRadius: 999, backgroundColor: colors.surfaceAlt, paddingHorizontal: 14 }]}
