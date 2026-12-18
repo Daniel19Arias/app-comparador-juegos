@@ -5,6 +5,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GlassTabBar } from '../src/components/GlassTabBar';
+import { WebNav } from '../src/components/WebNav';
 import { OnboardingPager } from '../src/components/OnboardingPager';
 import { LaunchIntro } from '../src/components/LaunchIntro';
 import { AutoUpdate } from '../src/components/AutoUpdate';
@@ -51,7 +52,9 @@ export default function Layout() {
     <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: native ? insets.top : 0, paddingBottom: native && !APPLE ? insets.bottom : 0 }}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
       {/* La cabecera (wordmark + buscador) es propia y vive en app/index.tsx. */}
+      <WebNav place="top" />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }} />
+      <WebNav place="bottom" />
       <AccountLinks />
       <GlassTabBar />
       <OnboardingPager />

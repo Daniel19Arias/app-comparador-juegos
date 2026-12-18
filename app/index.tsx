@@ -17,7 +17,6 @@ import { suggest } from '../src/features/suggest';
 import trackedJson from '../data/tracked-games.json';
 import { Brand, SearchIcon } from '../src/components/Brand';
 import { rememberGames } from '../src/services/gameStore';
-import { NewsLink } from '../src/components/NewsLink';
 import { CountrySelect } from '../src/components/CountrySelect';
 import { FilterBar } from '../src/components/FilterBar';
 import { AlertsBanner } from '../src/components/AlertsBanner';
@@ -77,8 +76,6 @@ export default function Search() {
   const { numColumns, cellWidth, gap } = useGrid();
   // La cabecera pasa a una sola fila (marca | buscador | país) desde 800 px; antes, a 640 px, el buscador se quedaba en ~50-90 px.
   const wide = width >= 800;
-  // El botón Novedades solo cabe en la cabecera con holgura desde ~960 px; por debajo el buscador se encogería.
-  const newsInHeader = width >= 960;
   const [inputFocused, setInputFocused] = useState(false);
   const [q, setQ] = useState('');
   const [result, setResult] = useState<CompareResult | null>(null);
@@ -293,14 +290,7 @@ export default function Search() {
     <View style={[s.c, { backgroundColor: colors.bg }]}>
       <View style={[s.header, { borderBottomColor: colors.border, backgroundColor: colors.bg }, APPLE && { backgroundColor: 'transparent', borderBottomWidth: 0 }]}>
         <View style={[s.headerInner, wide && s.headerWide]}>
-          {APPLE && collapsed ? null : newsInHeader ? (
-            <View style={s.brandRow}>
-              <Brand />
-              <NewsLink />
-            </View>
-          ) : (
-            <Brand />
-          )}
+          {APPLE && collapsed ? null : <Brand />}
           <View style={[s.searchRow, wide && s.searchRowWide]}>
             <View
               style={[
@@ -495,11 +485,6 @@ export default function Search() {
                 <StateMessage icon={{ symbol: 'magnifyingglass', glyph: '⌕' }} text="No se encontraron juegos" detail="Prueba con otro título o revisa la ortografía." />
               ) : (
                 <>
-                  {!newsInHeader && !APPLE && (
-                    <View style={s.newsRow}>
-                      <NewsLink />
-                    </View>
-                  )}
                   <AlertsBanner hits={alertHits} onDismiss={clearAlert} />
                   <EmptyState
                     onPick={pick}
@@ -527,8 +512,6 @@ const s = StyleSheet.create({
   c: { flex: 1 },
   header: { borderBottomWidth: 1, paddingVertical: 16, zIndex: 10 },
   headerInner: { width: '100%', maxWidth: GRID_MAX_WIDTH, alignSelf: 'center', gap: 12, paddingHorizontal: GRID_PADDING },
-  newsRow: { marginBottom: 16, alignItems: 'flex-start' },
-  brandRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   headerWide: { flexDirection: 'row', alignItems: 'center', gap: 32 },
   searchRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   searchRowWide: { flex: 1 },

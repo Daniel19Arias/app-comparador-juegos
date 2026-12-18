@@ -17,7 +17,7 @@ test.describe('novedades', () => {
       ],
     });
     await page.goto('/');
-    await page.getByRole('link', { name: 'Novedades y próximos lanzamientos' }).click();
+    await page.getByRole('navigation', { name: 'Secciones de Gangazo' }).getByRole('link', { name: 'Novedades' }).click();
     await expect(page).toHaveURL(/\/novedades$/);
     await expect(page.getByRole('heading', { name: 'Novedades' })).toBeVisible();
 
