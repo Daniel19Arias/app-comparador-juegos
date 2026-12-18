@@ -110,8 +110,12 @@ function detectPlatform(): 'ios' | 'android' | null {
     const q = new URLSearchParams(window.location.search);
     if (q.has('ios')) { window.sessionStorage.setItem('theme.platform', 'ios'); }
     else if (q.has('android')) { window.sessionStorage.setItem('theme.platform', 'android'); }
+    else if (q.has('classic')) { window.sessionStorage.setItem('theme.platform', 'classic'); }
     const v = window.sessionStorage.getItem('theme.platform');
-    return v === 'ios' || v === 'android' ? v : null;
+    if (v === 'ios' || v === 'android') return v;
+    if (v === 'classic') return null;
+    // Por defecto la web puede usar el estilo de app (EXPO_PUBLIC_WEB_APP_STYLE=1); `?classic=1` vuelve a la «estantería».
+    return process.env.EXPO_PUBLIC_WEB_APP_STYLE === '1' ? 'ios' : null;
   } catch {
     return null;
   }
