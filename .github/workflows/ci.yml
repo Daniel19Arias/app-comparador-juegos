@@ -20,6 +20,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
+      - run: npm run lint
       - run: npm test
   # Pruebas en navegador (Playwright) sobre la exportación web, con toda la red simulada (ver e2e/helpers.ts).
   e2e:

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getAppStorage, getRawStorage, onStorageWrite } from '../features/storage';
+import { getRawStorage, onStorageWrite } from '../features/storage';
 import { SYNC_KEYS, isSyncKey, mergeKey, type RemoteRow } from '../features/syncMerge';
 import { ACCOUNTS_ENABLED } from '../features/accountsConfig';
 import { getValidSession, loadSession } from './auth';

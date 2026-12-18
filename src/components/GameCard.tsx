@@ -30,7 +30,7 @@ function Cover({ game, best, saving, narrow }: { game: GameResult; best: Offer |
   return (
     <View style={[{ borderRadius: radius.cover }, APPLE && depth.card]}>
     <View style={[s.cover, { borderRadius: radius.cover, backgroundColor: colors.surfaceAlt }]}>
-      <CoverArt uri={game.imageUrl} title={game.title} size="md" />
+      <CoverArt uri={game.imageUrl} title={game.title} size="md" centered />
       {best && <Scrim />}
       {saving != null && <SavingTag pct={saving} />}
       {best && best.price != null && (

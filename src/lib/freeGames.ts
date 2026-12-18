@@ -28,7 +28,6 @@ type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
 const str = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? v.trim() : null);
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
-const first = (v: unknown): unknown => (Array.isArray(v) ? v[0] : undefined);
 
 const HEX_ID = /^[0-9a-f]{32}$/i;
 

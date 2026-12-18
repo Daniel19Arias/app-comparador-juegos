@@ -5,7 +5,7 @@ import { useTheme, fonts, APPLE } from '../theme/tokens';
 export function Brand() {
   const { colors } = useTheme();
   return (
-    <View style={s.row} accessibilityRole="header">
+    <View style={s.row}>
       {APPLE ? (
         <Image source={require('../../assets/brand-mark.png')} style={s.markImg} accessibilityIgnoresInvertColors accessibilityElementsHidden importantForAccessibility="no" />
       ) : (

@@ -119,7 +119,7 @@ function Hero({ r, reason }: { r: Release; reason: string }) {
         </View>
         <View style={s.aBody}>
           <Text style={{ color: colors.focus, fontFamily: fonts.body, fontSize: 12, fontWeight: '800', letterSpacing: 0.6 }}>{reason.toUpperCase()}</Text>
-          <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: fonts.display, fontSize: 26, lineHeight: 30, fontWeight: '800', letterSpacing: -0.5 }}>{r.title}</Text>
+          <Text accessibilityRole="header" aria-level={2} style={{ color: colors.text, fontFamily: fonts.display, fontSize: 26, lineHeight: 30, fontWeight: '800', letterSpacing: -0.5 }}>{r.title}</Text>
           {sub ? <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.sm, lineHeight: 20 }}>{sub}</Text> : null}
           {price ? <Text style={{ color: colors.text, fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: '800' }}>{price}</Text> : null}
           <View style={s.links}>
@@ -139,7 +139,7 @@ function Hero({ r, reason }: { r: Release; reason: string }) {
         <CoverArt uri={r.imageUrl} title={r.title} size="lg" label={false} />
       </View>
       <View style={[s.heroBody, row && s.heroBodyRow]}>
-        <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: '700' }}>{r.title}</Text>
+        <Text accessibilityRole="header" aria-level={3} style={{ color: colors.text, fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: '700' }}>{r.title}</Text>
         <Text style={{ color: colors.text, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>{reason}</Text>
         {sub ? <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs, lineHeight: 18 }}>{sub}</Text> : null}
         {r.note ? <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs, lineHeight: 18 }}>{r.note}</Text> : null}
@@ -208,10 +208,10 @@ export default function News() {
       )}
       {featured && profile && <Hero r={featured.release} reason={reasonText(featured, profile)} />}
 
-      <Text accessibilityRole="header" style={[s.h2, { color: colors.text, fontFamily: fonts.body }, APPLE && appleTitle]}>Próximos lanzamientos</Text>
+      <Text accessibilityRole="header" aria-level={2} style={[s.h2, { color: colors.text, fontFamily: fonts.body }, APPLE && appleTitle]}>Próximos lanzamientos</Text>
       {upcoming.length === 0 ? <Text style={[s.note, muted]}>No hay próximos lanzamientos por ahora.</Text> : upcoming.map((r) => <Item key={r.key} r={r} />)}
 
-      <Text accessibilityRole="header" style={[s.h2, { color: colors.text, fontFamily: fonts.body }, APPLE && appleTitle]}>Recién salidos</Text>
+      <Text accessibilityRole="header" aria-level={2} style={[s.h2, { color: colors.text, fontFamily: fonts.body }, APPLE && appleTitle]}>Recién salidos</Text>
       {recent.map((r) => <Item key={r.key} r={r} />)}
       {stores === null ? (
         <Text style={[s.note, muted]}>Cargando…</Text>

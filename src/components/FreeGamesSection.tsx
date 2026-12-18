@@ -73,7 +73,7 @@ export function FreeGamesSection({ games }: { games: FreeGame[] }) {
   }
   return (
     <View style={s.block}>
-      <Text accessibilityRole="header" style={[s.sectionTitle, { color: colors.text, fontFamily: fonts.display }]}>Gratis esta semana</Text>
+      <Text accessibilityRole="header" aria-level={2} style={[s.sectionTitle, { color: colors.text, fontFamily: fonts.display }]}>Gratis esta semana</Text>
       {grid ? (
         <View style={[s.grid, { gap }]}>
           {games.slice(0, numColumns + 1).map((g) => <FreeCard key={g.key} game={g} width={WIDE_CARD_WIDTH} />)}

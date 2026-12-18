@@ -15,7 +15,7 @@ export function SalesSection() {
   if (events.length === 0) return null;
   return (
     <View style={s.block}>
-      <Text accessibilityRole="header" style={[s.title, { color: colors.text, fontFamily: fonts.display }, APPLE && appleTitle]}>Rebajas de Steam</Text>
+      <Text accessibilityRole="header" aria-level={2} style={[s.title, { color: colors.text, fontFamily: fonts.display }, APPLE && appleTitle]}>Rebajas de Steam</Text>
       <View style={[s.card, { backgroundColor: colors.surface, borderRadius: radius.plate, borderColor: colors.border, borderWidth: APPLE ? 0 : 1 }, APPLE && depth.card]}>
         {events.map((e, i) => {
           const body = (

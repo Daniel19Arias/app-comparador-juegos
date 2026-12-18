@@ -52,7 +52,7 @@ export function PrimeSection() {
     const list = games.slice(0, 4);
     return (
       <View style={s.block}>
-        <Text accessibilityRole="header" style={[s.sectionTitle, { color: colors.text, fontFamily: fonts.display }, appleTitle]}>Con Amazon Prime</Text>
+        <Text accessibilityRole="header" aria-level={2} style={[s.sectionTitle, { color: colors.text, fontFamily: fonts.display }, appleTitle]}>Con Amazon Prime</Text>
         <Text style={[s.note, { color: colors.textMuted, fontFamily: fonts.body }]}>Hace falta Prime para canjearlos. Son tuyos para siempre.</Text>
         <View>
           {list.map((g, i) => (
@@ -72,7 +72,7 @@ export function PrimeSection() {
   }
   return (
     <View style={s.block}>
-      <Text accessibilityRole="header" style={[s.sectionTitle, { color: colors.text, fontFamily: fonts.display }, APPLE && appleTitle]}>Con Amazon Prime</Text>
+      <Text accessibilityRole="header" aria-level={2} style={[s.sectionTitle, { color: colors.text, fontFamily: fonts.display }, APPLE && appleTitle]}>Con Amazon Prime</Text>
       <Text style={[s.note, { color: colors.textMuted, fontFamily: fonts.body }]}>
         Hace falta Prime para canjearlos. Si los canjeas, son tuyos para siempre, aunque canceles después.
       </Text>

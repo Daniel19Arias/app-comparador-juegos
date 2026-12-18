@@ -9,7 +9,10 @@ test.describe('datos guardados en el navegador', () => {
     await page.getByRole('button', { name: 'Añadir a favoritos' }).first().click();
     await expect(page.getByRole('button', { name: 'Quitar de favoritos' }).first()).toBeVisible();
 
+    // Recargar mantiene la búsqueda (la dirección lleva `?q=`); el inicio sin búsqueda muestra los favoritos guardados.
     await page.reload();
+    await expect(page.getByLabel('Buscar juego')).toHaveValue('hades');
+    await page.goto('/');
     await expect(page.getByRole('button', { name: /Buscar precios de Hades/ })).toBeVisible();
   });
 
