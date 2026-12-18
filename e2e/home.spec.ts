@@ -8,7 +8,7 @@ test.describe('inicio', () => {
     await expect(page.getByLabel('Buscar juego')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Gratis esta semana' })).toBeVisible();
     await expect(page.getByRole('link', { name: /Mark of the Deep/ })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Novedades y próximos lanzamientos' })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Secciones de Gangazo' }).getByRole('link', { name: 'Novedades' })).toBeVisible();
   });
 
   test('ajustes: agrupa país, avisos, versión y aviso legal', async ({ page }) => {
@@ -54,7 +54,7 @@ test.describe('inicio', () => {
         const box = await page.getByLabel('Buscar juego').boundingBox();
         expect(box?.width ?? 0).toBeGreaterThanOrEqual(MIN_SEARCH_WIDTH);
         // Siempre hay un acceso a Novedades, en la cabecera o sobre el contenido.
-        await expect(page.getByRole('link', { name: 'Novedades y próximos lanzamientos' })).toBeVisible();
+        await expect(page.getByRole('navigation', { name: 'Secciones de Gangazo' }).getByRole('link', { name: 'Novedades' })).toBeVisible();
       });
     }
   }
