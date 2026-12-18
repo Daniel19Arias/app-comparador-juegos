@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, Text, Pressable, StyleSheet, Linking, useWindowDimensions, type PressableStateCallbackType } from 'react-native';
+import { View, Text, Pressable, StyleSheet, useWindowDimensions, type PressableStateCallbackType } from 'react-native';
 import type { GameResult } from '../services/compare';
 import { CoverArt } from './CoverArt';
 import { APPLE, useTheme, fonts, fontSize, focusRing, focusVisible, cutCorner } from '../theme/tokens';
@@ -88,11 +88,11 @@ export function GameRow({ game, favorite, onToggleFavorite, historicLow = false,
     <View style={[s.row, { borderBottomColor: colors.border }, historicLow && { borderLeftWidth: 4, borderLeftColor: colors.signal, paddingLeft: 8 }]}>
       {best && best.price != null ? (
         <Pressable
-          onPress={() => Linking.openURL(best.url)}
+          onPress={() => router.push({ pathname: '/juego/[key]', params: { key: game.key } })}
           onFocus={(e) => setFocused(focusVisible(e))}
           onBlur={() => setFocused(false)}
           accessibilityRole="link"
-          accessibilityLabel={`${game.title}. ${spokenBestPrice(best.price, best.currency, STORE_NAMES[best.store], saving)}.${historicLow ? ' En su mínimo histórico.' : ''} Abre la tienda`}
+          accessibilityLabel={`${game.title}. ${spokenBestPrice(best.price, best.currency, STORE_NAMES[best.store], saving)}.${historicLow ? ' En su mínimo histórico.' : ''} Abre la ficha`}
           style={(st: PressState) => [
             s.link,
             { borderRadius: radius.row },
