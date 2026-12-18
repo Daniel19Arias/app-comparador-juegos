@@ -15,12 +15,19 @@ import { RouteHead, SeoFallback } from '../src/components/RouteHead';
 import { APPLE, useTheme } from '../src/theme/tokens';
 import { registerIfEnabled } from '../src/services/backgroundAlerts';
 import { pingApp } from '../src/services/appPing';
+import { installGlobalErrorReporting } from '../src/services/errorReport';
+import { ErrorScreen } from '../src/components/ErrorScreen';
 
 // Texto grande del sistema (Dynamic Type): se respeta hasta ×1,3; más allá desbordaría chips, barras y precios.
 if (Platform.OS === 'ios') {
   const cap = { maxFontSizeMultiplier: 1.3 };
   (Text as unknown as { defaultProps?: object }).defaultProps = { ...(Text as unknown as { defaultProps?: object }).defaultProps, ...cap };
   (TextInput as unknown as { defaultProps?: object }).defaultProps = { ...(TextInput as unknown as { defaultProps?: object }).defaultProps, ...cap };
+}
+
+/** Expo Router lo usa cuando una pantalla lanza un error al pintarse. */
+export function ErrorBoundary({ error, retry }: { error: Error; retry: () => void }) {
+  return <ErrorScreen error={error} retry={retry} />;
 }
 
 export default function Layout() {
@@ -34,6 +41,8 @@ export default function Layout() {
   useEffect(() => { void registerIfEnabled(); }, []);
   // Medición anónima: una señal al día (solo iOS/Android).
   useEffect(() => { void pingApp(); }, []);
+  // Fallos de JavaScript no capturados (solo iOS/Android).
+  useEffect(() => { installGlobalErrorReporting(); }, []);
   return (
     <>
     <RouteHead />

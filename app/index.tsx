@@ -1,3 +1,4 @@
+import { announce, resultsAnnouncement } from '../src/lib/announce';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
 import { View, TextInput, FlatList, ScrollView, Text, Pressable, StyleSheet, useWindowDimensions, Platform, RefreshControl, Keyboard, LayoutAnimation, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
@@ -155,6 +156,7 @@ export default function Search() {
       });
       if (ctrl.signal.aborted) return;
       setResult(res);
+      announce(resultsAnnouncement(res.games.length));
       if (res.games.length > 0) recordSearch(query);
       // Las tiendas elegidas pertenecían a la búsqueda anterior.
       setFiltersState((f) => (f.stores.length || f.platform !== 'all' ? { ...f, stores: [], platform: 'all' } : f));

@@ -1,3 +1,4 @@
+import { announce } from '../lib/announce';
 import { setAlertBadge } from './badgeStore';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { DEFAULT_COUNTRY, loadCountry, saveCountry } from './country';
@@ -60,7 +61,9 @@ export function useFavorites() {
   const toggle = useCallback(
     (fav: Favorite) => {
       const cur = listRef.current;
-      commit(isFavorite(cur, fav.key) ? removeFavorite(cur, fav.key) : addFavorite(cur, fav));
+      const was = isFavorite(cur, fav.key);
+      commit(was ? removeFavorite(cur, fav.key) : addFavorite(cur, fav));
+      announce(was ? `${fav.title} quitado de favoritos` : `${fav.title} añadido a favoritos`);
     },
     [commit],
   );
