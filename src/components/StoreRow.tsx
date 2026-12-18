@@ -1,4 +1,4 @@
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { View, Text, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
 import { CoverArt } from './CoverArt';
 import { useTheme, fonts } from '../theme/tokens';
 import { tapLight } from '../lib/haptics';
@@ -28,10 +28,12 @@ export function StoreRow({
   thumb?: React.ReactNode;
 }) {
   const { colors } = useTheme();
+  // En pantallas muy estrechas (320-380 px) una miniatura más pequeña deja sitio al título y al precio.
+  const narrow = useWindowDimensions().width < 380;
   const body = (
     <>
       {thumb ?? (
-        <View style={[s.thumb, { backgroundColor: colors.surfaceAlt }]}>
+        <View style={[s.thumb, narrow && { width: 64, height: 40 }, { backgroundColor: colors.surfaceAlt }]}>
           <CoverArt uri={uri} title={title} size="sm" label={false} />
         </View>
       )}
