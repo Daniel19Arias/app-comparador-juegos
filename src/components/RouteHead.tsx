@@ -9,6 +9,8 @@ import { SITE, metaForPath } from '../features/routeMeta';
  */
 export function RouteHead() {
   const m = metaForPath(usePathname());
+  // En iOS/Android `Head` de Expo Router intenta indexar la pantalla (Spotlight) y exige un origen web: lanza el alert «Expo Head». El <head> solo sirve en web.
+  if (Platform.OS !== 'web') return null;
   return (
     <Head>
       <title>{m.title}</title>
