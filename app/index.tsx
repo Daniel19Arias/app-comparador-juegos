@@ -110,7 +110,7 @@ export default function Search() {
   const { favorites, toggleGame, remove, has, addMany } = useFavorites();
   const [reloadKey, setReloadKey] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
-  const deals = useFeaturedDeals(country, reloadKey);
+  const { deals, failed: dealsFailed } = useFeaturedDeals(country, reloadKey);
   const freeGames = useFreeGames(reloadKey);
   const { hits: alertHits, clear: clearAlert, get: getAlert } = useAlerts(country);
   const { recent: recentSearches, record: recordSearch, clear: clearSearches } = useRecentSearches();
@@ -435,6 +435,8 @@ export default function Search() {
           <AndroidHome
             banner={<AlertsBanner hits={alertHits} onDismiss={clearAlert} />}
             deals={deals}
+            dealsFailed={dealsFailed}
+            onRetryDeals={() => setReloadKey((k) => k + 1)}
             freeGames={freeGames}
             favorites={favorites}
             country={country}
@@ -503,6 +505,8 @@ export default function Search() {
                     onPick={pick}
                     country={country}
                     deals={deals}
+                    dealsFailed={dealsFailed}
+                    onRetryDeals={() => setReloadKey((k) => k + 1)}
                     freeGames={freeGames}
                     favorites={favorites}
                     onRemoveFavorite={remove}

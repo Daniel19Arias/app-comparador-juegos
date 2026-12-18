@@ -7,7 +7,7 @@ import type { GameResult } from '../services/grouping';
 import { getAppStorage } from './storage';
 import { DEFAULT_PREFS, loadPrefs, savePrefs, type ListPrefs } from './prefs';
 import { DEFAULT_VIEW_MODE, loadViewMode, saveViewMode, type ViewMode } from './viewMode';
-import { fetchFeaturedDeals } from '../services/deals';
+import { fetchFeaturedDealsResult } from '../services/deals';
 import type { Deal } from './deals';
 import { fetchFreeGames } from '../services/freeGames';
 import type { FreeGame } from './freeGames';
@@ -127,18 +127,18 @@ export function useViewMode() {
   return [mode, setMode] as const;
 }
 
-/** Ofertas destacadas: una carga al abrir y otra al cambiar de país. null = cargando; [] = sin datos (la sección no se muestra). */
-export function useFeaturedDeals(country: string, reload = 0): Deal[] | null {
-  const [deals, setDeals] = useState<Deal[] | null>(null);
+/** Ofertas destacadas: una carga al abrir y otra al cambiar de país. deals null = cargando; [] = sin datos (la sección no se muestra); failed = la petición falló (sin red o error del servidor), para ofrecer «Reintentar». */
+export function useFeaturedDeals(country: string, reload = 0): { deals: Deal[] | null; failed: boolean } {
+  const [state, setState] = useState<{ deals: Deal[] | null; failed: boolean }>({ deals: null, failed: false });
   useEffect(() => {
     const ctrl = new AbortController();
-    setDeals(null);
-    fetchFeaturedDeals(country, ctrl.signal).then((d) => {
-      if (!ctrl.signal.aborted) setDeals(d);
+    setState({ deals: null, failed: false });
+    fetchFeaturedDealsResult(country, ctrl.signal).then((r) => {
+      if (!ctrl.signal.aborted) setState(r);
     });
     return () => ctrl.abort();
   }, [country, reload]);
-  return deals;
+  return state;
 }
 
 /** Juegos gratis vigentes: una sola carga al abrir (no dependen del país); [] si no hay datos (la sección no se muestra). */

@@ -6,6 +6,7 @@ import { ScreenHeader } from '../src/components/ScreenHeader';
 import { TAB_BAR_SPACE } from '../src/components/GlassTabBar';
 import { GRID_MAX_WIDTH, GRID_PADDING } from '../src/components/useGrid';
 import { formatMoney, spokenBestPrice } from '../src/features/money';
+import { StateMessage } from '../src/components/EmptyState';
 import { useCountry, useFeaturedDeals } from '../src/features/useStoredState';
 import { normalizeTitle } from '../src/services/grouping';
 import { STORE_NAMES } from '../src/theme/stores';
@@ -16,7 +17,8 @@ export default function Ofertas() {
   const { colors } = useTheme();
   const router = useRouter();
   const [country] = useCountry();
-  const deals = useFeaturedDeals(country);
+  const [reload, setReload] = useState(0);
+  const { deals, failed } = useFeaturedDeals(country, reload);
   const [store, setStore] = useState<string>('all');
   const stores = useMemo(() => [...new Set((deals ?? []).map((d) => d.store))], [deals]);
   const shown = (deals ?? []).filter((d) => store === 'all' || d.store === store);
@@ -44,7 +46,9 @@ export default function Ofertas() {
           {stores.map((id) => chip(id, STORE_NAMES[id]))}
         </View>
       )}
-      {deals === null ? (
+      {failed ? (
+        <StateMessage text="No hemos podido cargar las ofertas" detail="Comprueba tu conexión e inténtalo de nuevo." onRetry={() => setReload((k) => k + 1)} icon={{ symbol: 'wifi.slash', glyph: '!' }} />
+      ) : deals === null ? (
         <Text style={{ color: colors.textMuted, fontFamily: fonts.body, marginTop: 16 }}>Cargando…</Text>
       ) : shown.length === 0 ? (
         <Text style={{ color: colors.textMuted, fontFamily: fonts.body, marginTop: 16 }}>Ahora mismo no hay ofertas.</Text>
