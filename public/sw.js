@@ -2,7 +2,7 @@
  * - Navegación: red primero; sin red, la última página guardada.
  * - /_expo/ (archivos con hash, inmutables): caché primero.
  * - Todo lo demás (APIs, tiendas, Supabase, otros dominios): NO se toca. */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL = 'shell-' + VERSION;
 const ASSETS = 'assets-' + VERSION;
 
@@ -29,7 +29,8 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(
       fetch(req)
         .then((res) => {
-          if (res.ok) caches.open(SHELL).then((c) => c.put('/', res.clone()));
+          // Cada página está prerenderizada con su propio HTML: solo el inicio sirve de respaldo sin red (la app dibuja la ruta por la dirección).
+          if (res.ok && url.pathname === '/') caches.open(SHELL).then((c) => c.put('/', res.clone()));
           return res;
         })
         .catch(() => caches.match('/').then((r) => r || Response.error())),

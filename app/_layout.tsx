@@ -10,6 +10,8 @@ import { LaunchIntro } from '../src/components/LaunchIntro';
 import { AutoUpdate } from '../src/components/AutoUpdate';
 import { PerfHud } from '../src/components/PerfHud';
 import { AccountLinks } from '../src/components/AccountLinks';
+import { ClientOnly } from '../src/components/ClientOnly';
+import { RouteHead, SeoFallback } from '../src/components/RouteHead';
 import { APPLE, useTheme } from '../src/theme/tokens';
 import { registerIfEnabled } from '../src/services/backgroundAlerts';
 import { pingApp } from '../src/services/appPing';
@@ -33,6 +35,9 @@ export default function Layout() {
   // Medición anónima: una señal al día (solo iOS/Android).
   useEffect(() => { void pingApp(); }, []);
   return (
+    <>
+    <RouteHead />
+    <ClientOnly fallback={<SeoFallback />}>
     <GestureHandlerRootView style={{ flex: 1 }}>
     <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: native ? insets.top : 0, paddingBottom: native && !APPLE ? insets.bottom : 0 }}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
@@ -47,5 +52,7 @@ export default function Layout() {
       </AutoUpdate>
     </View>
     </GestureHandlerRootView>
+    </ClientOnly>
+    </>
   );
 }
