@@ -31,8 +31,8 @@ test('no se pueden ocultar todas las tiendas y el tamaño de interfaz se guarda'
 test('Novedades: un tema sin coincidencias avisa y se puede quitar', async ({ page }) => {
   await mockBackend(page);
   await page.goto('/ajustes?ios=1&nointro=1');
-  await page.getByRole('radio', { name: 'FromSoftware' }).click();
+  await page.getByRole('radio', { name: 'Terror' }).click();
   await page.goto('/novedades?ios=1&nointro=1');
   await expect(page.getByRole('heading', { name: 'Próximos lanzamientos' })).toBeVisible();
-  await expect(page.getByText('Elden Ring').or(page.getByText(/Ninguna novedad coincide/)).first()).toBeVisible();
+  await expect(page.getByText('Resident Evil').or(page.getByText(/Ninguna novedad coincide/)).first()).toBeVisible();
 });
