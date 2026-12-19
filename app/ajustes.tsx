@@ -1,4 +1,3 @@
-import { replayOnboarding } from '../src/features/onboarding';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Linking, Platform, Share, ScrollView, Switch, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -190,7 +189,6 @@ export default function Ajustes() {
             <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.sm }}>{upd.id} · {upd.date}</Text>
           </Row>
         )}
-        <Row symbol="questionmark.circle.fill" glyph="?" color="#0A84FF" title="Ver la guía de bienvenida" onPress={() => { replayOnboarding(); router.navigate('/'); }} />
         {Platform.OS !== 'web' && (
           <Row symbol="speedometer" glyph="⏱" color="#8E8E93" title="Medidor de rendimiento">
             <Switch value={hud} onValueChange={setHud} accessibilityLabel="Medidor de rendimiento" />

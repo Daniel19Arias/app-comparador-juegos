@@ -62,13 +62,6 @@ test('guía: las demos se pueden tocar (comparar tiendas y guardar un favorito c
   await expect(page.getByText(/te avisaremos si baja de 9,99 €/)).toBeVisible();
 });
 
-test('Ajustes permite volver a ver la guía', async ({ page }) => {
-  await mockBackend(page);
-  await page.goto('/ajustes?ios=1&nointro=1');
-  await page.getByText('Ver la guía de bienvenida').click();
-  await expect(page.getByRole('heading', { name: 'Compara al instante' })).toBeVisible();
-});
-
 test('guía: a 320 px no desborda y se ve entera', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await mockBackend(page, { firstVisit: true });
