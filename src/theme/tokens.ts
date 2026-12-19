@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { useAppearance } from '../features/appearance';
+import { accentColor } from '../features/appearanceCore';
 import { AccessibilityInfo, Platform, StyleSheet, useColorScheme } from 'react-native';
 
 export interface Palette {
@@ -182,8 +184,12 @@ export interface Theme {
 }
 
 export function useTheme(): Theme {
-  const isDark = useColorScheme() === 'dark';
-  const colors = ANDROID ? (isDark ? androidDark : androidLight) : IOS ? (isDark ? appleDark : appleLight) : isDark ? darkPalette : lightPalette;
+  const system = useColorScheme() === 'dark';
+  const ap = useAppearance();
+  const isDark = ap.scheme === 'system' ? system : ap.scheme === 'dark';
+  const base = ANDROID ? (isDark ? androidDark : androidLight) : IOS ? (isDark ? appleDark : appleLight) : isDark ? darkPalette : lightPalette;
+  const accent = accentColor(ap.accent, isDark);
+  const colors = accent ? { ...base, focus: accent } : base;
   return { colors, spacing, radius, isDark };
 }
 

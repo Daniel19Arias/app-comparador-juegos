@@ -1,3 +1,4 @@
+import { getAppearance } from '../features/appearance';
 import { adapters } from '../stores';
 import { StoreError, STORE_ERROR_MESSAGES } from '../stores/errors';
 import type { Offer, StoreAdapter, StoreId } from '../stores/types';
@@ -51,17 +52,24 @@ function reasonOf(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
 }
 
+/** Tiendas que el usuario no ha ocultado en Ajustes. */
+function activeAdapters(): StoreAdapter[] {
+  const hidden = getAppearance().hiddenStores;
+  const list = adapters.filter((a) => !hidden.includes(a.id));
+  return list.length > 0 ? list : adapters;
+}
+
 /** Consulta todas las tiendas en paralelo; una tienda caída no rompe el resto. Rechaza con AbortError si se cancela. */
 export async function compareGame(
   query: string,
   country = 'ES',
   signal?: AbortSignal,
-  storeAdapters: StoreAdapter[] = adapters,
+  storeAdapters: StoreAdapter[] = activeAdapters(),
   timeoutMs = STORE_TIMEOUT_MS,
   onPartial?: (partial: CompareResult) => void,
 ): Promise<CompareResult> {
   if (signal?.aborted) throw createAbortError();
-  const key = cacheKey(query, country);
+  const key = cacheKey(query, country) + (storeAdapters.length === adapters.length ? '' : `|${storeAdapters.map((a) => a.id).join(',')}`);
   const cached = compareCache.get(key);
   if (cached) return cached;
 

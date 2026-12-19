@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Linking, Platform, Share, ScrollView, Switch, StyleSheet, Text, View } from 'react-native';
+import { Linking, Platform, Share, ScrollView, Switch, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import Constants from 'expo-constants';
 import type { SFSymbol } from 'expo-symbols';
@@ -21,6 +21,10 @@ import { PUBLIC_BASE_URL, appShareMessage } from '../src/features/share';
 import { ACCOUNTS_ENABLED, FEEDBACK_ENABLED } from '../src/features/accountsConfig';
 import { useSession } from '../src/services/auth';
 import { useCountry, useOwned, useProfile } from '../src/features/useStoredState';
+import { setAppearance, useAppearance } from '../src/features/appearance';
+import { ACCENTS, TEXT_SCALES, TOPICS, type TopicId } from '../src/features/appearanceCore';
+import { adapters } from '../src/stores';
+import { STORE_NAMES } from '../src/theme/stores';
 import { ANDROID, APPLE, fonts, fontSize, useDepth, useTheme } from '../src/theme/tokens';
 
 function Group({ title, footer, children }: { title: string; footer?: string; children: ReactNode }) {
@@ -58,11 +62,34 @@ function Row({ symbol, glyph, color, title, onPress, first, children }: {
   );
 }
 
+/** Fila de opciones en cápsulas (una elegida, o varias con `multi`). */
+function Chips({ label, options, selected, onToggle }: { label: string; options: { id: string; label: string; swatch?: string }[]; selected: string[]; onToggle: (id: string) => void }) {
+  const { colors } = useTheme();
+  return (
+    <View style={s.chipsBox}>
+      <Text style={[s.rowTitle, { color: colors.text, fontFamily: fonts.body }]}>{label}</Text>
+      <View style={s.chips} accessibilityRole="radiogroup">
+        {options.map((o) => {
+          const on = selected.includes(o.id);
+          return (
+            <PressableScale key={o.id} onPress={() => onToggle(o.id)} accessibilityRole="radio" aria-checked={on} accessibilityLabel={o.label} scaleTo={0.96}
+              style={[s.chip, { borderColor: on ? colors.focus : colors.border, backgroundColor: on ? colors.surfaceAlt : 'transparent' }]}>
+              {o.swatch ? <View style={[s.swatch, { backgroundColor: o.swatch }]} /> : null}
+              <Text style={{ color: colors.text, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: on ? '700' : '500' }}>{o.label}</Text>
+            </PressableScale>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
 /** Ajustes: país, datos, avisos, actualización y aviso legal agrupados (pestaña de la barra inferior en iPhone). */
 export default function Ajustes() {
   const { colors } = useTheme();
   const router = useRouter();
   const [country, setCountry] = useCountry();
+  const ap = useAppearance();
   const [countryOpen, setCountryOpen] = useState(false);
   // Los avisos de gratis solo existen en la web con Push o, en nativo, como explicación; la actualización, solo en nativo.
   const [pushOk, setPushOk] = useState(Platform.OS !== 'web');
@@ -145,6 +172,37 @@ export default function Ajustes() {
         </Row>
       </Group>
 
+      <Group title="Apariencia" footer="Se guarda en este dispositivo.">
+        <Chips label="Tema" selected={[ap.scheme]} onToggle={(id) => setAppearance({ scheme: id as typeof ap.scheme })}
+          options={[{ id: 'system', label: 'Sistema' }, { id: 'light', label: 'Claro' }, { id: 'dark', label: 'Oscuro' }]} />
+        <Chips label="Color de acento" selected={[ap.accent]} onToggle={(id) => setAppearance({ accent: id as typeof ap.accent })}
+          options={ACCENTS.map((a) => ({ id: a.id, label: a.label, swatch: a.id === 'default' ? undefined : a.light }))} />
+        {Platform.OS === 'web' && (
+          <Chips label="Tamaño de la interfaz" selected={[String(ap.textScale)]} onToggle={(id) => setAppearance({ textScale: Number(id) })}
+            options={TEXT_SCALES.map((v) => ({ id: String(v), label: v === 1 ? 'Normal' : `${Math.round(v * 100)} %` }))} />
+        )}
+      </Group>
+
+      <Group title="Tiendas que consulto" footer="Las desmarcadas no se consultan ni salen en los resultados. Siempre queda al menos una.">
+        <Chips label="Buscar en" selected={adapters.map((a) => a.id).filter((id) => !ap.hiddenStores.includes(id))}
+          onToggle={(id) => {
+            const hide = ap.hiddenStores.includes(id as never) ? ap.hiddenStores.filter((x) => x !== id) : [...ap.hiddenStores, id as never];
+            if (hide.length < adapters.length) setAppearance({ hiddenStores: hide });
+          }}
+          options={adapters.map((a) => ({ id: a.id, label: STORE_NAMES[a.id] }))} />
+      </Group>
+
+      <Group title="Novedades a tu gusto" footer="Filtra Novedades por el título del juego (las tiendas no dan género). Sin nada marcado se ve todo.">
+        <Chips label="Temas" selected={ap.topics} onToggle={(id) => setAppearance({ topics: ap.topics.includes(id as TopicId) ? ap.topics.filter((t) => t !== id) : [...ap.topics, id as TopicId] })}
+          options={TOPICS.map((t) => ({ id: t.id, label: t.label }))} />
+        <View style={s.chipsBox}>
+          <Text style={[s.rowTitle, { color: colors.text, fontFamily: fonts.body }]}>Palabras propias</Text>
+          <TextInput value={ap.words} onChangeText={(v) => setAppearance({ words: v })} placeholder="p. ej. souls, metroidvania" placeholderTextColor={colors.textMuted}
+            accessibilityLabel="Palabras propias para filtrar Novedades" autoCapitalize="none" autoCorrect={false}
+            style={[s.input, { color: colors.text, borderColor: colors.border, fontFamily: fonts.body }]} />
+        </View>
+      </Group>
+
       <Group title="Tus datos" footer={ACCOUNTS_ENABLED ? 'Se guarda en este dispositivo; con una cuenta, también se sincroniza.' : 'Todo se guarda solo en este dispositivo: favoritos, avisos y lo que ya tienes.'}>
         <Row first symbol="square.and.arrow.down.fill" glyph="⇩" color="#30D158" title="Importar biblioteca y lista de deseos" onPress={() => router.navigate({ pathname: '/', params: { fav: '1' } })} />
         <Row symbol="bookmark.fill" glyph="★" color="#FF9F0A" title="Favoritos y avisos de precio" onPress={() => router.navigate({ pathname: '/', params: { fav: '1' } })} />
@@ -217,6 +275,11 @@ export default function Ajustes() {
 }
 
 const s = StyleSheet.create({
+  chipsBox: { padding: 14, gap: 10 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chip: { minHeight: 36, borderWidth: 1, borderRadius: 999, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  swatch: { width: 12, height: 12, borderRadius: 6 },
+  input: { minHeight: 40, borderWidth: 1, borderRadius: 10, paddingHorizontal: 12, fontSize: 15 },
   page: { width: '100%', maxWidth: 720, alignSelf: 'center', padding: GRID_PADDING },
   title: { fontSize: 34, lineHeight: 40, fontWeight: '800', letterSpacing: -0.9, marginTop: 8 },
   stats: { flexDirection: 'row', gap: 8, marginTop: 16 },

@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { View, Text, Pressable, ScrollView, StyleSheet, Linking, useWindowDimensions, type PressableStateCallbackType } from 'react-native';
 import { useRouter } from 'expo-router';
 import upcomingJson from '../data/upcoming.json';
+import { useAppearance } from '../src/features/appearance';
+import { matchesTopics, topicWords } from '../src/features/appearanceCore';
 import { fetchReleases } from '../src/services/releases';
 import { dedupeNew, mergeUpcoming, parseUpcomingList, releaseStatus, type Release } from '../src/features/releases';
 import { pickFeatured, reasonText, type Profile } from '../src/features/featured';
@@ -175,8 +177,11 @@ export default function News() {
     return () => ctrl.abort();
   }, []);
 
-  const allUpcoming = useMemo(() => mergeUpcoming(MANUAL, stores ?? []), [stores]);
-  const allRecent = useMemo(() => dedupeNew(stores ?? [], MANUAL), [stores]);
+  const ap = useAppearance();
+  const words = useMemo(() => topicWords(ap), [ap]);
+  const keep = useCallback((r: Release) => matchesTopics([r.title, ...(r.aliases ?? [])], words), [words]);
+  const allUpcoming = useMemo(() => mergeUpcoming(MANUAL, stores ?? []).filter(keep), [stores, keep]);
+  const allRecent = useMemo(() => dedupeNew(stores ?? [], MANUAL).filter(keep), [stores, keep]);
   // El destacado espera a tener tiendas y perfil para no cambiar de juego al cargar; no se repite en las listas.
   const featured = useMemo(
     () => (stores === null || profile === null ? null : pickFeatured([...allUpcoming, ...allRecent], profile ?? EMPTY_PROFILE)),
@@ -184,6 +189,7 @@ export default function News() {
   );
   const upcoming = useMemo(() => allUpcoming.filter((r) => r.key !== featured?.release.key), [allUpcoming, featured]);
   const recent = useMemo(() => allRecent.filter((r) => r.key !== featured?.release.key), [allRecent, featured]);
+  const filtering = words.length > 0;
   const storeNewCount = useMemo(() => dedupeNew(stores ?? []).length, [stores]);
   const muted = { color: colors.textMuted, fontFamily: fonts.body };
 
@@ -215,6 +221,8 @@ export default function News() {
       {recent.map((r) => <Item key={r.key} r={r} />)}
       {stores === null ? (
         <Text style={[s.note, muted]}>Cargando…</Text>
+      ) : filtering && recent.length === 0 && upcoming.length === 0 ? (
+        <Text style={[s.note, muted]}>Ninguna novedad coincide con tus temas. Cámbialos en Ajustes, en «Novedades a tu gusto».</Text>
       ) : storeNewCount === 0 ? (
         <Text style={[s.note, muted]}>Todavía no hay datos de nuevos lanzamientos de las tiendas. Se actualizan una vez al día.</Text>
       ) : null}
