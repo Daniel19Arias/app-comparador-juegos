@@ -1,3 +1,4 @@
+import { track } from '../services/track';
 import { announce } from '../lib/announce';
 import { setAlertBadge } from './badgeStore';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -62,6 +63,7 @@ export function useFavorites() {
     (fav: Favorite) => {
       const cur = listRef.current;
       const was = isFavorite(cur, fav.key);
+      if (!was) track('favorite_add');
       commit(was ? removeFavorite(cur, fav.key) : addFavorite(cur, fav));
       announce(was ? `${fav.title} quitado de favoritos` : `${fav.title} añadido a favoritos`);
     },
@@ -194,6 +196,7 @@ export function useAlerts(country: string) {
 
   const set = useCallback((a: PriceAlert) => {
     touched.current = true;
+    track('alert_save');
     const next = upsertAlert(listRef.current, a);
     listRef.current = next;
     setList(next);

@@ -1,3 +1,4 @@
+import { track } from '../src/services/track';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Linking, Platform, Share, ScrollView, Switch, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -136,6 +137,7 @@ export default function Ajustes() {
     </View>
   );
   const shareApp = async () => {
+    track('share_app');
     const message = appShareMessage();
     try {
       if (Platform.OS === 'web') {

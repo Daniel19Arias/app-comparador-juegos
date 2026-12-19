@@ -1,3 +1,4 @@
+import { track } from '../src/services/track';
 import { announce, resultsAnnouncement } from '../src/lib/announce';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
@@ -146,6 +147,7 @@ export default function Search() {
     setGotPartial(false);
     setError(null);
     try {
+      track('search');
       const res = await compareGame(query, cc, ctrl.signal, undefined, undefined, (partial) => {
         if (ctrl.signal.aborted) return;
         setResult(partial);

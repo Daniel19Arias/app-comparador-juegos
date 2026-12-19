@@ -1,3 +1,4 @@
+import { track } from '../services/track';
 import { useState } from 'react';
 import { View, Text, Pressable, Share, Platform, StyleSheet } from 'react-native';
 import { Icon } from './Icon';
@@ -11,6 +12,7 @@ export function ShareButton({ gameKey, title, priceText, storeName, fill }: { ga
   const [msg, setMsg] = useState<string | null>(null);
 
   const onShare = async () => {
+    track('share_game');
     const text = shareText(title, priceText, storeName);
     const base = Platform.OS === 'web' && typeof location !== 'undefined' ? location.origin : undefined;
     const url = gameUrl(gameKey, base);
