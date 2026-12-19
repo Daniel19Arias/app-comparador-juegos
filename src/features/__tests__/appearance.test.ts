@@ -16,10 +16,10 @@ describe('apariencia', () => {
     expect(accentColor('green', false)).not.toBe(accentColor('green', true));
   });
   it('temas y palabras propias filtran por título sin acentos', () => {
-    const w = topicWords({ topics: ['fromsoftware'], words: 'Metroidvanía' });
-    expect(matchesTopics(['Elden Ring Nightreign'], w)).toBe(true);
+    const w = topicWords({ topics: ['rpg'], words: 'Metroidvanía' });
+    expect(matchesTopics(['Final Fantasy VII Rebirth'], w)).toBe(true);
     expect(matchesTopics(['Ori y el Metroidvania'], w)).toBe(true);
-    expect(matchesTopics(['FIFA 27'], w)).toBe(false);
-    expect(matchesTopics(['FIFA 27'], [])).toBe(true);
+    expect(matchesTopics(['Nada de nada'], w)).toBe(false);
+    expect(matchesTopics(['Nada de nada'], [])).toBe(true);
   });
 });

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
+import { useSyncTick } from '../services/sync';
 import { getAppStorage } from './storage';
 import { APPEARANCE_KEY, DEFAULT_APPEARANCE, parseAppearance, type Appearance } from './appearanceCore';
 
@@ -24,8 +25,8 @@ export function setAppearance(patch: Partial<Appearance>): void {
   void Promise.resolve(getAppStorage().setItem(APPEARANCE_KEY, JSON.stringify(current))).catch(() => {});
 }
 
-export function loadAppearance(): void {
-  if (loaded) return;
+export function loadAppearance(force = false): void {
+  if (loaded && !force) return;
   loaded = true;
   Promise.resolve(getAppStorage().getItem(APPEARANCE_KEY))
     .then((raw) => {
@@ -39,6 +40,8 @@ export function loadAppearance(): void {
 
 export function useAppearance(): Appearance {
   const [, tick] = useState(0);
+  const syncTick = useSyncTick();
+  useEffect(() => { if (syncTick > 0) loadAppearance(true); }, [syncTick]); // la cuenta trajo ajustes nuevos
   useEffect(() => {
     loadAppearance();
     const f = () => tick((n) => n + 1);
