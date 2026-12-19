@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { View, Text, Pressable, Linking, Modal, StyleSheet, useWindowDimensions } from 'react-native';
 import { FavoriteButton } from './FavoriteButton';
-import { CoverArt } from './CoverArt';
+import { LinearGradient } from 'expo-linear-gradient';
+import { CoverArt, swatchFor } from './CoverArt';
 import { savingsPercent } from '../features/filters';
 import { gapToNext } from '../features/gap';
 import { formatMoney } from '../features/money';
@@ -12,7 +13,7 @@ import { fonts, useTheme } from '../theme/tokens';
 
 /** Cabecera de la ficha en iPhone, como la de una app en la App Store: miniatura, título, precio y «Comprar». */
 export function AppHeader({ game, historicLow = false, favorite = false, onToggleFavorite }: { game: GameResult; historicLow?: boolean; favorite?: boolean; onToggleFavorite?: () => void }) {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const [zoom, setZoom] = useState(false);
   const { width } = useWindowDimensions();
   const best = game.best;
@@ -22,6 +23,7 @@ export function AppHeader({ game, historicLow = false, favorite = false, onToggl
   const gap = gapToNext(game);
   return (
     <View style={s.wrap}>
+      <LinearGradient pointerEvents="none" colors={[`${swatchFor(game.title)}${isDark ? 'CC' : '55'}`, `${swatchFor(game.title)}00`]} style={s.tint} />
       <View style={s.top}>
         <Pressable
           onPress={() => { tapLight(); setZoom(true); }}
@@ -83,6 +85,7 @@ const s = StyleSheet.create({
   fav: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', borderRadius: 22, paddingRight: 14, marginTop: 6 },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.88)', alignItems: 'center', justifyContent: 'center' },
   wrap: { gap: 16, marginTop: 4 },
+  tint: { position: 'absolute', left: -16, right: -16, top: -40, height: 220 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   thumb: { width: 132, height: 62, borderRadius: 14, overflow: 'hidden' },
   info: { flex: 1, minWidth: 0, gap: 2 },

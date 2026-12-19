@@ -7,6 +7,7 @@ import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, APPLE } 
 import { STORE_NAMES, STORE_COLORS } from '../theme/stores';
 import { useGrid } from './useGrid';
 import { FavoritesGrid } from './FavoriteCard';
+import { QuickLinks } from './QuickLinks';
 import { DealsSection } from './DealsSection';
 import { FreeGamesSection } from './FreeGamesSection';
 import { useRouter } from 'expo-router';
@@ -86,6 +87,8 @@ export function EmptyState({
         {!APPLE && <PushToggle />}
         {!APPLE && <UpdateButton />}
       </View>}
+
+      {APPLE && <Reveal index={0} style={s.reveal}><QuickLinks /></Reveal>}
 
       {APPLE && <Reveal index={1} style={s.reveal}><ForYouSection deals={deals} favorites={favorites} /></Reveal>}
 
