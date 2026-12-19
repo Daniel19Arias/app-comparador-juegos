@@ -53,6 +53,7 @@ export async function mockBackend(page: Page, o: Backend = {}): Promise<void> {
   await view('**/rest/v1/current_releases*', o.releases);
   await view('**/rest/v1/price_history*', o.history);
 
+  await page.route('**/rest/v1/rpc/track_events', (r) => r.fulfill({ status: 204, body: '' }));
   await page.route('**/rest/v1/rpc/request_tracking', (r) =>
     r.request().method() === 'OPTIONS' ? r.fulfill({ status: 204, headers: CORS }) : json(r, o.tracking ?? 'ok'),
   );

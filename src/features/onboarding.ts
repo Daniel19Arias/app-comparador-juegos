@@ -1,3 +1,4 @@
+import { track } from '../services/track';
 import { useCallback, useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import { getAppStorage } from './storage';
@@ -36,6 +37,7 @@ export function useOnboarding() {
     return () => { alive = false; listeners.delete(again); };
   }, []);
   const dismiss = useCallback(() => {
+    track('onboarding_done');
     setSeen(true);
     Promise.resolve(getAppStorage().setItem(ONBOARDED_KEY, '1')).catch(() => {});
   }, []);

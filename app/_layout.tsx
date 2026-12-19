@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Platform, Text, TextInput, View } from 'react-native';
-import { Stack } from 'expo-router';
+import { Stack, usePathname } from 'expo-router';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,6 +15,8 @@ import { ClientOnly } from '../src/components/ClientOnly';
 import { RouteHead, SeoFallback } from '../src/components/RouteHead';
 import { APPLE, useTheme } from '../src/theme/tokens';
 import { registerIfEnabled } from '../src/services/backgroundAlerts';
+import { installTracking, track } from '../src/services/track';
+import { screenName } from '../src/features/track';
 import { pingApp } from '../src/services/appPing';
 import { installGlobalErrorReporting } from '../src/services/errorReport';
 import { ErrorScreen } from '../src/components/ErrorScreen';
@@ -42,6 +44,10 @@ export default function Layout() {
   useEffect(() => { void registerIfEnabled(); }, []);
   // Medición anónima: una señal al día (solo iOS/Android).
   useEffect(() => { void pingApp(); }, []);
+  // Seguimiento anónimo de uso (contadores): enlaces de salida y pantallas.
+  useEffect(() => { installTracking(); }, []);
+  const pathname = usePathname();
+  useEffect(() => { track(screenName(pathname)); }, [pathname]);
   // Fallos de JavaScript no capturados (solo iOS/Android).
   useEffect(() => { installGlobalErrorReporting(); }, []);
   return (

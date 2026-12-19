@@ -1,3 +1,4 @@
+import { track } from '../services/track';
 import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import { useSyncTick } from '../services/sync';
@@ -19,6 +20,7 @@ export function getAppearance(): Appearance {
 }
 
 export function setAppearance(patch: Partial<Appearance>): void {
+  track('appearance_change');
   current = parseAppearance({ ...current, ...patch });
   applyWebScale();
   listeners.forEach((f) => f());
