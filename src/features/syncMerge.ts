@@ -5,7 +5,7 @@
  */
 export const SYNC_KEYS = [
   'favorites.v1', 'alerts.v1', 'owned.v1',
-  'searches.v1', 'country.v1', 'listprefs.v1', 'view.v1', 'favsort.v1', 'favalerts.v1', 'onboarded.v1',
+  'searches.v1', 'country.v1', 'listprefs.v1', 'view.v1', 'favsort.v1', 'favalerts.v1', 'onboarded.v1', 'appearance.v1',
 ] as const;
 export type SyncKey = (typeof SYNC_KEYS)[number];
 export const isSyncKey = (k: string): k is SyncKey => (SYNC_KEYS as readonly string[]).includes(k);

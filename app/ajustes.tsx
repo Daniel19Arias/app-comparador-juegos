@@ -192,7 +192,7 @@ export default function Ajustes() {
           options={adapters.map((a) => ({ id: a.id, label: STORE_NAMES[a.id] }))} />
       </Group>
 
-      <Group title="Novedades a tu gusto" footer="Filtra Novedades por el título del juego (las tiendas no dan género). Sin nada marcado se ve todo.">
+      <Group title="Novedades a tu gusto" footer="Filtra Novedades por el título del juego (las tiendas no dan género, así que acierta con sagas conocidas). Sin nada marcado se ve todo.">
         <Chips label="Temas" selected={ap.topics} onToggle={(id) => setAppearance({ topics: ap.topics.includes(id as TopicId) ? ap.topics.filter((t) => t !== id) : [...ap.topics, id as TopicId] })}
           options={TOPICS.map((t) => ({ id: t.id, label: t.label }))} />
         <View style={s.chipsBox}>

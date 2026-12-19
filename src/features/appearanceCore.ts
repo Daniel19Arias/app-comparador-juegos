@@ -2,7 +2,7 @@ import type { StoreId } from '../stores/types';
 
 export type SchemePref = 'system' | 'light' | 'dark';
 export type AccentId = 'default' | 'blue' | 'green' | 'purple' | 'orange' | 'pink';
-export type TopicId = 'fromsoftware' | 'roguelike';
+export type TopicId = 'accion' | 'rpg' | 'shooter' | 'estrategia' | 'deportes' | 'terror' | 'aventura' | 'indie' | 'simulacion' | 'lucha' | 'plataformas' | 'familiar';
 
 export interface Appearance {
   scheme: SchemePref;
@@ -37,8 +37,18 @@ export function accentColor(id: AccentId, isDark: boolean): string | null {
 }
 
 export const TOPICS: { id: TopicId; label: string; words: string[] }[] = [
-  { id: 'fromsoftware', label: 'FromSoftware', words: ['elden ring', 'dark souls', 'sekiro', 'armored core', 'bloodborne', "demon's souls", 'demons souls', 'nightreign', 'duskbloods', 'lies of p'] },
-  { id: 'roguelike', label: 'Roguelike', words: ['roguelike', 'roguelite', 'rogue', 'hades', 'dead cells', 'slay the spire', 'isaac', 'risk of rain', 'balatro', 'vampire survivors', 'hollow knight silksong', 'enter the gungeon', 'returnal', 'darkest dungeon', 'cult of the lamb', 'spelunky', 'noita'] },
+  { id: 'accion', label: 'Acción', words: ['action', 'accion', 'assassin', 'devil may cry', 'god of war', 'batman', 'spider-man', 'spiderman', 'hitman', 'metal gear', 'ninja', 'hack and slash', 'beat em up', 'mad max', 'elden ring', 'dark souls', 'sekiro', 'armored core', 'bloodborne', 'nioh', 'lies of p'] },
+  { id: 'rpg', label: 'RPG', words: ['rpg', 'final fantasy', 'witcher', 'elder scrolls', 'skyrim', 'baldur', 'dragon age', 'mass effect', 'persona', 'dragon quest', 'pokemon', 'fallout', 'cyberpunk', 'diablo', 'path of exile', 'divinity', 'pillars of eternity', 'monster hunter', 'xenoblade', 'fire emblem', 'kingdom come', 'elden ring', 'dark souls', 'yakuza', 'like a dragon', 'tales of'] },
+  { id: 'shooter', label: 'Shooters', words: ['call of duty', 'battlefield', 'doom', 'halo', 'counter-strike', 'counter strike', 'apex', 'overwatch', 'valorant', 'borderlands', 'far cry', 'rainbow six', 'destiny', 'titanfall', 'wolfenstein', 'bioshock', 'shooter', 'sniper', 'warzone', 'helldivers', 'splatoon', 'fps'] },
+  { id: 'estrategia', label: 'Estrategia', words: ['civilization', 'total war', 'age of empires', 'xcom', 'stellaris', 'crusader kings', 'europa universalis', 'starcraft', 'command & conquer', 'command and conquer', 'warhammer', 'anno', 'frostpunk', 'strategy', 'estrategia', 'tactics', 'advance wars', 'northgard', 'humankind', 'tower defense'] },
+  { id: 'deportes', label: 'Deportes y carreras', words: ['fifa', 'ea sports', 'fc 2', 'madden', 'nba 2k', 'nhl', 'pga', 'wwe', 'ufc', 'f1', 'forza', 'gran turismo', 'need for speed', 'mario kart', 'dirt', 'wrc', 'rocket league', 'football manager', 'pes', 'efootball', 'tennis', 'golf', 'racing', 'rally', 'moto', 'skate'] },
+  { id: 'terror', label: 'Terror', words: ['resident evil', 'silent hill', 'dead space', 'outlast', 'alien', 'horror', 'terror', 'amnesia', 'phasmophobia', 'five nights', 'evil within', 'alan wake', 'dying light', 'dead by daylight', 'until dawn', 'layers of fear', 'little nightmares', 'fatal frame', 'the callisto'] },
+  { id: 'aventura', label: 'Aventura', words: ['zelda', 'uncharted', 'tomb raider', 'the last of us', 'red dead', 'gta', 'grand theft auto', 'life is strange', 'detroit', 'telltale', 'adventure', 'aventura', 'ghost of', 'horizon', 'it takes two', 'journey', 'firewatch', 'kingdom hearts', 'death stranding', 'hogwarts', 'indiana jones', 'star wars jedi', 'sea of thieves'] },
+  { id: 'indie', label: 'Indie y roguelike', words: ['roguelike', 'roguelite', 'rogue', 'hades', 'dead cells', 'slay the spire', 'isaac', 'risk of rain', 'balatro', 'vampire survivors', 'silksong', 'hollow knight', 'celeste', 'stardew', 'terraria', 'cuphead', 'undertale', 'hotline miami', 'enter the gungeon', 'returnal', 'darkest dungeon', 'cult of the lamb', 'spelunky', 'noita', 'inscryption', 'indie', 'pixel', 'ori and', 'shovel knight'] },
+  { id: 'simulacion', label: 'Simulación y gestión', words: ['simulator', 'simulador', 'sims', 'cities', 'farming', 'planet coaster', 'planet zoo', 'euro truck', 'flight simulator', 'cities skylines', 'two point', 'house flipper', 'powerwash', 'cooking', 'tycoon', 'manager', 'railway', 'factorio', 'satisfactory', 'rimworld', 'animal crossing', 'minecraft', 'lego'] },
+  { id: 'lucha', label: 'Lucha', words: ['street fighter', 'tekken', 'mortal kombat', 'super smash', 'guilty gear', 'soulcalibur', 'dragon ball', 'fighterz', 'virtua fighter', 'brawl', 'fighting', 'injustice', 'king of fighters', 'granblue', 'under night', 'blazblue', 'marvel vs'] },
+  { id: 'plataformas', label: 'Plataformas y puzles', words: ['mario', 'sonic', 'crash bandicoot', 'rayman', 'donkey kong', 'kirby', 'ratchet', 'platformer', 'plataformas', 'puzzle', 'portal', 'tetris', 'talos', 'witness', 'unravel', 'little big planet', 'metroid', 'spyro', 'astro bot', 'hollow knight', 'celeste', 'the room', 'baba is you'] },
+  { id: 'familiar', label: 'Familiar y cooperativo', words: ['party', 'co-op', 'coop', 'it takes two', 'overcooked', 'mario party', 'jackbox', 'fall guys', 'among us', 'unravel two', 'lego', 'paw patrol', 'disney', 'pokemon', 'kirby', 'animal crossing', 'just dance', 'luigi', 'yoshi', 'peppa', 'minions'] },
 ];
 
 const SCHEMES: SchemePref[] = ['system', 'light', 'dark'];
