@@ -9,6 +9,7 @@ import { useGrid } from './useGrid';
 import { FavoritesGrid } from './FavoriteCard';
 import { HomeStats } from './HomeStats';
 import { QuickLinks } from './QuickLinks';
+import { StoreBar } from './StoreBar';
 import { DealsSection } from './DealsSection';
 import { FreeGamesSection } from './FreeGamesSection';
 import { useRouter } from 'expo-router';
@@ -89,14 +90,14 @@ export function EmptyState({
         {!APPLE && <UpdateButton />}
       </View>}
 
-      {APPLE && <Reveal index={0} style={s.reveal}><QuickLinks /></Reveal>}
-
-      {APPLE && <Reveal index={1} style={s.reveal}><HomeStats deals={deals} freeGames={freeGames} /></Reveal>}
+      {APPLE && <Reveal index={0} style={s.reveal}><StoreBar /><QuickLinks /></Reveal>}
 
       {APPLE && <Reveal index={1} style={s.reveal}><ForYouSection deals={deals} favorites={favorites} /></Reveal>}
 
       {dealsFailed && <StateMessage text="No hemos podido cargar las ofertas" detail="Comprueba tu conexión e inténtalo de nuevo." onRetry={onRetryDeals} icon={{ symbol: 'wifi.slash', glyph: '!' }} />}
       <Reveal index={1} style={s.reveal}><DealsSection deals={deals} /></Reveal>
+
+      {APPLE && <Reveal index={1} style={s.reveal}><HomeStats deals={deals} freeGames={freeGames} /></Reveal>}
 
       <Reveal index={2} style={s.reveal}><FreeGamesSection games={freeGames} /></Reveal>
 
