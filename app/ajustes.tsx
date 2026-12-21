@@ -157,19 +157,19 @@ export default function Ajustes() {
       <Text accessibilityRole="header" style={[s.title, { color: colors.text, fontFamily: fonts.display }]}>Ajustes</Text>
 
       <View style={s.stats}>
-        {tile(profile ? profile.favorites.length : null, 'Favoritos', 'star.fill', '★', '#0A84FF')}
+        {tile(profile ? profile.favorites.length : null, 'Favoritos', 'star.fill', '★', '#6C63FF')}
         {tile(profile ? profile.alerts.length : null, 'Avisos', 'bell.fill', '🔔', '#FF9F0A')}
         {tile(owned.owned.length, 'Los tienes', 'checkmark.circle.fill', '✓', '#34C759')}
       </View>
 
       {ACCOUNTS_ENABLED && (
         <Group title="Cuenta" footer="Opcional. Con una cuenta, tus favoritos, avisos y juegos que ya tienes se sincronizan entre dispositivos.">
-          <Row first symbol="person.crop.circle.fill" glyph="☺" color="#0A84FF" title={session ? (session.email || 'Mi cuenta') : 'Iniciar sesión o crear cuenta'} onPress={() => router.push('/cuenta')} />
+          <Row first symbol="person.crop.circle.fill" glyph="☺" color="#6C63FF" title={session ? (session.email || 'Mi cuenta') : 'Iniciar sesión o crear cuenta'} onPress={() => router.push('/cuenta')} />
         </Group>
       )}
 
       <Group title="Tiendas">
-        <Row first symbol="globe.europe.africa.fill" glyph="◍" color="#0A84FF" title="País y moneda">
+        <Row first symbol="globe.europe.africa.fill" glyph="◍" color="#6C63FF" title="País y moneda">
           <CountrySelect value={country} onChange={setCountry} open={countryOpen} onOpenChange={setCountryOpen} />
         </Row>
       </Group>
@@ -215,7 +215,7 @@ export default function Ajustes() {
           <Row first symbol="bell.badge.fill" glyph="🔔" color="#FF3B30" title="Notificaciones de precio y gratis">
             <Switch value={bg} onValueChange={toggleBg} accessibilityLabel="Notificaciones de precio y gratis" />
           </Row>
-          <Row symbol="paperplane.fill" glyph="➤" color="#0A84FF" title="Enviar una notificación de prueba" onPress={testNotice} />
+          <Row symbol="paperplane.fill" glyph="➤" color="#6C63FF" title="Enviar una notificación de prueba" onPress={testNotice} />
         </Group>
       )}
 
@@ -263,7 +263,7 @@ export default function Ajustes() {
       )}
 
       <Group title="Corre la voz" footer="Si te sirve, compártela con quien compre juegos.">
-        <Row first symbol="square.and.arrow.up.fill" glyph="↑" color="#0A84FF" title="Compartir Gangazo" onPress={shareApp} />
+        <Row first symbol="square.and.arrow.up.fill" glyph="↑" color="#6C63FF" title="Compartir Gangazo" onPress={shareApp} />
       </Group>
 
       <Group title="Legal">
