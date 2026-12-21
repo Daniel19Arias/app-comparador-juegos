@@ -30,25 +30,38 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - name: Elegir qué ingerir
         id: pick
-        run: |
-          case "${{ github.event.schedule }}" in
-            '23 3 * * 0') echo "args=--shard=1/4" >> "$GITHUB_OUTPUT" ;;
-            '23 3 * * 1') echo "args=--shard=2/4" >> "$GITHUB_OUTPUT" ;;
-            '23 3 * * 2') echo "args=--shard=3/4" >> "$GITHUB_OUTPUT" ;;
-            '23 3 * * 3') echo "args=--shard=4/4" >> "$GITHUB_OUTPUT" ;;
-            '23 5 * * *') echo "args=--top=40" >> "$GITHUB_OUTPUT" ;;
-            *) echo "args=${{ github.event.inputs.args }}" >> "$GITHUB_OUTPUT" ;;
-          esac
-      - run: npm run ingest -- ${{ steps.pick.outputs.args }}
+        # Los valores externos (cron y entrada manual) llegan por variables de entorno, nunca
+        # interpolados en el script, y la entrada manual solo se acepta con formato conocido.
         env:
+          EVENT_SCHEDULE: ${{ github.event.schedule }}
+          INPUT_ARGS: ${{ github.event.inputs.args }}
+        run: |
+          case "$EVENT_SCHEDULE" in
+            '23 3 * * 0') args="--shard=1/4" ;;
+            '23 3 * * 1') args="--shard=2/4" ;;
+            '23 3 * * 2') args="--shard=3/4" ;;
+            '23 3 * * 3') args="--shard=4/4" ;;
+            '23 5 * * *') args="--top=40" ;;
+            *)
+              args="$INPUT_ARGS"
+              if [ -n "$args" ] && ! [[ "$args" =~ ^(--shard=[1-4]/4|--top=[0-9]{1,4})$ ]]; then
+                echo "::error::Argumento no válido. Usa --shard=N/4 (N de 1 a 4), --top=N o déjalo vacío."
+                exit 1
+              fi
+              ;;
+          esac
+          echo "args=$args" >> "$GITHUB_OUTPUT"
+      - run: npm run ingest -- $INGEST_ARGS
+        env:
+          INGEST_ARGS: ${{ steps.pick.outputs.args }}
           INGEST_CONCURRENCY: '4'
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
