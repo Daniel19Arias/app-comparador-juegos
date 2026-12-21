@@ -11,6 +11,15 @@ test.describe('prerenderizado', () => {
     expect(html).toContain('name="description"');
   });
 
+  test('las páginas de tienda y de método traen su titular en el HTML', async ({ request }) => {
+    const steam = await (await request.get('/tienda/steam')).text();
+    expect(steam).toContain('<title data-rh="true">Ofertas de videojuegos en Steam | Gangazo</title>');
+    expect(steam).toMatch(/<h1[^>]*>Ofertas en Steam<\/h1>/);
+    const metodo = await (await request.get('/metodo')).text();
+    expect(metodo).toMatch(/<h1[^>]*>Cómo comprobamos los precios<\/h1>/);
+    expect((await request.get('/tienda/no-existe')).status()).toBe(404);
+  });
+
   test('un juego que no está en la lista cae a la plantilla (200) y una ruta inexistente da 404', async ({ request }) => {
     expect((await request.get('/juego/un-juego-que-no-esta-en-la-lista-xyz')).status()).toBe(200);
     expect((await request.get('/esto-no-existe')).status()).toBe(404);

@@ -267,7 +267,8 @@ export default function Ajustes() {
       </Group>
 
       <Group title="Legal">
-        <Row first symbol="doc.text.fill" glyph="§" color="#5E5CE6" title="Aviso legal y privacidad" onPress={() => router.push('/legal')} />
+        <Row first symbol="checkmark.shield.fill" glyph="✓" color="#30B0C7" title="Cómo comprobamos los precios" onPress={() => router.push('/metodo')} />
+        <Row symbol="doc.text.fill" glyph="§" color="#5E5CE6" title="Aviso legal y privacidad" onPress={() => router.push('/legal')} />
         {CONTACT_EMAIL ? (
           <Row symbol="envelope.fill" glyph="✉" color="#64D2FF" title="Contacto" onPress={() => Linking.openURL(`mailto:${CONTACT_EMAIL}`)} />
         ) : null}

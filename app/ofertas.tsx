@@ -7,6 +7,7 @@ import { TAB_BAR_SPACE } from '../src/components/GlassTabBar';
 import { GRID_MAX_WIDTH, GRID_PADDING } from '../src/components/useGrid';
 import { formatMoney, spokenBestPrice } from '../src/features/money';
 import { StateMessage } from '../src/components/EmptyState';
+import { STORE_PAGES, STORE_PAGE_IDS } from '../src/features/storePages';
 import { useCountry, useFeaturedDeals } from '../src/features/useStoredState';
 import { normalizeTitle } from '../src/services/grouping';
 import { STORE_NAMES } from '../src/theme/stores';
@@ -69,6 +70,14 @@ export default function Ofertas() {
           ))}
         </View>
       )}
+      <Text accessibilityRole="header" aria-level={2} style={{ color: colors.text, fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: '700', marginTop: 28 }}>Ofertas por tienda</Text>
+      <View style={s.chips}>
+        {STORE_PAGE_IDS.map((x) => (
+          <Pressable key={x} onPress={() => router.push({ pathname: '/tienda/[store]', params: { store: x } })} accessibilityRole="link" accessibilityLabel={`Página de ${STORE_PAGES[x]?.name}`} style={[s.chip, { backgroundColor: colors.surface }]}>
+            <Text style={{ color: colors.focus, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '700' }}>{STORE_PAGES[x]?.name}</Text>
+          </Pressable>
+        ))}
+      </View>
     </ScrollView>
   );
 }
