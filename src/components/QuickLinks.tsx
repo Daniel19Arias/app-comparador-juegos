@@ -14,7 +14,7 @@ export function QuickLinks() {
   const items = [
     { label: 'Ofertas', symbol: 'tag.fill' as SFSymbol, glyph: '%', color: '#FF9F0A', go: () => router.push('/ofertas') },
     { label: 'Novedades', symbol: 'sparkles' as SFSymbol, glyph: '✦', color: '#BF5AF2', go: () => router.push('/novedades') },
-    { label: 'Favoritos', symbol: 'star.fill' as SFSymbol, glyph: '★', color: '#0A84FF', go: () => router.navigate({ pathname: '/', params: { fav: '1' } }) },
+    { label: 'Favoritos', symbol: 'star.fill' as SFSymbol, glyph: '★', color: '#6C63FF', go: () => router.navigate({ pathname: '/', params: { fav: '1' } }) },
     { label: 'Ajustes', symbol: 'slider.horizontal.3' as SFSymbol, glyph: '⚙', color: '#8E8E93', go: () => router.push('/ajustes') },
   ];
   return (

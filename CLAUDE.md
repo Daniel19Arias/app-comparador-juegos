@@ -224,3 +224,5 @@ Steam, Epic, GOG, PlayStation, Xbox, Nintendo eShop (Europa). Futuro: Instant Ga
 - `CoverArt centered` (usado en `GameCard`): la portada tipográfica pone el título en el centro para no chocar con la etiqueta de ahorro (arriba) ni el precio (abajo).
 - Código por rutas (`asyncRoutes` de expo-router) PROBADO y descartado: el bundle de entrada baja solo de 416 a 348 KB comprimidos y la web gana una cascada de peticiones; el peso está en React Native Web y las librerías, no en las pantallas. La palanca real es subir de SDK.
 - Lighthouse local de la compilación e2e con las CDN de imágenes bloqueadas (entorno de desarrollo): rendimiento 57 (LCP 9,3 s por las imágenes que no cargan y TBT 670 ms por el JS), accesibilidad 100, SEO 100. No es comparable con la medida de antes (~80); medir con la web real.
+
+- **Color propio (dic 2026, JS, llega por aire; interfaz de app):** el acento por defecto pasa del azul del sistema a un índigo propio (`#4B40D6` claro / `#6C63FF` oscuro, en `appleLight/Dark` y `androidLight/Dark` de `tokens.ts`; los iconos sueltos usan `#6C63FF`). La opción «Azul» de Apariencia sigue existiendo. La web clásica conserva la tinta.

@@ -41,7 +41,7 @@ const appleLight: Palette = {
   textMuted: '#636366',
   signal: '#FFCC00',
   onSignal: '#1C1500',
-  focus: '#0062CC',
+  focus: '#4B40D6',
   danger: '#D70015',
 };
 
@@ -55,7 +55,7 @@ const appleDark: Palette = {
   textMuted: '#98989F',
   signal: '#FFD60A',
   onSignal: '#1C1500',
-  focus: '#0A84FF',
+  focus: '#6C63FF',
   danger: '#FF453A',
 };
 
@@ -69,7 +69,7 @@ const androidLight: Palette = {
   textMuted: '#44474F',
   signal: '#FFC531',
   onSignal: '#241A00',
-  focus: '#0B57D0',
+  focus: '#4B40D6',
   danger: '#B3261E',
 };
 
@@ -83,7 +83,7 @@ const androidDark: Palette = {
   textMuted: '#C3C6CF',
   signal: '#FFC531',
   onSignal: '#241A00',
-  focus: '#4285F4',
+  focus: '#6C63FF',
   danger: '#F2B8B5',
 };
 

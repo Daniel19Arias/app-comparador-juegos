@@ -6,7 +6,7 @@ import { APPLE, fonts, fontSize, useDepth, useTheme } from '../theme/tokens';
 
 const TONE: Record<VerdictTone, { symbol: SFSymbol; glyph: string; color: string }> = {
   buy: { symbol: 'checkmark.seal.fill', glyph: '✓', color: '#30D158' },
-  ok: { symbol: 'hand.thumbsup.fill', glyph: '👍', color: '#0A84FF' },
+  ok: { symbol: 'hand.thumbsup.fill', glyph: '👍', color: '#6C63FF' },
   wait: { symbol: 'hourglass', glyph: '⏳', color: '#FF9F0A' },
   unknown: { symbol: 'questionmark.circle.fill', glyph: '?', color: '#8E8E93' },
 };
