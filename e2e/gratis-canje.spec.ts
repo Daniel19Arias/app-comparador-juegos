@@ -11,6 +11,8 @@ test('inicio → Gratis: guía de canje con pasos', async ({ page }) => {
   await expect(page.getByText('Juegos gratis y cómo canjearlos').first()).toBeVisible();
   await expect(page.getByText('Juegos gratis de Epic Games Store')).toBeVisible();
   await expect(page.getByText('Juegos con Amazon Prime')).toBeVisible();
+  await expect(page.getByText('Gratis para todos: solo necesitas una cuenta de Epic (también gratuita).')).toBeVisible();
+  await expect(page.getByText('Solo si eres miembro de Prime: sin suscripción no son gratis.')).toBeVisible();
   const over = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   expect(over).toBe(false);
 });
