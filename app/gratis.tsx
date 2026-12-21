@@ -5,6 +5,7 @@ import { ScreenHeader } from '../src/components/ScreenHeader';
 import { TAB_BAR_SPACE } from '../src/components/GlassTabBar';
 import { GRID_MAX_WIDTH, GRID_PADDING } from '../src/components/useGrid';
 import { FreeGamesSection } from '../src/components/FreeGamesSection';
+import { PushToggle } from '../src/components/PushToggle';
 import { PrimeSection } from '../src/components/PrimeSection';
 import { REDEEM_SECTIONS } from '../src/features/redeem';
 import { useFreeGames } from '../src/features/useStoredState';
@@ -22,6 +23,7 @@ export default function Gratis() {
       <ScreenHeader title="Juegos gratis y cómo canjearlos" onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))} backLabel="Volver" />
       <Source color={STORE_COLORS.epic} name="Epic Games Store" rule="Gratis para todos: solo necesitas una cuenta de Epic (también gratuita)." />
       <View style={s.block}><FreeGamesSection games={games} title="Gratis ahora en Epic" onGuide={false} /></View>
+      <View style={s.block}><PushToggle /></View>
       <Source color="#FF9900" name="Amazon Prime" rule="Solo si eres miembro de Prime: sin suscripción no son gratis." />
       <View style={s.block}><PrimeSection /></View>
       {REDEEM_SECTIONS.map((sec) => (

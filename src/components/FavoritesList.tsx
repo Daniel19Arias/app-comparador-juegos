@@ -16,7 +16,7 @@ import { tapLight, tapSelection } from '../lib/haptics';
 import { fonts, fontSize, useTheme } from '../theme/tokens';
 import { useSyncTick } from '../services/sync';
 import { sortFavorites, parseFavSort, FAV_SORTS, FAV_SORT_KEY, type FavSort } from '../features/favSort';
-import { ageText, changeText, loadLastPrices, saveLastPrices, withLastPrice, type LastPrices } from '../features/lastPrices';
+import { ageText, changeText, dropsSummary, loadLastPrices, saveLastPrices, withLastPrice, type LastPrices } from '../features/lastPrices';
 import { getAppStorage } from '../features/storage';
 
 type Tab = 'all' | 'alert' | 'sale';
@@ -106,6 +106,12 @@ export function FavoritesList({ items, country = 'ES', getAlert, isOwned, onRemo
       </Pressable>
     );
   };
+  const drops = dropsSummary(items.filter((f) => !isOwned(f.key)).flatMap((f) => {
+    const l = live[f.key] ?? saved[f.key];
+    if (!l) return [];
+    const prev = live[f.key] ? (saved[f.key]?.prev ?? (saved[f.key] && saved[f.key].price !== live[f.key].price ? saved[f.key].price : undefined)) : saved[f.key]?.prev;
+    return [{ price: l.price, currency: l.currency, prev }];
+  }));
   return (
     <View>
       <Text accessibilityRole="header" style={[s.title, { color: colors.text, fontFamily: fonts.display }]}>Favoritos</Text>
@@ -119,6 +125,12 @@ export function FavoritesList({ items, country = 'ES', getAlert, isOwned, onRemo
         <Icon symbol="square.and.arrow.up" glyph="↑" size={15} color={colors.focus} />
         <Text style={{ color: colors.focus, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Compartir lista</Text>
       </Pressable>
+      {drops.count > 0 && (
+        <View accessibilityRole="summary" style={[s.dropBanner, { backgroundColor: colors.surface }]}>
+          <Icon symbol="arrow.down.circle.fill" glyph="↓" size={18} color="#34C759" />
+          <Text style={{ color: colors.text, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '700' }}>{drops.text} desde la última vez</Text>
+        </View>
+      )}
       <View style={s.stats}>
         {stat(items.length, 'Juegos', 'star.fill', '★', colors.focus)}
         {stat(withAlert.length, 'Con aviso', 'bell.fill', '🔔', '#FF9F0A')}
@@ -222,6 +234,7 @@ export function FavoritesList({ items, country = 'ES', getAlert, isOwned, onRemo
 }
 
 const s = StyleSheet.create({
+  dropBanner: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 12, marginBottom: 12 },
   sortRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 10 },
   sortChip: { minHeight: 32, paddingHorizontal: 12, borderRadius: 999, justifyContent: 'center' },
   title: { fontSize: 34, lineHeight: 40, fontWeight: '800', letterSpacing: -0.9, marginTop: 4 },
