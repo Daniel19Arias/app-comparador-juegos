@@ -89,9 +89,9 @@ export function EmptyState({
         {!APPLE && <UpdateButton />}
       </View>}
 
-      {APPLE && <Reveal index={0} style={s.reveal}><HomeStats deals={deals} freeGames={freeGames} /></Reveal>}
-
       {APPLE && <Reveal index={0} style={s.reveal}><QuickLinks /></Reveal>}
+
+      {APPLE && <Reveal index={1} style={s.reveal}><HomeStats deals={deals} freeGames={freeGames} /></Reveal>}
 
       {APPLE && <Reveal index={1} style={s.reveal}><ForYouSection deals={deals} favorites={favorites} /></Reveal>}
 
@@ -204,11 +204,11 @@ const s = StyleSheet.create({
   footer: { gap: 4, paddingTop: 16 },
   quick: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 20 },
   quickLink: { minHeight: 44, justifyContent: 'center' },
-  wrap: { paddingTop: 16, paddingBottom: 32, gap: 24, alignItems: 'flex-start', justifyContent: 'center' },
+  wrap: { paddingTop: 8, paddingBottom: 32, gap: APPLE ? 12 : 24, alignItems: 'flex-start', justifyContent: 'center' },
   wrapWide: { gap: 32, paddingBottom: 120 },
   block: { width: '100%', gap: 12 },
   // El envoltorio de la animación debe ocupar todo el ancho y conservar el espacio entre sus hijos (el padre alinea a flex-start).
-  reveal: { width: '100%', gap: 24 },
+  reveal: { width: '100%', gap: APPLE ? 12 : 24 },
   section: { fontSize: fontSize.sm },
   sectionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   sectionTitle: { fontSize: fontSize.lg, fontWeight: '600' },

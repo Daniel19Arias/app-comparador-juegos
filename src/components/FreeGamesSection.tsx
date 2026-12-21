@@ -9,6 +9,7 @@ import { useGrid } from './useGrid';
 import { Scrim, FreePlate } from './Plates';
 import { StoreRow } from './StoreRow';
 import { SectionHeader } from './SectionHeader';
+import { useRouter } from 'expo-router';
 
 type PressState = PressableStateCallbackType & { hovered?: boolean };
 
@@ -49,12 +50,13 @@ function FreeCard({ game, width }: { game: FreeGame; width: number }) {
 export function FreeGamesSection({ games }: { games: FreeGame[] }) {
   const { colors } = useTheme();
   const { width, numColumns, gap } = useGrid();
+  const router = useRouter();
   if (games.length === 0) return null;
   const grid = width >= 640;
   if (APPLE) {
     return (
       <View style={s.block}>
-        <SectionHeader title="Gratis esta semana" />
+        <SectionHeader title="Gratis esta semana" action="Cómo canjear" onAction={() => router.push('/gratis')} />
         <View>
           {games.map((g, i) => (
             <StoreRow
