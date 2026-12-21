@@ -38,6 +38,13 @@ Semanas siguientes: 3–4 vídeos fijos (lunes oferta, jueves gratis, sábado co
 - Por vídeo: vistas, % visto hasta el final, clics en el enlace del perfil.
 - Regla de decisión: si un formato no sube tras 8–10 vídeos, se cambia; si uno destaca, se repite.
 
+## Lecciones de los primeros 8 reels (17–20 dic 2026, Metricool)
+Muestra pequeña: sugiere, no demuestra. Mediana 1.388 vistas en Instagram; en TikTok los mismos vídeos sacan ~10 veces menos (1–184).
+- **Gancho «¿Vale la pena X GRATIS?»**: PlateUp! (1.950 vistas, 49 compartidos) y My Time at Sandrock (1.530) frente a 596 de media en los gratis sin pregunta.
+- **Listas de ofertas de Steam con precios concretos**: Top 5 al -90 % (2.192 vistas, 19 guardados) y 5 joyas (1.582).
+- **Peor rendimiento**: el vídeo de presentación de la app (238 vistas), Skull and Bones (192) y 1000xRESIST (351).
+- **Decisión (21 dic):** hacer 2–3 reels más de ofertas de Steam con el gancho «¿Vale la pena…?» y dejar de lado el vídeo de presentación de la app. Revisar el viernes con los números nuevos.
+
 ## Cuándo pasar a hablar del repo
 Cuando haya señal clara (p. ej. ≥1.000 seguidores o vídeos con ≥5.000 vistas de forma repetida), igual que la decisión de Google Play. Serie aparte «cómo hice una app con IA», dirigida a devs, sin dejar la de ofertas.
 
