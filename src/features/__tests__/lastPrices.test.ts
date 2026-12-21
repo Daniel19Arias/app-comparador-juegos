@@ -38,3 +38,12 @@ describe('cambio de precio', () => {
     expect(ct({ price: 15, currency: 'EUR' }, f)).toBeNull();
   });
 });
+
+import { dropsSummary } from '../lastPrices';
+describe('dropsSummary', () => {
+  it('cuenta solo las bajadas', () => {
+    expect(dropsSummary([{ price: 5, currency: 'EUR', prev: 10 }, { price: 9, currency: 'EUR', prev: 5 }, { price: 3, currency: 'EUR' }]).count).toBe(1);
+    expect(dropsSummary([{ price: 5, currency: 'EUR', prev: 10 }]).text).toBe('Ha bajado 1 de tus juegos');
+    expect(dropsSummary([]).text).toBeNull();
+  });
+});

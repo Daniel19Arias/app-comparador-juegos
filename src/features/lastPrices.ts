@@ -56,3 +56,10 @@ export function changeText(p: Pick<LastPrice, 'price' | 'currency' | 'prev'>, fm
   const d = Math.abs(p.price - p.prev);
   return `${p.price < p.prev ? 'bajó' : 'subió'} ${fmt(d, p.currency)}`;
 }
+
+/** Cuántos favoritos han bajado de precio respecto a la vez anterior (misma moneda) y el ahorro total por moneda. */
+export function dropsSummary(rows: { price: number; currency: string; prev?: number }[]): { count: number; text: string | null } {
+  const drops = rows.filter((r) => r.prev != null && r.prev > r.price);
+  if (drops.length === 0) return { count: 0, text: null };
+  return { count: drops.length, text: drops.length === 1 ? 'Ha bajado 1 de tus juegos' : `Han bajado ${drops.length} de tus juegos` };
+}

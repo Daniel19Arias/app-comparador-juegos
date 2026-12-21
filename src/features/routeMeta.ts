@@ -18,6 +18,7 @@ const PAGES: Record<string, { title: string; description: string; h1: string; no
   '/novedades': { title: 'Novedades y próximos lanzamientos de videojuegos | Gangazo', description: 'Juegos recién salidos y próximos lanzamientos, con la fecha y las tiendas donde comprarlos.', h1: 'Novedades y próximos lanzamientos' },
   '/ofertas': { title: 'Mejores ofertas de videojuegos | Gangazo', description: `Las mayores rebajas del momento en ${STORES}.`, h1: 'Mejores ofertas' },
   '/gratis': { title: 'Juegos gratis y cómo canjearlos | Gangazo', description: 'Los juegos gratis de Epic y Amazon Prime ahora mismo y los pasos para reclamarlos y quedártelos.', h1: 'Juegos gratis y cómo canjearlos' },
+  '/rebajas': { title: 'Rebajas de videojuegos: próximos eventos y ofertas del -50 % | Gangazo', description: 'Próximas rebajas oficiales de Steam y las ofertas con mayor descuento ahora mismo en las tiendas.', h1: 'Rebajas de videojuegos' },
   '/metodo': { title: 'Cómo comprobamos los precios | Gangazo', description: 'De dónde salen los precios de Gangazo, qué descartamos, qué límites tienen y por qué nadie paga por aparecer.', h1: 'Cómo comprobamos los precios' },
   '/legal': { title: 'Aviso legal y privacidad | Gangazo', description: 'Qué datos guarda Gangazo, qué enlaces son de afiliado y cómo contactar.', h1: 'Aviso legal y privacidad' },
   '/ajustes': { title: 'Ajustes | Gangazo', description: 'País, avisos y datos de la aplicación.', h1: 'Ajustes', noindex: true },
