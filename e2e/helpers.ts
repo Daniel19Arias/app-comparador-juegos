@@ -69,10 +69,10 @@ export async function mockBackend(page: Page, o: Backend = {}): Promise<void> {
       const movies = o.trailer && target.includes('filters=movies')
         ? [{ id: 1, name: 'Tráiler de lanzamiento', thumbnail: 'https://shared.akamai.steamstatic.com/t.jpg', dash_h264: 'https://video.akamai.steamstatic.com/d.mpd', hls_h264: 'https://video.akamai.steamstatic.com/h.m3u8' }]
         : undefined;
-      return json(r, { [id]: { success: true, data: { type: 'game', name: id === '620' ? 'Portal 2' : 'Hades', movies } } });
+      return json(r, { [id]: { success: true, data: { type: id === '1675200' ? 'hardware' : 'game', name: id === '620' ? 'Portal 2' : 'Hades', movies } } });
     }
     if (target.includes('featuredcategories')) {
-      return json(r, { top_sellers: { items: [{ id: 1145360, name: 'Hades', final_price: 1749, currency: 'EUR', discount_percent: 30 }, { id: 620, name: 'Portal 2', final_price: 0, currency: 'EUR', discount_percent: 0 }] } });
+      return json(r, { top_sellers: { items: [{ id: 1675200, name: 'Steam Deck', final_price: 41900, currency: 'EUR', discount_percent: 0 }, { id: 1145360, name: 'Hades', final_price: 1749, currency: 'EUR', discount_percent: 30 }, { id: 620, name: 'Portal 2', final_price: 0, currency: 'EUR', discount_percent: 0 }] } });
     }
     if (target.includes('steampowered')) {
       const cc = new URL(target).searchParams.get('cc');
