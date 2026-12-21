@@ -1,0 +1,16 @@
+title = "Gangazo: reglas de Gitleaks"
+
+[extend]
+useDefault = true
+
+# Única excepción: la clave PÚBLICA de Supabase (anon/publishable) de .env.production.
+# Va dentro del bundle web por diseño. Se acota a ese archivo Y a esa variable (la línea
+# debe empezar por EXPO_PUBLIC_SUPABASE_ANON_KEY=). Cualquier otra clave, y en concreto
+# service_role o sb_secret_, sigue bloqueando. security.yml además comprueba que la clave
+# de ese archivo sea de rol anon/publishable.
+[[allowlists]]
+description = "Clave pública de Supabase en .env.production"
+condition = "AND"
+paths = ['''^\.env\.production$''']
+regexTarget = "line"
+regexes = ['''(?m)^EXPO_PUBLIC_SUPABASE_ANON_KEY=''']
