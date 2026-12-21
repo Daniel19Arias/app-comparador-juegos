@@ -13,6 +13,7 @@ export function QuickLinks() {
   const router = useRouter();
   const items = [
     { label: 'Ofertas', symbol: 'tag.fill' as SFSymbol, glyph: '%', color: '#FF9F0A', go: () => router.push('/ofertas') },
+    { label: 'Rebajas', symbol: 'calendar' as SFSymbol, glyph: '▦', color: '#FF375F', go: () => router.push('/rebajas') },
     { label: 'Gratis', symbol: 'gift.fill' as SFSymbol, glyph: '+', color: '#30D158', go: () => router.push('/gratis') },
     { label: 'Novedades', symbol: 'sparkles' as SFSymbol, glyph: '✦', color: '#BF5AF2', go: () => router.push('/novedades') },
   ];

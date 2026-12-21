@@ -13,3 +13,14 @@ test('/rebajas: eventos y ofertas grandes, sin desbordar', async ({ page }) => {
   await expect(page.getByText('Celeste')).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(false);
 });
+
+test('inicio → Rebajas en un toque, sin desbordar a 320 px', async ({ page }) => {
+  await mockBackend(page);
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto('/?ios=1&nointro=1');
+  const link = page.getByRole('link', { name: 'Rebajas', exact: true });
+  await expect(link).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(false);
+  await link.click();
+  await expect(page).toHaveURL(/rebajas/);
+});
