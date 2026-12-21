@@ -59,7 +59,7 @@ export function PrimeSection() {
             <StoreRow
               key={g.key}
               title={g.title}
-              subtitle={`${PRIME_REDEEM_NAMES[g.redeemOn]} · ${primeWhen(g)}`}
+              subtitle={`Se canjea en ${PRIME_REDEEM_NAMES[g.redeemOn]} · ${primeWhen(g)}`}
               action="Canjear"
               onPress={() => Linking.openURL(claimUrl)}
               label={`${g.title}. ${primeWhen(g)}. Se canjea en ${PRIME_REDEEM_NAMES[g.redeemOn]} con Amazon Prime`}

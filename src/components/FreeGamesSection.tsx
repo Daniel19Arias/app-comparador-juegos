@@ -47,7 +47,7 @@ function FreeCard({ game, width }: { game: FreeGame; width: number }) {
 }
 
 /** "Gratis esta semana": fila con scroll horizontal en móvil, una sola fila de rejilla en pantallas anchas. */
-export function FreeGamesSection({ games }: { games: FreeGame[] }) {
+export function FreeGamesSection({ games, title = 'Gratis esta semana', onGuide = true }: { games: FreeGame[]; title?: string; /** Muestra «Cómo canjear» (en /gratis sobra). */ onGuide?: boolean }) {
   const { colors } = useTheme();
   const { width, numColumns, gap } = useGrid();
   const router = useRouter();
@@ -56,7 +56,7 @@ export function FreeGamesSection({ games }: { games: FreeGame[] }) {
   if (APPLE) {
     return (
       <View style={s.block}>
-        <SectionHeader title="Gratis esta semana" action="Cómo canjear" onAction={() => router.push('/gratis')} />
+        <SectionHeader title={title} action={onGuide ? 'Cómo canjear' : undefined} onAction={onGuide ? () => router.push('/gratis') : undefined} />
         <View>
           {games.map((g, i) => (
             <StoreRow
@@ -77,7 +77,7 @@ export function FreeGamesSection({ games }: { games: FreeGame[] }) {
   }
   return (
     <View style={s.block}>
-      <Text accessibilityRole="header" aria-level={2} style={[s.sectionTitle, { color: colors.text, fontFamily: fonts.display }]}>Gratis esta semana</Text>
+      <Text accessibilityRole="header" aria-level={2} style={[s.sectionTitle, { color: colors.text, fontFamily: fonts.display }]}>{title}</Text>
       {grid ? (
         <View style={[s.grid, { gap }]}>
           {games.slice(0, numColumns + 1).map((g) => <FreeCard key={g.key} game={g} width={WIDE_CARD_WIDTH} />)}
