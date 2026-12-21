@@ -70,8 +70,8 @@ export default function Ofertas() {
           ))}
         </View>
       )}
-      <Pressable onPress={() => router.push('/rebajas')} accessibilityRole="link" accessibilityLabel="Ver las rebajas y sus fechas" style={[s.chip, { backgroundColor: colors.surface, alignSelf: 'flex-start', marginTop: 24 }]}>
-        <Text style={{ color: colors.focus, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '700' }}>Rebajas y fechas de eventos</Text>
+      <Pressable onPress={() => router.push('/rebajas')} accessibilityRole="link" accessibilityLabel="Ver las rebajas de Steam y sus fechas" style={[s.chip, { backgroundColor: colors.surface, alignSelf: 'flex-start', marginTop: 24 }]}>
+        <Text style={{ color: colors.focus, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '700' }}>Rebajas de Steam y sus fechas</Text>
       </Pressable>
       <Text accessibilityRole="header" aria-level={2} style={{ color: colors.text, fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: '700', marginTop: 28 }}>Ofertas por tienda</Text>
       <View style={s.chips}>

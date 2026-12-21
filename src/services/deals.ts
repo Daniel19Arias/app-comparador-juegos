@@ -8,7 +8,7 @@ const DEALS_LIMIT = 24;
  * Ofertas destacadas de la vista pública `featured_deals` (Supabase REST, clave publishable).
  * Nunca lanza: sin configuración, con error, timeout, cancelación o respuesta vacía devuelve [].
  */
-export async function fetchFeaturedDealsResult(country: string, signal?: AbortSignal, timeoutMs = DEALS_TIMEOUT_MS): Promise<{ deals: Deal[]; failed: boolean }> {
+export async function fetchFeaturedDealsResult(country: string, signal?: AbortSignal, timeoutMs = DEALS_TIMEOUT_MS, store?: string): Promise<{ deals: Deal[]; failed: boolean }> {
   // Las EXPO_PUBLIC_* se sustituyen en el build solo si se referencian literalmente.
   const base = process.env.EXPO_PUBLIC_SUPABASE_URL?.trim().replace(/\/+$/, '');
   const key = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY?.trim();
@@ -19,7 +19,7 @@ export async function fetchFeaturedDealsResult(country: string, signal?: AbortSi
   signal?.addEventListener('abort', onAbort, { once: true });
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    const url = `${base}/rest/v1/featured_deals?select=*&country=eq.${encodeURIComponent(country)}&order=discount_pct.desc&limit=${DEALS_LIMIT}`;
+    const url = `${base}/rest/v1/featured_deals?select=*&country=eq.${encodeURIComponent(country)}${store ? `&store=eq.${encodeURIComponent(store)}` : ''}&order=discount_pct.desc&limit=${DEALS_LIMIT}`;
     const res = await fetch(url, { signal: ctrl.signal, headers: { apikey: key, Authorization: `Bearer ${key}` } });
     if (!res.ok) return { deals: [], failed: true };
     return { deals: parseDeals(await res.json(), DEALS_LIMIT), failed: false };

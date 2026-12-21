@@ -20,7 +20,7 @@ test.describe('prerenderizado', () => {
     const gratis = await (await request.get('/gratis')).text();
     expect(gratis).toMatch(/<h1[^>]*>Juegos gratis y cómo canjearlos<\/h1>/);
     const rebajas = await (await request.get('/rebajas')).text();
-    expect(rebajas).toMatch(/<h1[^>]*>Rebajas de videojuegos<\/h1>/);
+    expect(rebajas).toMatch(/<h1[^>]*>Rebajas de Steam<\/h1>/);
     expect((await request.get('/tienda/no-existe')).status()).toBe(404);
   });
 
