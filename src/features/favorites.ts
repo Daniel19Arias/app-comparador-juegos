@@ -120,15 +120,15 @@ export interface AsyncStorageLike {
  * Persistencia nativa: delega en AsyncStorage. Si una lectura falla se comporta como "vacío";
  * si una escritura falla, lanza (los `save*` ya lo capturan y la UI sigue en memoria).
  */
-export function createAsyncStorageAdapter(as: AsyncStorageLike): FavoritesStorage {
+export function createAsyncStorageAdapter(storage: AsyncStorageLike): FavoritesStorage {
   return {
     getItem: async (k) => {
       try {
-        return await as.getItem(k);
+        return await storage.getItem(k);
       } catch {
         return null;
       }
     },
-    setItem: (k, v) => as.setItem(k, v),
+    setItem: (k, v) => storage.setItem(k, v),
   };
 }

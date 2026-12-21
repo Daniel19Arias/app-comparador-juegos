@@ -1,0 +1,114 @@
+name: Security
+# Escaneo de seguridad: Gitleaks (secretos, historial completo) y Semgrep (código y workflows) BLOQUEAN;
+# Trivy bloquea en secretos y configuración, pero sus vulnerabilidades de dependencias van en MODO INFORME
+# (ver el comentario del paso «Trivy: dependencias»).
+# Herramientas con versión fijada y, las que son binarios, con checksum SHA-256 verificado.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    # Semanal: aparecen avisos nuevos de dependencias aunque el código no cambie.
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gitleaks:
+    name: Gitleaks (secretos)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0 # historial completo: un secreto borrado después sigue en el historial
+          persist-credentials: false
+      - name: La clave de .env.production es pública
+        # La excepción de .gitleaks.toml solo cubre EXPO_PUBLIC_SUPABASE_ANON_KEY de este archivo.
+        # Aquí se exige que esa clave sea de verdad pública (sb_publishable_ o JWT con rol anon):
+        # nunca service_role ni sb_secret_.
+        run: |
+          python3 - <<'PY'
+          import base64, json, re, sys
+          texto = open('.env.production', encoding='utf-8').read()
+          m = re.search(r'^EXPO_PUBLIC_SUPABASE_ANON_KEY=(.*)$', texto, re.M)
+          if not m:
+              print('No hay EXPO_PUBLIC_SUPABASE_ANON_KEY en .env.production'); sys.exit(0)
+          v = m.group(1).strip()
+          if v.startswith('sb_secret_'):
+              print('::error::La clave de .env.production es secreta (sb_secret_). Debe ser sb_publishable_.'); sys.exit(1)
+          if v.startswith('sb_publishable_'):
+              print('Clave publishable: correcto.'); sys.exit(0)
+          partes = v.split('.')
+          if len(partes) != 3:
+              print('::error::Formato de clave desconocido en .env.production.'); sys.exit(1)
+          cuerpo = partes[1] + '=' * (-len(partes[1]) % 4)
+          rol = json.loads(base64.urlsafe_b64decode(cuerpo)).get('role')
+          if rol != 'anon':
+              print(f'::error::El JWT de .env.production tiene rol "{rol}"; solo se admite "anon".'); sys.exit(1)
+          print('JWT con rol anon: correcto.')
+          PY
+      - name: Instalar Gitleaks 8.30.1
+        run: |
+          curl -fsSL -o gitleaks.tgz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tgz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/gitleaks" && tar -xzf gitleaks.tgz -C "$RUNNER_TEMP/gitleaks" gitleaks
+      - name: Buscar secretos (bloqueante)
+        run: '"$RUNNER_TEMP/gitleaks/gitleaks" detect --source . --config .gitleaks.toml --redact --no-banner --verbose'
+
+  semgrep:
+    name: Semgrep (código y workflows)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Instalar Semgrep 1.190.0
+        run: pip install --user semgrep==1.190.0
+      - name: Escanear (bloqueante)
+        env:
+          SEMGREP_SEND_METRICS: 'off'
+        run: |
+          "$HOME/.local/bin/semgrep" scan --error --metrics=off --disable-version-check \
+            --config p/security-audit --config p/javascript --config p/typescript --config p/github-actions \
+            --exclude node_modules --exclude 'dist*' --exclude .expo \
+            .
+
+  trivy:
+    name: Trivy (secretos, configuración y dependencias)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Instalar Trivy 0.77.0
+        run: |
+          curl -fsSL -o trivy.tgz https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz
+          echo "c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6  trivy.tgz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/trivy" && tar -xzf trivy.tgz -C "$RUNNER_TEMP/trivy" trivy
+      - name: 'Trivy: secretos y configuración (bloqueante)'
+        run: |
+          "$RUNNER_TEMP/trivy/trivy" fs --scanners secret,misconfig --severity HIGH,CRITICAL \
+            --skip-dirs '**/node_modules' --exit-code 1 .
+      - name: 'Trivy: dependencias (solo informe)'
+        # MODO INFORME a propósito: las vulnerabilidades altas/críticas que quedan están en la herramienta de
+        # desarrollo de Expo SDK 52 (@expo/cli, metro, etc.), no en el código que llega a los usuarios, y no se
+        # pueden cerrar sin subir de SDK (plan aparte). Con exit-code 1 la CI estaría siempre en rojo.
+        # Para hacerlo bloqueante: tras subir de SDK y volver a 0 altas/críticas, cambiar --exit-code a 1.
+        run: |
+          "$RUNNER_TEMP/trivy/trivy" fs --scanners vuln --severity HIGH,CRITICAL \
+            --skip-dirs '**/node_modules' --exit-code 0 --format table . | tee trivy-deps.txt
+          {
+            echo '### Trivy: dependencias con vulnerabilidades altas o críticas (informe, no bloquea)'
+            echo '```'
+            tail -n 60 trivy-deps.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
