@@ -31,6 +31,7 @@ const MATERIAL: Record<string, string> = {
   'gamecontroller.fill': 'sports-esports',
   'tag.fill': 'local-offer',
   'gift.fill': 'card-giftcard',
+  calendar: 'event',
   trash: 'delete',
   'star.circle.fill': 'stars',
   paperplane: 'send',
