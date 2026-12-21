@@ -28,6 +28,14 @@ describe('metadatos por ruta (prerenderizado)', () => {
     expect(metaForPath('/ajustes').noindex).toBe(true);
     expect(metaForPath('/novedades').noindex).toBeUndefined();
   });
+  it('páginas de tienda y método: título, canónica y h1 propios; tienda desconocida con noindex', () => {
+    const m = metaForPath('/tienda/epic');
+    expect(m.title).toBe('Ofertas de videojuegos en Epic Games | Gangazo');
+    expect(m.canonical).toBe(`${SITE}/tienda/epic`);
+    expect(m.h1).toBe('Ofertas en Epic Games');
+    expect(metaForPath('/tienda/zzz').noindex).toBe(true);
+    expect(metaForPath('/metodo').h1).toBe('Cómo comprobamos los precios');
+  });
   it('trackedKeys: claves únicas y con título', () => {
     const keys = trackedKeys();
     expect(new Set(keys).size).toBe(keys.length);

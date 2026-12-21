@@ -2,6 +2,14 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://app-comparador-juegos.vercel.app/</loc></url>
   <url><loc>https://app-comparador-juegos.vercel.app/novedades</loc></url>
+  <url><loc>https://app-comparador-juegos.vercel.app/ofertas</loc></url>
+  <url><loc>https://app-comparador-juegos.vercel.app/metodo</loc></url>
+  <url><loc>https://app-comparador-juegos.vercel.app/tienda/steam</loc></url>
+  <url><loc>https://app-comparador-juegos.vercel.app/tienda/epic</loc></url>
+  <url><loc>https://app-comparador-juegos.vercel.app/tienda/gog</loc></url>
+  <url><loc>https://app-comparador-juegos.vercel.app/tienda/xbox</loc></url>
+  <url><loc>https://app-comparador-juegos.vercel.app/tienda/playstation</loc></url>
+  <url><loc>https://app-comparador-juegos.vercel.app/tienda/nintendo</loc></url>
   <url><loc>https://app-comparador-juegos.vercel.app/legal</loc></url>
   <url><loc>https://app-comparador-juegos.vercel.app/juego/007%20first%20light</loc></url>
   <url><loc>https://app-comparador-juegos.vercel.app/juego/60%20seconds%20reatomized</loc></url>

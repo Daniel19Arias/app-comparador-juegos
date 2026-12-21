@@ -1,4 +1,5 @@
 import { gameTitleTag } from './seo';
+import { STORE_PAGES, isStorePageId } from './storePages';
 import { titleForKey } from './staticGames';
 
 export const SITE = 'https://app-comparador-juegos.vercel.app';
@@ -16,6 +17,7 @@ export interface RouteMeta {
 const PAGES: Record<string, { title: string; description: string; h1: string; noindex?: boolean }> = {
   '/novedades': { title: 'Novedades y próximos lanzamientos de videojuegos | Gangazo', description: 'Juegos recién salidos y próximos lanzamientos, con la fecha y las tiendas donde comprarlos.', h1: 'Novedades y próximos lanzamientos' },
   '/ofertas': { title: 'Mejores ofertas de videojuegos | Gangazo', description: `Las mayores rebajas del momento en ${STORES}.`, h1: 'Mejores ofertas' },
+  '/metodo': { title: 'Cómo comprobamos los precios | Gangazo', description: 'De dónde salen los precios de Gangazo, qué descartamos, qué límites tienen y por qué nadie paga por aparecer.', h1: 'Cómo comprobamos los precios' },
   '/legal': { title: 'Aviso legal y privacidad | Gangazo', description: 'Qué datos guarda Gangazo, qué enlaces son de afiliado y cómo contactar.', h1: 'Aviso legal y privacidad' },
   '/ajustes': { title: 'Ajustes | Gangazo', description: 'País, avisos y datos de la aplicación.', h1: 'Ajustes', noindex: true },
   '/cuenta': { title: 'Cuenta | Gangazo', description: 'Cuenta opcional para sincronizar favoritos y avisos.', h1: 'Cuenta', noindex: true },
@@ -46,6 +48,19 @@ export function metaForPath(pathname: string): RouteMeta {
       };
     }
     return { title: 'Ficha de juego | Gangazo', description: `Precio de un juego en ${STORES}, con historial.`, canonical: `${SITE}/`, h1: 'Ficha de juego', noindex: true };
+  }
+  if (path.startsWith('/tienda/')) {
+    const id = path.slice('/tienda/'.length);
+    const st = isStorePageId(id) ? STORE_PAGES[id] : undefined;
+    if (st) {
+      return {
+        title: `Ofertas de videojuegos en ${st.name} | Gangazo`,
+        description: `${st.intro.split('. ')[0]}. Ofertas detectadas hoy y comparación con el resto de tiendas.`,
+        canonical: `${SITE}${path}`,
+        h1: `Ofertas en ${st.name}`,
+      };
+    }
+    return { title: 'Tienda | Gangazo', description: `Compara el precio de un videojuego en ${STORES}.`, canonical: `${SITE}/`, h1: 'Tienda', noindex: true };
   }
   const page = PAGES[path];
   if (page) return { ...page, canonical: `${SITE}${path}` };
