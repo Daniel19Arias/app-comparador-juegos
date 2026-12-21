@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { StoreRow } from './StoreRow';
+import { CoverShelf } from './CoverShelf';
 import { SectionHeader } from './SectionHeader';
 import { fetchTopSellers } from '../services/topSellers';
 import type { TopSeller } from '../features/topSellers';
@@ -14,28 +14,25 @@ export function TopSellersSection({ country }: { country: string }) {
   const [items, setItems] = useState<TopSeller[]>([]);
   useEffect(() => {
     const ctrl = new AbortController();
-    void fetchTopSellers(country, ctrl.signal).then((r) => { if (!ctrl.signal.aborted) setItems(r.slice(0, 5)); });
+    void fetchTopSellers(country, ctrl.signal).then((r) => { if (!ctrl.signal.aborted) setItems(r.slice(0, 8)); });
     return () => ctrl.abort();
   }, [country]);
   if (items.length === 0) return null;
   return (
     <View style={{ width: '100%', gap: 12 }}>
       <SectionHeader title="Más vendidos" />
-      <View>
-        {items.map((g, i) => (
-          <StoreRow
-            key={g.id}
-            uri={g.imageUrl}
-            title={g.title}
-            subtitle={`Nº ${i + 1} en Steam`}
-            action={g.price != null ? formatMoney(g.price, g.currency) : 'Gratis'}
-            badge={g.discountPct > 0 ? `-${g.discountPct}%` : null}
-            onPress={() => router.push({ pathname: '/juego/[key]', params: { key: normalizeTitle(g.title) } })}
-            label={`${g.title}, número ${i + 1} en Steam. Abrir ficha`}
-            last={i === items.length - 1}
-          />
-        ))}
-      </View>
+      <CoverShelf
+        items={items.map((g, i) => ({
+          key: g.id,
+          uri: g.imageUrl,
+          title: g.title,
+          price: g.price != null ? formatMoney(g.price, g.currency) : 'Gratis',
+          tag: g.discountPct > 0 ? `-${g.discountPct}%` : null,
+          meta: `Nº ${i + 1} en Steam`,
+          label: `${g.title}, número ${i + 1} en Steam. Abrir ficha`,
+          onPress: () => router.push({ pathname: '/juego/[key]', params: { key: normalizeTitle(g.title) } }),
+        }))}
+      />
     </View>
   );
 }

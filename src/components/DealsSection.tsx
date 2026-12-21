@@ -9,7 +9,7 @@ import { Icon } from './Icon';
 import { STORE_NAMES } from '../theme/stores';
 import { useGrid } from './useGrid';
 import { Scrim, SavingTag, PricePlate, StoreChip } from './Plates';
-import { StoreRow } from './StoreRow';
+import { CoverShelf } from './CoverShelf';
 import { useRouter } from 'expo-router';
 import { normalizeTitle } from '../services/grouping';
 import { SectionHeader } from './SectionHeader';
@@ -209,22 +209,19 @@ export function DealsSection({ deals }: { deals: Deal[] | null }) {
         <Text accessibilityRole="header" aria-level={2} style={[s.sectionTitle, { color: colors.text, fontFamily: fonts.display }]}>Mejores ofertas</Text>
       )}
       <DealCarousel deals={heroes} />
-      {APPLE && (
-        <View>
-          {filtered.slice(0, 5).map((d, i, arr) => (
-            <StoreRow
-              key={d.key}
-              uri={d.imageUrl}
-              title={d.title}
-              subtitle={i === 0 && d.discountPct >= 50 ? `Mayor descuento · ${STORE_NAMES[d.store]}` : STORE_NAMES[d.store]}
-              action={formatMoney(d.price, d.currency)}
-              badge={`-${d.discountPct}%`}
-              onPress={() => router.push({ pathname: '/juego/[key]', params: { key: normalizeTitle(d.title) } })}
-              label={`${d.title}. ${spokenBestPrice(d.price, d.currency, STORE_NAMES[d.store], d.discountPct)}. Abre la ficha`}
-              last={i === arr.length - 1}
-            />
-          ))}
-        </View>
+      {APPLE && filtered.length > 0 && (
+        <CoverShelf
+          items={filtered.slice(0, 10).map((d, i) => ({
+            key: d.key,
+            uri: d.imageUrl,
+            title: d.title,
+            price: formatMoney(d.price, d.currency),
+            tag: `-${d.discountPct}%`,
+            meta: i === 0 && d.discountPct >= 50 ? `Mayor descuento · ${STORE_NAMES[d.store]}` : STORE_NAMES[d.store],
+            label: `${d.title}. ${spokenBestPrice(d.price, d.currency, STORE_NAMES[d.store], d.discountPct)}. Abre la ficha`,
+            onPress: () => router.push({ pathname: '/juego/[key]', params: { key: normalizeTitle(d.title) } }),
+          }))}
+        />
       )}
       {!APPLE && stores.length > 1 && (
         <View style={s.chips}>
