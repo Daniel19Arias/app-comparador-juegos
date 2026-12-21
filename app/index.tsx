@@ -321,6 +321,11 @@ export default function Search() {
                 accessibilityLabel="Buscar juego"
                 autoCorrect={false}
               />
+              {APPLE && q.length > 0 && !loading && (
+                <Pressable onPress={submit} accessibilityRole="button" accessibilityLabel="Buscar" style={[s.goBtn, { backgroundColor: colors.focus }]}>
+                  <Text style={{ color: '#FFFFFF', fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '700' }}>Buscar</Text>
+                </Pressable>
+              )}
               {q.length > 0 && (
                 <Pressable
                   onPress={() => setQ('')}
@@ -515,6 +520,7 @@ const s = StyleSheet.create({
   header: { borderBottomWidth: 1, paddingVertical: 16, zIndex: 10 },
   headerInner: { width: '100%', maxWidth: GRID_MAX_WIDTH, alignSelf: 'center', gap: 12, paddingHorizontal: GRID_PADDING },
   headerWide: { flexDirection: 'row', alignItems: 'center', gap: 32 },
+  goBtn: { minHeight: 32, borderRadius: 16, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center', marginRight: 4 },
   searchRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   searchRowWide: { flex: 1 },
   countryWide: { marginLeft: 'auto' },

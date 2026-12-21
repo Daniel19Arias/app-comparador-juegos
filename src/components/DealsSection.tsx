@@ -216,7 +216,7 @@ export function DealsSection({ deals }: { deals: Deal[] | null }) {
               key={d.key}
               uri={d.imageUrl}
               title={d.title}
-              subtitle={STORE_NAMES[d.store]}
+              subtitle={i === 0 && d.discountPct >= 50 ? `Mayor descuento · ${STORE_NAMES[d.store]}` : STORE_NAMES[d.store]}
               action={formatMoney(d.price, d.currency)}
               badge={`-${d.discountPct}%`}
               onPress={() => router.push({ pathname: '/juego/[key]', params: { key: normalizeTitle(d.title) } })}
