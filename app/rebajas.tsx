@@ -11,20 +11,23 @@ import { normalizeTitle } from '../src/services/grouping';
 import { STORE_NAMES } from '../src/theme/stores';
 import { fonts, fontSize, useTheme } from '../src/theme/tokens';
 
-/** «Rebajas»: próximos eventos oficiales de Steam y las ofertas con mayor descuento ahora mismo (-50 % o más). */
+/** «Rebajas de Steam»: SOLO Steam: sus eventos oficiales y sus ofertas con -50 % o más. */
 export default function Rebajas() {
   const { colors } = useTheme();
   const router = useRouter();
   const [country] = useCountry();
-  const { deals } = useFeaturedDeals(country, 0);
-  const big = (deals ?? []).filter((d) => d.discountPct >= 50);
+  const { deals } = useFeaturedDeals(country, 0, 'steam');
+  const big = (deals ?? []).filter((d) => d.store === 'steam' && d.discountPct >= 50);
   return (
     <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={[s.page, { paddingBottom: 64 + TAB_BAR_SPACE }]}>
-      <ScreenHeader title="Rebajas de videojuegos" onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))} backLabel="Volver" />
+      <ScreenHeader title="Rebajas de Steam" onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))} backLabel="Volver" />
+      <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.sm, lineHeight: 20, marginTop: 8 }}>
+        Esta página es solo de Steam. Las ofertas de las demás tiendas están en «Ofertas».
+      </Text>
       <View style={s.block}><SalesSection /></View>
-      <Text accessibilityRole="header" aria-level={2} style={{ color: colors.text, fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: '700', marginTop: 28 }}>Con -50 % o más ahora</Text>
+      <Text accessibilityRole="header" aria-level={2} style={{ color: colors.text, fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: '700', marginTop: 28 }}>En Steam con -50 % o más ahora</Text>
       {deals !== null && big.length === 0 ? (
-        <Text style={{ color: colors.textMuted, fontFamily: fonts.body, marginTop: 12 }}>Ahora mismo no hay ofertas de ese tamaño.</Text>
+        <Text style={{ color: colors.textMuted, fontFamily: fonts.body, marginTop: 12 }}>Ahora mismo no hay ofertas de Steam de ese tamaño.</Text>
       ) : (
         <View style={{ marginTop: 8 }}>
           {big.map((d, i) => (
@@ -43,7 +46,7 @@ export default function Rebajas() {
         </View>
       )}
       <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs, lineHeight: 18, marginTop: 20 }}>
-        Los eventos son los oficiales de Steam. No hay un calendario público fiable de las demás tiendas, así que no lo inventamos.
+        Fechas de los eventos publicadas por Steam.
       </Text>
     </ScrollView>
   );

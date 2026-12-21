@@ -130,16 +130,16 @@ export function useViewMode() {
 }
 
 /** Ofertas destacadas: una carga al abrir y otra al cambiar de país. deals null = cargando; [] = sin datos (la sección no se muestra); failed = la petición falló (sin red o error del servidor), para ofrecer «Reintentar». */
-export function useFeaturedDeals(country: string, reload = 0): { deals: Deal[] | null; failed: boolean } {
+export function useFeaturedDeals(country: string, reload = 0, store?: string): { deals: Deal[] | null; failed: boolean } {
   const [state, setState] = useState<{ deals: Deal[] | null; failed: boolean }>({ deals: null, failed: false });
   useEffect(() => {
     const ctrl = new AbortController();
     setState({ deals: null, failed: false });
-    fetchFeaturedDealsResult(country, ctrl.signal).then((r) => {
+    fetchFeaturedDealsResult(country, ctrl.signal, undefined, store).then((r) => {
       if (!ctrl.signal.aborted) setState(r);
     });
     return () => ctrl.abort();
-  }, [country, reload]);
+  }, [country, reload, store]);
   return state;
 }
 
