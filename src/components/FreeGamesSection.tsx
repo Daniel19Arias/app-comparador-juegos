@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { View, Text, Pressable, ScrollView, StyleSheet, Linking, type PressableStateCallbackType } from 'react-native';
 import { endsInText, spokenFreeGame, type FreeGame } from '../features/freeGames';
+import { endingSoonLabel } from '../features/homeStats';
 import { CoverArt } from './CoverArt';
 import { APPLE, useTheme, fonts, fontSize, focusRing, focusVisible } from '../theme/tokens';
 import { STORE_NAMES } from '../theme/stores';
@@ -62,6 +63,7 @@ export function FreeGamesSection({ games }: { games: FreeGame[] }) {
               title={g.title}
               subtitle={[STORE_NAMES[g.store], endsInText(g.endsAt, Date.now())].filter(Boolean).join(' · ')}
               action="Gratis"
+              badge={endingSoonLabel(g.endsAt, Date.now())}
               onPress={() => Linking.openURL(g.url)}
               label={spokenFreeGame(g, Date.now())}
               last={i === games.length - 1}
