@@ -30,6 +30,7 @@ const MATERIAL: Record<string, string> = {
   'clock.arrow.circlepath': 'history',
   'gamecontroller.fill': 'sports-esports',
   'tag.fill': 'local-offer',
+  'gift.fill': 'card-giftcard',
   trash: 'delete',
   'star.circle.fill': 'stars',
   paperplane: 'send',
