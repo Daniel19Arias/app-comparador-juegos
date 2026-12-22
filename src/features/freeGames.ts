@@ -3,6 +3,7 @@ import { STORE_NAMES } from '../theme/stores';
 import { isHttpUrl, isStoreId } from './deals';
 import { endsAtText } from './freshness';
 import { formatMoney } from './money';
+import { madridDate, madridDayDiff } from '../lib/tz';
 
 /** Juego gratis vigente ya validado (vista pública `current_free_games`). */
 export interface FreeGame {
@@ -18,7 +19,6 @@ export interface FreeGame {
   currency?: string | null;
 }
 
-const DAY_MS = 86_400_000;
 
 function parseDate(v: unknown): number | null {
   if (typeof v !== 'string' || v.trim() === '') return null;
@@ -69,14 +69,9 @@ export function parseFreeGames(body: unknown, now: number, max = 8): FreeGame[] 
   return out;
 }
 
-const startOfDay = (t: number): number => {
-  const d = new Date(t);
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-};
-
-/** Días naturales (hora local) entre `now` y el fin. */
+/** Días naturales (hora de Madrid) entre `now` y el fin. */
 function calendarDaysLeft(endsAt: number, now: number): number {
-  return Math.round((startOfDay(endsAt) - startOfDay(now)) / DAY_MS);
+  return madridDayDiff(endsAt, now);
 }
 
 /** "Termina hoy" / "Termina mañana" / "Termina en 3 días"; null si no hay fecha o ya terminó. */
@@ -91,7 +86,7 @@ export function endsInText(endsAt: number | null, now: number): string | null {
 /** Día de la semana en español ("jueves") para la lectura accesible; '' si no hay fecha o Intl no lo soporta. */
 function weekdayName(endsAt: number): string {
   try {
-    return new Date(endsAt).toLocaleDateString('es-ES', { weekday: 'long' });
+    return madridDate(endsAt, { weekday: 'long' });
   } catch {
     return '';
   }

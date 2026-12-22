@@ -32,7 +32,7 @@ export function CoverShelf({ items }: { items: ShelfItem[] }) {
           <PressableScale onPress={() => { tapLight(); it.onPress(); }} accessibilityRole="link" accessibilityLabel={it.label} scaleTo={0.97}>
             <View style={[{ borderRadius: radius.plate }, depth.card]}>
               <View style={[s.cover, { borderRadius: radius.plate, backgroundColor: colors.surfaceAlt }]}>
-                <CoverArt uri={it.uri} title={it.title} size="md" label={false} />
+                <CoverArt uri={it.uri} title={it.title} size="md" />
               </View>
             </View>
             {!!it.tag && (

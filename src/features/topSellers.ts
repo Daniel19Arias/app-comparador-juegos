@@ -14,6 +14,21 @@ const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object
  * Más vendidos de Steam: `featuredcategories.top_sellers.items[]`. Formato VERIFICADO con la red real (dic 2026):
  * { id, name, final_price (céntimos), currency, discount_percent, large_capsule_image }. Devuelve [] si no encaja. Incluye hardware: `fetchTopSellers` lo quita.
  */
+/**
+ * Portada de Steam. Los juegos nuevos (p. ej. EA SPORTS FC 27, Defilade) ya NO están en `/steam/apps/<id>/header.jpg`
+ * (404): su imagen cuelga de una ruta con hash que solo da el propio feed en `header_image`. Se usa esa si es https de
+ * Steam; si no, la ruta clásica (válida para los juegos antiguos).
+ */
+export function steamCover(id: number, headerImage: unknown): string {
+  if (typeof headerImage === 'string') {
+    try {
+      const u = new URL(headerImage);
+      if (u.protocol === 'https:' && /(^|\.)steamstatic\.com$/.test(u.hostname)) return u.toString();
+    } catch { /* URL inválida: se usa la clásica */ }
+  }
+  return `https://cdn.cloudflare.steamstatic.com/steam/apps/${id}/header.jpg`;
+}
+
 export function parseTopSellers(json: unknown, max = 10): TopSeller[] {
   const seen = new Set<number>();
   if (!isObj(json) || !isObj(json.top_sellers) || !Array.isArray(json.top_sellers.items)) return [];
@@ -27,7 +42,7 @@ export function parseTopSellers(json: unknown, max = 10): TopSeller[] {
     out.push({
       id: String(it.id),
       title: it.name.trim(),
-      imageUrl: `https://cdn.cloudflare.steamstatic.com/steam/apps/${it.id}/header.jpg`,
+      imageUrl: steamCover(it.id, it.header_image),
       price: cents == null ? null : cents / 100,
       currency: typeof it.currency === 'string' ? it.currency : 'EUR',
       discountPct: typeof it.discount_percent === 'number' ? Math.round(it.discount_percent) : 0,

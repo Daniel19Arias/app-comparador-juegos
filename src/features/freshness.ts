@@ -1,30 +1,14 @@
 /** Textos de fecha y hora REALES (fin de promoción, última revisión de precios). Nunca inventan: sin dato, devuelven null. */
 
-const DAY_MS = 86_400_000;
+import { madridClock, madridDate, madridDayDiff } from '../lib/tz';
 
-const startOfDay = (t: number): number => {
-  const d = new Date(t);
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-};
+/** Días naturales (hora de Madrid) entre `now` y `t`: 0 hoy, 1 mañana, -1 ayer. */
+export const dayDiff = madridDayDiff;
 
-/** Días naturales (hora local) entre `now` y `t`: 0 hoy, 1 mañana, -1 ayer. */
-export function dayDiff(t: number, now: number): number {
-  return Math.round((startOfDay(t) - startOfDay(now)) / DAY_MS);
-}
+/** Hora en formato 24 h de Madrid: «17:00». */
+export const clock = madridClock;
 
-/** Hora local en formato 24 h: «17:00». */
-export function clock(t: number): string {
-  const d = new Date(t);
-  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-}
-
-function safeDate(t: number, opts: Intl.DateTimeFormatOptions): string {
-  try {
-    return new Date(t).toLocaleDateString('es-ES', opts);
-  } catch {
-    return '';
-  }
-}
+const safeDate = madridDate;
 
 /** «24 dic» (sin punto final de la abreviatura). */
 export function shortDate(t: number): string {

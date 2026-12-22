@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { madrid } from './_madrid';
 import { freeShareParts, gameShareParts, shareMessage, telegramChannelUrl, telegramShareUrl, whatsappUrl } from '../shareLinks';
 
-const at = (y: number, m: number, d: number, h = 0) => new Date(y, m - 1, d, h).getTime();
+const at = (y: number, m: number, d: number, h = 0) => madrid(y, m - 1, d, h);
 
 describe('enlaces de compartir', () => {
   it('WhatsApp y Telegram codifican el texto', () => {

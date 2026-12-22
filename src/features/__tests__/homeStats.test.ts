@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { madrid } from './_madrid';
 import { endingSoonLabel, homeStats } from '../homeStats';
 import type { Deal } from '../deals';
 import type { FreeGame } from '../freeGames';
 
 const deal = (discountPct: number): Deal => ({ key: String(discountPct), title: 't', store: 'steam', price: 1, regularPrice: 2, discountPct, currency: 'EUR', url: 'https://x.y' });
 const free = (endsAt: number | null): FreeGame => ({ key: String(endsAt), title: 'g', store: 'epic', url: 'https://x.y', endsAt });
-const NOW = new Date(2026, 11, 21, 12, 0).getTime();
+const NOW = madrid(2026, 11, 21, 12, 0);
 const H = 3_600_000;
 
 describe('homeStats', () => {

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { madrid } from './_madrid';
 import { clock, dayDiff, endsAtText, endsDateShort, updatedText } from '../freshness';
 
 // Fechas en hora LOCAL (los textos usan la hora del dispositivo): así el test no depende de la zona horaria.
-const at = (y: number, m: number, d: number, h = 0, min = 0) => new Date(y, m - 1, d, h, min).getTime();
+const at = (y: number, m: number, d: number, h = 0, min = 0) => madrid(y, m - 1, d, h, min);
 const NOW = at(2026, 12, 22, 9, 30);
 
 describe('endsAtText', () => {
