@@ -12,6 +12,9 @@ import { QuickLinks } from './QuickLinks';
 import { StoreBar } from './StoreBar';
 import { DealsSection } from './DealsSection';
 import { FreeGamesSection } from './FreeGamesSection';
+import { FreeToday } from './FreeToday';
+import { HomeHero } from './HomeHero';
+import { MyListStrip } from './MyListStrip';
 import { useRouter } from 'expo-router';
 import { PushToggle } from './PushToggle';
 import { ActionPill } from './ActionPill';
@@ -35,8 +38,10 @@ const COMPARED: StoreId[] = ['steam', 'epic', 'gog', 'xbox', 'playstation', 'nin
 
 /** Estado vacío inicial: titular, favoritos guardados (si hay), sugerencias en baldosas y tiendas comparadas. */
 export function EmptyState({
-  onPick, favorites, onRemoveFavorite, onShowFavorites, deals = [], freeGames = [], country = 'ES', dealsFailed = false, onRetryDeals,
+  onPick, favorites, onRemoveFavorite, onShowFavorites, deals = [], freeGames = [], country = 'ES', dealsFailed = false, onRetryDeals, onFocusSearch,
 }: {
+  /** Enfoca el cuadro de búsqueda (botón «Buscar mi juego»). */
+  onFocusSearch?: () => void;
   /** La petición de ofertas falló: se avisa con «Reintentar» en vez de dejar el inicio vacío. */
   dealsFailed?: boolean;
   onRetryDeals?: () => void;
@@ -90,7 +95,13 @@ export function EmptyState({
         {!APPLE && <UpdateButton />}
       </View>}
 
+      {APPLE && <Reveal index={0} style={s.reveal}><HomeHero deals={deals} onSearch={onFocusSearch ?? (() => {})} /></Reveal>}
+
+      {APPLE && <Reveal index={0} style={s.reveal}><FreeToday games={freeGames} /></Reveal>}
+
       {APPLE && <Reveal index={0} style={s.reveal}><StoreBar /><QuickLinks /></Reveal>}
+
+      {APPLE && <Reveal index={1} style={s.reveal}><MyListStrip count={favorites.length} onOpen={onShowFavorites} /></Reveal>}
 
       {APPLE && <Reveal index={1} style={s.reveal}><ForYouSection deals={deals} favorites={favorites} /></Reveal>}
 
@@ -99,7 +110,7 @@ export function EmptyState({
 
       {APPLE && <Reveal index={1} style={s.reveal}><HomeStats deals={deals} freeGames={freeGames} /></Reveal>}
 
-      <Reveal index={2} style={s.reveal}><FreeGamesSection games={freeGames} /></Reveal>
+      {!APPLE && <Reveal index={2} style={s.reveal}><FreeGamesSection games={freeGames} /></Reveal>}
 
       {APPLE && <Reveal index={3} style={s.reveal}><TopSellersSection country={country} /></Reveal>}
 

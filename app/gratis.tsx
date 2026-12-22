@@ -1,10 +1,12 @@
 import { Fragment, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ScreenHeader } from '../src/components/ScreenHeader';
 import { TAB_BAR_SPACE } from '../src/components/GlassTabBar';
 import { GRID_MAX_WIDTH, GRID_PADDING } from '../src/components/useGrid';
-import { FreeGamesSection } from '../src/components/FreeGamesSection';
+import { useEffect } from 'react';
+import { FreeToday } from '../src/components/FreeToday';
+import { freeTitleTag } from '../src/features/seo';
 import { PushToggle } from '../src/components/PushToggle';
 import { PrimeSection } from '../src/components/PrimeSection';
 import { REDEEM_SECTIONS } from '../src/features/redeem';
@@ -18,11 +20,27 @@ export default function Gratis() {
   const router = useRouter();
   const [reload] = useState(0);
   const games = useFreeGames(reload);
+  // Título de la pestaña con el juego y la fecha reales cuando los hay (el HTML prerenderizado lleva el genérico).
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    const prev = document.title;
+    const t = freeTitleTag(games, Date.now());
+    if (t) document.title = t;
+    return () => { document.title = prev; };
+  }, [games]);
   return (
     <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={[s.page, { paddingBottom: 64 + TAB_BAR_SPACE }]}>
       <ScreenHeader title="Juegos gratis y cómo canjearlos" onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))} backLabel="Volver" />
       <Source color={STORE_COLORS.epic} name="Epic Games Store" rule="Gratis para todos: solo necesitas una cuenta de Epic (también gratuita)." />
-      <View style={s.block}><FreeGamesSection games={games} title="Gratis ahora en Epic" onGuide={false} /></View>
+      <View style={s.block}>
+        {games.length > 0 ? (
+          <FreeToday games={games} title="Gratis ahora en Epic" guide={false} />
+        ) : (
+          <Text style={[s.p, { color: colors.textMuted, fontFamily: fonts.body, marginTop: 0 }]}>
+            Ahora mismo no tenemos ningún juego gratis de Epic vigente. Epic cambia sus regalos con frecuencia: vuelve más tarde o activa el aviso de abajo.
+          </Text>
+        )}
+      </View>
       <View style={s.block}><PushToggle /></View>
       <Source color="#FF9900" name="Amazon Prime" rule="Solo si eres miembro de Prime: sin suscripción no son gratis." />
       <View style={s.block}><PrimeSection /></View>

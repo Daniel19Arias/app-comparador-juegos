@@ -436,6 +436,7 @@ export default function Search() {
             onRetryDeals={() => setReloadKey((k) => k + 1)}
             freeGames={freeGames}
             favorites={favorites}
+            onFocusSearch={() => inputRef.current?.focus()}
             country={country}
             refreshing={refreshing}
             onRefresh={onRefresh}
@@ -503,6 +504,7 @@ export default function Search() {
                     favorites={favorites}
                     onRemoveFavorite={remove}
                     onShowFavorites={() => setFavView(true)}
+                    onFocusSearch={() => inputRef.current?.focus()}
                   />
                 </>
               )
