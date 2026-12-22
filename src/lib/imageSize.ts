@@ -20,9 +20,16 @@ export type CoverSize = 'sm' | 'md' | 'lg';
 // los de GOG ~2 MB y los de PlayStation ~600 KB; con esto, una miniatura son 6-25 KB y una tarjeta 15-60 KB.
 const EPIC_W: Record<CoverSize, number> = { sm: 640, md: 640, lg: 1280 }; // a 256 px sirve PNG (65 KB); a 640, AVIF (14 KB)
 const XBOX_W: Record<CoverSize, number> = { sm: 256, md: 480, lg: 720 };
-const PS_W: Record<CoverSize, number> = { sm: 256, md: 440, lg: 1024 };
+// La CDN de PlayStation redondea hacia arriba a sus propios anchos: 256 → 592 px, 360 → 764 px y desde 440 ya manda
+// 1440 px (230-316 KB). Medido el 22-dic-2026.
+const PS_W: Record<CoverSize, number> = { sm: 256, md: 360, lg: 1024 };
 const GOG_SUFFIX: Record<CoverSize, string> = { sm: '_product_tile_256_2x.webp', md: '_product_card_v2_mobile_slider_639.jpg', lg: '_ggvgm_2x.jpg' };
 const STEAM_FILE: Record<CoverSize, string> = { sm: 'header_292x136.jpg', md: 'header.jpg', lg: 'capsule_616x353.jpg' };
+
+/** Parámetros con los que se pide una portada de Epic al tamaño `size`. */
+/** En móvil la tarjeta del gratis se pide más pequeña (14 KB en vez de 45): a 640 px sigue viéndose nítida. */
+export const PHONE_MAX = 600;
+export const epicQuery = (size: CoverSize): string => `?w=${EPIC_W[size]}&resize=1&quality=medium`;
 
 /**
  * Direcciones que hay que probar, por orden, para pintar una portada al tamaño `size`: primero la reducida y al final la
@@ -38,7 +45,7 @@ export function coverSources(url: string, size: CoverSize): string[] {
   const { hostname: host, pathname: path } = u;
   const base = `${u.origin}${path}`;
   let small: string | null = null;
-  if (/(^|\.)(epicgames\.com|unrealengine\.com)$/.test(host)) small = `${base}?w=${EPIC_W[size]}&resize=1&quality=medium`;
+  if (/(^|\.)(epicgames\.com|unrealengine\.com)$/.test(host)) small = `${base}${epicQuery(size)}`;
   else if (/(^|\.)s-microsoft\.com$/.test(host)) small = `${base}?w=${XBOX_W[size]}&q=80`;
   else if (host === 'image.api.playstation.com') small = `${base}?w=${PS_W[size]}&thumb=false`;
   else if (/^images(-\d)?\.gog-statics\.com$/.test(host)) {

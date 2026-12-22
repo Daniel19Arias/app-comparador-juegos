@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Platform, Text, TextInput, View } from 'react-native';
 import { Stack, usePathname } from 'expo-router';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { GestureHandlerRootView } from '../src/lib/gestures';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GlassTabBar } from '../src/components/GlassTabBar';

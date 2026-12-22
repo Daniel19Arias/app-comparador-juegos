@@ -61,3 +61,19 @@ test('web: los filtros de ofertas no se arrastran a otra página de ofertas', as
   await expect(page.getByRole('heading', { level: 1, name: 'Ofertas de GOG' })).toBeVisible();
   await expect(page.locator('main.page:visible').getByRole('combobox', { name: 'Precio máximo' })).toHaveValue('');
 });
+
+test('web: el juego gratis se puede añadir al calendario antes de que acabe', async ({ page }) => {
+  await mockBackend(page, { free: [FREE_GAME] });
+  await page.goto(web('/gratis'));
+  const file = page.waitForEvent('download');
+  await page.getByRole('button', { name: /Añadir al calendario un aviso antes de que acabe/ }).first().click();
+  expect((await file).suggestedFilename()).toBe('gangazo-recordatorio.ics');
+});
+
+test('web: con muchos favoritos se puede pedir el precio de todos', async ({ page }) => {
+  await mockBackend(page);
+  await page.addInitScript(() => localStorage.setItem('favorites.v1', JSON.stringify(Array.from({ length: 10 }, (_, i) => ({ key: `juego ${i}`, title: `Juego ${i}`, addedAt: i })))));
+  await page.goto(web('/?fav=1'));
+  await page.getByRole('button', { name: 'Consultar el precio de los otros 2' }).click();
+  await expect(page.getByRole('button', { name: /Consultar el precio/ })).toHaveCount(0);
+});

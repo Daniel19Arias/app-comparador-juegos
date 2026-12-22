@@ -1,3 +1,6 @@
+import { freeReminder } from '../features/calendar';
+import { CalendarButton } from './CalendarButton';
+import { PHONE_MAX } from '../lib/imageSize';
 import type { FreeGame } from '../features/freeGames';
 import { endsAtText } from '../features/freshness';
 import { formatMoney } from '../features/money';
@@ -38,6 +41,7 @@ export function FreeCard({ game, compact = false, eager = false }: { game: FreeG
       {!compact && <p className="xs muted">Necesitas una cuenta gratuita de {store}.</p>}
     </div>
   );
+  const reminder = freeReminder(game, store, now);
   const redeem = (large: boolean) => <Out className={large ? 'btn btn-p btn-l' : 'btn btn-p btn-m'} href={game.url} aria-label={`Canjear ${game.title} gratis en ${store}`}>Canjear en {store}</Out>;
   if (compact) {
     return (
@@ -51,9 +55,11 @@ export function FreeCard({ game, compact = false, eager = false }: { game: FreeG
   return (
     <article className="card free">
       <div className="free-i">
-        <Cover uri={game.imageUrl} title={game.title} size="lg" eager={eager} />
+        {/* La tarjeta solo se pinta en el navegador: la anchura se puede mirar aquí (igual que la precarga de la cabecera). */}
+        <Cover uri={game.imageUrl} title={game.title} size={typeof window !== 'undefined' && window.innerWidth <= PHONE_MAX ? 'md' : 'lg'} eager={eager} />
         {info}
         <div className="free-a">{redeem(true)}<span className="xs muted">Compartir</span><ShareButtons part={part} what={game.title} /></div>
+        {reminder && <div className="free-c"><CalendarButton event={reminder} text="Recordármelo antes de que acabe" label={`Añadir al calendario un aviso antes de que acabe el regalo de ${game.title}`} /></div>}
       </div>
     </article>
   );

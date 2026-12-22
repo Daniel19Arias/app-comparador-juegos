@@ -1,3 +1,6 @@
+import { earlyScript, freeGamesPath } from '../src/features/earlyData';
+import { epicQuery, PHONE_MAX } from '../src/lib/imageSize';
+import { FREE_GAMES_LIMIT } from '../src/services/freeGames';
 import { ScrollViewStyleReset } from 'expo-router/html';
 import type { PropsWithChildren } from 'react';
 import { ACCENTS, APPEARANCE_KEY } from '../src/features/appearanceCore';
@@ -17,6 +20,11 @@ const RESET = "@font-face{font-family:'Archivo';font-style:normal;font-weight:40
 const BOOT = `(function(){var r=document.documentElement;try{var a=JSON.parse(localStorage.getItem('${APPEARANCE_KEY}')||'{}');if(a.scheme==='light'||a.scheme==='dark')r.setAttribute('data-theme',a.scheme);var c=${JSON.stringify(Object.fromEntries(ACCENTS.filter((x) => x.light).map((x) => [x.id, [x.light, x.dark]])))}[a.accent];if(c){var d=a.scheme==='dark'||(a.scheme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);r.style.setProperty('--accent-link',c[d?1:0]);r.style.setProperty('--accent-fill',c[0])}}catch(e){}if(location.pathname==='/'&&/[?&](q=.|fav=1)/.test(location.search))r.setAttribute('data-boot','')})()`;
 
 const SW = "if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}";
+
+/** El juego gratis y su portada se piden sin esperar a la aplicación (solo en la web nueva y con Supabase configurado). */
+const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL?.trim().replace(/\/+$/, '');
+const SUPABASE_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY?.trim();
+const EARLY = SUPABASE_URL && SUPABASE_KEY ? earlyScript(SUPABASE_URL, SUPABASE_KEY, freeGamesPath(FREE_GAMES_LIMIT), { phone: epicQuery('md'), wide: epicQuery('lg'), phoneMax: PHONE_MAX }) : null;
 
 export default function Root({ children }: PropsWithChildren) {
   return (
@@ -52,6 +60,7 @@ export default function Root({ children }: PropsWithChildren) {
         <link rel="dns-prefetch" href="https://cdn1.epicgames.com" />
         <link rel="preload" href="/fonts/archivo-400.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="preload" href="/fonts/archivo-800.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        {EARLY && <script dangerouslySetInnerHTML={{ __html: EARLY }} />}
         <ScrollViewStyleReset />
         <style id="expo-reset" dangerouslySetInnerHTML={{ __html: RESET + WEB_CSS }} />
         <script dangerouslySetInnerHTML={{ __html: BOOT }} />

@@ -1,7 +1,9 @@
+import { freeGamesPath } from '../features/earlyData';
 import { parseFreeGames, type FreeGame } from '../features/freeGames';
+import { takeEarly } from '../lib/early';
 
 export const FREE_GAMES_TIMEOUT_MS = 6000;
-const FREE_GAMES_LIMIT = 8;
+export const FREE_GAMES_LIMIT = 8;
 
 /**
  * Juegos gratis vigentes de la vista pública `current_free_games` (Supabase REST, clave publishable).
@@ -24,7 +26,14 @@ export async function fetchFreeGamesResult(signal?: AbortSignal, timeoutMs = FRE
   signal?.addEventListener('abort', onAbort, { once: true });
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    const url = `${base}/rest/v1/current_free_games?select=*&order=ends_at.asc.nullslast&limit=${FREE_GAMES_LIMIT}`;
+    const url = `${base}${freeGamesPath(FREE_GAMES_LIMIT)}`;
+    // Ya pedido en la cabecera de la página: se aprovecha; si aquello falló, se pide aquí.
+    const early = takeEarly(url);
+    if (early) {
+      const aborted = new Promise<null>((resolve) => ctrl.signal.addEventListener('abort', () => resolve(null), { once: true }));
+      const rows = await Promise.race([early, aborted]);
+      if (Array.isArray(rows)) return { games: parseFreeGames(rows, now, FREE_GAMES_LIMIT), failed: false };
+    }
     const res = await fetch(url, { signal: ctrl.signal, headers: { apikey: key, Authorization: `Bearer ${key}` } });
     if (!res.ok) return fail;
     const body = await res.json();
