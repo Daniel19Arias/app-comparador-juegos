@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { madrid } from './_madrid';
 import { gameTitleTag, freeTitleTag } from '../seo';
 
 describe('gameTitleTag', () => {
@@ -9,7 +10,7 @@ describe('gameTitleTag', () => {
 
 describe('freeTitleTag', () => {
   it('con juegos: título con el juego, la tienda y la fecha; sin juegos: null', () => {
-    const now = new Date(2026, 11, 22, 9).getTime();
+    const now = madrid(2026, 11, 22, 9);
     expect(freeTitleTag([{ title: 'Demonic Mahjong', store: 'epic' }], now)).toBe('Gratis hoy 22 dic: Demonic Mahjong (Epic Games) | Gangazo');
     expect(freeTitleTag([{ title: 'A', store: 'epic' }, { title: 'B', store: 'epic' }], now)).toContain('y 1 más');
     expect(freeTitleTag([], now)).toBeNull();

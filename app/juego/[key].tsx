@@ -36,6 +36,7 @@ import { InstantGamingLink } from '../../src/components/InstantGamingLink';
 import { ShareChannels } from '../../src/components/ShareChannels';
 import { gameShareParts } from '../../src/features/shareLinks';
 import { gameFaq } from '../../src/features/faq';
+import { madridDate } from '../../src/lib/tz';
 import { shortDate } from '../../src/features/freshness';
 
 const CHART_H = 132;
@@ -54,7 +55,7 @@ function PriceChart({ series, currency }: { series: { at: number; price: number 
   const total = Math.max(end - series[0].at, 1);
   const weights = series.map((p, i) => Math.max(((series[i + 1]?.at ?? end) - p.at) / total, 0.1));
   const wsum = weights.reduce((a, b) => a + b, 0);
-  const date = (at: number) => new Date(at).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: '2-digit' });
+  const date = (at: number) => madridDate(at, { day: 'numeric', month: 'short', year: '2-digit' });
   const label = { color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs, fontVariant: ['tabular-nums' as const] };
   return (
     <View
@@ -123,7 +124,7 @@ function LowBanner({ since }: { since: number }) {
       <Gold radius={radius.row} />
       <Text style={{ color: colors.onSignal, fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: '800' }}>Mínimo histórico</Text>
       <Text style={{ color: colors.onSignal, fontFamily: fonts.body, fontSize: fontSize.sm, marginTop: 2 }}>
-        Nunca ha estado más barato desde que seguimos su precio ({new Date(since).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: '2-digit' })}).
+        Nunca ha estado más barato desde que seguimos su precio ({madridDate(since, { day: 'numeric', month: 'short', year: '2-digit' })}).
       </Text>
     </View>
   );
@@ -369,7 +370,7 @@ export default function GameDetail() {
               <Text style={[s.note, text]}>
                 {historyVerdict(stats) === 'at-low'
                   ? 'Ahora está en su precio más bajo registrado.'
-                  : `Mínimo registrado: ${formatMoney(stats.lowest, currency)} (${new Date(stats.lowestAt).toLocaleDateString('es-ES')}). Máximo: ${formatMoney(stats.highest, currency)}.`}
+                  : `Mínimo registrado: ${formatMoney(stats.lowest, currency)} (${madridDate(stats.lowestAt, {})}). Máximo: ${formatMoney(stats.highest, currency)}.`}
               </Text>
               <Text style={[s.note, muted]}>Registramos los precios de este juego desde el {shortDate(series[0].at)}.</Text>
               {periods.map((x) => (

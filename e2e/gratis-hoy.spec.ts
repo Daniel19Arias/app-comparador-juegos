@@ -89,3 +89,18 @@ test('sin precio habitual (vista sin las columnas o nulo) no aparece ningún «A
   await page.goto('/gratis?ios=1&nointro=1');
   await expect(page.getByText(/Antes \d/)).toHaveCount(0);
 });
+
+test.describe('hora peninsular aunque el navegador esté en UTC', () => {
+  test.use({ timezoneId: 'UTC' });
+  test('«Termina…» y el sello salen en Europe/Madrid, no en UTC', async ({ page }) => {
+    const end = new Date(); end.setUTCDate(end.getUTCDate() + 1); end.setUTCHours(16, 0, 0, 0);
+    const hhmm = (d: Date) => new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(d);
+    const seen = new Date(Date.now() - 600_000);
+    await mockBackend(page, { free: [{ ...FREE_GAME, ends_at: end.toISOString() }], deals: [deal(seen.toISOString())] });
+    await page.goto('/?ios=1&nointro=1');
+    const free = page.getByLabel('Gratis hoy');
+    await expect(free.getByText(new RegExp(`Termina .* a las ${hhmm(end)}$`))).toBeVisible();
+    expect(hhmm(end)).not.toBe('16:00'); // en Madrid nunca son las 16:00 UTC
+    await expect(page.getByText(new RegExp(`Precios revisados .* a las ${hhmm(seen)}`))).toBeVisible();
+  });
+});

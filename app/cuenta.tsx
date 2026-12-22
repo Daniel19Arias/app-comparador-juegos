@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { madridDateTime } from '../src/lib/tz';
 import { ActivityIndicator, Alert, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ScreenHeader } from '../src/components/ScreenHeader';
@@ -118,7 +119,7 @@ export default function Cuenta() {
       ) : session ? (
         <View>
           <Text style={[s.p, { color: colors.text, fontFamily: fonts.body }]}>Has entrado como <Text style={{ fontWeight: '700' }}>{session.email || 'tu cuenta'}</Text>.</Text>
-          <Text style={[s.p, { color: colors.textMuted, fontFamily: fonts.body }]}>Tus favoritos, avisos de precio y juegos que ya tienes se sincronizan entre tus dispositivos.{synced ? ` Última sincronización: ${new Date(synced).toLocaleString('es-ES')}.` : ''}</Text>
+          <Text style={[s.p, { color: colors.textMuted, fontFamily: fonts.body }]}>Tus favoritos, avisos de precio y juegos que ya tienes se sincronizan entre tus dispositivos.{synced ? ` Última sincronización: ${madridDateTime(Date.parse(synced))}.` : ''}</Text>
           <PressableScale onPress={syncButton} disabled={busy} accessibilityRole="button" accessibilityLabel="Sincronizar ahora" style={[s.btn, primary, { opacity: busy ? 0.6 : 1 }]}>
             <Text style={s.btnText}>Sincronizar ahora</Text>
           </PressableScale>

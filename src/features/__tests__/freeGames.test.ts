@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { madrid } from './_madrid';
 import { endsInText, parseFreeGame, parseFreeGames, spokenFreeGame } from '../freeGames';
 
 // Miércoles 12:00 hora local.
-const NOW = new Date(2025, 0, 15, 12, 0, 0).getTime();
-const at = (days: number, h = 18) => new Date(2025, 0, 15 + days, h, 0, 0).toISOString();
+const NOW = madrid(2025, 0, 15, 12, 0);
+const at = (days: number, h = 18) => new Date(madrid(2025, 0, 15 + days, h, 0)).toISOString();
 
 const row = (over: Record<string, unknown> = {}) => ({
   title: 'Hades', store: 'epic', url: 'https://store.epicgames.com/p/hades', image_url: 'https://img.example/h.jpg',
@@ -69,8 +70,8 @@ describe('spokenFreeGame', () => {
 
 import { beforeText, freeSubline } from '../freeGames';
 describe('precio habitual en la vista (0020)', () => {
-  const NOW2 = new Date(2026, 11, 22, 9).getTime();
-  const row = { title: 'Demonic Mahjong', store: 'epic', url: 'https://store.epicgames.com/x', ends_at: new Date(2026, 11, 22, 17).toISOString() };
+  const NOW2 = madrid(2026, 11, 22, 9);
+  const row = { title: 'Demonic Mahjong', store: 'epic', url: 'https://store.epicgames.com/x', ends_at: new Date(madrid(2026, 11, 22, 17)).toISOString() };
   it('con dato real: «Antes 16,99 € · Termina hoy a las 17:00»', () => {
     const [g] = parseFreeGames([{ ...row, regular_price: '16.99', currency: 'EUR' }], NOW2);
     expect(beforeText(g)).toMatch(/^Antes 16,99/);
