@@ -11,6 +11,7 @@ import { useCountry } from '../features/useStoredState';
 import type { StoreId } from '../stores/types';
 import { STORE_NAMES } from '../theme/stores';
 import { useBoot } from './boot';
+import { CalendarButton } from './CalendarButton';
 import { Check, Chip, Select } from './controls';
 import { FreeCard, FreeSkeleton } from './FreeCard';
 import { useAllDeals, useFreeGames } from './feeds';
@@ -156,6 +157,7 @@ function SaleCalendar() {
           <Ico name="calendar-days" />
           <div className="grow"><h2 className="row-t">{e.title}</h2><p className="xs muted">{saleRange(e)}</p></div>
           <span className={e.active ? 'pill' : 'pill pill-q'}>{e.status}</span>
+          {!e.active && <CalendarButton event={{ id: `rebaja-${e.from}`, title: `Empieza: ${e.title}`, start: e.from, allDay: true, url: e.url }} text="Avisarme" label={`Añadir al calendario: ${e.title}`} />}
         </li>
       ))}
     </ul>

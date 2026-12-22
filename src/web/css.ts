@@ -232,8 +232,9 @@ html[data-boot] .page{visibility:hidden}
 .free+.free{margin-top:12px}
 .free .cover{border-radius:8px}
 .free-i{display:grid;gap:12px}
-.free-a{display:flex;gap:8px}
-.free-a .btn-p{flex:1}
+.free-a{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.free-a .btn-p{flex:1 0 100%}
+.free-c{display:flex;margin-top:8px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
 .free-r{display:flex;align-items:center;gap:12px}
 .hits{display:grid;gap:8px;margin-bottom:24px}

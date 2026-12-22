@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Swipeable } from 'react-native-gesture-handler';
+import { Swipeable } from '../lib/gestures';
 import { StoreRow } from './StoreRow';
 import { CoverArt } from './CoverArt';
 import type { SFSymbol } from 'expo-symbols';

@@ -5,7 +5,7 @@ import { FAV_SORTS, FAV_SORT_KEY, parseFavSort, sortFavorites, type FavSort } fr
 import { ageText, changeText, dropsSummary } from '../features/lastPrices';
 import { formatMoney } from '../features/money';
 import { getAppStorage } from '../features/storage';
-import { useLivePrices, type LivePrice } from '../features/useLivePrices';
+import { AUTO_PRICES, useLivePrices, type LivePrice } from '../features/useLivePrices';
 import { useAlerts, useCountry, useFavorites, useOwned } from '../features/useStoredState';
 import { useSyncTick } from '../services/sync';
 import { STORE_NAMES } from '../theme/stores';
@@ -33,7 +33,8 @@ export function FavoritesPage() {
   const { favorites, remove, addMany } = useFavorites();
   const { get, clear, hits } = useAlerts(country);
   const owned = useOwned();
-  const { live, saved } = useLivePrices(favorites, country, owned.isOwned);
+  const [limit, setLimit] = useState(AUTO_PRICES);
+  const { live, saved } = useLivePrices(favorites, country, owned.isOwned, limit);
   const [tab, setTab] = useState<Tab>('all');
   const [sort, setSort] = useFavSort();
 
@@ -107,6 +108,9 @@ export function FavoritesPage() {
                 );
               })}
             </ul>
+          )}
+          {favorites.length > limit && (
+            <div className="acts-c"><button type="button" className="btn btn-s" onClick={() => setLimit(favorites.length)}>Consultar el precio de los otros {favorites.length - limit}</button></div>
           )}
         </>
       )}
