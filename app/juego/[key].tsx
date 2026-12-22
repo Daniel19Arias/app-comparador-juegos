@@ -32,6 +32,7 @@ import { VerdictCard } from '../../src/components/VerdictCard';
 import { buyVerdict } from '../../src/features/verdict';
 import { StickyBuy } from '../../src/components/StickyBuy';
 import { StoreLogo } from '../../src/components/StoreLogo';
+import { DealVersions, useOtherVersions } from '../../src/components/DealVersions';
 import { InstantGamingLink } from '../../src/components/InstantGamingLink';
 import { ShareChannels } from '../../src/components/ShareChannels';
 import { gameShareParts } from '../../src/features/shareLinks';
@@ -264,6 +265,7 @@ export default function GameDetail() {
     [game, stats, currency, sales],
   );
   const faq = useMemo(() => (game ? gameFaq(game.title, game.offers, game.best, stats, currency, series.length > 0 ? series[0].at : null) : []), [game, stats, currency, series]);
+  const otherVersions = useOtherVersions(game?.title, country, game?.offers ?? []);
   const historicLow = game?.best ? isHistoricLow(stats, game.best.price, game.best.currency, currency) : false;
 
   const alertBox = game && !owned.isOwned(game.key) ? <PriceAlertBox game={game} current={alerts.get(game.key)} onSet={alerts.set} onClear={() => alerts.clear(game.key)} /> : null;
@@ -361,6 +363,12 @@ export default function GameDetail() {
             ))}
             <InstantGamingLink title={game.title} />
           </Section>
+
+          {otherVersions.length > 0 && (
+            <Section title="Otras versiones en oferta">
+              <DealVersions versions={otherVersions} />
+            </Section>
+          )}
 
           {APPLE && alertBox}
 

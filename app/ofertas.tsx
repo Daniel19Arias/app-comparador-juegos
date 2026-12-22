@@ -1,3 +1,4 @@
+import { dealFichaKey } from '../src/features/dealVariants';
 import { dealStores, groupDeals } from '../src/features/deals';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -10,7 +11,6 @@ import { formatMoney, spokenBestPrice } from '../src/features/money';
 import { StateMessage } from '../src/components/EmptyState';
 import { STORE_PAGES, STORE_PAGE_IDS } from '../src/features/storePages';
 import { useCountry, useFeaturedDeals } from '../src/features/useStoredState';
-import { normalizeTitle } from '../src/services/grouping';
 import { STORE_NAMES } from '../src/theme/stores';
 import { fonts, fontSize, useTheme } from '../src/theme/tokens';
 
@@ -64,7 +64,7 @@ export default function Ofertas() {
               subtitle={dealStores(d)}
               action={formatMoney(d.price, d.currency)}
               badge={`-${d.discountPct}%`}
-              onPress={() => router.push({ pathname: '/juego/[key]', params: { key: normalizeTitle(d.title) } })}
+              onPress={() => router.push({ pathname: '/juego/[key]', params: { key: dealFichaKey(d.title) } })}
               label={`${d.title}. ${spokenBestPrice(d.price, d.currency, STORE_NAMES[d.store], d.discountPct)}. Abre la ficha`}
               last={i === shown.length - 1}
             />

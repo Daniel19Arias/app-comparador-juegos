@@ -19,6 +19,29 @@ export function normalizeTitle(title: string): string {
     .trim();
 }
 
+const PLATFORM = '(?:xbox one|(?:xbox )?series x(?: s)?|ps4|ps5|playstation [45])';
+const PLATFORM_LIST = `${PLATFORM}(?: (?:(?:y|and|e) )?${PLATFORM})*`;
+/** «… para Xbox One y Xbox Series X|S», «… PS4 & PS5», «… for Windows», «… Next Gen Edition» al final (normalizado). */
+const PLATFORM_SUFFIX = new RegExp(`\\s(?:(?:(?:para|for) )?${PLATFORM_LIST}|(?:para|for) (?:windows|pc|xbox)|next gen(?: edition)?)$`);
+/** Un paréntesis final que solo nombra plataformas: «(PC)», «(Windows)», «(Xbox One y Xbox Series X|S)». */
+const PLATFORM_PARENS = new RegExp(`^(?:${PLATFORM_LIST}|windows|pc|xbox)$`);
+/** La edición normal, dicha con todas las letras. */
+const STANDARD_SUFFIX = /\s(?:standard edition|digital edition|edicion estandar|edicion digital|version digital)$/;
+
+/**
+ * Título normalizado sin la coletilla de plataforma ni «Standard Edition»: «Battlefield™ 2042 para Xbox One» →
+ * «battlefield 2042». La edición de verdad (Deluxe, GOTY…) y los años («Resident Evil 4 (2005)») se conservan.
+ */
+export function baseVariantKey(title: string): string {
+  const parens = title.match(/^(.+?)\s*[([]([^()[\]]+)[)\]]\s*$/);
+  let key = normalizeTitle(parens && PLATFORM_PARENS.test(normalizeTitle(parens[2])) ? parens[1] : title);
+  for (let prev = ''; prev !== key; ) {
+    prev = key;
+    key = key.replace(PLATFORM_SUFFIX, '').replace(STANDARD_SUFFIX, '').trim() || prev;
+  }
+  return key;
+}
+
 /**
  * Ficha de un juego por clave. Las ofertas del inicio llevan el título de UNA tienda («Red Dead Redemption 2: Edición
  * Definitiva» de PlayStation), pero al buscar ese título las ediciones equivalentes se unen bajo otra clave
@@ -30,6 +53,9 @@ export function findGameForKey<G extends { key: string; offers: { gameTitle: str
   if (exact) return exact;
   const byOffer = games.find((g) => g.offers.some((o) => normalizeTitle(o.gameTitle) === key));
   if (byOffer) return byOffer;
+  // Los enlaces de las ofertas no llevan la plataforma («… para Xbox One»): el grupo con más tiendas que solo añade eso.
+  const variants = games.filter((g) => g.offers.some((o) => baseVariantKey(o.gameTitle) === key));
+  if (variants.length > 0) return variants.reduce((a, b) => (b.offers.length > a.offers.length ? b : a));
   const prefixed = games.filter((g) => g.key.startsWith(`${key} `));
   return prefixed.length === 1 ? prefixed[0] : null;
 }

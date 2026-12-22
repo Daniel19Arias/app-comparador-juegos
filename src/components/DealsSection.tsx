@@ -1,6 +1,7 @@
+import { dealFichaKey, gameKeyer } from '../features/dealVariants';
 import { useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, ScrollView, Platform, StyleSheet, LayoutAnimation, type PressableStateCallbackType } from 'react-native';
-import { dealGameKey, dealStores, groupDeals, type Deal } from '../features/deals';
+import { dealStores, groupDeals, type Deal } from '../features/deals';
 import { formatMoney, spokenBestPrice } from '../features/money';
 import { CoverArt } from './CoverArt';
 import { ANDROID, APPLE, IOS, useReducedMotion, useTheme, useDepth, fonts, fontSize, focusRing, focusVisible, UNDERLINE } from '../theme/tokens';
@@ -11,7 +12,6 @@ import { useGrid } from './useGrid';
 import { Scrim, SavingTag, PricePlate, StoreChip } from './Plates';
 import { CoverShelf } from './CoverShelf';
 import { useRouter } from 'expo-router';
-import { normalizeTitle } from '../services/grouping';
 import { SectionHeader } from './SectionHeader';
 
 type PressState = PressableStateCallbackType & { hovered?: boolean };
@@ -24,7 +24,7 @@ function DealCard({ deal, width }: { deal: Deal; width: number }) {
   const narrow = width < 240;
   return (
     <Pressable
-      onPress={() => router.push({ pathname: '/juego/[key]', params: { key: normalizeTitle(deal.title) } })}
+      onPress={() => router.push({ pathname: '/juego/[key]', params: { key: dealFichaKey(deal.title) } })}
       onFocus={(e) => setFocused(focusVisible(e))}
       onBlur={() => setFocused(false)}
       accessibilityRole="link"
@@ -57,7 +57,7 @@ function DealHero({ deal, slideWidth }: { deal: Deal; slideWidth: number }) {
   const wide = width >= 640;
   return (
     <Pressable
-      onPress={() => router.push({ pathname: '/juego/[key]', params: { key: normalizeTitle(deal.title) } })}
+      onPress={() => router.push({ pathname: '/juego/[key]', params: { key: dealFichaKey(deal.title) } })}
       onFocus={(e) => setFocused(focusVisible(e))}
       onBlur={() => setFocused(false)}
       accessibilityRole="link"
@@ -199,9 +199,10 @@ export function DealsSection({ deals }: { deals: Deal[] | null }) {
   if (deals.length === 0) return null;
   const games = groupDeals(deals); // una sola tarjeta por juego
   const heroes = [...games.filter((d) => d.imageUrl), ...games.filter((d) => !d.imageUrl)].slice(0, HERO_COUNT);
-  const heroKeys = new Set(heroes.map((d) => dealGameKey(d.title)));
+  const keyOf = gameKeyer(deals.map((d) => d.title));
+  const heroKeys = new Set(heroes.map((d) => keyOf(d.title)));
   const stores = [...new Set(deals.map((d) => d.store))];
-  const filtered = (store === 'all' ? games : groupDeals(deals.filter((d) => d.store === store))).filter((d) => !heroKeys.has(dealGameKey(d.title)));
+  const filtered = (store === 'all' ? games : groupDeals(deals.filter((d) => d.store === store))).filter((d) => !heroKeys.has(keyOf(d.title)));
   const shown = all ? filtered : filtered.slice(0, FIRST_PAGE);
   return (
     <View style={s.block}>
@@ -221,7 +222,7 @@ export function DealsSection({ deals }: { deals: Deal[] | null }) {
             tag: `-${d.discountPct}%`,
             meta: i === 0 && d.discountPct >= 50 ? `Mayor descuento · ${dealStores(d)}` : dealStores(d),
             label: `${d.title}. ${spokenBestPrice(d.price, d.currency, STORE_NAMES[d.store], d.discountPct)}. Abre la ficha`,
-            onPress: () => router.push({ pathname: '/juego/[key]', params: { key: normalizeTitle(d.title) } }),
+            onPress: () => router.push({ pathname: '/juego/[key]', params: { key: dealFichaKey(d.title) } }),
           }))}
         />
       )}
