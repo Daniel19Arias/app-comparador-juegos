@@ -18,7 +18,7 @@ import { bgSupported, disableBackground, enableBackground, isBackgroundEnabled, 
 import { FAV_ALERTS_KEY } from '../src/features/favAlerts';
 import { getAppStorage } from '../src/features/storage';
 import { CONTACT_EMAIL } from '../src/features/legal';
-import { PUBLIC_BASE_URL, GITHUB_URL, appShareMessage } from '../src/features/share';
+import { PUBLIC_BASE_URL, appShareMessage } from '../src/features/share';
 import { openGuide } from '../src/features/onboarding';
 import { telegramChannelUrl } from '../src/features/shareLinks';
 import { ACCOUNTS_ENABLED, FEEDBACK_ENABLED } from '../src/features/accountsConfig';
@@ -244,7 +244,7 @@ export default function Ajustes() {
           </View>
         )}
         <Row first={Platform.OS === 'web'} symbol="questionmark.circle.fill" glyph="?" color="#6C63FF" title="Ver la guía de bienvenida" onPress={openGuide} />
-        {Platform.OS === 'web' && <Row symbol="arrow.down.circle.fill" glyph="⇩" color="#30D158" title="Descargar la app (Android y iPhone)" onPress={() => { void Linking.openURL(GITHUB_URL); }} />}
+        {Platform.OS === 'web' && <Row symbol="arrow.down.circle.fill" glyph="⇩" color="#30D158" title="Instalar la app (Android y iPhone)" onPress={() => router.push('/instalar')} />}
         {telegramChannelUrl() && <Row symbol="paperplane.fill" glyph="➤" color="#2AABEE" title="Canal de Telegram" onPress={() => { void Linking.openURL(telegramChannelUrl() as string); }} />}
         <Row symbol="info.circle.fill" glyph="i" color="#8E8E93" title="Versión">
           <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.sm }}>{version}</Text>

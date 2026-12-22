@@ -34,7 +34,7 @@ export function StoreRow({
     <>
       {thumb ?? (
         <View style={[s.thumb, narrow && { width: 64, height: 40 }, { backgroundColor: colors.surfaceAlt }]}>
-          <CoverArt uri={uri} title={title} size="sm" label={false} />
+          <CoverArt uri={uri} title={title} size="sm" />
         </View>
       )}
       <View style={[s.main, !last && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border }]}>

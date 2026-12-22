@@ -27,7 +27,7 @@ function ReleaseCard({ r }: { r: Release }) {
   const body = (
     <>
       <View style={[s.cover, { borderRadius: radius.cover, backgroundColor: colors.surfaceAlt }]}>
-        <CoverArt uri={r.imageUrl} title={r.title} size="md" label={false} />
+        <CoverArt uri={r.imageUrl} title={r.title} size="md" />
         <Scrim />
         <Text style={[s.status, { fontFamily: fonts.display }]} numberOfLines={2}>{status}</Text>
       </View>

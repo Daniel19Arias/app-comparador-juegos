@@ -15,7 +15,7 @@ export function FavoriteCard({ fav, onSearch, onRemove }: { fav: Favorite; onSea
   return (
     <View>
       <View style={[s.cover, { borderRadius: radius.cover, backgroundColor: colors.surfaceAlt }]}>
-        <CoverArt uri={fav.imageUrl} title={fav.title} size="md" label={false} />
+        <CoverArt uri={fav.imageUrl} title={fav.title} size="md" />
       </View>
       <Text style={[s.title, { color: colors.text, fontFamily: fonts.body }]} numberOfLines={2}>
         {fav.title}

@@ -1,3 +1,4 @@
+import { normalizeTitle, splitEdition } from '../services/grouping';
 import type { StoreId } from '../stores/types';
 import { NINTENDO_MAX_DISCOUNT_PCT } from '../stores/nintendoGuard';
 import { STORE_NAMES } from '../theme/stores';
@@ -15,6 +16,8 @@ export interface Deal {
   imageUrl?: string;
   /** Última vez que la ingesta vio esta oferta (`last_seen_at`, ms epoch); null si la fila no lo trae. */
   seenAt?: number | null;
+  /** Otras tiendas con el mismo juego en oferta (solo tras `groupDeals`). */
+  alsoIn?: StoreId[];
 }
 
 export const isStoreId = (v: unknown): v is StoreId => typeof v === 'string' && Object.prototype.hasOwnProperty.call(STORE_NAMES, v);
@@ -91,3 +94,36 @@ export function parseDeals(body: unknown, max = 12): Deal[] {
 
 /** Etiqueta de la placa de una oferta destacada. */
 export const dealSavingLabel = (d: Deal): string => `${d.discountPct} % menos`;
+
+/** Mismo juego y misma edición equivalente (aunque cada tienda lo escriba distinto). */
+export function dealGameKey(title: string): string {
+  const { base, edition } = splitEdition(normalizeTitle(title));
+  return `${base}|${edition}`;
+}
+
+/**
+ * Una sola oferta por juego: la más barata (a igual precio, la de mayor descuento; si no, la primera), con las demás
+ * tiendas en `alsoIn`. Conserva el orden de la primera aparición. Monedas distintas no se comparan: quedan aparte.
+ */
+export function groupDeals(deals: Deal[]): Deal[] {
+  const groups = new Map<string, Deal[]>();
+  for (const d of deals) {
+    const k = `${dealGameKey(d.title)}|${d.currency}`;
+    const g = groups.get(k);
+    if (g) g.push(d);
+    else groups.set(k, [d]);
+  }
+  return [...groups.values()].map((g) => {
+    const best = g.reduce((a, b) => (b.price < a.price || (b.price === a.price && b.discountPct > a.discountPct) ? b : a));
+    const alsoIn = [...new Set(g.map((d) => d.store))].filter((x) => x !== best.store);
+    return alsoIn.length > 0 ? { ...best, alsoIn } : best;
+  });
+}
+
+/** «Steam» o «Steam · también en Xbox y PlayStation». */
+export function dealStores(d: Deal): string {
+  const names = (d.alsoIn ?? []).map((x) => STORE_NAMES[x]);
+  if (names.length === 0) return STORE_NAMES[d.store];
+  const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}`;
+  return `${STORE_NAMES[d.store]} · también en ${list}`;
+}

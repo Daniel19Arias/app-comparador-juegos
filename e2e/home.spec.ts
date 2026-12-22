@@ -31,8 +31,8 @@ test.describe('inicio', () => {
     const box = await prime.boundingBox();
     expect(box!.x + box!.width).toBeLessThanOrEqual(390);
     // Las filas de «Novedades» no se pegan: cada una mide más de 54 px (miniatura) y se separan entre sí.
-    const first = await page.getByText('Fable', { exact: true }).boundingBox();
-    const second = await page.getByText('Grand Theft Auto VI', { exact: true }).boundingBox();
+    const first = await page.getByText('Fable', { exact: true }).last().boundingBox();
+    const second = await page.getByText('Grand Theft Auto VI', { exact: true }).last().boundingBox();
     expect(second!.y - first!.y).toBeGreaterThan(54);
   });
 

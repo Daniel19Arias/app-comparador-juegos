@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { gameUrl, shareText, appShareText, appShareMessage, GITHUB_URL, PUBLIC_BASE_URL } from '../share';
+import { gameUrl, shareText, appShareText, appShareMessage, PUBLIC_BASE_URL } from '../share';
 
 describe('compartir', () => {
   it('arma el enlace directo y codifica la clave', () => {
@@ -16,9 +16,9 @@ describe('compartir', () => {
     expect(appShareText()).not.toContain('http');
   });
 
-  it('el mensaje de la app lleva la web y el GitHub', () => {
+  it('el mensaje de la app lleva la web y la página de instalación', () => {
     const m = appShareMessage();
     expect(m).toContain(PUBLIC_BASE_URL);
-    expect(m).toContain(GITHUB_URL);
+    expect(m).toContain(`${PUBLIC_BASE_URL}/instalar`);
   });
 });

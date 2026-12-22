@@ -51,7 +51,7 @@ export function GameRow({ game, favorite, onToggleFavorite, historicLow = false,
   const body = (
     <>
       <View style={[s.thumb, { width: thumbW, height: Math.round((thumbW * 215) / 460), borderRadius: radius.row, backgroundColor: colors.surfaceAlt }]}>
-        <CoverArt uri={game.imageUrl} title={game.title} size="sm" label={false} />
+        <CoverArt uri={game.imageUrl} title={game.title} size="sm" />
       </View>
       <View style={s.info}>
         <Text style={[s.title, { color: colors.text, fontFamily: fonts.body }]} numberOfLines={2}>{game.title}</Text>

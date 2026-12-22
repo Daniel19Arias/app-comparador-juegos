@@ -29,7 +29,7 @@ import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, ANDROID,
 import { applyFilters, availableStores, DEFAULT_FILTERS, hasActiveFilters, type FilterState } from '../src/features/filters';
 import { POPULAR } from '../src/features/suggest';
 import { Icon } from '../src/components/Icon';
-import { useCountry, useFavorites, useAlerts, useFeaturedDeals, useFreeGames, useViewMode, useRecentSearches, useListPrefs, useOnline, useOwned } from '../src/features/useStoredState';
+import { useCountry, useFavorites, useAlerts, useFeaturedDeals, useFreeGamesState, useViewMode, useRecentSearches, useListPrefs, useOnline, useOwned } from '../src/features/useStoredState';
 import { describeFailures } from '../src/features/failures';
 import { TAB_BAR_SPACE } from '../src/components/GlassTabBar';
 import { tapLight } from '../src/lib/haptics';
@@ -109,7 +109,7 @@ export default function Search() {
   const [reloadKey, setReloadKey] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
   const { deals, failed: dealsFailed } = useFeaturedDeals(country, reloadKey);
-  const freeGames = useFreeGames(reloadKey);
+  const { games: freeGames, status: freeStatus } = useFreeGamesState(reloadKey);
   const { hits: alertHits, clear: clearAlert, get: getAlert } = useAlerts(country);
   const { recent: recentSearches, record: recordSearch, clear: clearSearches } = useRecentSearches();
   const [suggestOpen, setSuggestOpen] = useState(false);
@@ -435,6 +435,8 @@ export default function Search() {
             dealsFailed={dealsFailed}
             onRetryDeals={() => setReloadKey((k) => k + 1)}
             freeGames={freeGames}
+            freeStatus={freeStatus}
+            onRetryFree={() => setReloadKey((k) => k + 1)}
             favorites={favorites}
             onFocusSearch={() => inputRef.current?.focus()}
             country={country}
@@ -501,6 +503,8 @@ export default function Search() {
                     dealsFailed={dealsFailed}
                     onRetryDeals={() => setReloadKey((k) => k + 1)}
                     freeGames={freeGames}
+                    freeStatus={freeStatus}
+                    onRetryFree={() => setReloadKey((k) => k + 1)}
                     favorites={favorites}
                     onRemoveFavorite={remove}
                     onShowFavorites={() => setFavView(true)}

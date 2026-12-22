@@ -47,10 +47,11 @@ export function CoverArt({ uri, title, size = 'md', label = true, centered = fal
   if (!label) return <View style={[s.fill, { backgroundColor: swatchFor(title) }]} />;
   // Los títulos largos bajan de tamaño para no cortarse.
   const n = title.length;
-  const fs = size === 'lg' ? 40 : size === 'md' ? (n > 34 ? 16 : n > 20 ? 19 : 22) : 15;
+  // 'sm' son miniaturas de ~64 px: letra pequeña para que el nombre quepa.
+  const fs = size === 'lg' ? 40 : size === 'md' ? (n > 34 ? 16 : n > 20 ? 19 : 22) : 10;
   return (
-    <View style={[s.fill, s.block, { backgroundColor: swatchFor(title), padding: size === 'sm' ? 6 : 12 }, centered && s.blockCentered]}>
-      <Text numberOfLines={centered ? 3 : size === 'sm' ? 3 : 4} style={{ color: '#F2F2F0', fontFamily: fonts.display, fontSize: fs, lineHeight: Math.round(fs * 1.08), fontWeight: '800' }}>
+    <View style={[s.fill, s.block, { backgroundColor: swatchFor(title), padding: size === 'sm' ? 4 : 12 }, centered && s.blockCentered]}>
+      <Text numberOfLines={centered ? 3 : size === 'sm' ? 4 : 4} style={{ color: '#F2F2F0', fontFamily: fonts.display, fontSize: fs, lineHeight: Math.round(fs * 1.08), fontWeight: '800' }}>
         {title}
       </Text>
     </View>

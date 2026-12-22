@@ -10,7 +10,7 @@ import { DEFAULT_PREFS, loadPrefs, savePrefs, type ListPrefs } from './prefs';
 import { DEFAULT_VIEW_MODE, loadViewMode, saveViewMode, type ViewMode } from './viewMode';
 import { fetchFeaturedDealsResult } from '../services/deals';
 import type { Deal } from './deals';
-import { fetchFreeGames } from '../services/freeGames';
+import { fetchFreeGamesResult } from '../services/freeGames';
 import type { FreeGame } from './freeGames';
 import { loadAlerts, removeAlert, saveAlerts, upsertAlert, type AlertHit, type PriceAlert } from './alerts';
 import { addOwned, loadOwned, saveOwned, toggleOwned } from './owned';
@@ -143,17 +143,25 @@ export function useFeaturedDeals(country: string, reload = 0, store?: string): {
   return state;
 }
 
-/** Juegos gratis vigentes: una sola carga al abrir (no dependen del país); [] si no hay datos (la sección no se muestra). */
-export function useFreeGames(reload = 0): FreeGame[] {
-  const [games, setGames] = useState<FreeGame[]>([]);
+export type FreeStatus = 'loading' | 'ready' | 'error';
+
+/**
+ * Juegos gratis vigentes (una carga al abrir; no dependen del país). `status` distingue «cargando» y «fallo» de «confirmado»:
+ * solo con `ready` y lista vacía se puede decir que no hay ningún gratis.
+ */
+export function useFreeGamesState(reload = 0): { games: FreeGame[]; status: FreeStatus } {
+  const [state, setState] = useState<{ games: FreeGame[]; status: FreeStatus }>({ games: [], status: 'loading' });
   useEffect(() => {
     const ctrl = new AbortController();
-    fetchFreeGames(ctrl.signal).then((g) => {
-      if (!ctrl.signal.aborted) setGames(g);
+    setState((s) => (s.status === 'error' ? { games: [], status: 'loading' } : s));
+    fetchFreeGamesResult(ctrl.signal).then((r) => {
+      if (ctrl.signal.aborted) return;
+      // Un fallo al recargar no borra lo que ya estaba confirmado.
+      setState((s) => (r.failed ? (s.status === 'ready' ? s : { games: [], status: 'error' }) : { games: r.games, status: 'ready' }));
     });
     return () => ctrl.abort();
   }, [reload]);
-  return games;
+  return state;
 }
 
 /** Alertas de precio locales + las ya cumplidas (se comprueban una vez al abrir y al cambiar de país). */

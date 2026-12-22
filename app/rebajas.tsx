@@ -1,3 +1,4 @@
+import { groupDeals } from '../src/features/deals';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { StoreRow } from '../src/components/StoreRow';
@@ -17,7 +18,7 @@ export default function Rebajas() {
   const router = useRouter();
   const [country] = useCountry();
   const { deals } = useFeaturedDeals(country, 0, 'steam');
-  const big = (deals ?? []).filter((d) => d.store === 'steam' && d.discountPct >= 50);
+  const big = groupDeals((deals ?? []).filter((d) => d.store === 'steam' && d.discountPct >= 50));
   return (
     <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={[s.page, { paddingBottom: 64 + TAB_BAR_SPACE }]}>
       <ScreenHeader title="Rebajas de Steam" onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))} backLabel="Volver" />

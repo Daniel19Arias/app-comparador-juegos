@@ -13,7 +13,7 @@ test('inicio: titular claro, dos botones y «Gratis hoy» arriba con fecha real,
   await page.goto('/?ios=1&nointro=1');
   await expect(page.getByRole('heading', { name: 'Compara precios y caza el gratis de hoy' })).toBeVisible();
   const free = page.getByLabel('Gratis hoy');
-  await expect(free.getByText('Mark of the Deep')).toBeVisible();
+  await expect(free.getByText('Mark of the Deep').last()).toBeVisible();
   await expect(free.getByText(/Termina (hoy|mañana) a las \d\d:\d\d/)).toBeVisible();
   await expect(free.getByRole('link', { name: 'Canjear Mark of the Deep gratis en Epic Games' })).toBeVisible();
   await expect(free.getByRole('link', { name: /por WhatsApp/ })).toBeVisible();
@@ -40,7 +40,7 @@ test('«Buscar mi juego» enfoca el buscador y «Ver gratis de hoy» abre /grati
   await expect(page.getByLabel('Buscar juego')).toBeFocused();
   await page.getByRole('button', { name: 'Ver gratis de hoy' }).click();
   await expect(page).toHaveURL(/\/gratis/);
-  await expect(page.getByLabel('Gratis ahora en Epic').getByText('Mark of the Deep')).toBeVisible();
+  await expect(page.getByLabel('Gratis ahora en Epic').getByText('Mark of the Deep').last()).toBeVisible();
   await expect(page.getByText('Solo si eres miembro de Prime: sin suscripción no son gratis.')).toBeVisible();
 });
 
@@ -53,7 +53,7 @@ test('/gratis sin juego de Epic vigente: lo dice en vez de quedarse vacío', asy
 test('Ajustes: enlace a la descarga de la app y a la guía', async ({ page }) => {
   await mockBackend(page);
   await page.goto('/ajustes?ios=1&nointro=1');
-  await expect(page.getByRole('link', { name: 'Descargar la app (Android y iPhone)' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Instalar la app (Android y iPhone)' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Ver la guía de bienvenida' })).toBeVisible();
 });
 
@@ -84,7 +84,7 @@ test('«Gratis hoy» y /gratis muestran «Antes 16,99 €» solo cuando el dato 
 test('sin precio habitual (vista sin las columnas o nulo) no aparece ningún «Antes»', async ({ page }) => {
   await mockBackend(page, { free: [FREE_GAME, { ...FREE_GAME, title: 'Otro', regular_price: null, currency: null }] });
   await page.goto('/?ios=1&nointro=1');
-  await expect(page.getByLabel('Gratis hoy').getByText('Mark of the Deep')).toBeVisible();
+  await expect(page.getByLabel('Gratis hoy').getByText('Mark of the Deep').last()).toBeVisible();
   await expect(page.getByText(/Antes \d/)).toHaveCount(0);
   await page.goto('/gratis?ios=1&nointro=1');
   await expect(page.getByText(/Antes \d/)).toHaveCount(0);
