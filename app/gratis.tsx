@@ -1,3 +1,4 @@
+import { FreePage } from '../src/web';
 import { Fragment, useState } from 'react';
 import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -12,10 +13,10 @@ import { PrimeSection } from '../src/components/PrimeSection';
 import { REDEEM_SECTIONS } from '../src/features/redeem';
 import { useFreeGamesState } from '../src/features/useStoredState';
 import { STORE_COLORS } from '../src/theme/stores';
-import { fonts, fontSize, useTheme } from '../src/theme/tokens';
+import { fonts, fontSize, useTheme, WEB_APP } from '../src/theme/tokens';
 
 /** «Juegos gratis y cómo canjearlos»: lo que hay ahora (Epic y Prime) y los pasos para reclamarlo. */
-export default function Gratis() {
+function AppGratis() {
   const { colors } = useTheme();
   const router = useRouter();
   const [reload, setReload] = useState(0);
@@ -31,13 +32,13 @@ export default function Gratis() {
   return (
     <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={[s.page, { paddingBottom: 64 + TAB_BAR_SPACE }]}>
       <ScreenHeader title="Juegos gratis y cómo canjearlos" onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))} backLabel="Volver" />
-      <Source color={STORE_COLORS.epic} name="Epic Games Store" rule="Gratis para todos: solo necesitas una cuenta de Epic (también gratuita)." />
+      <Source color={STORE_COLORS.epic} name="Epic Games" rule="Gratis para todos: solo necesitas una cuenta de Epic (también gratuita)." />
       <View style={s.block}>
         {status !== 'ready' || games.length > 0 ? (
-          <FreeToday games={games} status={status} onRetry={() => setReload((k) => k + 1)} title="Gratis ahora en Epic" guide={false} />
+          <FreeToday games={games} status={status} onRetry={() => setReload((k) => k + 1)} title="Gratis ahora en Epic Games" guide={false} />
         ) : (
           <Text style={[s.p, { color: colors.textMuted, fontFamily: fonts.body, marginTop: 0 }]}>
-            Ahora mismo no tenemos ningún juego gratis de Epic vigente. Epic cambia sus regalos con frecuencia: vuelve más tarde o activa el aviso de abajo.
+            Ahora mismo no tenemos ningún juego gratis de Epic Games vigente. La tienda cambia sus regalos con frecuencia: vuelve más tarde.
           </Text>
         )}
       </View>
@@ -48,6 +49,8 @@ export default function Gratis() {
         <Fragment key={sec.title}>
           <Text accessibilityRole="header" aria-level={2} style={[s.h2, { color: colors.text, fontFamily: fonts.body }]}>{sec.title}</Text>
           {sec.body.map((p) => <Text key={p} style={[s.p, { color: colors.text, fontFamily: fonts.body }]}>{p}</Text>)}
+          {sec.steps?.map((step, i) => <Text key={step} style={[s.p, { color: colors.text, fontFamily: fonts.body }]}>{i + 1}. {step}</Text>)}
+          {sec.note && <Text style={[s.p, { color: colors.textMuted, fontFamily: fonts.body }]}>{sec.note}</Text>}
         </Fragment>
       ))}
     </ScrollView>
@@ -72,3 +75,7 @@ const s = StyleSheet.create({
   h2: { fontSize: fontSize.lg, fontWeight: '700', marginTop: 24, marginBottom: 6 },
   p: { fontSize: fontSize.md, lineHeight: 24, marginTop: 8, maxWidth: 720 },
 });
+
+export default function Gratis() {
+  return WEB_APP ? <FreePage /> : <AppGratis />;
+}

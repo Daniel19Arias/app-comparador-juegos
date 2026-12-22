@@ -1,3 +1,4 @@
+import { isOwnedIn } from './owned';
 import type { Favorite } from './favorites';
 import type { Release } from './releases';
 import { normalizeTitle } from '../services/grouping';
@@ -32,7 +33,7 @@ export interface Launch {
 
 /** Favoritos a consultar: sin los que ya tienes, como mucho `max`. */
 export const pickFavorites = (favs: Favorite[], owned: string[], max = MAX_FAVS_PER_RUN): Favorite[] =>
-  favs.filter((f) => !owned.includes(f.key)).slice(0, max);
+  favs.filter((f) => !isOwnedIn(owned, f.key)).slice(0, max);
 
 /** Descuento entero sobre el precio normal; null si no hay precio normal mayor que el actual. */
 export function discountOf(price: number, regular: number | null | undefined): number | null {
@@ -71,7 +72,7 @@ export function launchedFavorites(
   const out: Launch[] = [];
   const done = new Set<string>();
   for (const f of favs) {
-    if (owned.includes(f.key)) continue;
+    if (isOwnedIn(owned, f.key)) continue;
     const nk = normalizeTitle(f.title);
     const id = `r|${nk}`;
     if (done.has(id)) continue;

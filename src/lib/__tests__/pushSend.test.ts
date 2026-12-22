@@ -50,7 +50,7 @@ describe('runPush', () => {
 
 describe('texto del aviso', () => {
   it('incluye título y fecha límite', () => {
-    expect(JSON.parse(buildPayload(game))).toEqual({ title: 'Gratis en Epic', body: 'Strange Antiquities, hasta el 10 dic', url: '/' });
+    expect(JSON.parse(buildPayload(game))).toEqual({ title: 'Gratis en Epic Games', body: 'Strange Antiquities, hasta el 10 dic', url: '/' });
   });
   it('sin fecha válida no añade nada', () => {
     expect(untilText(null)).toBe('');

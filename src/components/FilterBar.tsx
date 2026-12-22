@@ -52,7 +52,7 @@ function Chip({
           borderColor: selected ? colors.text : st.hovered || st.pressed ? colors.textMuted : colors.border,
         },
         // iPhone: cápsula rellena sin borde; la elegida en azul del sistema.
-        APPLE && { borderWidth: 0, borderRadius: 999, backgroundColor: selected ? colors.focus : colors.surface, opacity: st.pressed ? 0.7 : 1 },
+        APPLE && { borderWidth: 0, borderRadius: 999, backgroundColor: selected ? colors.accentFill : colors.surface, opacity: st.pressed ? 0.7 : 1 },
         focusRing(colors.focus, focused),
       ]}
     >
@@ -140,7 +140,7 @@ function Switch({ label, value, onChange }: { label: string; value: boolean; onC
       style={[s.switchRow, APPLE && s.compact, focusRing(colors.focus, focused)]}
     >
       {APPLE ? (
-        <View style={[s.trackApple, { backgroundColor: value ? (ANDROID ? colors.focus : '#34C759') : colors.surfaceAlt }]}>
+        <View style={[s.trackApple, { backgroundColor: value ? (ANDROID ? colors.accentFill : '#34C759') : colors.surfaceAlt }]}>
           <View style={[s.thumbApple, { left: value ? 22 : 2 }]} />
         </View>
       ) : (

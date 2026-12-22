@@ -47,7 +47,7 @@ test('«Buscar mi juego» enfoca el buscador y «Ver gratis de hoy» abre /grati
 test('/gratis sin juego de Epic vigente: lo dice en vez de quedarse vacío', async ({ page }) => {
   await mockBackend(page, { free: [] });
   await page.goto('/gratis?ios=1&nointro=1');
-  await expect(page.getByText(/no tenemos ningún juego gratis de Epic vigente/)).toBeVisible();
+  await expect(page.getByText(/no tenemos ningún juego gratis de Epic Games vigente/)).toBeVisible();
 });
 
 test('Ajustes: enlace a la descarga de la app y a la guía', async ({ page }) => {

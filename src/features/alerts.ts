@@ -1,3 +1,4 @@
+import { sameGame } from '../services/grouping';
 import type { GameResult } from '../services/grouping';
 import type { FavoritesStorage } from './favorites';
 
@@ -75,10 +76,10 @@ export function parseTarget(text: string): number | null {
 
 /** Crea o sustituye la alerta del mismo juego (la más reciente primero). */
 export function upsertAlert(list: PriceAlert[], alert: PriceAlert): PriceAlert[] {
-  return [alert, ...list.filter((a) => a.key !== alert.key)].slice(0, MAX_ALERTS);
+  return [alert, ...list.filter((a) => !sameGame(a.key, alert.key))].slice(0, MAX_ALERTS);
 }
 
-export const removeAlert = (list: PriceAlert[], key: string): PriceAlert[] => list.filter((a) => a.key !== key);
+export const removeAlert = (list: PriceAlert[], key: string): PriceAlert[] => list.filter((a) => !sameGame(a.key, key));
 
 /**
  * Alertas cumplidas según su regla. `lows`: claves cuyo mejor precio vivo iguala el mínimo del historial

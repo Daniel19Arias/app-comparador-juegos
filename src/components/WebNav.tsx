@@ -57,7 +57,7 @@ export function WebNav({ place }: { place: 'top' | 'bottom' }) {
               >
                 {t.label}
               </Text>
-              {on && <View style={[s.mark, { backgroundColor: colors.focus }, wide ? s.markTop : s.markBottom]} />}
+              {on && <View style={[s.mark, { backgroundColor: colors.accentFill }, wide ? s.markTop : s.markBottom]} />}
             </Pressable>
           );
         })}

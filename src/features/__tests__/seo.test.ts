@@ -5,7 +5,13 @@ import { gameTitleTag, freeTitleTag } from '../seo';
 describe('gameTitleTag', () => {
   it('con precio', () => expect(gameTitleTag(' Hades ', '12,99 €')).toBe('Hades desde 12,99 € | Gangazo'));
   it('sin precio', () => expect(gameTitleTag('Hades', null)).toBe('Hades | Gangazo'));
-  it('recorta títulos largos', () => expect(gameTitleTag('x'.repeat(100), null).length).toBeLessThan(90));
+  it('no pasa de 60 caracteres: primero sobra la marca y después el final del nombre, nunca el precio', () => {
+    const name = 'Pathfinder: Wrath of the Righteous - Enhanced Edition';
+    expect(gameTitleTag(name, null)).toBe(name);
+    const long = gameTitleTag(name, '12,99 €');
+    expect(long).toHaveLength(60);
+    expect(long).toMatch(/^Pathfinder: .*… desde 12,99 €$/);
+  });
 });
 
 describe('freeTitleTag', () => {

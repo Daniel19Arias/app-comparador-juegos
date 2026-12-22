@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { Gold } from './Gold';
 import { useCountUp } from './useCountUp';
-import { savingsPercent } from '../features/filters';
+import { discountPercent } from '../features/filters';
 import { formatMoney } from '../features/money';
 import { STORE_NAMES } from '../theme/stores';
 import type { GameResult } from '../services/grouping';
@@ -13,7 +13,7 @@ export function PriceHeadline({ game }: { game: GameResult }) {
   const best = game.best;
   const counted = useCountUp(best?.price ?? 0, 900);
   if (!APPLE || !best || best.price == null) return null;
-  const saving = savingsPercent(game);
+  const saving = discountPercent(game);
   return (
     <View style={s.row} accessible accessibilityLabel={`Mejor precio ${formatMoney(best.price, best.currency)} en ${STORE_NAMES[best.store]}${saving ? `, ${saving} % menos` : ''}`}>
       <Text style={{ color: colors.text, fontFamily: fonts.display, fontSize: 44, lineHeight: 50, fontWeight: '800', letterSpacing: -1.2, fontVariant: ['tabular-nums'] }}>{formatMoney(counted, best.currency)}</Text>

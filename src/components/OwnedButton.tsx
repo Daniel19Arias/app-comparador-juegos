@@ -12,7 +12,7 @@ export function OwnedButton({ title, owned, onToggle, fill }: { title: string; o
       accessibilityRole="button"
       accessibilityState={{ selected: owned }}
       accessibilityLabel={owned ? `Quitar ${title} de lo que ya tengo` : `Marcar ${title} como ya lo tengo`}
-      style={[s.btn, { borderColor: owned ? colors.text : colors.border, borderRadius: radius.row }, APPLE && { borderWidth: 0, borderRadius: 999, backgroundColor: owned ? colors.focus : colors.surface, paddingHorizontal: 20 }, fill && s.fillBtn]}
+      style={[s.btn, { borderColor: owned ? colors.text : colors.border, borderRadius: radius.row }, APPLE && { borderWidth: 0, borderRadius: 999, backgroundColor: owned ? colors.accentFill : colors.surface, paddingHorizontal: 20 }, fill && s.fillBtn]}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         {APPLE && <Icon symbol={owned ? 'checkmark.circle.fill' : 'checkmark.circle'} glyph="✓" size={17} color={owned ? '#FFFFFF' : colors.focus} />}

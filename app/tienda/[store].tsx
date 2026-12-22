@@ -10,7 +10,8 @@ import { formatMoney, spokenBestPrice } from '../../src/features/money';
 import { STORE_PAGES, STORE_PAGE_IDS, isStorePageId } from '../../src/features/storePages';
 import { useCountry, useFeaturedDeals } from '../../src/features/useStoredState';
 import { STORE_NAMES } from '../../src/theme/stores';
-import { fonts, fontSize, useTheme } from '../../src/theme/tokens';
+import { fonts, fontSize, useTheme, WEB_APP } from '../../src/theme/tokens';
+import { NotFoundPage, StorePage } from '../../src/web';
 
 /** Exportación estática: una página por tienda (`/tienda/steam`, …). */
 export function generateStaticParams() {
@@ -18,7 +19,7 @@ export function generateStaticParams() {
 }
 
 /** Página de una tienda: qué es, nuestras ofertas detectadas de ella y enlaces a comparar y al método. */
-export default function TiendaPage() {
+function AppStorePage() {
   const { colors } = useTheme();
   const router = useRouter();
   const { store: raw } = useLocalSearchParams<{ store: string }>();
@@ -83,3 +84,9 @@ const s = StyleSheet.create({
   links: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginTop: 8 },
   link: { fontSize: fontSize.md, fontWeight: '600', paddingVertical: 8 },
 });
+
+export default function TiendaPage() {
+  const { store } = useLocalSearchParams<{ store: string }>();
+  if (!WEB_APP) return <AppStorePage />;
+  return store && isStorePageId(store) ? <StorePage store={store} /> : <NotFoundPage />;
+}

@@ -6,7 +6,7 @@ import { APPLE, useTheme, fonts, fontSize, focusRing, focusVisible, cutCorner } 
 import { STORE_NAMES } from '../theme/stores';
 import { FavoriteButton } from './FavoriteButton';
 import { formatMoney, spokenBestPrice } from '../features/money';
-import { savingsPercent } from '../features/filters';
+import { discountPercent } from '../features/filters';
 import { GRID_MAX_WIDTH } from './useGrid';
 import { StoreRow } from './StoreRow';
 import { useRouter } from 'expo-router';
@@ -24,25 +24,25 @@ export function GameRow({ game, favorite, onToggleFavorite, historicLow = false,
   const { width } = useWindowDimensions();
   const [focused, setFocused] = useState(false);
   const best = game.best;
-  const saving = savingsPercent(game);
+  const saving = discountPercent(game);
   const thumbW = width >= 640 ? 112 : 64;
   const others = game.offers.filter((o) => o !== best && o.price != null);
   const othersLine = others.map((o) => `${STORE_NAMES[o.store]} ${formatMoney(o.price as number, o.currency)}`).join(', ');
 
   if (APPLE) {
     const nOthers = others.length;
-    const sub = [best ? STORE_NAMES[best.store] : null, nOthers > 0 ? `y ${nOthers} tienda${nOthers > 1 ? 's' : ''} más` : null, owned ? 'Ya lo tienes' : null, historicLow ? 'Mínimo histórico' : null].filter(Boolean).join(' · ');
+    const sub = [best ? STORE_NAMES[best.store] : null, nOthers > 0 ? `y ${nOthers} tienda${nOthers > 1 ? 's' : ''} más` : null, owned ? 'Ya lo tienes' : null, historicLow ? 'Mínimo registrado' : null].filter(Boolean).join(' · ');
     const has = !!best && best.price != null;
     return (
       <StoreRow
         uri={game.imageUrl}
         title={game.title}
-        subtitle={has ? sub : 'No disponible'}
+        subtitle={has ? sub : 'Sin precio ahora'}
         action={has ? formatMoney(best.price as number, best.currency) : null}
-        badge={saving != null ? `-${saving}%` : null}
+        badge={saving != null ? `-${saving}\u00A0%` : null}
         onPress={() => router.push({ pathname: '/juego/[key]', params: { key: game.key } })}
         onLongPress={() => openCardMenu({ game, favorite, onToggleFavorite: () => onToggleFavorite(game), onOpenDetail: () => router.push({ pathname: '/juego/[key]', params: { key: game.key } }) })}
-        label={has ? `${game.title}. ${spokenBestPrice(best.price as number, best.currency, STORE_NAMES[best.store], saving)}.${historicLow ? ' En su mínimo histórico.' : ''} Abre la ficha` : game.title}
+        label={has ? `${game.title}. ${spokenBestPrice(best.price as number, best.currency, STORE_NAMES[best.store], saving)}.${historicLow ? ' En su mínimo registrado.' : ''} Abre la ficha` : game.title}
         trailing={<FavoriteButton active={favorite} onPress={() => onToggleFavorite(game)} />}
       />
     );
@@ -57,7 +57,7 @@ export function GameRow({ game, favorite, onToggleFavorite, historicLow = false,
         <Text style={[s.title, { color: colors.text, fontFamily: fonts.body }]} numberOfLines={2}>{game.title}</Text>
         {historicLow && (
           <View style={[s.lowPill, { backgroundColor: colors.signal, borderColor: colors.onSignal }]}>
-            <Text style={{ color: colors.onSignal, fontFamily: fonts.display, fontSize: fontSize.xs, fontWeight: '700', }}>↓ Mínimo histórico</Text>
+            <Text style={{ color: colors.onSignal, fontFamily: fonts.display, fontSize: fontSize.xs, fontWeight: '700', }}>↓ Mínimo registrado</Text>
           </View>
         )}
         {owned && <Text style={[s.others, { color: colors.textMuted, fontFamily: fonts.body, fontWeight: '600' }]}>Ya lo tienes</Text>}
@@ -79,7 +79,7 @@ export function GameRow({ game, favorite, onToggleFavorite, historicLow = false,
           </Text>
         </View>
       ) : (
-        <Text style={[s.meta, { color: colors.textMuted, fontFamily: fonts.body }]}>No disponible</Text>
+        <Text style={[s.meta, { color: colors.textMuted, fontFamily: fonts.body }]}>Sin precio ahora</Text>
       )}
     </>
   );
@@ -92,7 +92,7 @@ export function GameRow({ game, favorite, onToggleFavorite, historicLow = false,
           onFocus={(e) => setFocused(focusVisible(e))}
           onBlur={() => setFocused(false)}
           accessibilityRole="link"
-          accessibilityLabel={`${game.title}. ${spokenBestPrice(best.price, best.currency, STORE_NAMES[best.store], saving)}.${historicLow ? ' En su mínimo histórico.' : ''} Abre la ficha`}
+          accessibilityLabel={`${game.title}. ${spokenBestPrice(best.price, best.currency, STORE_NAMES[best.store], saving)}.${historicLow ? ' En su mínimo registrado.' : ''} Abre la ficha`}
           style={(st: PressState) => [
             s.link,
             { borderRadius: radius.row },

@@ -7,6 +7,8 @@ export interface GameResult {
   offers: Offer[]; // moneda dominante primero; dentro de cada moneda, precio ascendente (null al final)
   best: Offer | null; // oferta más barata con precio dentro de la moneda dominante
   mixedCurrency: boolean; // hay ofertas con precio en otra moneda
+  /** Otras versiones del mismo juego en una tienda que ya está en `offers` (p. ej. la de PS5 si gana la de PS4). Solo con `joinVariants`. */
+  variants?: Offer[];
 }
 
 export function normalizeTitle(title: string): string {
@@ -42,6 +44,39 @@ export function baseVariantKey(title: string): string {
   return key;
 }
 
+/** ¿Dos claves de favorito, aviso o «Ya lo tengo» son el mismo juego? La clave puede llevar la plataforma según qué tiendas respondieron. */
+export const sameGame = (a: string, b: string): boolean => a === b || baseVariantKey(a) === baseVariantKey(b);
+
+const PLATFORM_NAMES: [RegExp, string][] = [
+  [/\bps4\b|\bplaystation 4\b/, 'PS4'],
+  [/\bps5\b|\bplaystation 5\b/, 'PS5'],
+  [/\bxbox one\b/, 'Xbox One'],
+  [/\bseries x\b/, 'Xbox Series X|S'],
+];
+
+/** Plataformas que el título de la oferta dice con todas las letras: «PS4 y PS5», «Xbox One». null si no las dice. */
+export function offerPlatforms(title: string): string | null {
+  const t = normalizeTitle(title);
+  const names = PLATFORM_NAMES.filter(([re]) => re.test(t)).map(([, name]) => name);
+  if (names.length === 0) return null;
+  return names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}`;
+}
+
+/** Título sin la coletilla de plataforma, para enseñarlo: «Grand Theft Auto V (Xbox One y Xbox Series X|S)» → «Grand Theft Auto V». */
+export function displayTitle(title: string): string {
+  const parens = title.match(/^(.+?)\s*[([]([^()[\]]+)[)\]]\s*$/);
+  if (parens && PLATFORM_PARENS.test(normalizeTitle(parens[2]))) return parens[1].trim();
+  const words = title.trim().split(/\s+/);
+  const key = baseVariantKey(title);
+  if (!key || key === normalizeTitle(title)) return title.trim();
+  // La clave es un principio del título normalizado: se quitan palabras del final hasta que coinciden.
+  for (let n = words.length - 1; n > 0; n--) {
+    const cut = words.slice(0, n).join(' ').replace(/[\s:–—-]+$/, '');
+    if (normalizeTitle(cut) === key) return cut;
+  }
+  return title.trim();
+}
+
 /**
  * Ficha de un juego por clave. Las ofertas del inicio llevan el título de UNA tienda («Red Dead Redemption 2: Edición
  * Definitiva» de PlayStation), pero al buscar ese título las ediciones equivalentes se unen bajo otra clave
@@ -54,7 +89,8 @@ export function findGameForKey<G extends { key: string; offers: { gameTitle: str
   const byOffer = games.find((g) => g.offers.some((o) => normalizeTitle(o.gameTitle) === key));
   if (byOffer) return byOffer;
   // Los enlaces de las ofertas no llevan la plataforma («… para Xbox One»): el grupo con más tiendas que solo añade eso.
-  const variants = games.filter((g) => g.offers.some((o) => baseVariantKey(o.gameTitle) === key));
+  const base = baseVariantKey(key);
+  const variants = games.filter((g) => g.offers.some((o) => baseVariantKey(o.gameTitle) === base));
   if (variants.length > 0) return variants.reduce((a, b) => (b.offers.length > a.offers.length ? b : a));
   const prefixed = games.filter((g) => g.key.startsWith(`${key} `));
   return prefixed.length === 1 ? prefixed[0] : null;
@@ -90,6 +126,25 @@ const EXTRA_RE =
 
 /** Heurística: banda sonora / DLC / complemento. */
 export const isExtra = (title: string): boolean => EXTRA_RE.test(normalizeTitle(title));
+
+/**
+ * Contenido que no es un juego: packs, mejoras, pases, trajes, temas… Solo con palabras inequívocas y en su sitio (al final o tras
+ * un guion o dos puntos): «Minecraft Legends» o «Disco Elysium - The Final Cut» son juegos.
+ */
+const ADD_ON = [
+  /\b(?:dlc|soundtrack|artbook|art book|skins?|costumes?|supporter|cosmetics?|cosmeticos?|atuendos?|vestimenta|pegatinas|music pack|weapon pack|character pack|expansion pack|starter (?:set|kit)|season pass|expansion pass|character pass|access pass|pase de (?:temporada|expansion|personajes))\b/,
+  /\b(?:upgrade|mejora)\b(?! your)/,
+  /\bpacks?(?: (?:pt)?\d+)?$/,
+  /\bpack de\b/,
+  /\b(?:theme|kit|job set|items pack \d+)$/,
+  /\b(?:demo|fc points|final hours|bundle de ampliacion|redkit|modding tools?|sdk|riot bundle)\b/,
+];
+
+/** ¿Es un complemento (pack, mejora, traje…) y no un juego? */
+export function isAddOn(title: string): boolean {
+  const t = normalizeTitle(title);
+  return ADD_ON.some((re) => re.test(t));
+}
 
 /** 0 = igual, 1 = empieza por la query, 2 = contiene como palabra, 3 = resto. */
 export function relevance(key: string, q: string): number {
@@ -136,11 +191,14 @@ function mergePlayStationUltimate(groups: Map<string, Offer[]>): void {
   }
 }
 
-/** Agrupa ofertas (en orden de tienda) por título normalizado y ordena los juegos por relevancia. */
-export function groupOffers(all: Offer[], query: string): GameResult[] {
+/**
+ * Agrupa ofertas (en orden de tienda) por título normalizado y ordena los juegos por relevancia. `joinVariants` (búsqueda y ficha):
+ * «FC 26» de Steam y «FC 26 Standard Edition PS4 & PS5» son el mismo juego. La ingesta no lo usa: guarda cada versión.
+ */
+export function groupOffers(all: Offer[], query: string, { joinVariants = false }: { joinVariants?: boolean } = {}): GameResult[] {
   const groups = new Map<string, Offer[]>();
   for (const o of all) {
-    const norm = normalizeTitle(o.gameTitle);
+    const norm = joinVariants ? baseVariantKey(o.gameTitle) : normalizeTitle(o.gameTitle);
     if (!norm) continue;
     const { base, edition } = splitEdition(norm);
     const gk = `${base}|${edition}`;
@@ -161,19 +219,23 @@ export function groupOffers(all: Offer[], query: string): GameResult[] {
       ...deduped.filter(inDom).sort(byPrice),
       ...deduped.filter((o) => !inDom(o)).sort(byPrice),
     ];
+    const title = offers[0].gameTitle;
+    const variants = joinVariants ? list.filter((o) => o.price != null && !deduped.includes(o) && deduped.some((d) => d.store === o.store && normalizeTitle(d.gameTitle) !== normalizeTitle(o.gameTitle))) : [];
     return {
       key,
-      title: offers[0].gameTitle,
+      title: joinVariants ? displayTitle(list.find((o) => normalizeTitle(o.gameTitle) === key)?.gameTitle ?? title) : title,
       imageUrl: offers.find((o) => o.imageUrl)?.imageUrl,
       offers,
+      ...(variants.length > 0 && { variants: variants.sort(byPrice) }),
       best: offers.find((o) => o.price != null && inDom(o)) ?? null,
       mixedCurrency: offers.some((o) => o.price != null && !inDom(o)),
     };
   });
 
   const q = normalizeTitle(query);
+  const notGame = (title: string) => isExtra(title) || (joinVariants && isAddOn(title));
   games.sort((a, b) => {
-    const ex = Number(isExtra(a.title)) - Number(isExtra(b.title));
+    const ex = Number(notGame(a.title)) - Number(notGame(b.title));
     if (ex) return ex;
     const rel = relevance(a.key, q) - relevance(b.key, q);
     if (rel) return rel;

@@ -13,7 +13,9 @@ import { PerfHud } from '../src/components/PerfHud';
 import { AccountLinks } from '../src/components/AccountLinks';
 import { ClientOnly } from '../src/components/ClientOnly';
 import { RouteHead, SeoFallback } from '../src/components/RouteHead';
-import { APPLE, useTheme } from '../src/theme/tokens';
+import { APPLE, WEB_APP, useTheme } from '../src/theme/tokens';
+import { WebLayout } from '../src/web';
+import { useMounted } from '../src/web/useMounted';
 import { registerIfEnabled } from '../src/services/backgroundAlerts';
 import { installTracking, track } from '../src/services/track';
 import { screenName } from '../src/features/track';
@@ -33,6 +35,9 @@ export function ErrorBoundary({ error, retry }: { error: Error; retry: () => voi
   return <ErrorScreen error={error} retry={retry} />;
 }
 
+/** El HTML guardado al desplegar se pinta en el servidor, donde no se sabe qué estilo ha pedido quien visita: ahí manda la configuración. */
+const SERVER_WEB = process.env.EXPO_PUBLIC_WEB_APP_STYLE === '1';
+
 export default function Layout() {
   const { colors, isDark } = useTheme();
   const insets = useSafeAreaInsets();
@@ -50,6 +55,21 @@ export default function Layout() {
   useEffect(() => { track(screenName(pathname)); }, [pathname]);
   // Fallos de JavaScript no capturados (solo iOS/Android).
   useEffect(() => { installGlobalErrorReporting(); }, []);
+  const mounted = useMounted();
+  if (Platform.OS === 'web' && (mounted ? WEB_APP : SERVER_WEB)) {
+    return (
+      <>
+        <RouteHead />
+        <WebLayout>
+          <GestureHandlerRootView style={{ flex: 1 }}>
+            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' } }} />
+            <AccountLinks />
+            <OnboardingPager />
+          </GestureHandlerRootView>
+        </WebLayout>
+      </>
+    );
+  }
   return (
     <>
     <RouteHead />

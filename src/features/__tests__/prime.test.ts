@@ -37,7 +37,7 @@ describe('parsePrime', () => {
 describe('primeWhen', () => {
   it('describe disponibilidad y llegada', () => {
     const [uno, , dos] = parsePrime(list, at('2026-12-06')).games;
-    expect(primeWhen(uno)).toMatch(/^Disponible desde el 3 dic/);
-    expect(primeWhen(dos)).toMatch(/^Llega el 10 dic/);
+    expect(primeWhen(uno)).toBe('Disponible desde el 3 dic 2026');
+    expect(primeWhen(dos)).toBe('Llega el 10 dic 2026');
   });
 });

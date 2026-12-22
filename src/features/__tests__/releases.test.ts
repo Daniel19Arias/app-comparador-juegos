@@ -74,7 +74,10 @@ describe('mergeUpcoming / dedupeNew', () => {
     row({ title: 'Nuevo', kind: 'new', url: 'https://store.steampowered.com/app/3' }),
   ]);
   it('gana la manual, ordena por fecha y deja sin fecha al final', () => {
-    expect(mergeUpcoming(manual, stores).map((r) => r.title)).toEqual(['GTA VI', 'Otro', 'Sin Fecha']);
+    expect(mergeUpcoming(manual, stores, '2026-11-01').map((r) => r.title)).toEqual(['GTA VI', 'Otro', 'Sin Fecha']);
+  });
+  it('lo que ya ha salido no es un próximo lanzamiento', () => {
+    expect(mergeUpcoming(manual, stores, '2026-12-01').map((r) => r.title)).toEqual(['Sin Fecha']); // GTA VI ya salió según la lista manual, que manda
   });
   it('dedupeNew solo deja nuevos', () => {
     expect(dedupeNew(stores).map((r) => r.title)).toEqual(['Nuevo']);

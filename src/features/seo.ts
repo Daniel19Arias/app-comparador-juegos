@@ -1,9 +1,19 @@
 import { madridDate } from '../lib/tz';
 
-/** <title> de la pantalla de un juego: "Hades desde 12,99 € | Gangazo". Máx. ~60 caracteres de título de juego. */
+/** Lo que cabe en un resultado de búsqueda sin que lo corten. */
+const TITLE_MAX = 60;
+
+/**
+ * <title> de la pantalla de un juego: «Hades desde 12,99 € | Gangazo», de 60 caracteres como mucho. Si no cabe, sobra primero la
+ * marca y después el final del nombre; el precio se mantiene.
+ */
 export function gameTitleTag(title: string, bestPrice: string | null): string {
-  const t = title.trim().slice(0, 60);
-  return `${t}${bestPrice ? ` desde ${bestPrice}` : ''} | Gangazo`;
+  const t = title.trim();
+  const price = bestPrice ? ` desde ${bestPrice}` : '';
+  const room = TITLE_MAX - price.length;
+  if (t.length > room) return `${t.slice(0, room - 1).trimEnd()}…${price}`;
+  const branded = `${t}${price} | Gangazo`;
+  return branded.length <= TITLE_MAX ? branded : `${t}${price}`;
 }
 
 /**

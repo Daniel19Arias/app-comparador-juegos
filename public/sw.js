@@ -2,7 +2,7 @@
  * - Navegación: red primero; sin red, la última página guardada.
  * - /_expo/ (archivos con hash, inmutables): caché primero.
  * - Todo lo demás (APIs, tiendas, Supabase, otros dominios): NO se toca. */
-const VERSION = 'v2';
+const VERSION = 'v3';
 const SHELL = 'shell-' + VERSION;
 const ASSETS = 'assets-' + VERSION;
 
@@ -57,10 +57,10 @@ self.addEventListener('push', (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (_) { /* sin datos */ }
   e.waitUntil(
-    self.registration.showNotification(d.title || 'Comparador de juegos', {
+    self.registration.showNotification(d.title || 'Gangazo', {
       body: d.body || '',
       icon: '/icon-192.png',
-      badge: '/icon-192.png',
+      badge: '/badge-96.png', // Android solo usa su transparencia: con un icono opaco sale un cuadrado blanco
       data: { url: d.url || '/' },
     }),
   );

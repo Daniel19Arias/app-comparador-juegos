@@ -12,7 +12,7 @@ test('página de tienda: lista solo las ofertas de esa tienda y enlaza al métod
   await expect(page.getByRole('link', { name: /Celeste\./ })).toHaveCount(0);
   await page.getByText('Cómo comprobamos los precios').click();
   await expect(page).toHaveURL(/metodo/);
-  await expect(page.getByText('Nadie paga por aparecer')).toBeVisible();
+  await expect(page.getByText('El orden no se vende')).toBeVisible();
 });
 
 test('Ajustes enlaza al método y /metodo no desborda a 320 px', async ({ page }) => {

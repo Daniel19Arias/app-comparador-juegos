@@ -3,7 +3,7 @@ import type { Favorite } from '../features/favorites';
 import { favoriteHits, launchedFavorites, pickFavorites, type FavHit, type Launch } from '../features/favAlerts';
 import { parseUpcomingList } from '../features/releases';
 import { compareGame } from './compare';
-import type { GameResult } from './grouping';
+import { findGameForKey, type GameResult } from './grouping';
 import { fetchHistoricLows } from './priceHistory';
 import { fetchReleases } from './releases';
 
@@ -14,7 +14,7 @@ export async function checkFavorites(favs: Favorite[], owned: string[], country:
   for (const f of picked) {
     try {
       const res = await compareGame(f.title, country, signal);
-      const g = res.games.find((x) => x.key === f.key) ?? res.games[0];
+      const g = findGameForKey(res.games, f.key);
       if (g) games.set(f.key, g);
     } catch { /* sin precio para este favorito */ }
   }

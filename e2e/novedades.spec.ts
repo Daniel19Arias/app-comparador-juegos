@@ -47,7 +47,7 @@ test.describe('novedades', () => {
     await page.goto('/novedades');
     const hero = page.getByLabel('Destacado: Grand Theft Auto VI');
     await expect(hero).toBeVisible();
-    await expect(hero.getByText(/Uno de los más esperados/)).toBeVisible();
+    await expect(hero.getByText('Destacado', { exact: true })).toBeVisible();
     await expect(page.getByText('Grand Theft Auto VI')).toHaveCount(2); // 2 = nombre en la portada sin imagen + título del destacado (no sale otra vez en las listas)
     await expect(page.getByText('Juego Nuevo').last()).toBeVisible();
   });

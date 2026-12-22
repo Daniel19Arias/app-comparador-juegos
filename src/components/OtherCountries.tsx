@@ -41,7 +41,7 @@ export function OtherCountries({ game }: { game: Pick<GameResult, 'key' | 'title
           onBlur={() => setFocused(false)}
           accessibilityRole="button"
           accessibilityLabel="Ver precios en otros países"
-          style={[s.btn, { borderColor: colors.border, opacity: state === 'loading' ? 0.6 : 1 }, APPLE && { borderWidth: 0, borderRadius: 999, backgroundColor: colors.focus, paddingHorizontal: 20 }, focusRing(colors.focus, focused)]}
+          style={[s.btn, { borderColor: colors.border, opacity: state === 'loading' ? 0.6 : 1 }, APPLE && { borderWidth: 0, borderRadius: 999, backgroundColor: colors.accentFill, paddingHorizontal: 20 }, focusRing(colors.focus, focused)]}
         >
           <Text style={{ color: APPLE ? '#FFFFFF' : colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>
             {state === 'loading' ? 'Consultando…' : 'Ver precios en otros países'}

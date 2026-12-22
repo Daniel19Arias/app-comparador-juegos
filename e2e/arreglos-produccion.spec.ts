@@ -38,8 +38,8 @@ test('el enlace «Instalar la app» lleva a /instalar, con pasos por plataforma'
   await page.getByRole('link', { name: 'Instalar la app para Android y iPhone' }).click();
   await expect(page).toHaveURL(/\/instalar/);
   await expect(page.getByRole('heading', { name: 'iPhone y iPad' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Descargar el APK para Android' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Descargar el archivo IPA para iPhone' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Descargar la app para Android' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Descargar la app para iPhone' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Código y descargas en GitHub' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 });

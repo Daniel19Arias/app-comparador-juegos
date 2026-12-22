@@ -82,7 +82,7 @@ export function reasonText(f: Featured, p: Profile): string {
       const q = p.searches.find((t) => matchesTerm(f.release, t));
       return q ? `Lo has buscado: «${q}»` : 'Coincide con tus búsquedas';
     }
-    case 'hype': return 'Uno de los más esperados';
+    case 'hype': return 'Destacado';
     case 'recent': return 'Lanzamiento reciente';
     default: return 'Próximo lanzamiento';
   }

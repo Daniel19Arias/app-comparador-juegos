@@ -23,7 +23,7 @@ export function ErrorScreen({ error, retry }: { error: Error; retry: () => void 
         accessibilityRole="button"
         accessibilityLabel="Reintentar"
         onPress={retry}
-        style={{ marginTop: 24, minHeight: 48, paddingHorizontal: 28, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.focus, borderRadius: radius.cover }}
+        style={{ marginTop: 24, minHeight: 48, paddingHorizontal: 28, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accentFill, borderRadius: radius.cover }}
       >
         <Text style={{ color: colors.bg, fontFamily: fonts.body, fontSize: fontSize.md, fontWeight: '700' }}>Reintentar</Text>
       </PressableScale>

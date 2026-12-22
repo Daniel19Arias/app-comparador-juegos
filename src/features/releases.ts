@@ -110,13 +110,17 @@ export function parseUpcomingList(json: unknown): Release[] {
   return out;
 }
 
-/** Próximos: lista manual + los de tiendas, sin repetir título (gana la manual); con fecha primero y por fecha. */
-export function mergeUpcoming(manualAll: Release[], fromStores: Release[]): Release[] {
-  const manual = manualAll.filter((r) => r.kind === 'upcoming');
+/**
+ * Próximos: lista manual + los de tiendas, sin repetir título (gana la manual); con fecha primero y por fecha. Los que ya han
+ * salido (la base tarda en pasarlos a «nuevos») no son próximos: fuera.
+ */
+export function mergeUpcoming(manualAll: Release[], fromStores: Release[], today: string = new Date().toISOString().slice(0, 10)): Release[] {
+  const pending = (r: Release) => r.kind === 'upcoming' && (!r.releaseDate || r.releaseDate > today);
+  const manual = manualAll.filter(pending);
   const seen = new Set(manualAll.map((r) => normalizeTitle(r.title))); // un juego manual ya salido tampoco vuelve como próximo
   const merged = [...manual];
   for (const r of fromStores) {
-    if (r.kind !== 'upcoming') continue;
+    if (!pending(r)) continue;
     const k = normalizeTitle(r.title);
     if (seen.has(k)) continue;
     seen.add(k);
@@ -130,10 +134,10 @@ export function mergeUpcoming(manualAll: Release[], fromStores: Release[]): Rele
   });
 }
 
-/** Recién salidos: primero los de la lista manual (p. ej. solo consola), luego los de tiendas; sin repetir título. */
 /** Un «salido» de la lista manual deja de mostrarse pasados estos días desde su lanzamiento. */
 export const MANUAL_NEW_DAYS = 45;
 
+/** Recién salidos: primero los de la lista manual (p. ej. solo consola), luego los de tiendas; sin repetir título. */
 export function dedupeNew(fromStores: Release[], manual: Release[] = [], today: string = new Date().toISOString().slice(0, 10)): Release[] {
   const seen = new Set<string>();
   const fresh = (r: Release) => !r.releaseDate || (Date.parse(`${today}T00:00:00Z`) - Date.parse(`${r.releaseDate}T00:00:00Z`)) / 86_400_000 <= MANUAL_NEW_DAYS;

@@ -1,8 +1,9 @@
+import { sameGame } from '../services/grouping';
 import { track } from '../services/track';
 import { announce } from '../lib/announce';
 import { setAlertBadge } from './badgeStore';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { DEFAULT_COUNTRY, loadCountry, saveCountry } from './country';
+import { COUNTRY_KEY, DEFAULT_COUNTRY, loadCountry, saveCountry } from './country';
 import { addFavorite, isFavorite, loadFavorites, removeFavorite, saveFavorites, snapshotOf, type Favorite } from './favorites';
 import type { GameResult } from '../services/grouping';
 import { getAppStorage } from './storage';
@@ -13,9 +14,9 @@ import type { Deal } from './deals';
 import { fetchFreeGamesResult } from '../services/freeGames';
 import type { FreeGame } from './freeGames';
 import { loadAlerts, removeAlert, saveAlerts, upsertAlert, type AlertHit, type PriceAlert } from './alerts';
-import { addOwned, loadOwned, saveOwned, toggleOwned } from './owned';
+import { isOwnedIn, addOwned, loadOwned, saveOwned, toggleOwned } from './owned';
 import { checkAlerts } from '../services/alerts';
-import { addSearch, loadSearches, saveSearches } from './searches';
+import { addSearch, loadSearches, saveSearches, SEARCHES_KEY } from './searches';
 import type { Profile } from './featured';
 import { useSyncTick } from '../services/sync';
 import { publishLive, subscribeLive } from './liveData';
@@ -83,11 +84,17 @@ export function useFavorites() {
   return { favorites: list, toggle, toggleGame, remove, addMany, has: (key: string) => isFavorite(list, key) };
 }
 
-/** País elegido, persistido. */
+/** País elegido, persistido y compartido en vivo: cambiarlo en un sitio (cabecera, Ajustes) lo cambia en todas las pantallas abiertas. */
 export function useCountry() {
   const [country, setCountryState] = useState(DEFAULT_COUNTRY);
   const touched = useRef(false);
   const syncTick = useSyncTick();
+  const me = useRef({}).current;
+  useEffect(() => subscribeLive(COUNTRY_KEY, (v, from) => {
+    if (from === me) return;
+    touched.current = true;
+    setCountryState(v as string);
+  }), [me]);
   useEffect(() => {
     let alive = true;
     if (syncTick > 0) touched.current = false;
@@ -102,7 +109,8 @@ export function useCountry() {
     touched.current = true;
     setCountryState(code);
     void saveCountry(getAppStorage(), code);
-  }, []);
+    publishLive(COUNTRY_KEY, code, me);
+  }, [me]);
   return [country, setCountry] as const;
 }
 
@@ -195,7 +203,7 @@ export function useAlerts(country: string) {
     const ctrl = new AbortController();
     // Lo que ya tienes no avisa.
     loadOwned(getAppStorage())
-      .then((owned) => checkAlerts(listRef.current.filter((a) => !owned.includes(a.key)), country, ctrl.signal))
+      .then((owned) => checkAlerts(listRef.current.filter((a) => !isOwnedIn(owned, a.key)), country, ctrl.signal))
       .then((h) => { if (!ctrl.signal.aborted) setHits(h); });
     return () => ctrl.abort();
   }, [loaded, country]);
@@ -216,12 +224,12 @@ export function useAlerts(country: string) {
     const next = removeAlert(listRef.current, key);
     listRef.current = next;
     setList(next);
-    setHits((h) => h.filter((x) => x.alert.key !== key));
+    setHits((h) => h.filter((x) => !sameGame(x.alert.key, key)));
     void saveAlerts(getAppStorage(), next);
     publishLive(ALERTS_KEY, next, me);
   }, [me]);
 
-  return { alerts: list, hits, set, clear, get: (key: string) => list.find((a) => a.key === key) };
+  return { alerts: list, hits, set, clear, get: (key: string) => list.find((a) => sameGame(a.key, key)) };
 }
 
 /** Historial de búsquedas local (solo este dispositivo): se usa para elegir el juego destacado en Novedades. */
@@ -230,6 +238,12 @@ export function useRecentSearches() {
   const listRef = useRef<string[]>([]);
   const touched = useRef(false);
   const syncTick = useSyncTick();
+  const me = useRef({}).current;
+  useEffect(() => subscribeLive(SEARCHES_KEY, (v, from) => {
+    if (from === me) return;
+    listRef.current = v as string[];
+    setRecent(v as string[]);
+  }), [me]);
   useEffect(() => {
     let alive = true;
     if (syncTick > 0) touched.current = false;
@@ -245,13 +259,15 @@ export function useRecentSearches() {
     listRef.current = next;
     setRecent(next);
     void saveSearches(getAppStorage(), next);
-  }, []);
+    publishLive(SEARCHES_KEY, next, me);
+  }, [me]);
   const clear = useCallback(() => {
     touched.current = true;
     listRef.current = [];
     setRecent([]);
     void saveSearches(getAppStorage(), []);
-  }, []);
+    publishLive(SEARCHES_KEY, [], me);
+  }, [me]);
   return { recent, record, clear };
 }
 
@@ -347,5 +363,5 @@ export function useOwned() {
     publishLive(OWNED_KEY, next, me);
     return added;
   }, [me]);
-  return { owned: list, addMany, isOwned: (key: string) => list.includes(key), toggle };
+  return { owned: list, addMany, isOwned: (key: string) => isOwnedIn(list, key), toggle };
 }

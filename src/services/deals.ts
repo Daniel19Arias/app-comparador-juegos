@@ -7,8 +7,11 @@ const DEALS_LIMIT = 24;
 /** Tope al pedir las ofertas de un solo juego: sobra para todas sus versiones aunque haya otros con el mismo comienzo. */
 const GAME_DEALS_LIMIT = 60;
 
+/** Solo las columnas que se usan: la mitad de peso que `*`. */
+const COLUMNS = 'game_title,store,price,regular_price,discount_pct,currency,url,image_url,last_seen_at';
+
 /** Una lectura de la vista pública `featured_deals` (Supabase REST, clave publishable). Nunca lanza. */
-async function readDeals(country: string, filter: string, limit: number, signal: AbortSignal | undefined, timeoutMs: number): Promise<{ deals: Deal[]; failed: boolean }> {
+async function readDeals(country: string, filter: string, limit: number, signal: AbortSignal | undefined, timeoutMs: number, order = 'discount_pct.desc'): Promise<{ deals: Deal[]; failed: boolean; rows?: number }> {
   // Las EXPO_PUBLIC_* se sustituyen en el build solo si se referencian literalmente.
   const base = process.env.EXPO_PUBLIC_SUPABASE_URL?.trim().replace(/\/+$/, '');
   const key = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY?.trim();
@@ -19,10 +22,11 @@ async function readDeals(country: string, filter: string, limit: number, signal:
   signal?.addEventListener('abort', onAbort, { once: true });
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    const url = `${base}/rest/v1/featured_deals?select=*&country=eq.${encodeURIComponent(country)}${filter}&order=discount_pct.desc&limit=${limit}`;
+    const url = `${base}/rest/v1/featured_deals?select=${COLUMNS}&country=eq.${encodeURIComponent(country)}${filter}&order=${order}&limit=${limit}`;
     const res = await fetch(url, { signal: ctrl.signal, headers: { apikey: key, Authorization: `Bearer ${key}` } });
     if (!res.ok) return { deals: [], failed: true };
-    return { deals: parseDeals(await res.json(), limit), failed: false };
+    const body: unknown = await res.json();
+    return { deals: parseDeals(body, limit), failed: false, rows: Array.isArray(body) ? body.length : 0 };
   } catch {
     // Cancelada por quien llama = no es un fallo; timeout o sin red = fallo.
     return { deals: [], failed: !signal?.aborted };
@@ -53,4 +57,34 @@ export async function fetchGameDeals(title: string, country: string, signal?: Ab
 /** Igual que `fetchFeaturedDealsResult` pero solo las ofertas (nunca lanza). */
 export async function fetchFeaturedDeals(country: string, signal?: AbortSignal, timeoutMs = DEALS_TIMEOUT_MS): Promise<Deal[]> {
   return (await fetchFeaturedDealsResult(country, signal, timeoutMs)).deals;
+}
+
+/** Filas por respuesta (el tope de la API). */
+const PAGE = 1000;
+const MAX_PAGES = 6;
+
+/**
+ * TODAS las ofertas vigentes de un país, para filtrar y ordenar en el navegador (`/ofertas`, `/tienda/<id>`, `/rebajas`). Pide las
+ * dos primeras páginas a la vez (hoy caben ahí) y sigue mientras vengan llenas. Falla solo si no llega la primera. Nunca lanza.
+ */
+export async function fetchAllDeals(country: string, signal?: AbortSignal, timeoutMs = 12_000): Promise<{ deals: Deal[]; failed: boolean }> {
+  const page = (n: number) => readDeals(country, `&offset=${n * PAGE}`, PAGE, signal, timeoutMs, 'discount_pct.desc,game_title.asc,store.asc');
+  const pages = await Promise.all([page(0), page(1)]);
+  if (pages[0].failed) return { deals: [], failed: true };
+  while (pages.length < MAX_PAGES && pages[pages.length - 1].rows === PAGE) pages.push(await page(pages.length));
+  // La misma fila puede venir en dos páginas si la base cambia entre una y otra.
+  const seen = new Set<string>();
+  const deals = pages.flatMap((p) => p.deals).filter((d) => {
+    const id = `${d.key}|${d.url}`;
+    return seen.has(id) ? false : (seen.add(id), true);
+  });
+  return { deals, failed: false };
+}
+
+/** Descuento mínimo de las ofertas de la portada. */
+export const TOP_MIN_PCT = 50;
+
+/** Candidatas a la portada: las más caras de fábrica entre las que bajan `TOP_MIN_PCT` % o más (una petición pequeña). Nunca lanza. */
+export async function fetchTopDeals(country: string, signal?: AbortSignal, timeoutMs = DEALS_TIMEOUT_MS): Promise<{ deals: Deal[]; failed: boolean }> {
+  return readDeals(country, `&discount_pct=gte.${TOP_MIN_PCT}`, 160, signal, timeoutMs, 'regular_price.desc.nullslast');
 }

@@ -1,12 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import { metaForPath, SITE } from '../routeMeta';
 import { titleForKey, trackedKeys } from '../staticGames';
+import { STORE_PAGE_IDS } from '../storePages';
 
 describe('metadatos por ruta (prerenderizado)', () => {
   it('el inicio lleva la canónica en la raíz', () => {
     const m = metaForPath('/');
     expect(m.canonical).toBe(`${SITE}/`);
-    expect(m.title).toContain('Gangazo');
+    expect(m.title).toBe('Gangazo: compara precios de videojuegos');
   });
   it('un juego seguido tiene título, descripción y canónica propios', () => {
     const m = metaForPath('/juego/hades');
@@ -32,9 +33,18 @@ describe('metadatos por ruta (prerenderizado)', () => {
     const m = metaForPath('/tienda/epic');
     expect(m.title).toBe('Ofertas de videojuegos en Epic Games | Gangazo');
     expect(m.canonical).toBe(`${SITE}/tienda/epic`);
-    expect(m.h1).toBe('Ofertas en Epic Games');
+    expect(m.h1).toBe('Ofertas de Epic Games');
     expect(metaForPath('/tienda/zzz').noindex).toBe(true);
     expect(metaForPath('/metodo').h1).toBe('Cómo comprobamos los precios');
+  });
+  it('títulos de 60 caracteres como mucho y descripciones de 120 a 160, sin repetir ninguno', () => {
+    const fixed = ['/', '/novedades', '/ofertas', '/gratis', '/rebajas', '/juegos', '/instalar', '/metodo', '/legal', '/ajustes', '/cuenta', '/comentarios'];
+    const unknown = ['/juego/zzz-no-existe', '/tienda/zzz', '/zzz'];
+    const metas = [...fixed, ...unknown, ...STORE_PAGE_IDS.map((id) => `/tienda/${id}`), ...trackedKeys().map((k) => `/juego/${k}`)].map(metaForPath);
+    expect(metas.filter((m) => m.title.length > 60).map((m) => m.title)).toEqual([]);
+    expect(metas.filter((m) => m.description.length < 120 || m.description.length > 160).map((m) => m.description)).toEqual([]);
+    expect(new Set(metas.map((m) => m.title)).size).toBe(metas.length);
+    expect(new Set(metas.map((m) => m.description)).size).toBe(metas.length);
   });
   it('trackedKeys: claves únicas y con título', () => {
     const keys = trackedKeys();

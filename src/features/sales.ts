@@ -61,6 +61,15 @@ export function saleRange(e: Pick<SaleEvent, 'from' | 'until'>): string {
   return `${f(e.from)} – ${f(e.until)}`;
 }
 
+/** «Las rebajas de invierno de Steam terminan el 4 ene 2027.» si hay unas rebajas en marcha; si no, null. */
+export function saleEndsText(events: SaleShown[]): string | null {
+  const sale = events.find((e) => e.active && e.kind === 'sale');
+  if (!sale) return null;
+  const date = new Date(sale.until).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  // «Rebajas de invierno de Steam» → «Las rebajas de invierno de Steam terminan el…».
+  return /^rebajas\b/i.test(sale.title) ? `Las ${sale.title.charAt(0).toLowerCase()}${sale.title.slice(1)} terminan el ${date}.` : `${sale.title} termina el ${date}.`;
+}
+
 /** Cuenta atrás de un lanzamiento con fecha confirmada: «faltan 76 días», «mañana», «hoy». null si no aplica. */
 export function releaseCountdown(releaseDate: string | null, confirmed: boolean, today: string = new Date().toISOString().slice(0, 10)): string | null {
   if (!releaseDate || !confirmed || releaseDate < today) return null;

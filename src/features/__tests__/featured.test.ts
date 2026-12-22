@@ -31,6 +31,7 @@ describe('juego destacado', () => {
     const f = pickFeatured([hades, gta, celeste], none, TODAY)!;
     expect(f.release.title).toBe('Grand Theft Auto VI');
     expect(f.reason).toBe('hype');
+    expect(reasonText(f, none)).toBe('Destacado'); // es criterio editorial, no un dato
   });
   it('el hype de un juego ya salido se apaga y deja paso al siguiente', () => {
     const fable = rel({ title: 'Fable', kind: 'upcoming', releaseDate: '2027-02-23', confirmed: true, hype: 80 });

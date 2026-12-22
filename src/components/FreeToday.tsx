@@ -29,7 +29,7 @@ export function FreeToday({ games, status = 'ready', onRetry, title = 'Gratis ho
             {status === 'loading' ? 'Comprobando el gratis de hoy…' : 'No hemos podido comprobar el gratis de hoy.'}
           </Text>
           {status === 'error' && onRetry && (
-            <Pressable onPress={onRetry} accessibilityRole="button" accessibilityLabel="Reintentar" style={[s.cta, { backgroundColor: colors.focus, borderRadius: APPLE ? 999 : radius.row }]}>
+            <Pressable onPress={onRetry} accessibilityRole="button" accessibilityLabel="Reintentar" style={[s.cta, { backgroundColor: colors.accentFill, borderRadius: APPLE ? 999 : radius.row }]}>
               <Text style={{ color: '#FFFFFF', fontFamily: fonts.body, fontSize: fontSize.md, fontWeight: '700' }}>Reintentar</Text>
             </Pressable>
           )}
@@ -69,7 +69,7 @@ export function FreeToday({ games, status = 'ready', onRetry, title = 'Gratis ho
               onPress={() => { void Linking.openURL(g.url); }}
               accessibilityRole="link"
               accessibilityLabel={`Canjear ${g.title} gratis en ${store}`}
-              style={[s.cta, { backgroundColor: colors.focus, borderRadius: APPLE ? 999 : radius.row }]}
+              style={[s.cta, { backgroundColor: colors.accentFill, borderRadius: APPLE ? 999 : radius.row }]}
             >
               <Text style={{ color: '#FFFFFF', fontFamily: fonts.body, fontSize: fontSize.md, fontWeight: '700' }}>Canjear en {store}</Text>
             </Pressable>

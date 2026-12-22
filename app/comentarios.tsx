@@ -1,3 +1,4 @@
+import { Page } from '../src/web';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -8,10 +9,10 @@ import { TAB_BAR_SPACE } from '../src/components/GlassTabBar';
 import { CONTACT_MAX, FEEDBACK_KINDS, FEEDBACK_MAX, cleanFeedback, type FeedbackKind } from '../src/features/feedback';
 import { sendFeedback } from '../src/services/feedback';
 import { tapSuccess } from '../src/lib/haptics';
-import { APPLE, focusRing, focusVisible, fonts, fontSize, radius, UNDERLINE, useTheme } from '../src/theme/tokens';
+import { APPLE, focusRing, focusVisible, fonts, fontSize, radius, UNDERLINE, useTheme, WEB_APP } from '../src/theme/tokens';
 
 /** «Déjanos tu comentario, error o mejora»: llega a una tabla privada de Supabase que solo lee el dueño. */
-export default function Comentarios() {
+function AppComentarios() {
   const { colors } = useTheme();
   const router = useRouter();
   const [kind, setKind] = useState<FeedbackKind>('comentario');
@@ -66,7 +67,7 @@ export default function Comentarios() {
             {FEEDBACK_KINDS.map((k) => {
               const on = k.kind === kind;
               return (
-                <Pressable key={k.kind} onPress={() => setKind(k.kind)} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={k.label} style={[s.kind, { backgroundColor: on ? colors.focus : colors.surface, borderColor: on ? colors.focus : colors.border, borderRadius: pill }]}>
+                <Pressable key={k.kind} onPress={() => setKind(k.kind)} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={k.label} style={[s.kind, { backgroundColor: on ? colors.accentFill : colors.surface, borderColor: on ? colors.focus : colors.border, borderRadius: pill }]}>
                   <Text style={{ color: on ? '#FFFFFF' : colors.text, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>{k.label}</Text>
                 </Pressable>
               );
@@ -94,7 +95,7 @@ export default function Comentarios() {
             style={[s.input, { color: colors.text, backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.row, fontFamily: fonts.body }]}
           />
           <Text style={[s.note, { color: colors.textMuted, fontFamily: fonts.body }]}>Enviamos el mensaje, el tipo y la versión de la app. El correo solo si lo escribes.</Text>
-          <PressableScale onPress={submit} disabled={busy} accessibilityRole="button" accessibilityLabel="Enviar comentario" style={[s.btn, { backgroundColor: colors.focus, borderRadius: pill, opacity: busy ? 0.6 : 1 }]}>
+          <PressableScale onPress={submit} disabled={busy} accessibilityRole="button" accessibilityLabel="Enviar comentario" style={[s.btn, { backgroundColor: colors.accentFill, borderRadius: pill, opacity: busy ? 0.6 : 1 }]}>
             {busy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={s.btnText}>Enviar</Text>}
           </PressableScale>
           {error && <Text accessibilityRole="alert" style={[s.p, { color: colors.danger, fontFamily: fonts.body, fontWeight: '600' }]}>{error}</Text>}
@@ -119,3 +120,7 @@ const s = StyleSheet.create({
   ghost: { borderWidth: 1 },
   btnText: { color: '#FFFFFF', fontSize: fontSize.md, fontWeight: '700' },
 });
+
+export default function Comentarios() {
+  return WEB_APP ? <Page label="Enviar comentarios" width="form"><AppComentarios /></Page> : <AppComentarios />;
+}

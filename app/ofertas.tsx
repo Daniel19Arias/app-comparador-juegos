@@ -12,10 +12,11 @@ import { StateMessage } from '../src/components/EmptyState';
 import { STORE_PAGES, STORE_PAGE_IDS } from '../src/features/storePages';
 import { useCountry, useFeaturedDeals } from '../src/features/useStoredState';
 import { STORE_NAMES } from '../src/theme/stores';
-import { fonts, fontSize, useTheme } from '../src/theme/tokens';
+import { fonts, fontSize, useTheme, WEB_APP } from '../src/theme/tokens';
+import { DealsPage } from '../src/web';
 
 /** «Ver todo» de las mejores ofertas: lista completa con filtro por tienda (los chips solo salen aquí). */
-export default function Ofertas() {
+function AppOfertas() {
   const { colors } = useTheme();
   const router = useRouter();
   const [country] = useCountry();
@@ -33,7 +34,7 @@ export default function Ofertas() {
         accessibilityRole="button"
         accessibilityState={{ selected: on }}
         accessibilityLabel={`Ofertas de ${label}`}
-        style={[s.chip, { backgroundColor: on ? colors.focus : colors.surface }]}
+        style={[s.chip, { backgroundColor: on ? colors.accentFill : colors.surface }]}
       >
         <Text style={{ color: on ? '#FFFFFF' : colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '700' }}>{label}</Text>
       </Pressable>
@@ -91,3 +92,7 @@ const s = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
   chip: { minHeight: 36, paddingHorizontal: 14, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
 });
+
+export default function Ofertas() {
+  return WEB_APP ? <DealsPage /> : <AppOfertas />;
+}

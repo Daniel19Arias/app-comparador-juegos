@@ -78,7 +78,11 @@ describe('historicLowKeys', () => {
       { key: 'solo', price: 5, currency: 'EUR' },
       { key: 'otro', price: 1, currency: 'EUR' },
     ];
-    expect([...historicLowKeys(games, pts, norm)]).toEqual(['cuphead']);
+    expect([...historicLowKeys(games, pts, norm, 0)]).toEqual(['cuphead']);
+    // Con menos de 90 días de seguimiento un mínimo no dice nada: sin insignia.
+    const first = pts[0].at;
+    expect([...historicLowKeys(games, pts, norm, undefined, first + 89 * 86_400_000)]).toEqual([]);
+    expect([...historicLowKeys(games, pts, norm, undefined, first + 91 * 86_400_000)]).toEqual(['cuphead']);
   });
 });
 

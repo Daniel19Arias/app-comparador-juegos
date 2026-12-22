@@ -14,5 +14,8 @@ for (const title of (tracked as { games: string[] }).games) {
 /** Claves de todas las fichas que se prerenderizan (orden estable). */
 export const trackedKeys = (): string[] => [...byKey.keys()].sort();
 
+/** Todos los juegos con ficha, en el orden de la lista (los más conocidos primero). */
+export const allGames = (): { key: string; title: string }[] => [...byKey].map(([key, title]) => ({ key, title }));
+
 /** Título legible de un juego seguido, o null si la clave no está en la lista. */
 export const titleForKey = (key: string): string | null => byKey.get(normalizeTitle(key)) ?? null;

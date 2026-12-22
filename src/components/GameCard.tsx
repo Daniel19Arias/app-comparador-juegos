@@ -9,17 +9,17 @@ import { STORE_NAMES, STORE_COLORS } from '../theme/stores';
 import { useGrid } from './useGrid';
 import { FavoriteButton } from './FavoriteButton';
 import { openCardMenu } from '../features/cardMenu';
-import { savingsPercent } from '../features/filters';
+import { discountPercent } from '../features/filters';
 import { formatMoney, spokenMoney, spokenBestPrice } from '../features/money';
 import { savingsLine } from '../features/savings';
 import { Scrim, SavingTag, PricePlate, StoreChip, LowBand } from './Plates';
 
-export { STORE_NAMES, savingsPercent };
+export { STORE_NAMES, discountPercent };
 
 type PressState = PressableStateCallbackType & { hovered?: boolean };
 
 export function formatPrice(o: Offer): string {
-  return o.price == null ? 'No disponible' : formatMoney(o.price, o.currency);
+  return o.price == null ? 'Sin precio ahora' : formatMoney(o.price, o.currency);
 }
 
 export const spokenPrice = (o: Offer) => (o.price == null ? 'precio no disponible' : spokenMoney(o.price, o.currency));
@@ -100,7 +100,7 @@ export function GameCard({ game, favorite, onToggleFavorite, historicLow = false
   const { cellWidth } = useGrid();
   const [focused, setFocused] = useState(false);
   const router = useRouter();
-  const saving = savingsPercent(game);
+  const saving = discountPercent(game);
   const best = game.best;
   const others = game.offers.filter((o) => o !== best);
   const narrow = cellWidth < 240;
@@ -139,7 +139,7 @@ export function GameCard({ game, favorite, onToggleFavorite, historicLow = false
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           accessibilityRole="link"
-          accessibilityLabel={`${game.title}. ${best.price != null ? spokenBestPrice(best.price, best.currency, STORE_NAMES[best.store], saving) : STORE_NAMES[best.store]}.${historicLow ? ' En su mínimo histórico.' : ''} Abre la ficha`}
+          accessibilityLabel={`${game.title}. ${best.price != null ? spokenBestPrice(best.price, best.currency, STORE_NAMES[best.store], saving) : STORE_NAMES[best.store]}.${historicLow ? ' En su mínimo registrado.' : ''} Abre la ficha`}
           style={main}
         >
           {mainBody}

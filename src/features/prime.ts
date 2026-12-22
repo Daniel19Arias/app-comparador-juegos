@@ -4,7 +4,7 @@ import type { StoreId } from '../stores/types';
 export type PrimeRedeem = 'epic' | 'gog' | 'amazon';
 
 export const PRIME_REDEEM_NAMES: Record<PrimeRedeem, string> = {
-  epic: 'Epic Games Store',
+  epic: 'Epic Games',
   gog: 'GOG',
   amazon: 'Amazon Games',
 };
@@ -61,9 +61,9 @@ export function parsePrime(json: unknown, now: number): PrimeList {
   return { claimUrl, games: games.slice(0, MAX_SHOWN) };
 }
 
-const fmt = (ms: number) => new Date(ms).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const fmt = (ms: number) => new Date(ms).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
-/** «Disponible desde el 3 dic» / «Llega el 10 dic». */
+/** «Disponible desde el 3 dic 2026» / «Llega el 10 dic 2026». */
 export function primeWhen(g: PrimeGame): string {
   const until = g.until != null ? `, hasta el ${fmt(g.until)}` : '';
   return g.available ? `Disponible desde el ${fmt(g.from)}${until}` : `Llega el ${fmt(g.from)}`;

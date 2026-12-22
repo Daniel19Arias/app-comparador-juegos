@@ -23,23 +23,23 @@ export function SavingTag({ pct }: { pct: number }) {
   return (
     <View style={[s.saving, cutCorner, { backgroundColor: colors.signal }]}>
       <Gold radius={APPLE ? 4 : 0} />
-      <Text style={[s.savingText, { color: colors.onSignal, fontFamily: fonts.display }]}>-{pct}%</Text>
+      <Text style={[s.savingText, { color: colors.onSignal, fontFamily: fonts.display }]}>-{pct}{'\u00A0'}%</Text>
     </View>
   );
 }
 
-/** «Mínimo histórico»: amarillo porque es ahorro máximo. Arriba a la derecha de la portada. */
+/** «Mínimo registrado»: amarillo porque es ahorro máximo. Arriba a la derecha de la portada. */
 export function LowTag({ small = false, below = false }: { small?: boolean; below?: boolean }) {
   const { colors } = useTheme();
   return (
     <View style={[s.low, below && s.lowBelow, cutCorner, { backgroundColor: colors.signal }]}>
       <Gold />
-      <Text style={[s.lowText, small && s.lowSmall, { color: colors.onSignal, fontFamily: fonts.display }]}>Mínimo histórico</Text>
+      <Text style={[s.lowText, small && s.lowSmall, { color: colors.onSignal, fontFamily: fonts.display }]}>Mínimo registrado</Text>
     </View>
   );
 }
 
-/** Franja «Mínimo histórico»: bloque oscuro con flecha + amarillo, borde superior oscuro (contraste y relieve sin sombras). */
+/** Franja «Mínimo registrado»: bloque oscuro con flecha + amarillo, borde superior oscuro (contraste y relieve sin sombras). */
 export function LowBand({ height, large = false }: { height: number; large?: boolean }) {
   const { colors } = useTheme();
   const size = large ? fontSize.md : fontSize.sm;
@@ -47,7 +47,7 @@ export function LowBand({ height, large = false }: { height: number; large?: boo
     <View style={[s.band, { height, backgroundColor: colors.signal }]}>
       <Gold />
       <Text style={{ color: colors.onSignal, fontFamily: fonts.display, fontSize: size, fontWeight: '800', paddingLeft: 12 }}>↓</Text>
-      <Text numberOfLines={1} style={[s.bandText, { fontSize: size, color: colors.onSignal, fontFamily: fonts.display }]}>Mínimo histórico</Text>
+      <Text numberOfLines={1} style={[s.bandText, { fontSize: size, color: colors.onSignal, fontFamily: fonts.display }]}>Mínimo registrado</Text>
     </View>
   );
 }

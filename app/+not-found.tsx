@@ -1,9 +1,10 @@
+import { NotFoundPage } from '../src/web';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
-import { useTheme, fonts, fontSize, UNDERLINE } from '../src/theme/tokens';
+import { useTheme, fonts, fontSize, UNDERLINE, WEB_APP } from '../src/theme/tokens';
 
 /** Ruta que no existe: mensaje claro y vuelta al inicio. */
-export default function NotFound() {
+function AppNotFound() {
   const { colors, radius } = useTheme();
   const router = useRouter();
   return (
@@ -22,3 +23,7 @@ const s = StyleSheet.create({
   title: { fontSize: fontSize.xl, fontWeight: '700' },
   btn: { minHeight: 44, borderWidth: 1, paddingHorizontal: 14, justifyContent: 'center' },
 });
+
+export default function NotFound() {
+  return WEB_APP ? <NotFoundPage /> : <AppNotFound />;
+}

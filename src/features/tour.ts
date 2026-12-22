@@ -15,17 +15,17 @@ export const ACCOUNT_BENEFITS: string[] = [
 /** Pasos de la guía. Sin cuentas activadas el último explica que todo queda en el dispositivo en vez de ofrecer entrar. */
 export function tourSteps(accountsEnabled: boolean, device: string): TourStep[] {
   const steps: TourStep[] = [
-    { key: 'compare', title: 'Compara al instante', text: 'Busca un juego y mira su precio en Steam, Epic, GOG, Xbox, PlayStation y Nintendo a la vez. Toca una tienda para ver su precio.', demo: 'compare', colors: ['#6C63FF', '#BF5AF2'], symbol: 'magnifyingglass', glyph: '⌕' },
-    { key: 'deals', title: 'Ofertas cada día', text: 'En Inicio ves las mejores ofertas, los juegos gratis de Epic y lo que regala Amazon Prime.', demo: 'deals', colors: ['#FF453A', '#FF9F0A'], symbol: 'tag.fill', glyph: '%' },
+    { key: 'compare', title: 'Compara al instante', text: 'Busca un juego y mira su precio en Steam, Epic Games, GOG, Xbox, PlayStation y Nintendo a la vez. Toca una tienda para ver su precio.', demo: 'compare', colors: ['#6C63FF', '#BF5AF2'], symbol: 'magnifyingglass', glyph: '⌕' },
+    { key: 'deals', title: 'Ofertas y juegos gratis', text: 'En Inicio ves las mejores ofertas, lo que regala Epic Games y lo que se canjea con Amazon Prime.', demo: 'deals', colors: ['#FF453A', '#FF9F0A'], symbol: 'tag.fill', glyph: '%' },
     { key: 'favorite', title: 'Guarda y te avisamos', text: 'Marca un favorito y pon un aviso de precio. Pruébalo aquí: toca el marcador y elige un aviso.', demo: 'favorite', colors: ['#FFD60A', '#FF9F0A'], symbol: 'bell.badge.fill', glyph: '🔔' },
-    { key: 'verdict', title: '¿Merece la pena?', text: 'En la ficha de cada juego ves su historial de precios, su mínimo y un veredicto para decidir si comprarlo ya o esperar.', demo: 'verdict', colors: ['#30D158', '#0A9B8A'], symbol: 'chart.line.downtrend.xyaxis', glyph: '↘' },
+    { key: 'verdict', title: '¿Merece la pena?', text: 'En la ficha de cada juego que seguimos ves su historial, su mínimo registrado y un veredicto para decidir si comprarlo ya o esperar.', demo: 'verdict', colors: ['#30D158', '#0A9B8A'], symbol: 'chart.line.downtrend.xyaxis', glyph: '↘' },
     { key: 'news', title: 'Novedades y rebajas', text: 'Próximos lanzamientos con cuenta atrás y las grandes rebajas de Steam, para no perderte nada.', demo: 'news', colors: ['#BF5AF2', '#5E5CE6'], symbol: 'sparkles', glyph: '✦' },
-    { key: 'import', title: 'Trae lo que ya tienes', text: 'Importa tu lista de deseos y tu biblioteca de Steam, Epic o GOG. Elige una:', demo: 'import', colors: ['#64D2FF', '#6C63FF'], symbol: 'square.and.arrow.down.fill', glyph: '⇩' },
+    { key: 'import', title: 'Trae lo que ya tienes', text: 'Importa tu lista de deseos y tu biblioteca de Steam, Epic Games o GOG. Elige una:', demo: 'import', colors: ['#64D2FF', '#6C63FF'], symbol: 'square.and.arrow.down.fill', glyph: '⇩' },
   ];
   if (accountsEnabled) {
     steps.push({ key: 'account', title: '¿Quieres iniciar sesión?', text: 'Es opcional: la app funciona igual sin cuenta. Pero estas son las ventajas de tenerla:', demo: 'account', colors: ['#6C63FF', '#30D158'], symbol: 'person.crop.circle.fill', glyph: '☺' });
   } else {
-    steps.push({ key: 'local', title: 'Sin cuenta, sin rastro', text: `Todo se queda en tu ${device}: favoritos, avisos y ajustes. Nada de registros.`, demo: 'local', colors: ['#30D158', '#0A9B8A'], symbol: 'lock.shield.fill', glyph: '✓' });
+    steps.push({ key: 'local', title: 'Sin cuenta y sin publicidad', text: `Tus favoritos, avisos y ajustes se quedan en tu ${device}. No hace falta registrarse.`, demo: 'local', colors: ['#30D158', '#0A9B8A'], symbol: 'lock.shield.fill', glyph: '✓' });
   }
   return steps;
 }

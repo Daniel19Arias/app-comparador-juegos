@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { groupOffers } from '../../services/grouping';
 import type { Offer, StoreId } from '../../stores/types';
 import { savingsAmount, savingsLine } from '../savings';
-import { describeFailures } from '../failures';
+import { describeFailures, missingStoresText } from '../failures';
 import { spokenBestPrice } from '../money';
 import { isViewMode } from '../viewMode';
 
@@ -18,6 +18,10 @@ describe('savingsLine', () => {
     const g = game([offer('steam', 29.99), offer('gog', 22.99), offer('epic', 25)]);
     expect(savingsAmount(g)).toEqual({ amount: 7, currency: 'EUR', basis: 'priciest' });
     expect(plain(savingsLine(g))).toBe('Ahorras 7,00 € frente a la más cara');
+  });
+  it('si la mejor oferta está rebajada, el ahorro es el de esa rebaja', () => {
+    const g = game([offer('steam', 59.99), offer('gog', 17.99, 'EUR', { regularPrice: 59.99 })]);
+    expect(savingsAmount(g)).toEqual({ amount: 42, currency: 'EUR', basis: 'regular' });
   });
   it('ignora otras monedas', () => {
     const g = game([offer('steam', 20), offer('gog', 15), offer('epic', 90, 'USD')]);
@@ -51,6 +55,15 @@ describe('describeFailures', () => {
       { store: 'xbox', name: 'Xbox', reason: 'Sin conexión con la tienda' },
     ]);
     expect(d?.detail).toBe('Epic Games: tiempo de espera agotado. Xbox: sin conexión con la tienda');
+  });
+});
+
+describe('missingStoresText', () => {
+  const f = (name: string) => ({ store: 'steam' as const, name, reason: 'x' });
+  it('dice qué tiendas faltan en la comparación', () => {
+    expect(missingStoresText([])).toBeNull();
+    expect(missingStoresText([f('Steam')])).toBe('Steam no ha respondido y podría ser más barato.');
+    expect(missingStoresText([f('Steam'), f('GOG'), f('Xbox')])).toBe('Steam, GOG y Xbox no han respondido y podrían ser más baratas.');
   });
 });
 

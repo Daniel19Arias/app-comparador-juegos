@@ -37,7 +37,7 @@ export function StickyBuy({ title, best, visible }: { title: string; best: Offer
           onPress={() => { tapLight(); Linking.openURL(best.url); }}
           accessibilityRole="link"
           accessibilityLabel={`Comprar en ${STORE_NAMES[best.store]}`}
-          style={[s.btn, { backgroundColor: colors.focus }]}
+          style={[s.btn, { backgroundColor: colors.accentFill }]}
         >
           <Text style={s.btnText}>Comprar</Text>
         </PressableScale>

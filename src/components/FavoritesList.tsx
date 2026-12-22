@@ -1,12 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Swipeable } from 'react-native-gesture-handler';
 import { StoreRow } from './StoreRow';
 import { CoverArt } from './CoverArt';
 import type { SFSymbol } from 'expo-symbols';
-import { compareGame } from '../services/compare';
-import { savingsPercent } from '../features/filters';
 import { STORE_NAMES } from '../theme/stores';
 import { Icon } from './Icon';
 import { ruleText, type PriceAlert } from '../features/alerts';
@@ -16,47 +14,12 @@ import { tapLight, tapSelection } from '../lib/haptics';
 import { fonts, fontSize, useTheme } from '../theme/tokens';
 import { useSyncTick } from '../services/sync';
 import { sortFavorites, parseFavSort, FAV_SORTS, FAV_SORT_KEY, type FavSort } from '../features/favSort';
-import { ageText, changeText, dropsSummary, loadLastPrices, saveLastPrices, withLastPrice, type LastPrices } from '../features/lastPrices';
+import { ageText, changeText, dropsSummary } from '../features/lastPrices';
+import { useLivePrices, type LivePrice as Live } from '../features/useLivePrices';
 import { getAppStorage } from '../features/storage';
 
 type Tab = 'all' | 'alert' | 'sale';
 type Mode = 'list' | 'grid';
-
-interface Live { price: number; currency: string; store: keyof typeof STORE_NAMES; saving: number | null }
-
-/** Mejor precio actual de los primeros favoritos (de uno en uno, con la caché de `compareGame`). Los fallos se ignoran. */
-function useLivePrices(items: Favorite[], country: string, isOwned: (k: string) => boolean): { live: Record<string, Live>; saved: LastPrices } {
-  const [live, setLive] = useState<Record<string, Live>>({});
-  const [saved, setSaved] = useState<LastPrices>({});
-  const savedRef = useRef<LastPrices>({});
-  useEffect(() => {
-    void loadLastPrices(getAppStorage()).then((s) => { savedRef.current = { ...s, ...savedRef.current }; setSaved(savedRef.current); });
-  }, []);
-  const sig = items.slice(0, 8).map((f) => f.key).join('|') + country;
-  useEffect(() => {
-    const ctrl = new AbortController();
-    (async () => {
-      for (const f of items.slice(0, 8)) {
-        if (ctrl.signal.aborted) return;
-        if (isOwned(f.key)) continue;
-        try {
-          const res = await compareGame(f.title, country, ctrl.signal);
-          const g = res.games.find((x) => x.key === f.key) ?? res.games[0];
-          if (g?.best && g.best.price != null && !ctrl.signal.aborted) {
-            const best = g.best;
-            const saving = savingsPercent(g);
-            setLive((prev) => ({ ...prev, [f.key]: { price: best.price as number, currency: best.currency, store: best.store, saving } }));
-            savedRef.current = withLastPrice(savedRef.current, f.key, { price: best.price as number, currency: best.currency, store: best.store, saving, at: Date.now() });
-            void saveLastPrices(getAppStorage(), savedRef.current);
-          }
-        } catch { /* sin precio para este favorito */ }
-      }
-    })();
-    return () => ctrl.abort();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sig]);
-  return { live, saved };
-}
 
 /**
  * Lista de favoritos en iPhone: título grande con contador, selector «Todos / Con aviso» y filas en una tarjeta agrupada
@@ -100,7 +63,7 @@ export function FavoritesList({ items, country = 'ES', getAlert, isOwned, onRemo
         accessibilityRole="button"
         accessibilityState={{ selected: on }}
         accessibilityLabel={`${label}, ${n}`}
-        style={[s.seg, on && { backgroundColor: colors.focus }]}
+        style={[s.seg, on && { backgroundColor: colors.accentFill }]}
       >
         <Text style={{ color: on ? '#FFFFFF' : colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '700' }}>{label} · {n}</Text>
       </Pressable>
@@ -144,7 +107,7 @@ export function FavoritesList({ items, country = 'ES', getAlert, isOwned, onRemo
         </View>
         <View style={[s.modeWrap, { backgroundColor: colors.surface }]}>
           {(['list', 'grid'] as Mode[]).map((m) => (
-            <Pressable key={m} onPress={() => { tapSelection(); setMode(m); }} accessibilityRole="button" accessibilityState={{ selected: mode === m }} accessibilityLabel={m === 'list' ? 'Ver en lista' : 'Ver en cuadrícula'} style={[s.modeBtn, mode === m && { backgroundColor: colors.focus }]}>
+            <Pressable key={m} onPress={() => { tapSelection(); setMode(m); }} accessibilityRole="button" accessibilityState={{ selected: mode === m }} accessibilityLabel={m === 'list' ? 'Ver en lista' : 'Ver en cuadrícula'} style={[s.modeBtn, mode === m && { backgroundColor: colors.accentFill }]}>
               <Icon symbol={m === 'list' ? 'list.bullet' : 'square.grid.2x2.fill'} glyph={m === 'list' ? '☰' : '▦'} size={16} color={mode === m ? '#FFFFFF' : colors.textMuted} />
             </Pressable>
           ))}
@@ -152,7 +115,7 @@ export function FavoritesList({ items, country = 'ES', getAlert, isOwned, onRemo
       </View>
       <View style={s.sortRow} accessibilityRole="radiogroup">
         {FAV_SORTS.map(([id, label]) => (
-          <Pressable key={id} hitSlop={6} onPress={() => { tapSelection(); setSort(id); }} accessibilityRole="radio" accessibilityState={{ checked: sort === id }} accessibilityLabel={`Ordenar: ${label}`} style={[s.sortChip, { backgroundColor: sort === id ? colors.focus : colors.surface }]}>
+          <Pressable key={id} hitSlop={6} onPress={() => { tapSelection(); setSort(id); }} accessibilityRole="radio" accessibilityState={{ checked: sort === id }} accessibilityLabel={`Ordenar: ${label}`} style={[s.sortChip, { backgroundColor: sort === id ? colors.accentFill : colors.surface }]}>
             <Text style={{ color: sort === id ? '#FFFFFF' : colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs, fontWeight: '700' }}>{label}</Text>
           </Pressable>
         ))}

@@ -6,42 +6,53 @@ export const STORE_PAGE_IDS: StoreId[] = ['steam', 'epic', 'gog', 'xbox', 'plays
 export interface StorePage {
   /** Nombre que ve el lector («Epic Games»). */
   name: string;
-  /** Qué es la tienda y qué ofrece (hechos generales, sin cifras que caduquen). */
+  /** Qué vende la tienda y qué hay en su página (hechos generales, sin cifras que caduquen). */
   intro: string;
   /** Matiz honesto sobre nuestros datos de esa tienda. */
   note: string;
+  /** Descripción para los buscadores (120-160 caracteres). */
+  description: string;
 }
+
+/** Las listas salen de los precios guardados: ofertas vistas en las últimas 72 h. */
+const LIST = 'Aquí ves las rebajas que hemos encontrado en los últimos días. Abre un juego para comparar su precio con el de las demás tiendas.';
 
 export const STORE_PAGES: Partial<Record<StoreId, StorePage>> = {
   steam: {
     name: 'Steam',
-    intro: 'Steam es la mayor tienda de juegos de PC. Aquí ves las ofertas de Steam que hemos detectado y puedes comparar cualquier juego con Epic, GOG y el resto de tiendas.',
-    note: 'Las rebajas grandes de Steam (invierno, primavera, verano y otoño) están en el calendario del inicio.',
+    intro: `Steam vende juegos de PC. ${LIST}`,
+    note: 'Las fechas de sus próximas rebajas, publicadas por Steam, están en «Rebajas de Steam».',
+    description: 'Rebajas de juegos de PC en Steam, con su precio y su descuento. Compáralos con Epic Games, GOG, Xbox, PlayStation y Nintendo antes de comprar.',
   },
   epic: {
     name: 'Epic Games',
-    intro: 'La Epic Games Store regala juegos de PC cada semana y suele rebajar con cupones en sus campañas. Aquí ves las ofertas de Epic que hemos detectado.',
-    note: 'Los juegos gratis de Epic salen en «Gratis esta semana», en el inicio.',
+    intro: 'Epic Games vende juegos de PC y regala alguno cada semana. Lo que regala ahora está en «Juegos gratis».',
+    note: 'No revisamos sus ofertas a diario, porque la tienda bloquea las comprobaciones automáticas: puede que aquí no salga ninguna. En la ficha de cada juego sí consultamos su precio en el momento.',
+    description: 'Epic Games regala juegos de PC cada semana. Mira cómo canjearlos y consulta el precio de un juego junto al de Steam, GOG, Xbox, PlayStation y Nintendo.',
   },
   gog: {
     name: 'GOG',
-    intro: 'GOG vende juegos de PC sin protección DRM: lo que compras es tuyo y lo puedes instalar sin cliente. Aquí ves las ofertas de GOG que hemos detectado.',
-    note: 'GOG también aporta lanzamientos a la pantalla de Novedades.',
+    intro: `GOG vende juegos y packs para PC. ${LIST}`,
+    note: 'De GOG sale también parte de los lanzamientos que ves en «Novedades».',
+    description: 'Rebajas de juegos de PC en GOG, con su precio y su descuento. Compáralos con Steam, Epic Games, Xbox, PlayStation y Nintendo antes de comprar.',
   },
   xbox: {
     name: 'Xbox',
-    intro: 'La tienda de Xbox (Microsoft Store) vende juegos de Xbox y de PC, y muchos entran en Game Pass. Aquí ves las ofertas de Xbox que hemos detectado.',
-    note: 'El buscador de Xbox encuentra mejor por el principio del título; si no sale un juego, prueba con las primeras palabras.',
+    intro: `La tienda de Xbox vende juegos de consola y de Windows. ${LIST}`,
+    note: 'Su buscador encuentra los juegos por el principio del título. Si no sale el que buscas, escribe solo sus primeras palabras.',
+    description: 'Rebajas de juegos de Xbox y Windows, con su precio y su descuento. Compáralos con Steam, Epic Games, GOG, PlayStation y Nintendo antes de comprar.',
   },
   playstation: {
     name: 'PlayStation',
-    intro: 'PlayStation Store vende juegos de PS4 y PS5, ediciones y packs. Aquí ves las ofertas de PlayStation que hemos detectado.',
-    note: 'Sony llama «Edición Definitiva» a lo que otras tiendas llaman Ultimate; las unimos cuando coinciden.',
+    intro: `PlayStation Store vende juegos de PS4 y PS5, ediciones especiales y packs. ${LIST}`,
+    note: 'Sony llama «Edición Definitiva» a lo que otras tiendas llaman «Ultimate». Cuando coinciden, las enseñamos juntas.',
+    description: 'Rebajas de juegos de PS4 y PS5 en PlayStation Store, con su descuento. Compáralos con Steam, Epic Games, GOG, Xbox y Nintendo antes de comprar.',
   },
   nintendo: {
     name: 'Nintendo eShop',
-    intro: 'La Nintendo eShop vende juegos de Nintendo Switch. Aquí ves las ofertas de la eShop europea que hemos detectado.',
-    note: 'Usamos el catálogo europeo en euros, así que solo se consulta con el país España. No es un feed oficial de Nintendo y descartamos los descuentos que parecen errores.',
+    intro: `Nintendo eShop vende juegos de Nintendo Switch. ${LIST}`,
+    note: 'Usamos su catálogo europeo en euros, así que solo sale con el país España. Enseñamos un descuento únicamente cuando la propia tienda lo confirma. Sus juegos gratuitos no aparecen.',
+    description: 'Rebajas de juegos de Nintendo Switch en la eShop, con su descuento. Compáralos con Steam, Epic Games, GOG, Xbox y PlayStation antes de comprar.',
   },
 };
 
