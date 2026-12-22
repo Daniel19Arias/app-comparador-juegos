@@ -259,3 +259,11 @@ Steam, Epic, GOG, PlayStation, Xbox, Nintendo eShop (Europa). Futuro: Instant Ga
 - Ficha: «Otras versiones en oferta» (`DealVersions`, `fetchGameDeals`: `featured_deals` filtrada por el comienzo del título) conserva cada plataforma/edición con su tienda, precio y enlace. Los enlaces de ofertas a la ficha usan `dealFichaKey` (sin plataforma) y `findGameForKey` los resuelve con `baseVariantKey`.
 - Historial: `withLivePrices` añade en pantalla (sin escribir) los precios vivos a la gráfica y al mínimo.
 - Portadas: no usar `label={false}` en listados (sin imagen quedaba un bloque sin nombre); solo el carrusel grande, que ya escribe el título encima.
+
+## Web propia (dic 2026): `src/web/`
+- La web (estilo `'web'` en `tokens.ts` → `WEB_APP`; `?web=1` la fuerza, `?ios=1`/`?android=1` previsualizan las apps, `?classic=1` la antigua) NO usa componentes de React Native para pintar: es DOM con clases y una sola hoja (`src/web/css.ts`, inyectada en `app/+html.tsx`). `index.native.ts` son stubs: las apps no la incluyen. Las rutas hacen `WEB_APP ? <WebX/> : <AppX/>`; Ajustes, Cuenta, Comentarios e Importar reutilizan la pantalla de la app dentro de `Page`.
+- `app/_layout.tsx`: en web se pinta `WebLayout` (cabecera, barra móvil) y, hasta que monta el cliente, `Shell` (la página real sin fechas, precios ni datos del dispositivo: `useBoot()`/`useMounted()`). Todo lo que dependa del día o del dispositivo va detrás de ellos o hay errores de hidratación. El contenido se desplaza dentro de `main.page` (las pantallas anteriores siguen montadas).
+- Páginas nuevas: `/juegos` (índice A-Z, en el sitemap). JSON-LD: ruta y `AggregateOffer` solo con precios en pantalla (`features/jsonLd.ts`). Precios: «Mayor descuento» = rebaja real de la mejor oferta; «mínimo» exige 90 días de historial; Nintendo solo se fía de datos desde `NINTENDO_TRUSTED_SINCE`.
+- Iconos y og.png: `node scripts/brand/render.cjs` desde `public/icon.svg`.
+- Pruebas: `e2e/web-nueva.spec.ts` (`?web=1`); los demás e2e usan la compilación con `EXPO_PUBLIC_WEB_APP_STYLE=0`.
+
