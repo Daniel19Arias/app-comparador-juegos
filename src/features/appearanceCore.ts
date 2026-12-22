@@ -26,7 +26,7 @@ export const ACCENTS: { id: AccentId; label: string; light: string; dark: string
   { id: 'blue', label: 'Azul', light: '#0062CC', dark: '#4DA3FF' },
   { id: 'green', label: 'Verde', light: '#1E7D32', dark: '#4CD964' },
   { id: 'purple', label: 'Morado', light: '#6A3FC4', dark: '#B28DFF' },
-  { id: 'orange', label: 'Naranja', light: '#C45A00', dark: '#FF9F40' },
+  { id: 'orange', label: 'Naranja', light: '#B85300', dark: '#FF9F40' },
   { id: 'pink', label: 'Rosa', light: '#C2185B', dark: '#FF6FA5' },
 ];
 

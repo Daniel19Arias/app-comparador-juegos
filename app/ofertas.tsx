@@ -33,7 +33,7 @@ export default function Ofertas() {
         accessibilityRole="button"
         accessibilityState={{ selected: on }}
         accessibilityLabel={`Ofertas de ${label}`}
-        style={[s.chip, { backgroundColor: on ? colors.focus : colors.surface }]}
+        style={[s.chip, { backgroundColor: on ? colors.accentFill : colors.surface }]}
       >
         <Text style={{ color: on ? '#FFFFFF' : colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '700' }}>{label}</Text>
       </Pressable>

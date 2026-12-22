@@ -48,7 +48,7 @@ export function TrackButton({ gameKey, title }: { gameKey: string; title: string
           onBlur={() => setFocused(false)}
           accessibilityRole="button"
           accessibilityLabel={`Seguir el precio de ${title}`}
-          style={[s.btn, { borderColor: colors.border, borderRadius: radius.row, opacity: state === 'sending' ? 0.6 : 1 }, APPLE && { borderWidth: 0, borderRadius: 999, backgroundColor: colors.focus, paddingHorizontal: 20 }, focusRing(colors.focus, focused)]}
+          style={[s.btn, { borderColor: colors.border, borderRadius: radius.row, opacity: state === 'sending' ? 0.6 : 1 }, APPLE && { borderWidth: 0, borderRadius: 999, backgroundColor: colors.accentFill, paddingHorizontal: 20 }, focusRing(colors.focus, focused)]}
         >
           <Text style={{ color: APPLE ? '#FFFFFF' : colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>
             {state === 'sending' ? 'Enviando…' : 'Seguir el precio'}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { groupOffers, normalizeTitle, isExtra, splitEdition, findGameForKey } from '../grouping';
+import { displayTitle, offerPlatforms, groupOffers, normalizeTitle, isExtra, splitEdition, findGameForKey } from '../grouping';
 import type { Offer, StoreId } from '../../stores/types';
 
 const offer = (store: StoreId, gameTitle: string, price: number | null, currency = 'EUR'): Offer => ({
@@ -114,5 +114,49 @@ describe('findGameForKey', () => {
     const games = [mk('battlefield 2042 para xbox one', 'Battlefield™ 2042 para Xbox One'), mk('battlefield 2042 para xbox one y xbox series x s', 'Battlefield™ 2042 para Xbox One y Xbox Series X|S')];
     expect(findGameForKey(games, 'battlefield 2042')?.key).toBe('battlefield 2042 para xbox one');
     expect(findGameForKey([mk('green hell vr', 'Green Hell VR'), mk('green hell xbox series x s', 'Green Hell Xbox Series X|S')], 'green hell')?.key).toBe('green hell xbox series x s');
+  });
+});
+
+describe('joinVariants: la búsqueda y la ficha comparan el mismo juego entre plataformas', () => {
+  const o = (store: Offer['store'], title: string, price: number): Offer => ({ store, gameTitle: title, storeGameId: title + store, price, currency: 'EUR', url: 'u', fetchedAt: 'n' });
+  const join = (offers: Offer[], q: string) => groupOffers(offers, q, { joinVariants: true });
+
+  it('FC 27 de Steam, PlayStation y Xbox van en la misma ficha', () => {
+    const [g, ...rest] = join([
+      o('steam', 'EA SPORTS FC™ 27', 34.99),
+      o('playstation', 'EA SPORTS FC™ 27 Standard Edition PS4 & PS5', 31.99),
+      o('xbox', 'EA SPORTS FC™ 27 Standard Edition Xbox One & Xbox Series X|S', 31.99),
+    ], 'ea sports fc 27');
+    expect(rest).toEqual([]);
+    expect(g.key).toBe('ea sports fc 27');
+    expect(g.title).toBe('EA SPORTS FC™ 27');
+    expect(g.offers.map((x) => x.store).sort()).toEqual(['playstation', 'steam', 'xbox']);
+  });
+  it('si una tienda tiene dos versiones, compara la más barata y conserva la otra', () => {
+    const [g] = join([o('xbox', 'Juego para Xbox One', 9.99), o('xbox', 'Juego para Xbox Series X|S', 19.99), o('steam', 'Juego', 14.99)], 'juego');
+    expect(g.best?.gameTitle).toBe('Juego para Xbox One');
+    expect(g.variants?.map((v) => v.gameTitle)).toEqual(['Juego para Xbox Series X|S']);
+  });
+  it('NO junta otro juego ni otra edición', () => {
+    const keys = join([
+      o('steam', 'Resident Evil 4', 19.99), o('steam', 'Resident Evil 4 (2005)', 4.99),
+      o('xbox', 'Resident Evil 4 Gold Edition', 29.99), o('steam', 'Resident Evil 5', 7.99),
+    ], 'resident evil 4').map((g) => g.key);
+    expect(keys).toHaveLength(4);
+  });
+  it('sin la opción (ingesta) cada versión sigue aparte', () => {
+    expect(groupOffers([o('steam', 'Juego', 10), o('xbox', 'Juego para Xbox One', 12)], 'juego')).toHaveLength(2);
+  });
+  it('un favorito guardado con la plataforma en el nombre sigue encontrando su juego', () => {
+    const games = join([o('steam', 'ELDEN RING', 38.99), o('playstation', 'ELDEN RING PS4 & PS5', 40.99)], 'elden ring');
+    expect(findGameForKey(games, 'elden ring ps4 ps5')?.key).toBe('elden ring');
+  });
+  it('plataformas y título para enseñar', () => {
+    expect(offerPlatforms('Juego PS4 & PS5')).toBe('PS4 y PS5');
+    expect(offerPlatforms('Juego (Xbox One y Xbox Series X|S)')).toBe('Xbox One y Xbox Series X|S');
+    expect(offerPlatforms('ELDEN RING')).toBeNull();
+    expect(displayTitle('Grand Theft Auto V (Xbox One y Xbox Series X|S)')).toBe('Grand Theft Auto V');
+    expect(displayTitle('Battlefield™ 2042 para Xbox One')).toBe('Battlefield™ 2042');
+    expect(displayTitle('Resident Evil 4 (2005)')).toBe('Resident Evil 4 (2005)');
   });
 });

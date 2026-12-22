@@ -13,15 +13,25 @@ describe('buyVerdict', () => {
     expect(v?.tone).toBe('buy');
     expect(v?.title).toBe('Buen momento para comprar');
   });
-  it('hasta un 10 % sobre el mínimo: muy buen precio', () => {
+  it('en su mínimo con poco seguimiento: no aconseja comprar, dice cuánto llevamos mirando', () => {
+    const v = buyVerdict({ ...base, price: 10, stats, historyCurrency: 'EUR', days: 6 });
+    expect(v?.tone).toBe('ok');
+    expect(v?.title).toBe('Su precio más bajo desde que lo seguimos');
+    expect(v?.text).toContain('hace 6 días');
+    expect(buyVerdict({ ...base, price: 10, stats, historyCurrency: 'EUR', days: 90 })?.tone).toBe('buy');
+  });
+  it('añade el dato extra si lo hay', () => {
+    expect(buyVerdict({ ...base, price: 10, stats, historyCurrency: 'EUR', note: 'Las rebajas terminan el 4 ene 2027.' })?.text).toMatch(/4 ene 2027\.$/);
+  });
+  it('hasta un 10 % sobre el mínimo: cerca de su precio más bajo', () => {
     const v = buyVerdict({ ...base, price: 10.9, stats, historyCurrency: 'EUR' });
-    expect(v?.title).toBe('Muy buen precio');
-    expect(v?.text).toContain('9 %');
+    expect(v?.title).toBe('Cerca de su precio más bajo');
+    expect(v?.text).toMatch(/9\s%/);
   });
   it('muy por encima del mínimo: esperar, con las bajadas', () => {
     const v = buyVerdict({ ...base, price: 20, stats, historyCurrency: 'EUR', drops: 3 });
     expect(v?.tone).toBe('wait');
-    expect(v?.text).toContain('50 % menos');
+    expect(v?.text).toMatch(/50\s% menos/);
     expect(v?.text).toContain('3 veces');
   });
   it('un historial en otra moneda no se usa', () => {

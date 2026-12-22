@@ -126,7 +126,7 @@ function Hero({ r, reason }: { r: Release; reason: string }) {
           {price ? <Text style={{ color: colors.text, fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: '800' }}>{price}</Text> : null}
           <View style={s.links}>
             {links.map((l) => (
-              <Pressable key={l.url} onPress={() => Linking.openURL(l.url)} accessibilityRole="link" accessibilityLabel={`${r.title} en ${l.label}. Abre la tienda`} style={[s.aBtn, { backgroundColor: colors.focus }]}>
+              <Pressable key={l.url} onPress={() => Linking.openURL(l.url)} accessibilityRole="link" accessibilityLabel={`${r.title} en ${l.label}. Abre la tienda`} style={[s.aBtn, { backgroundColor: colors.accentFill }]}>
                 <Text style={{ color: '#FFFFFF', fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '800' }}>{l.label}</Text>
               </Pressable>
             ))}

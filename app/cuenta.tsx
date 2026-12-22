@@ -90,7 +90,7 @@ export default function Cuenta() {
   };
 
   const input = [s.input, { color: colors.text, backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.row, fontFamily: fonts.body }];
-  const primary = { backgroundColor: colors.focus, borderRadius: APPLE ? 999 : radius.row };
+  const primary = { backgroundColor: colors.accentFill, borderRadius: APPLE ? 999 : radius.row };
   const link = { color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' as const };
 
   if (!ACCOUNTS_ENABLED) {

@@ -67,7 +67,7 @@ export function PriceAlertBox({ game, current, onSet, onClear }: { game: GameRes
             accessibilityRole="radio"
             accessibilityLabel={`Avísame cuando ${label}`}
             accessibilityState={{ checked: kind === k }}
-            style={[s.kind, { borderColor: kind === k ? colors.text : colors.border, borderRadius: radius.row }, APPLE && { borderWidth: 0, borderRadius: 999, backgroundColor: kind === k ? colors.focus : colors.surfaceAlt, paddingHorizontal: 14 }]}
+            style={[s.kind, { borderColor: kind === k ? colors.text : colors.border, borderRadius: radius.row }, APPLE && { borderWidth: 0, borderRadius: 999, backgroundColor: kind === k ? colors.accentFill : colors.surfaceAlt, paddingHorizontal: 14 }]}
           >
             <Text style={{ color: APPLE && kind === k ? '#FFFFFF' : kind === k ? colors.text : colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: kind === k ? '700' : '400' }}>{label}</Text>
           </Pressable>
@@ -92,7 +92,7 @@ export function PriceAlertBox({ game, current, onSet, onClear }: { game: GameRes
           onBlur={() => setF1(false)}
           accessibilityRole="button"
           accessibilityLabel="Crear aviso de precio"
-          style={[s.btn, { borderColor: colors.border, borderRadius: radius.row }, APPLE && { borderWidth: 0, borderRadius: 999, backgroundColor: colors.focus, paddingHorizontal: 18 }, focusRing(colors.focus, f1)]}
+          style={[s.btn, { borderColor: colors.border, borderRadius: radius.row }, APPLE && { borderWidth: 0, borderRadius: 999, backgroundColor: colors.accentFill, paddingHorizontal: 18 }, focusRing(colors.focus, f1)]}
         >
           <Text style={{ color: APPLE ? '#FFFFFF' : colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Avisarme</Text>
         </Pressable>

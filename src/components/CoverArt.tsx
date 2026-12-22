@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { View, Text, Image, Platform, StyleSheet } from 'react-native';
-import { FastImage } from './FastImage';
+import { View, Text, StyleSheet } from 'react-native';
+import { CoverImage } from './CoverImage';
 import { fonts } from '../theme/tokens';
+import type { CoverSize } from '../lib/imageSize';
 import { findCover } from '../services/coverLookup';
 
 // Colores mate y oscuros: un juego sin portada recibe siempre el mismo, y el título hace de portada.
@@ -18,7 +19,7 @@ export function swatchFor(title: string): string {
  * `centered`: el título va en el centro con margen arriba y abajo, para no chocar con las etiquetas que se pintan encima
  * (descuento arriba, precio abajo).
  */
-export function CoverArt({ uri, title, size = 'md', label = true, centered = false }: { uri?: string | null; title: string; size?: 'sm' | 'md' | 'lg'; label?: boolean; centered?: boolean }) {
+export function CoverArt({ uri, title, size = 'md', label = true, centered = false, eager = false }: { uri?: string | null; title: string; size?: CoverSize; label?: boolean; centered?: boolean; /** Primera portada visible de la pantalla (web): se carga con prioridad. */ eager?: boolean }) {
   const [failed, setFailed] = useState(false);
   const [found, setFound] = useState<string | null>(null);
   const [foundFailed, setFoundFailed] = useState(false);
@@ -35,14 +36,7 @@ export function CoverArt({ uri, title, size = 'md', label = true, centered = fal
   }, [needs, title]);
   const src = !needs ? uri : foundFailed ? null : found;
   const onError = () => (needs ? setFoundFailed(true) : setFailed(true));
-  if (src) {
-    const uri = src;
-    if (Platform.OS === 'ios') {
-      // expo-image: caché en memoria y disco, y aparece con un fundido.
-      return <FastImage source={{ uri }} style={s.fill} contentFit="cover" transition={250} cachePolicy="memory-disk" onError={onError} />;
-    }
-    return <Image alt="" source={{ uri }} style={s.fill} resizeMode="cover" resizeMethod="resize" fadeDuration={0} onError={onError} accessibilityIgnoresInvertColors />;
-  }
+  if (src) return <CoverImage key={src} uri={src} size={size} eager={eager} onError={onError} />;
   // label=false: el título ya está escrito junto a la portada; solo se pone el color.
   if (!label) return <View style={[s.fill, { backgroundColor: swatchFor(title) }]} />;
   // Los títulos largos bajan de tamaño para no cortarse.

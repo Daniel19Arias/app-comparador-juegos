@@ -38,12 +38,12 @@ export default function Instalar() {
         ))}
         {IPA_NOTES.map((n) => <Text key={n} style={[s.small, muted]}>{n}</Text>)}
       </View>
-      <Pressable onPress={() => { void Linking.openURL(IPA_URL); }} accessibilityRole="link" accessibilityLabel="Descargar el archivo IPA para iPhone" style={[s.btn, { backgroundColor: colors.focus, borderRadius: APPLE ? 999 : radius.row }]}>
+      <Pressable onPress={() => { void Linking.openURL(IPA_URL); }} accessibilityRole="link" accessibilityLabel="Descargar el archivo IPA para iPhone" style={[s.btn, { backgroundColor: colors.accentFill, borderRadius: APPLE ? 999 : radius.row }]}>
         <Text style={{ color: '#FFFFFF', fontFamily: fonts.body, fontSize: fontSize.md, fontWeight: '700' }}>Descargar IPA (iPhone)</Text>
       </Pressable>
       <Text accessibilityRole="header" aria-level={2} style={[s.h2, text]}>APK para Android</Text>
       <Text style={[s.small, muted]}>{APK_NOTE}</Text>
-      <Pressable onPress={() => { void Linking.openURL(APK_URL); }} accessibilityRole="link" accessibilityLabel="Descargar el APK para Android" style={[s.btn, { backgroundColor: colors.focus, borderRadius: APPLE ? 999 : radius.row }]}>
+      <Pressable onPress={() => { void Linking.openURL(APK_URL); }} accessibilityRole="link" accessibilityLabel="Descargar el APK para Android" style={[s.btn, { backgroundColor: colors.accentFill, borderRadius: APPLE ? 999 : radius.row }]}>
         <Text style={{ color: '#FFFFFF', fontFamily: fonts.body, fontSize: fontSize.md, fontWeight: '700' }}>Descargar APK (Android)</Text>
       </Pressable>
       <Text style={[s.p, muted, s.gap]}>{INSTALL_FOOT}</Text>

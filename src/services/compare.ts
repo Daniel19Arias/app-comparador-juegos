@@ -4,11 +4,13 @@ import { StoreError, STORE_ERROR_MESSAGES } from '../stores/errors';
 import type { Offer, StoreAdapter, StoreId } from '../stores/types';
 import { combineSignals, createAbortError } from '../lib/abort';
 import { cacheKey, LruCache } from './cache';
-import { closestTitle, groupOffers, normalizeTitle, splitEdition, type GameResult } from './grouping';
+import { baseVariantKey, closestTitle, groupOffers, normalizeTitle, splitEdition, type GameResult } from './grouping';
 
 export { normalizeTitle, type GameResult } from './grouping';
 
 const STORE_TIMEOUT_MS = 8000;
+/** En la búsqueda y la ficha, las versiones de plataforma son el mismo juego. */
+const GROUPING = { joinVariants: true } as const;
 
 const compareCache = new LruCache<CompareResult>();
 
@@ -80,7 +82,7 @@ export async function compareGame(
       searchWithTimeout(a, query, country, signal, timeoutMs).then((offers) => {
         if (onPartial && !signal?.aborted && offers.length > 0) {
           early.push(...offers);
-          onPartial({ games: groupOffers([...early], query), failed: [] });
+          onPartial({ games: groupOffers([...early], query, GROUPING), failed: [] });
         }
         return offers;
       }),
@@ -101,10 +103,10 @@ export async function compareGame(
   // Segunda vuelta: si el título que mejor encaja con lo escrito (p. ej. «read dead redemption 2» -> «Red Dead Redemption 2»,
   // que solo PlayStation entiende) no está en alguna tienda que sí respondió, se repite su búsqueda con ese título.
   const similar = closestTitle(all, query);
-  const canonical = similar ?? groupOffers(all, query)[0]?.title; // sin parecido (p. ej. «rdr2») solo se completa a las tiendas vacías
+  const canonical = similar ?? groupOffers(all, query, GROUPING)[0]?.title; // sin parecido (p. ej. «rdr2») solo se completa a las tiendas vacías
   if (canonical && normalizeTitle(canonical) !== normalizeTitle(query)) {
-    const base = splitEdition(normalizeTitle(canonical)).base;
-    const has = (store: StoreId) => all.some((o) => o.store === store && splitEdition(normalizeTitle(o.gameTitle)).base === base);
+    const base = splitEdition(baseVariantKey(canonical)).base;
+    const has = (store: StoreId) => all.some((o) => o.store === store && splitEdition(baseVariantKey(o.gameTitle)).base === base);
     const missing = settled
       .map((r, i) => (r.status === 'fulfilled' && (similar ? !has(storeAdapters[i].id) : r.value.length === 0) ? storeAdapters[i] : null))
       .filter((a): a is StoreAdapter => a !== null);
@@ -118,7 +120,7 @@ export async function compareGame(
   // Con una errata ningún título coincide con lo escrito y todo empata en relevancia (ganaría el más barato, aunque no
   // tenga relación): se ordena respecto al título corregido.
   const rankBy = similar && normalizeTitle(similar) !== normalizeTitle(query) ? similar : query;
-  const result: CompareResult = { games: groupOffers(all, rankBy), failed };
+  const result: CompareResult = { games: groupOffers(all, rankBy, GROUPING), failed };
   if (failed.length === 0) compareCache.set(key, result); // no se cachean errores
   return result;
 }

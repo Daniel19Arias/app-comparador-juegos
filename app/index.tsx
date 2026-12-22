@@ -1,10 +1,6 @@
-import { track } from '../src/services/track';
-import { announce, resultsAnnouncement } from '../src/lib/announce';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
 import { View, TextInput, FlatList, ScrollView, Text, Pressable, StyleSheet, useWindowDimensions, Platform, RefreshControl, Keyboard, LayoutAnimation, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
-import { compareGame, type CompareResult } from '../src/services/compare';
-import { fetchHistoricLows } from '../src/services/priceHistory';
 import { GameCard } from '../src/components/GameCard';
 import { Reveal } from '../src/components/Reveal';
 import { GameRow } from '../src/components/GameRow';
@@ -17,7 +13,6 @@ import { Suggestions } from '../src/components/Suggestions';
 import { suggest } from '../src/features/suggest';
 import trackedJson from '../data/tracked-games.json';
 import { Brand, SearchIcon } from '../src/components/Brand';
-import { rememberGames } from '../src/services/gameStore';
 import { CountrySelect } from '../src/components/CountrySelect';
 import { FilterBar } from '../src/components/FilterBar';
 import { AlertsBanner } from '../src/components/AlertsBanner';
@@ -26,11 +21,11 @@ import { FavoritesGrid } from '../src/components/FavoriteCard';
 import { FavoritesList } from '../src/components/FavoritesList';
 import { useGrid, GRID_MAX_WIDTH, GRID_PADDING } from '../src/components/useGrid';
 import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, ANDROID, APPLE, IOS, useDepth, useReducedMotion } from '../src/theme/tokens';
-import { applyFilters, availableStores, DEFAULT_FILTERS, hasActiveFilters, type FilterState } from '../src/features/filters';
+import { DEFAULT_FILTERS, hasActiveFilters } from '../src/features/filters';
 import { POPULAR } from '../src/features/suggest';
 import { Icon } from '../src/components/Icon';
-import { useCountry, useFavorites, useAlerts, useFeaturedDeals, useFreeGamesState, useViewMode, useRecentSearches, useListPrefs, useOnline, useOwned } from '../src/features/useStoredState';
-import { describeFailures } from '../src/features/failures';
+import { useCountry, useFavorites, useAlerts, useFeaturedDeals, useFreeGamesState, useViewMode, useRecentSearches, useOnline, useOwned } from '../src/features/useStoredState';
+import { MIN_QUERY, useGameSearch } from '../src/features/useGameSearch';
 import { TAB_BAR_SPACE } from '../src/components/GlassTabBar';
 import { tapLight } from '../src/lib/haptics';
 
@@ -68,7 +63,7 @@ function FailedStores({ summary, detail, onRetry }: { summary: string; detail: s
   );
 }
 
-const isAbort = (e: unknown) => !!e && typeof e === 'object' && (e as { name?: string }).name === 'AbortError';
+const CATALOG: string[] = (trackedJson as { games: string[] }).games;
 
 export default function Search() {
   const { colors, radius } = useTheme();
@@ -78,22 +73,7 @@ export default function Search() {
   // La cabecera pasa a una sola fila (marca | buscador | país) desde 800 px; antes, a 640 px, el buscador se quedaba en ~50-90 px.
   const wide = width >= 800;
   const [inputFocused, setInputFocused] = useState(false);
-  const [q, setQ] = useState('');
-  const [result, setResult] = useState<CompareResult | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [gotPartial, setGotPartial] = useState(false); // ya hay resultados de alguna tienda aunque falten otras
-  const [error, setError] = useState<string | null>(null);
-  const [prefs, setPrefs] = useListPrefs();
   const online = useOnline();
-  const [filters, setFiltersState] = useState<FilterState>(DEFAULT_FILTERS);
-  // Orden y «ocultar extras» se recuerdan entre sesiones: al cargarlos se aplican, y al cambiarlos se guardan.
-  useEffect(() => {
-    setFiltersState((f) => (f.sort === prefs.sort && f.hideExtras === prefs.hideExtras ? f : { ...f, sort: prefs.sort, hideExtras: prefs.hideExtras }));
-  }, [prefs]);
-  const setFilters = (next: FilterState) => {
-    if (next.sort !== filters.sort || next.hideExtras !== filters.hideExtras) setPrefs({ sort: next.sort, hideExtras: next.hideExtras });
-    setFiltersState(next);
-  };
   const { fav: favParam, q: qParam } = useLocalSearchParams<{ fav?: string; q?: string }>();
   const [favView, setFavView] = useState(false);
   // La pestaña «Favoritos» de la barra inferior navega con ?fav=1 (y «Buscar» con ?fav=0).
@@ -112,6 +92,7 @@ export default function Search() {
   const { games: freeGames, status: freeStatus } = useFreeGamesState(reloadKey);
   const { hits: alertHits, clear: clearAlert, get: getAlert } = useAlerts(country);
   const { recent: recentSearches, record: recordSearch, clear: clearSearches } = useRecentSearches();
+  const { q, setQ, searchNow, rerun, result, loading, gotPartial, error, games, visible, stores: storesPresent, lows, filters, setFilters, failure, allFailed } = useGameSearch(country, recordSearch);
   const [suggestOpen, setSuggestOpen] = useState(false);
   const inputRef = useRef<TextInput>(null);
   // Atajo de teclado (web): «/» enfoca el buscador, como en las webs de tiendas.
@@ -126,66 +107,6 @@ export default function Search() {
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, []);
-  const [lows, setLows] = useState<Set<string>>(new Set());
-
-  // Búsqueda mientras se escribe: espera a que el usuario deje de teclear (debounce) y cancela con
-  // un AbortController la búsqueda anterior para que un resultado lento no pise a uno más reciente.
-  const DEBOUNCE_MS = 400;
-  const CATALOG: string[] = (trackedJson as { games: string[] }).games;
-  const MIN_CHARS = 2;
-  const abortRef = useRef<AbortController | null>(null);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const skipDebounceFor = useRef<string | null>(null);
-  const countryRef = useRef(country);
-  countryRef.current = country;
-
-  async function run(query: string, cc: string = countryRef.current) {
-    abortRef.current?.abort();
-    const ctrl = new AbortController();
-    abortRef.current = ctrl;
-    setLoading(true);
-    setGotPartial(false);
-    setError(null);
-    try {
-      track('search');
-      const res = await compareGame(query, cc, ctrl.signal, undefined, undefined, (partial) => {
-        if (ctrl.signal.aborted) return;
-        setResult(partial);
-        setGotPartial(true);
-      });
-      if (ctrl.signal.aborted) return;
-      setResult(res);
-      announce(resultsAnnouncement(res.games.length));
-      if (res.games.length > 0) recordSearch(query);
-      // Las tiendas elegidas pertenecían a la búsqueda anterior.
-      setFiltersState((f) => (f.stores.length || f.platform !== 'all' ? { ...f, stores: [], platform: 'all' } : f));
-    } catch (e) {
-      if (ctrl.signal.aborted || isAbort(e)) return; // cancelada a propósito: no es un error
-      setResult(null);
-      setError('No se pudo completar la búsqueda. Inténtalo de nuevo.');
-    } finally {
-      // Si fue cancelada, quien la cancela decide el estado de carga.
-      if (!ctrl.signal.aborted) setLoading(false);
-    }
-  }
-
-  useEffect(() => {
-    const query = q.trim();
-    abortRef.current?.abort();
-    if (query.length < MIN_CHARS) {
-      setResult(null);
-      setError(null);
-      setLoading(false);
-      return;
-    }
-    const delay = skipDebounceFor.current === query ? 0 : DEBOUNCE_MS;
-    skipDebounceFor.current = null;
-    timerRef.current = setTimeout(() => run(query), delay);
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-    };
-  }, [q]);
-
   // Enlace compartible (web): la búsqueda vive en la URL (`/?q=hades`). Al abrir con `q` se lanza sola; al buscar se
   // actualiza la dirección sin añadir entradas al historial del navegador.
   const urlQueryRead = useRef(false);
@@ -193,10 +114,9 @@ export default function Search() {
     if (urlQueryRead.current || typeof qParam !== 'string') return;
     urlQueryRead.current = true;
     const wanted = qParam.trim().slice(0, 80);
-    if (wanted.length >= MIN_CHARS) {
-      skipDebounceFor.current = wanted;
+    if (wanted.length >= MIN_QUERY) {
       setFavView(false);
-      setQ(wanted);
+      searchNow(wanted);
     }
   }, [qParam]);
   useEffect(() => {
@@ -204,63 +124,32 @@ export default function Search() {
     if (!urlQueryRead.current && typeof qParam === 'string' && q === '') return; // aún no se ha aplicado el `q` de la dirección
     const t = q.trim();
     const url = new URL(window.location.href);
-    if (t.length >= MIN_CHARS) url.searchParams.set('q', t);
+    if (t.length >= MIN_QUERY) url.searchParams.set('q', t);
     else url.searchParams.delete('q');
     if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url.toString());
   }, [q, qParam]);
 
-  // Cambiar de país relanza la búsqueda actual sin esperar al debounce.
-  const firstCountry = useRef(true);
-  useEffect(() => {
-    if (firstCountry.current) {
-      firstCountry.current = false;
-      return;
-    }
-    const query = q.trim();
-    if (query.length >= MIN_CHARS) {
-      if (timerRef.current) clearTimeout(timerRef.current);
-      run(query, country);
-    }
-  }, [country]);
-
-  useEffect(() => () => abortRef.current?.abort(), []);
-
   /** Lanza la búsqueda de un título ya (sugerencias y favoritos), sin esperar al debounce. */
   function pick(title: string) {
-    skipDebounceFor.current = title.trim();
     setFavView(false);
-    setQ(title);
+    searchNow(title);
   }
 
   function submit() {
-    if (trimmed.length < MIN_CHARS) return;
-    if (timerRef.current) clearTimeout(timerRef.current);
+    if (trimmed.length < MIN_QUERY) return;
     if (Platform.OS !== 'web') Keyboard.dismiss(); // se ven los resultados sin el teclado encima
     tapLight();
-    run(trimmed);
+    rerun();
   }
 
   // Deslizar hacia abajo: con resultados repite la búsqueda; en el inicio recarga ofertas y juegos gratis.
   function onRefresh() {
     setRefreshing(true);
     tapLight();
-    if (result && trimmed) run(trimmed);
+    if (result && trimmed) rerun();
     else setReloadKey((k) => k + 1);
     setTimeout(() => setRefreshing(false), 900);
   }
-
-  // Mínimos históricos de lo que se ve: una petición por búsqueda; sin ella, simplemente no hay insignia.
-  useEffect(() => {
-    setLows(new Set());
-    if (loading || !result || result.games.length === 0) return; // con la búsqueda a medias, esperar al final
-    const ctrl = new AbortController();
-    fetchHistoricLows(result.games, country, ctrl.signal).then((set) => { if (!ctrl.signal.aborted) setLows(set); });
-    return () => ctrl.abort();
-  }, [result, country, loading]);
-
-  const games = useMemo(() => result?.games ?? [], [result]);
-  const visible = useMemo(() => applyFilters(games, filters), [games, filters]);
-  useEffect(() => { if (games.length > 0) rememberGames(games); }, [games]);
 
   // Título grande que se contrae (solo iPhone): al bajar en la lista se oculta el logotipo y queda el buscador; histéresis para no parpadear.
   const reducedMotion = useReducedMotion();
@@ -275,16 +164,11 @@ export default function Search() {
       setCollapsed(next);
     }
   };
-  const storesPresent = useMemo(() => availableStores(games), [games]);
   const hasResults = !!result && games.length > 0;
   // En iOS los favoritos se abren desde la barra inferior: la barra de filtros solo sale con resultados.
   const showBar = APPLE ? hasResults && !favView : hasResults || favorites.length > 0 || favView;
 
-  const allFailed = result && result.games.length === 0 && result.failed.length > 0;
   const trimmed = q.trim();
-  const retry = () => run(trimmed);
-
-  const failure = result ? describeFailures(result.failed) : null;
   const listMode = APPLE || viewMode === 'list';
   const filtered = hasResults && visible.length === 0;
 
@@ -322,7 +206,7 @@ export default function Search() {
                 autoCorrect={false}
               />
               {APPLE && q.length > 0 && !loading && (
-                <Pressable onPress={submit} accessibilityRole="button" accessibilityLabel="Buscar" style={[s.goBtn, { backgroundColor: colors.focus }]}>
+                <Pressable onPress={submit} accessibilityRole="button" accessibilityLabel="Buscar" style={[s.goBtn, { backgroundColor: colors.accentFill }]}>
                   <Text style={{ color: '#FFFFFF', fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '700' }}>Buscar</Text>
                 </Pressable>
               )}
@@ -336,7 +220,7 @@ export default function Search() {
                   {APPLE ? <Icon symbol="xmark.circle.fill" glyph="✕" size={18} color={colors.textMuted} /> : <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.sm }}>Borrar</Text>}
                 </Pressable>
               )}
-              {!APPLE && <View pointerEvents="none" style={[s.line, { backgroundColor: inputFocused ? colors.focus : 'transparent' }]} />}
+              {!APPLE && <View pointerEvents="none" style={[s.line, { backgroundColor: inputFocused ? colors.accentFill : 'transparent' }]} />}
             </View>
             {APPLE && inputFocused ? (
               <Pressable
@@ -476,11 +360,11 @@ export default function Search() {
                   <Text style={[s.favNote, { color: colors.textMuted, fontFamily: fonts.body }]}>Buscando en más tiendas…</Text>
                 )}
                 {allFailed ? (
-                  <StateMessage icon={{ symbol: 'wifi.exclamationmark', glyph: '!' }} tone="danger" text="Ninguna tienda respondió" detail={failure?.detail ?? 'Revisa tu conexión.'} onRetry={retry} />
+                  <StateMessage icon={{ symbol: 'wifi.exclamationmark', glyph: '!' }} tone="danger" text="Ninguna tienda respondió" detail={failure?.detail ?? 'Revisa tu conexión.'} onRetry={rerun} />
                 ) : error ? (
-                  <StateMessage icon={{ symbol: 'exclamationmark.triangle.fill', glyph: '!' }} tone="danger" text={error} onRetry={retry} />
+                  <StateMessage icon={{ symbol: 'exclamationmark.triangle.fill', glyph: '!' }} tone="danger" text={error} onRetry={rerun} />
                 ) : null}
-                {failure && !allFailed && <FailedStores summary={failure.summary} detail={failure.detail} onRetry={retry} />}
+                {failure && !allFailed && <FailedStores summary={failure.summary} detail={failure.detail} onRetry={rerun} />}
               </View>
             }
             ListEmptyComponent={

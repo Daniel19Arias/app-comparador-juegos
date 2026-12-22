@@ -3,7 +3,7 @@ import { View, Text, Pressable, Linking, Modal, StyleSheet, useWindowDimensions 
 import { FavoriteButton } from './FavoriteButton';
 import { LinearGradient } from 'expo-linear-gradient';
 import { CoverArt, swatchFor } from './CoverArt';
-import { savingsPercent } from '../features/filters';
+import { discountPercent } from '../features/filters';
 import { gapToNext } from '../features/gap';
 import { formatMoney } from '../features/money';
 import { STORE_NAMES } from '../theme/stores';
@@ -18,7 +18,7 @@ export function AppHeader({ game, historicLow = false, favorite = false, onToggl
   const { width } = useWindowDimensions();
   const best = game.best;
   const priced = !!best && best.price != null;
-  const saving = savingsPercent(game);
+  const saving = discountPercent(game);
   const store = best ? STORE_NAMES[best.store] : '';
   const gap = gapToNext(game);
   return (
@@ -36,8 +36,8 @@ export function AppHeader({ game, historicLow = false, favorite = false, onToggl
         <View style={s.info}>
           <Text accessibilityRole="header" style={[s.title, { color: colors.text, fontFamily: fonts.display }]} numberOfLines={3}>{game.title}</Text>
           {onToggleFavorite && (
-            <View style={[s.fav, { backgroundColor: favorite ? colors.focus : colors.surfaceAlt }]}>
-              <FavoriteButton active={favorite} onPress={onToggleFavorite} notch={favorite ? colors.focus : colors.surfaceAlt} />
+            <View style={[s.fav, { backgroundColor: favorite ? colors.accentFill : colors.surfaceAlt }]}>
+              <FavoriteButton active={favorite} onPress={onToggleFavorite} notch={favorite ? colors.accentFill : colors.surfaceAlt} />
               <Text style={{ color: favorite ? '#FFFFFF' : colors.text, fontFamily: fonts.body, fontSize: 14, fontWeight: '700' }}>{favorite ? 'En favoritos' : 'Favorito'}</Text>
             </View>
           )}
@@ -52,7 +52,7 @@ export function AppHeader({ game, historicLow = false, favorite = false, onToggl
               <Text style={[s.price, { color: colors.text, fontFamily: fonts.display }]}>{formatMoney(best.price as number, best.currency)}</Text>
               {saving != null && (
                 <View style={[s.badge, { backgroundColor: colors.signal }]}>
-                  <Text style={{ color: colors.onSignal, fontFamily: fonts.body, fontSize: 12, fontWeight: '800' }}>-{saving}%</Text>
+                  <Text style={{ color: colors.onSignal, fontFamily: fonts.body, fontSize: 12, fontWeight: '800' }}>-{saving}{'\u00A0'}%</Text>
                 </View>
               )}
             </View>
@@ -64,9 +64,9 @@ export function AppHeader({ game, historicLow = false, favorite = false, onToggl
             onPress={() => { tapLight(); Linking.openURL(best.url); }}
             accessibilityRole="link"
             accessibilityLabel={`Ir a ${store} y comprar por ${formatMoney(best.price as number, best.currency)}`}
-            style={({ pressed }) => [s.buy, { backgroundColor: colors.focus }, pressed && { opacity: 0.7 }]}
+            style={({ pressed }) => [s.buy, { backgroundColor: colors.accentFill }, pressed && { opacity: 0.7 }]}
           >
-            <Text style={{ color: '#FFFFFF', fontFamily: fonts.body, fontSize: 16, fontWeight: '800' }}>Comprar</Text>
+            <Text style={{ color: '#FFFFFF', fontFamily: fonts.body, fontSize: 16, fontWeight: '800' }}>Comprar en {store}</Text>
           </Pressable>
         </View>
       )}
@@ -91,7 +91,7 @@ const s = StyleSheet.create({
   info: { flex: 1, minWidth: 0, gap: 2 },
   title: { fontSize: 24, lineHeight: 28, fontWeight: '800', letterSpacing: -0.5 },
   sub: { fontSize: 14, lineHeight: 18 },
-  buyRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  buyRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   priceCol: { flexShrink: 1 },
   priceLine: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   price: { fontSize: 32, lineHeight: 38, fontWeight: '800', letterSpacing: -0.8, fontVariant: ['tabular-nums'] },

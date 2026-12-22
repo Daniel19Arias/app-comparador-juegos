@@ -6,7 +6,8 @@ import { StoreRow } from './StoreRow';
 import { CoverArt } from './CoverArt';
 import type { SFSymbol } from 'expo-symbols';
 import { compareGame } from '../services/compare';
-import { savingsPercent } from '../features/filters';
+import { findGameForKey } from '../services/grouping';
+import { discountPercent } from '../features/filters';
 import { STORE_NAMES } from '../theme/stores';
 import { Icon } from './Icon';
 import { ruleText, type PriceAlert } from '../features/alerts';
@@ -41,10 +42,10 @@ function useLivePrices(items: Favorite[], country: string, isOwned: (k: string) 
         if (isOwned(f.key)) continue;
         try {
           const res = await compareGame(f.title, country, ctrl.signal);
-          const g = res.games.find((x) => x.key === f.key) ?? res.games[0];
+          const g = findGameForKey(res.games, f.key);
           if (g?.best && g.best.price != null && !ctrl.signal.aborted) {
             const best = g.best;
-            const saving = savingsPercent(g);
+            const saving = discountPercent(g);
             setLive((prev) => ({ ...prev, [f.key]: { price: best.price as number, currency: best.currency, store: best.store, saving } }));
             savedRef.current = withLastPrice(savedRef.current, f.key, { price: best.price as number, currency: best.currency, store: best.store, saving, at: Date.now() });
             void saveLastPrices(getAppStorage(), savedRef.current);
@@ -100,7 +101,7 @@ export function FavoritesList({ items, country = 'ES', getAlert, isOwned, onRemo
         accessibilityRole="button"
         accessibilityState={{ selected: on }}
         accessibilityLabel={`${label}, ${n}`}
-        style={[s.seg, on && { backgroundColor: colors.focus }]}
+        style={[s.seg, on && { backgroundColor: colors.accentFill }]}
       >
         <Text style={{ color: on ? '#FFFFFF' : colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '700' }}>{label} · {n}</Text>
       </Pressable>
@@ -144,7 +145,7 @@ export function FavoritesList({ items, country = 'ES', getAlert, isOwned, onRemo
         </View>
         <View style={[s.modeWrap, { backgroundColor: colors.surface }]}>
           {(['list', 'grid'] as Mode[]).map((m) => (
-            <Pressable key={m} onPress={() => { tapSelection(); setMode(m); }} accessibilityRole="button" accessibilityState={{ selected: mode === m }} accessibilityLabel={m === 'list' ? 'Ver en lista' : 'Ver en cuadrícula'} style={[s.modeBtn, mode === m && { backgroundColor: colors.focus }]}>
+            <Pressable key={m} onPress={() => { tapSelection(); setMode(m); }} accessibilityRole="button" accessibilityState={{ selected: mode === m }} accessibilityLabel={m === 'list' ? 'Ver en lista' : 'Ver en cuadrícula'} style={[s.modeBtn, mode === m && { backgroundColor: colors.accentFill }]}>
               <Icon symbol={m === 'list' ? 'list.bullet' : 'square.grid.2x2.fill'} glyph={m === 'list' ? '☰' : '▦'} size={16} color={mode === m ? '#FFFFFF' : colors.textMuted} />
             </Pressable>
           ))}
@@ -152,7 +153,7 @@ export function FavoritesList({ items, country = 'ES', getAlert, isOwned, onRemo
       </View>
       <View style={s.sortRow} accessibilityRole="radiogroup">
         {FAV_SORTS.map(([id, label]) => (
-          <Pressable key={id} hitSlop={6} onPress={() => { tapSelection(); setSort(id); }} accessibilityRole="radio" accessibilityState={{ checked: sort === id }} accessibilityLabel={`Ordenar: ${label}`} style={[s.sortChip, { backgroundColor: sort === id ? colors.focus : colors.surface }]}>
+          <Pressable key={id} hitSlop={6} onPress={() => { tapSelection(); setSort(id); }} accessibilityRole="radio" accessibilityState={{ checked: sort === id }} accessibilityLabel={`Ordenar: ${label}`} style={[s.sortChip, { backgroundColor: sort === id ? colors.accentFill : colors.surface }]}>
             <Text style={{ color: sort === id ? '#FFFFFF' : colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs, fontWeight: '700' }}>{label}</Text>
           </Pressable>
         ))}

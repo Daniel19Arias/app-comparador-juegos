@@ -18,7 +18,7 @@ export function HomeHero({ deals, onSearch }: { deals: Deal[] | null; onSearch: 
       <Text accessibilityRole="header" aria-level={2} style={[s.h, { color: colors.text, fontFamily: fonts.display }]}>Compara precios y caza el gratis de hoy</Text>
       <Text style={[s.p, { color: colors.textMuted, fontFamily: fonts.body }]}>Busca cualquier juego y mira su precio en Steam, Epic, GOG, Xbox, PlayStation y Nintendo. Sin cuenta y sin anuncios.</Text>
       <View style={s.btns}>
-        <Pressable onPress={() => router.push('/gratis')} accessibilityRole="button" accessibilityLabel="Ver gratis de hoy" style={[s.btn, { backgroundColor: colors.focus, borderRadius: r }]}>
+        <Pressable onPress={() => router.push('/gratis')} accessibilityRole="button" accessibilityLabel="Ver gratis de hoy" style={[s.btn, { backgroundColor: colors.accentFill, borderRadius: r }]}>
           <Text style={{ color: '#FFFFFF', fontFamily: fonts.body, fontSize: fontSize.md, fontWeight: '700' }}>Ver gratis de hoy</Text>
         </Pressable>
         <Pressable onPress={onSearch} accessibilityRole="button" accessibilityLabel="Buscar mi juego" style={[s.btn, { backgroundColor: colors.surface, borderRadius: r }]}>

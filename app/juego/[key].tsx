@@ -1,15 +1,16 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, View, Text, Pressable, StyleSheet, Linking, Platform, type PressableStateCallbackType } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { trackedKeys } from '../../src/features/staticGames';
 import type { Offer } from '../../src/stores/types';
-import { compareGame } from '../../src/services/compare';
-import { recallGame } from '../../src/services/gameStore';
-import { findGameForKey, type GameResult } from '../../src/services/grouping';
-import { fetchPriceHistory } from '../../src/services/priceHistory';
-import { bestOverTime, historyCurrency, historyStats, historyVerdict, isHistoricLow, lowestWithin, saleStats, storeHistory, withLivePrices, type HistoryPoint } from '../../src/features/priceHistory';
+import type { StoreFailure } from '../../src/services/compare';
+import { offerPlatforms } from '../../src/services/grouping';
+import { useGameDetail } from '../../src/features/useGameDetail';
+import { missingStoresText } from '../../src/features/failures';
+import { historyVerdict } from '../../src/features/priceHistory';
 import { gameTitleTag } from '../../src/features/seo';
 import { TrackButton } from '../../src/components/TrackButton';
+import { GameRow } from '../../src/components/GameRow';
 import { DetailSkeleton } from '../../src/components/DetailSkeleton';
 import { GameHero } from '../../src/components/GameHero';
 import { AppHeader } from '../../src/components/AppHeader';
@@ -19,7 +20,7 @@ import { PriceAlertBox } from '../../src/components/PriceAlertBox';
 import { OtherCountries } from '../../src/components/OtherCountries';
 import { TrailerSection } from '../../src/components/TrailerSection';
 import { OwnedButton } from '../../src/components/OwnedButton';
-import { useAlerts, useCountry, useFavorites, useOwned } from '../../src/features/useStoredState';
+import { useAlerts, useFavorites, useOwned } from '../../src/features/useStoredState';
 import { formatMoney, spokenMoney } from '../../src/features/money';
 import { STORE_NAMES, STORE_KIND, STORE_KIND_LABEL } from '../../src/theme/stores';
 import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, ANDROID, APPLE, useDepth, useReducedMotion } from '../../src/theme/tokens';
@@ -29,14 +30,12 @@ import { Gold, goldGlow } from '../../src/components/Gold';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Icon } from '../../src/components/Icon';
 import { VerdictCard } from '../../src/components/VerdictCard';
-import { buyVerdict } from '../../src/features/verdict';
 import { StickyBuy } from '../../src/components/StickyBuy';
 import { StoreLogo } from '../../src/components/StoreLogo';
 import { DealVersions, useOtherVersions } from '../../src/components/DealVersions';
 import { InstantGamingLink } from '../../src/components/InstantGamingLink';
 import { ShareChannels } from '../../src/components/ShareChannels';
 import { gameShareParts } from '../../src/features/shareLinks';
-import { gameFaq } from '../../src/features/faq';
 import { madridDate } from '../../src/lib/tz';
 import { shortDate } from '../../src/features/freshness';
 
@@ -56,7 +55,7 @@ function PriceChart({ series, currency, checkedNow }: { series: { at: number; pr
   const total = Math.max(end - series[0].at, 1);
   const weights = series.map((p, i) => Math.max(((series[i + 1]?.at ?? end) - p.at) / total, 0.1));
   const wsum = weights.reduce((a, b) => a + b, 0);
-  const date = (at: number) => madridDate(at, { day: 'numeric', month: 'short', year: '2-digit' });
+  const date = (at: number) => madridDate(at, { day: 'numeric', month: 'short', year: 'numeric' });
   const endLabel = checkedNow ? 'hoy' : date(last.at);
   const label = { color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs, fontVariant: ['tabular-nums' as const] };
   return (
@@ -126,28 +125,30 @@ function LowBanner({ since }: { since: number }) {
   return (
     <View accessible accessibilityRole="summary" style={[s.lowBanner, { backgroundColor: colors.signal, borderRadius: radius.row }, goldGlow]}>
       <Gold radius={radius.row} />
-      <Text style={{ color: colors.onSignal, fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: '800' }}>Mínimo histórico</Text>
+      <Text style={{ color: colors.onSignal, fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: '800' }}>Mínimo registrado</Text>
       <Text style={{ color: colors.onSignal, fontFamily: fonts.body, fontSize: fontSize.sm, marginTop: 2 }}>
-        Nunca ha estado más barato desde que seguimos su precio ({madridDate(since, { day: 'numeric', month: 'short', year: '2-digit' })}).
+        Es su precio más bajo desde que lo seguimos ({madridDate(since, { day: 'numeric', month: 'short', year: 'numeric' })}).
       </Text>
     </View>
   );
 }
 
-function OfferRow({ offer, best }: { offer: Offer; best: boolean }) {
+function OfferRow({ offer, best, variant = false }: { offer: Offer; best: boolean; /** Otra versión de una tienda que ya tiene su fila. */ variant?: boolean }) {
   const { colors, radius } = useTheme();
   const [focused, setFocused] = useState(false);
   const store = STORE_NAMES[offer.store];
   const priced = offer.price != null;
   const pct = priced && offer.regularPrice != null && offer.regularPrice > (offer.price as number) ? Math.round((1 - (offer.price as number) / offer.regularPrice) * 100) : null;
   const fg = best ? colors.onSignal : colors.text;
+  const platforms = offerPlatforms(offer.gameTitle);
+  const kind = [STORE_KIND_LABEL[STORE_KIND[offer.store]], platforms ? `para ${platforms}` : variant ? 'otra versión' : null].filter(Boolean).join(' · ');
   return (
     <Pressable
       onPress={() => Linking.openURL(offer.url)}
       onFocus={(e) => setFocused(focusVisible(e))}
       onBlur={() => setFocused(false)}
       accessibilityRole="link"
-      accessibilityLabel={`${store}, ${STORE_KIND_LABEL[STORE_KIND[offer.store]].toLowerCase()}${best ? ', mejor precio' : ''}, ${priced ? spokenMoney(offer.price as number, offer.currency) : 'precio no disponible'}${pct != null && pct >= 1 ? `, ${pct} % menos` : ''}. Abre la tienda`}
+      accessibilityLabel={`${store}, ${kind.toLowerCase()}${best ? ', mejor precio' : ''}, ${priced ? spokenMoney(offer.price as number, offer.currency) : 'precio no disponible'}${pct != null && pct >= 1 ? `, ${pct} % menos` : ''}. Abre la tienda`}
       style={(st: PressableStateCallbackType & { hovered?: boolean }) => [
         s.row,
         {
@@ -170,7 +171,7 @@ function OfferRow({ offer, best }: { offer: Offer; best: boolean }) {
       <View style={s.rowName}>
         <Text style={{ color: fg, fontFamily: fonts.body, fontSize: fontSize.md, fontWeight: '800' }}>{store}</Text>
         {best && <Text style={{ color: fg, fontFamily: fonts.body, fontSize: fontSize.xs, fontWeight: '700' }}>Mejor precio</Text>}
-        <Text style={{ color: best ? colors.onSignal : colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs }}>{STORE_KIND_LABEL[STORE_KIND[offer.store]]}</Text>
+        <Text style={{ color: best ? colors.onSignal : colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs }}>{kind}</Text>
       </View>
       </View>
       <View style={s.rowEnd}>
@@ -179,11 +180,33 @@ function OfferRow({ offer, best }: { offer: Offer; best: boolean }) {
         </Text>
         {pct != null && pct >= 1 && (
           <Text style={{ color: best ? colors.onSignal : colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs, textAlign: 'right' }}>
-            <Text style={{ textDecorationLine: 'line-through' }}>{formatMoney(offer.regularPrice as number, offer.currency)}</Text>{`  -${pct}%`}
+            <Text style={{ textDecorationLine: 'line-through' }}>{formatMoney(offer.regularPrice as number, offer.currency)}</Text>{`  -${pct}\u00A0%`}
           </Text>
         )}
-        <Text style={{ color: best ? colors.onSignal : colors.focus, fontFamily: fonts.body, fontSize: fontSize.xs, fontWeight: '600' }}>Abrir ›</Text>
+        <Text style={{ color: best ? colors.onSignal : colors.focus, fontFamily: fonts.body, fontSize: fontSize.xs, fontWeight: '600' }}>Ver en {store} ›</Text>
       </View>
+    </Pressable>
+  );
+}
+
+/** Tiendas que no han respondido: la comparación está incompleta y hay que decirlo. */
+function StoreFailures({ failed, busy, onRetry }: { failed: StoreFailure[]; busy: boolean; onRetry: () => void }) {
+  const { colors } = useTheme();
+  const missing = missingStoresText(failed);
+  if (!missing) return null;
+  return (
+    <View accessibilityLiveRegion="polite" style={{ paddingHorizontal: 12, paddingVertical: 4 }}>
+      <Text style={[s.note, { color: colors.textMuted, fontFamily: fonts.body }]}>{missing}</Text>
+      <TextButton label={busy ? 'Consultando…' : 'Reintentar'} onPress={onRetry} disabled={busy} />
+    </View>
+  );
+}
+
+function TextButton({ label, onPress, disabled = false }: { label: string; onPress: () => void; disabled?: boolean }) {
+  const { colors, radius } = useTheme();
+  return (
+    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" style={[s.retry, { borderColor: colors.border, borderRadius: radius.row }]}>
+      <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>{label}</Text>
     </Pressable>
   );
 }
@@ -196,43 +219,16 @@ export function generateStaticParams() {
 export default function GameDetail() {
   const { key: rawKey } = useLocalSearchParams<{ key: string }>();
   const key = decodeURIComponent(String(rawKey ?? ''));
-  const { colors, radius } = useTheme();
+  const { colors } = useTheme();
   const router = useRouter();
-  const [country] = useCountry();
+  const d = useGameDetail(key);
+  const { game, state, stats, series, currency, verdict, faq, historicLow, country, checkedNow, lastRecorded, perStore, periods } = d;
   const alerts = useAlerts(country);
   const owned = useOwned();
   const favs = useFavorites();
-  const [game, setGame] = useState<GameResult | null>(null);
-  const [state, setState] = useState<'loading' | 'ready' | 'missing'>('loading');
-  const [history, setHistory] = useState<HistoryPoint[]>([]);
   const [backFocused, setBackFocused] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const scrollY = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    if (!key) { setState('missing'); return; }
-    const ctrl = new AbortController();
-    const loadHistory = (g: GameResult) =>
-      fetchPriceHistory([g.title, ...g.offers.map((o) => o.gameTitle)], country, ctrl.signal).then((h) => { if (!ctrl.signal.aborted) setHistory(h); });
-    // Venimos de una búsqueda: la ficha se abre al instante con las mismas ofertas de la tarjeta.
-    const known = recallGame(key);
-    if (known) {
-      setGame(known);
-      setState('ready');
-      void loadHistory(known);
-      return () => ctrl.abort();
-    }
-    setState('loading');
-    compareGame(key, country, ctrl.signal)
-      .then((r) => {
-        const g = findGameForKey(r.games, key);
-        setGame(g);
-        setState(g ? 'ready' : 'missing');
-        if (g) void loadHistory(g);
-      })
-      .catch(() => { if (!ctrl.signal.aborted) setState('missing'); });
-    return () => ctrl.abort();
-  }, [key, country]);
 
   // Título de la pestaña (y de lo que indexan los buscadores que ejecutan JS) según el juego.
   useEffect(() => {
@@ -242,31 +238,7 @@ export default function GameDetail() {
     return () => { document.title = prev; };
   }, [game]);
 
-  // Último cambio GUARDADO y, encima, los precios que vemos ahora en las tiendas.
-  const lastRecorded = history.length > 0 ? history[history.length - 1].at : null;
-  const merged = useMemo(() => (game ? withLivePrices(history, game.offers, Date.now()) : history), [history, game]);
-  const checkedNow = merged.length > history.length;
-  const currency = useMemo(() => historyCurrency(merged), [merged]);
-  const series = useMemo(() => (currency ? bestOverTime(merged, currency) : []), [merged, currency]);
-  const stats = useMemo(() => historyStats(series), [series]);
-
-  const periods = useMemo(() => {
-    const now = Date.now();
-    return [
-      { label: 'Último año', low: lowestWithin(series, 365, now) },
-      { label: 'Últimos 3 meses', low: lowestWithin(series, 90, now) },
-    ].filter((x): x is { label: string; low: { price: number; at: number } } => x.low != null);
-  }, [series]);
-  const sales = useMemo(() => saleStats(series), [series]);
-  const perStore = useMemo(() => (currency ? storeHistory(merged, currency) : []), [merged, currency]);
-
-  const verdict = useMemo(
-    () => (game?.best ? buyVerdict({ price: game.best.price, currency: game.best.currency, regularPrice: game.best.regularPrice ?? null, stats, historyCurrency: currency, drops: sales?.drops ?? null }) : null),
-    [game, stats, currency, sales],
-  );
-  const faq = useMemo(() => (game ? gameFaq(game.title, game.offers, game.best, stats, currency, series.length > 0 ? series[0].at : null) : []), [game, stats, currency, series]);
   const otherVersions = useOtherVersions(game?.title, country, game?.offers ?? []);
-  const historicLow = game?.best ? isHistoricLow(stats, game.best.price, game.best.currency, currency) : false;
 
   const alertBox = game && !owned.isOwned(game.key) ? <PriceAlertBox game={game} current={alerts.get(game.key)} onSet={alerts.set} onClear={() => alerts.clear(game.key)} /> : null;
   const text = { color: colors.text, fontFamily: fonts.body };
@@ -297,17 +269,25 @@ export default function GameDetail() {
       </Pressable>
 
       {state === 'loading' && <DetailSkeleton />}
-      {state === 'missing' && (
+      {(state === 'missing' || state === 'error' || state === 'similar') && (
         <View>
-          <Text style={[s.note, muted]}>No hemos podido cargar este juego. Puede ser un fallo de conexión o que ya no esté disponible.</Text>
-          <Pressable
-            onPress={() => router.replace('/')}
-            accessibilityRole="button"
-            accessibilityLabel="Volver a buscar"
-            style={[s.retry, { borderColor: colors.border, borderRadius: radius.row }]}
-          >
-            <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Volver a buscar</Text>
-          </Pressable>
+          <Text accessibilityRole="header" style={[s.title, { color: colors.text, fontFamily: fonts.display }]}>
+            {state === 'similar' ? `¿Es alguno de estos?` : state === 'error' ? 'Las tiendas no han respondido' : `No encontramos «${d.name}»`}
+          </Text>
+          <Text style={[s.note, muted]}>
+            {state === 'similar'
+              ? `Ninguna tienda tiene «${d.name}» con ese nombre exacto. Esto es lo más parecido:`
+              : state === 'error'
+                ? 'No hemos podido consultar sus precios. Comprueba tu conexión e inténtalo de nuevo.'
+                : 'No está en las tiendas que consultamos con ese nombre. Prueba en inglés o sin la edición.'}
+          </Text>
+          {state === 'similar' && d.similar.map((g) => (
+            <GameRow key={g.key} game={g} favorite={favs.has(g.key)} onToggleFavorite={favs.toggleGame} owned={owned.isOwned(g.key)} />
+          ))}
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+            {state === 'error' && <TextButton label="Reintentar" onPress={d.retry} />}
+            <TextButton label="Volver a buscar" onPress={() => router.replace({ pathname: '/', params: { q: d.name } })} />
+          </View>
         </View>
       )}
 
@@ -361,6 +341,10 @@ export default function GameDetail() {
             {game.offers.map((o) => (
               <OfferRow key={`${o.store}-${o.storeGameId}`} offer={o} best={o === game.best} />
             ))}
+            {game.variants?.map((o) => (
+              <OfferRow key={`v-${o.store}-${o.storeGameId}`} offer={o} best={false} variant />
+            ))}
+            <StoreFailures failed={d.failed} busy={d.refreshing} onRetry={d.retry} />
             <InstantGamingLink title={game.title} />
           </Section>
 
@@ -379,28 +363,30 @@ export default function GameDetail() {
           <TrailerSection steamAppId={game.offers.find((o) => o.store === 'steam')?.storeGameId ?? null} title={game.title} />
 
           <Section title="Historial de precios">
-          {stats && currency ? (
+          {d.history === 'loading' ? (
+            <Text style={[s.note, muted]}>Cargando el historial…</Text>
+          ) : d.history === 'error' ? (
+            <Text style={[s.note, muted]}>No hemos podido cargar el historial de este juego. Vuelve a abrir la ficha en un momento.</Text>
+          ) : stats && currency ? (
             <>
               <PriceChart series={series} currency={currency} checkedNow={checkedNow} />
               {lastRecorded != null && (
                 <Text style={[s.note, muted]}>
-                  {checkedNow
-                    ? `Último cambio de precio registrado: ${shortDate(lastRecorded)}. La gráfica incluye el precio que vemos hoy en las tiendas.`
-                    : `Último punto registrado: ${shortDate(lastRecorded)}. No tenemos el precio de hoy para añadirlo.`}
+                  Último cambio: {shortDate(lastRecorded)}. {checkedNow ? 'La gráfica incluye el precio de hoy.' : 'No tenemos el precio de hoy para añadirlo.'}
                 </Text>
               )}
-              <Text style={[s.note, text]}>
-                {historyVerdict(stats) === 'at-low'
-                  ? 'Ahora está en su precio más bajo registrado.'
-                  : `Mínimo registrado: ${formatMoney(stats.lowest, currency)} (${madridDate(stats.lowestAt, {})}). Máximo: ${formatMoney(stats.highest, currency)}.`}
-              </Text>
-              <Text style={[s.note, muted]}>Registramos los precios de este juego desde el {shortDate(series[0].at)}.</Text>
+              {historyVerdict(stats) !== 'at-low' && (
+                <Text style={[s.note, text]}>
+                  Mínimo registrado: {formatMoney(stats.lowest, currency)} ({madridDate(stats.lowestAt, {})}). Máximo: {formatMoney(stats.highest, currency)}.
+                </Text>
+              )}
+              <Text style={[s.note, muted]}>Seguimos su precio desde el {shortDate(series[0].at)}.</Text>
               {periods.map((x) => (
                 <Text key={x.label} style={[s.note, text]}>{x.label}: mínimo de {formatMoney(x.low.price, currency)}.</Text>
               ))}
-              {sales && (
+              {d.drops != null && (
                 <Text style={[s.note, text]}>
-                  Ha bajado {sales.drops} {sales.drops === 1 ? 'vez' : 'veces'}; en oferta suele quedar en {formatMoney(sales.typical, currency)}.
+                  Ha bajado {d.drops} {d.drops === 1 ? 'vez' : 'veces'} desde que lo seguimos.{d.typical != null ? ` Cuando baja, suele quedar en ${formatMoney(d.typical, currency)}.` : ''}
                 </Text>
               )}
               {perStore.length > 1 && perStore.map((h) => (

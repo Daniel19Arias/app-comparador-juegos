@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyFilters, availableStores, DEFAULT_FILTERS, restrictToStores, savingsPercent, toggleStore } from '../filters';
+import { applyFilters, availableStores, DEFAULT_FILTERS, restrictToStores, discountPercent, toggleStore } from '../filters';
 import { groupOffers } from '../../services/grouping';
 import type { Offer, StoreId } from '../../stores/types';
 
@@ -36,9 +36,15 @@ describe('applyFilters: orden', () => {
     expect(out[out.length - 1]).toBe('Delta');
     expect(out.indexOf('Beta')).toBeLessThan(out.indexOf('Alpha'));
   });
-  it('mayor ahorro: Alpha (50%) antes que Gamma (50%) por orden estable, Beta (5%) después', () => {
-    const out = titles(applyFilters(games, { ...DEFAULT_FILTERS, sort: 'savings' }));
-    expect(out.slice(0, 3)).toEqual(['Alpha', 'Gamma', 'Beta']);
+  it('mayor descuento: manda la rebaja de la propia tienda, no la diferencia entre tiendas', () => {
+    const withRegular = groupOffers([
+      { ...offer('steam', 'Alpha', 30), regularPrice: 60 }, offer('gog', 'Alpha', 90),
+      { ...offer('steam', 'Beta', 10), regularPrice: 40 },
+      offer('steam', 'Gamma', 10), offer('xbox', 'Gamma', 100),
+    ], 'zzz');
+    expect(titles(applyFilters(withRegular, { ...DEFAULT_FILTERS, sort: 'savings' })).slice(0, 2)).toEqual(['Beta', 'Alpha']);
+    const out = titles(applyFilters(games, { ...DEFAULT_FILTERS, sort: 'savings' })); // sin precio normal: orden de entrada
+    expect(out.slice(0, 3)).toEqual(titles(games).slice(0, 3));
   });
   it('no modifica el array de entrada', () => {
     const copy = [...games];
@@ -61,7 +67,7 @@ describe('applyFilters: tiendas', () => {
   it('recalcula el ahorro con lo visible (una sola oferta = sin ahorro)', () => {
     const alpha = restrictToStores(games.find((g) => g.title === 'Alpha')!, ['epic'])!;
     expect(alpha.best?.price).toBe(30);
-    expect(savingsPercent(alpha)).toBeNull();
+    expect(discountPercent(alpha)).toBeNull();
   });
   it('recalcula mixedCurrency', () => {
     const mixed = groupOffers([offer('steam', 'M', 10), offer('epic', 'M', 12), offer('gog', 'M', 9, 'USD')], 'm')[0];

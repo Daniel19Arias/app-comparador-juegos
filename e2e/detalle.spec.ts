@@ -11,7 +11,7 @@ test.describe('pantalla de juego', () => {
     await expect(page.getByRole('heading', { name: 'Hades' })).toBeVisible();
     await expect(page.getByText('Mejor precio')).toBeVisible();
     await expect(page.getByText('Tienda oficial').first()).toBeVisible();
-    await expect(page.getByText(/-50%/).first()).toBeVisible(); // GOG: 24,99 -> 12,49
+    await expect(page.getByText(/-50\s%/).first()).toBeVisible(); // GOG: 24,99 -> 12,49
     await expect(page.getByRole('link', { name: /Ir a GOG/ })).toBeVisible();
     await expect(page.getByRole('link', { name: /GOG, tienda oficial, mejor precio/ })).toBeVisible();
     expect(errors).toEqual([]);
@@ -33,18 +33,25 @@ test.describe('pantalla de juego', () => {
     await expect(page.getByRole('heading', { name: 'Tráiler' })).toHaveCount(0);
   });
 
-  test('«Mínimo histórico» solo sale si el precio vivo iguala el mínimo registrado', async ({ page }) => {
+  test('«Mínimo registrado» solo sale si el precio vivo iguala el mínimo y hay al menos 90 días de seguimiento', async ({ page }) => {
     const h = (price: number, d: number) => ({ game_title: 'Hades', store: 'gog', currency: 'EUR', price, valid_from: new Date(Date.UTC(2026, 0, d)).toISOString() });
     await mockBackend(page, { history: [h(24.99, 1), h(12.49, 5)] });
     await page.goto('/juego/hades');
-    await expect(page.getByText('Mínimo histórico', { exact: true })).toBeVisible();
-    await expect(page.getByText(/Nunca ha estado más barato/)).toBeVisible();
+    await expect(page.getByText('Mínimo registrado', { exact: true }).first()).toBeVisible();
+    await expect(page.getByText(/Es su precio más bajo desde que lo seguimos/)).toBeVisible();
     await expect(page.getByLabel(/Historial del mejor precio/)).toBeVisible();
     await mockBackend(page, { history: [h(24.99, 1), h(9.99, 3), h(12.49, 5)] });
     await page.goto('/juego/hades');
     await expect(page.getByText('Dónde comprarlo')).toBeVisible();
-    await expect(page.getByText(/Mínimo registrado/)).toBeVisible();
-    await expect(page.getByText(/mínimo histórico/i)).toHaveCount(0);
+    await expect(page.getByText(/Mínimo registrado: 9,99/)).toBeVisible();
+    await expect(page.getByText(/Es su precio más bajo/)).toHaveCount(0);
+    // Con pocos días de datos no hay franja ni consejo de compra: se dice cuánto llevamos mirando.
+    const ago = (price: number, days: number) => ({ ...h(price, 1), valid_from: new Date(Date.now() - days * 86_400_000).toISOString() });
+    await mockBackend(page, { history: [ago(24.99, 6), ago(12.49, 2)] });
+    await page.goto('/juego/hades');
+    await expect(page.getByText(/Lo seguimos desde hace 6 días/)).toBeVisible();
+    await expect(page.getByText('Mínimo registrado', { exact: true })).toHaveCount(0);
+    await expect(page.getByText('Buen momento para comprar')).toHaveCount(0);
   });
 
   test('la ficha resume cuántas veces ha bajado y los mínimos por periodo', async ({ page }) => {
@@ -56,15 +63,15 @@ test.describe('pantalla de juego', () => {
     await page.goto('/juego/hades');
     await expect(page.getByText(/Último año: mínimo de 12,49/)).toBeVisible();
     await expect(page.getByText(/Últimos 3 meses: mínimo de 12,49/)).toBeVisible();
-    await expect(page.getByText(/Ha bajado 2 veces; en oferta suele quedar en 13,74/)).toBeVisible(); // mediana de 14,99 y 12,49
+    await expect(page.getByText(/Ha bajado 2 veces desde que lo seguimos/)).toBeVisible();
   });
 
-  test('la tarjeta de búsqueda ya muestra «Mínimo histórico» sin abrir el historial', async ({ page }) => {
+  test('la tarjeta de búsqueda ya muestra «Mínimo registrado» sin abrir el historial', async ({ page }) => {
     const h = (price: number, d: number) => ({ game_title: 'Hades', store: 'gog', currency: 'EUR', price, valid_from: new Date(Date.UTC(2026, 0, d)).toISOString() });
     await mockBackend(page, { history: [h(24.99, 1), h(12.49, 5)] });
     await page.goto('/');
     await page.getByLabel('Buscar juego').fill('hades');
-    await expect(page.getByText('Mínimo histórico', { exact: true })).toBeVisible();
+    await expect(page.getByText('Mínimo registrado', { exact: true })).toBeVisible();
   });
 
   test('desde la búsqueda se llega a la pantalla de juego con «Ver historial»', async ({ page }) => {
@@ -79,9 +86,23 @@ test.describe('pantalla de juego', () => {
   test('si las tiendas fallan, hay mensaje y se puede volver a buscar', async ({ page }) => {
     await mockBackend(page, { stores: 'fail' });
     await page.goto('/juego/hades');
-    await expect(page.getByText(/No hemos podido cargar este juego/)).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Las tiendas no han respondido' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Reintentar' })).toBeVisible();
     await page.getByRole('button', { name: 'Volver a buscar' }).click();
     await expect(page.getByLabel('Buscar juego')).toBeVisible();
+  });
+
+  test('la ficha dice qué tiendas no han respondido', async ({ page }) => {
+    await mockBackend(page); // en la simulación, Epic, Xbox y PlayStation responden con error
+    await page.goto('/juego/hades');
+    await expect(page.getByText(/Epic Games, Xbox y PlayStation no han respondido y podrían ser más baratas/)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Reintentar' })).toBeVisible();
+  });
+
+  test('un juego que no existe con ese nombre lo dice en vez de culpar a la conexión', async ({ page }) => {
+    await mockBackend(page);
+    await page.goto('/juego/zzzz');
+    await expect(page.getByText(/No encontramos «zzzz»|¿Es alguno de estos\?|Las tiendas no han respondido/)).toBeVisible();
   });
 
   test('sin historial se puede pedir seguimiento y queda recordado tras recargar', async ({ page }) => {

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { View, Text, Linking, StyleSheet, type PressableStateCallbackType } from 'react-native';
 import type { GameResult } from '../services/grouping';
-import { savingsPercent } from '../features/filters';
+import { discountPercent } from '../features/filters';
 import { formatMoney, spokenBestPrice } from '../features/money';
 import { STORE_NAMES } from '../theme/stores';
 import { CoverArt } from './CoverArt';
@@ -16,7 +16,7 @@ export function GameHero({ game, historicLow = false }: { game: GameResult; hist
   const depth = useDepth();
   const [focused, setFocused] = useState(false);
   const best = game.best;
-  const saving = savingsPercent(game);
+  const saving = discountPercent(game);
   const store = best ? STORE_NAMES[best.store] : '';
   const priced = best && best.price != null;
   // Texto sobre el botón de tinta: en claro papel blanco; en oscuro el negro del fondo.
@@ -50,7 +50,7 @@ export function GameHero({ game, historicLow = false }: { game: GameResult; hist
             accessibilityLabel={`Ir a ${store}${priced ? ` y comprar por ${formatMoney(best.price as number, best.currency)}` : ''}`}
             style={(st: PressableStateCallbackType & { hovered?: boolean }) => [
               s.cta,
-              { backgroundColor: colors.focus, borderRadius: radius.row, opacity: st.hovered || st.pressed ? 0.9 : 1 },
+              { backgroundColor: colors.accentFill, borderRadius: radius.row, opacity: st.hovered || st.pressed ? 0.9 : 1 },
               APPLE && { overflow: 'hidden' as const, minHeight: 54 },
               focusRing(colors.text, focused),
             ]}

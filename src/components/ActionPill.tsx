@@ -31,7 +31,7 @@ export function ActionPill({ label, icon, symbol, onPress, disabled, accessibili
         scaleTo={0.95}
         style={[s.pill, depth.hairline, { backgroundColor: colors.surface, opacity: disabled ? 0.6 : 1 }]}
       >
-        <View style={[s.dot, { backgroundColor: colors.focus }]}>
+        <View style={[s.dot, { backgroundColor: colors.accentFill }]}>
           {symbol ? <Icon symbol={symbol} glyph={icon} size={17} color="#FFFFFF" /> : <Text style={s.glyph}>{icon}</Text>}
         </View>
         <Text style={{ color: colors.text, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600', letterSpacing: -0.2, flexShrink: 1 }}>{label}</Text>

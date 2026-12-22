@@ -15,6 +15,8 @@ export interface Palette {
   onSignal: string;
   /** Tinta (claro) o blanco (oscuro): foco y enlaces (los enlaces van subrayados). */
   focus: string;
+  /** Fondo de botones y opciones elegidas, siempre con texto blanco encima. En las apps es el mismo color que `focus`. */
+  accentFill: string;
   danger: string;
 }
 
@@ -28,11 +30,12 @@ export const lightPalette: Palette = {
   signal: '#FFC531',
   onSignal: '#1A1400',
   focus: '#141414',
+  accentFill: '#141414',
   danger: '#B3261E',
 };
 
 /** iOS claro: fondos agrupados del sistema (systemGroupedBackground) y azul del sistema. */
-const appleLight: Palette = {
+export const appleLight: Palette = {
   bg: '#F2F2F7',
   surface: '#FFFFFF',
   surfaceAlt: '#E5E5EA',
@@ -42,11 +45,12 @@ const appleLight: Palette = {
   signal: '#FFCC00',
   onSignal: '#1C1500',
   focus: '#4B40D6',
+  accentFill: '#4B40D6',
   danger: '#D70015',
 };
 
 /** iOS oscuro: negro puro de OLED, tarjetas #1C1C1E y azul del sistema. */
-const appleDark: Palette = {
+export const appleDark: Palette = {
   bg: '#000000',
   surface: '#1C1C1E',
   surfaceAlt: '#2C2C2E',
@@ -56,6 +60,7 @@ const appleDark: Palette = {
   signal: '#FFD60A',
   onSignal: '#1C1500',
   focus: '#6C63FF',
+  accentFill: '#6C63FF',
   danger: '#FF453A',
 };
 
@@ -70,6 +75,7 @@ const androidLight: Palette = {
   signal: '#FFC531',
   onSignal: '#241A00',
   focus: '#4B40D6',
+  accentFill: '#4B40D6',
   danger: '#B3261E',
 };
 
@@ -84,6 +90,7 @@ const androidDark: Palette = {
   signal: '#FFC531',
   onSignal: '#241A00',
   focus: '#6C63FF',
+  accentFill: '#6C63FF',
   danger: '#F2B8B5',
 };
 
@@ -97,38 +104,50 @@ export const darkPalette: Palette = {
   signal: '#FFC531',
   onSignal: '#1A1400',
   focus: '#EDEDED',
+  accentFill: '#EDEDED',
   danger: '#FF8A80',
 };
 
 /**
- * Plataforma de la interfaz «de app»: iOS nativo (o web con `?ios=1`) y Android nativo (o web con `?android=1`).
- * La elegida en la web se recuerda en `sessionStorage`; pedir una quita la otra.
+ * Estilo de la interfaz: iOS o Android (apps nativas, o su vista previa en web con `?ios=1` / `?android=1`), «web» (la web que ve
+ * todo el mundo, EXPO_PUBLIC_WEB_APP_STYLE=1; `?web=1` la fuerza en las pruebas) o null (la «estantería» antigua, `?classic=1`).
+ * Lo pedido por la dirección se recuerda en `sessionStorage`; pedir uno quita el otro.
  */
-function detectPlatform(): 'ios' | 'android' | null {
+type UiStyle = 'ios' | 'android' | 'web' | null;
+function detectStyle(): UiStyle {
   if (Platform.OS === 'ios') return 'ios';
   if (Platform.OS === 'android') return 'android';
-  if (Platform.OS !== 'web' || typeof window === 'undefined') return null;
+  const base: UiStyle = Platform.OS === 'web' && process.env.EXPO_PUBLIC_WEB_APP_STYLE === '1' ? 'web' : null;
+  if (Platform.OS !== 'web' || typeof window === 'undefined') return base;
   try {
     const q = new URLSearchParams(window.location.search);
-    if (q.has('ios')) { window.sessionStorage.setItem('theme.platform', 'ios'); }
-    else if (q.has('android')) { window.sessionStorage.setItem('theme.platform', 'android'); }
-    else if (q.has('classic')) { window.sessionStorage.setItem('theme.platform', 'classic'); }
+    const asked = ['ios', 'android', 'classic', 'web'].find((x) => q.has(x));
+    if (asked) window.sessionStorage.setItem('theme.platform', asked);
     const v = window.sessionStorage.getItem('theme.platform');
-    if (v === 'ios' || v === 'android') return v;
-    if (v === 'classic') return null;
-    // Por defecto la web puede usar el estilo de app (EXPO_PUBLIC_WEB_APP_STYLE=1); `?classic=1` vuelve a la «estantería».
-    return process.env.EXPO_PUBLIC_WEB_APP_STYLE === '1' ? 'ios' : null;
+    if (v === 'ios' || v === 'android' || v === 'web') return v;
+    return v === 'classic' ? null : base;
   } catch {
-    return null;
+    return base; // sin sessionStorage (cookies bloqueadas) se ve el estilo normal
   }
 }
-const PLATFORM = detectPlatform();
-/** Estilo iOS (colores del sistema, vidrio, SF Symbols). */
-export const IOS = PLATFORM === 'ios';
+const STYLE = detectStyle();
+/**
+ * La web que ve todo el mundo: cabecera, pie, rejillas y páginas propias en `src/web/`. No incluye las vistas previas de las apps
+ * (`?ios=1`, `?android=1`) ni la «estantería» (`?classic=1`). Lo que sea solo de la web va tras esta constante.
+ */
+export const WEB_APP = STYLE === 'web';
+/** Estilo iOS (colores del sistema, vidrio, SF Symbols). La web usa la misma paleta. */
+export const IOS = STYLE === 'ios' || WEB_APP;
 /** Estilo Android (Material 3: barra de navegación, ondas al tocar, iconos Material). */
-export const ANDROID = PLATFORM === 'android';
-/** Interfaz «de app» (listas con miniatura, pestañas inferiores, tarjetas): iOS o Android. La web normal conserva «estantería». */
+export const ANDROID = STYLE === 'android';
+/** Interfaz «de app» (listas con miniatura, tarjetas redondeadas): iOS, Android o la web actual. La «estantería» no. */
 export const APPLE = IOS || ANDROID;
+
+/**
+ * En la web, el índigo de los enlaces sobre fondo oscuro se aclara (el de la app se queda en 3,9:1, por debajo del mínimo legible de
+ * 4,5:1) y el de los botones se oscurece un poco para que el texto blanco se lea (5,6:1).
+ */
+export const WEB_DARK_ACCENT = { focus: '#9D97FF', accentFill: '#5A50E8' };
 
 /** Los enlaces de iOS no se subrayan: van en el azul del sistema. */
 export const UNDERLINE: 'none' | 'underline' = APPLE ? 'none' : 'underline';
@@ -189,7 +208,9 @@ export function useTheme(): Theme {
   const isDark = ap.scheme === 'system' ? system : ap.scheme === 'dark';
   const base = ANDROID ? (isDark ? androidDark : androidLight) : IOS ? (isDark ? appleDark : appleLight) : isDark ? darkPalette : lightPalette;
   const accent = accentColor(ap.accent, isDark);
-  const colors = accent ? { ...base, focus: accent } : base;
+  // Sobre los tonos claros del modo oscuro el texto blanco no se lee: en la web, los botones usan el tono de día.
+  const fill = accent && WEB_APP ? accentColor(ap.accent, false) ?? accent : accent;
+  const colors = accent ? { ...base, focus: accent, accentFill: fill ?? accent } : WEB_APP && isDark ? { ...base, ...WEB_DARK_ACCENT } : base;
   return { colors, spacing, radius, isDark };
 }
 

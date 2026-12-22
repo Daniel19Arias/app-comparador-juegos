@@ -1,5 +1,5 @@
 import type { StoreId } from '../stores/types';
-import { NINTENDO_MAX_DISCOUNT_PCT } from '../stores/nintendoGuard';
+import { NINTENDO_MAX_DISCOUNT_PCT, NINTENDO_TRUSTED_SINCE } from '../stores/nintendoGuard';
 import { STORE_NAMES } from '../theme/stores';
 import { dealFichaKey, gameKeyer } from './dealVariants';
 
@@ -50,7 +50,9 @@ export function parseDeal(row: unknown): Deal | null {
   const regular = num(r.regular_price);
   const currency = typeof r.currency === 'string' ? r.currency.trim().toUpperCase() : '';
   if (!title || !isStoreId(r.store) || price == null || price < 0 || discount == null) return null;
-  if (r.store === 'nintendo' && discount > NINTENDO_MAX_DISCOUNT_PCT) return null; // filas ya guardadas con un precio dudoso
+  const seenAt = parseSeenAt(r.last_seen_at);
+  // Filas de Nintendo ya guardadas con un descuento dudoso o sin comprobar.
+  if (r.store === 'nintendo' && (discount > NINTENDO_MAX_DISCOUNT_PCT || (seenAt != null && seenAt < NINTENDO_TRUSTED_SINCE))) return null;
   if (discount < 1 || discount > 100 || !/^[A-Z]{3}$/.test(currency) || !isHttpUrl(r.url)) return null;
   return {
     key: `${r.store}|${title.toLowerCase()}`,
@@ -62,7 +64,7 @@ export function parseDeal(row: unknown): Deal | null {
     currency,
     url: r.url,
     imageUrl: isHttpUrl(r.image_url) ? r.image_url : undefined,
-    seenAt: parseSeenAt(r.last_seen_at),
+    seenAt,
   };
 }
 
@@ -97,6 +99,15 @@ export function parseDeals(body: unknown, max = 12): Deal[] {
 /** Etiqueta de la placa de una oferta destacada. */
 export const dealSavingLabel = (d: Deal): string => `${d.discountPct} % menos`;
 
+/** Portadas apaisadas (460×215) de Steam y GOG: llenan la tarjeta. Las de Xbox, PlayStation y Nintendo son verticales o cuadradas. */
+const isWideCover = (url: string | undefined): boolean => !!url && /^https:\/\/[^/]*(?:steamstatic|gog-statics)\.com\//.test(url);
+
+/** Portada de una tarjeta que junta varias ofertas del juego: la suya si es apaisada; si no, la apaisada de otra tienda. */
+function groupCover(best: Deal, all: Deal[]): string | undefined {
+  if (isWideCover(best.imageUrl)) return best.imageUrl;
+  return all.find((d) => isWideCover(d.imageUrl))?.imageUrl ?? best.imageUrl ?? all.find((d) => d.imageUrl)?.imageUrl;
+}
+
 /**
  * Una sola oferta por juego, aunque haya varias tiendas, plataformas o ediciones (`gameKeyer`): la más barata (a igual
  * precio, la de mayor descuento; si no, la primera), con las demás tiendas en `alsoIn`. Conserva el orden de la primera
@@ -115,7 +126,8 @@ export function groupDeals(deals: Deal[]): Deal[] {
     const best = g.reduce((a, b) => (b.price < a.price || (b.price === a.price && b.discountPct > a.discountPct) ? b : a));
     const alsoIn = [...new Set(g.map((d) => d.store))].filter((x) => x !== best.store);
     const versions = new Set(g.map((d) => dealFichaKey(d.title))).size > 1;
-    return { ...best, ...(alsoIn.length > 0 && { alsoIn }), ...(versions && { versions }) };
+    const imageUrl = groupCover(best, g);
+    return { ...best, ...(imageUrl && { imageUrl }), ...(alsoIn.length > 0 && { alsoIn }), ...(versions && { versions }) };
   });
 }
 

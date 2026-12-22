@@ -85,7 +85,7 @@ export function ImportCenter({ onImportFavorites, onAddOwned, ownedCount }: {
           <Text style={[s.cardTitle, t]}>{source === 'epic' ? 'Epic Games' : 'GOG'}</Text>
           {STEPS[source].map((step, i) => (
             <View key={i} style={s.step}>
-              <View style={[s.num, { backgroundColor: colors.focus }]}><Text style={s.numText}>{i + 1}</Text></View>
+              <View style={[s.num, { backgroundColor: colors.accentFill }]}><Text style={s.numText}>{i + 1}</Text></View>
               <Text style={[s.stepText, t]}>{step}</Text>
             </View>
           ))}
@@ -93,7 +93,7 @@ export function ImportCenter({ onImportFavorites, onAddOwned, ownedCount }: {
 
           <View style={[s.seg, { backgroundColor: colors.surfaceAlt }]}>
             {([['wishlist', 'Lista de deseos'], ['library', 'Biblioteca']] as [Target, string][]).map(([id, label]) => (
-              <Pressable key={id} onPress={() => { tapSelection(); setTarget(id); }} accessibilityRole="radio" accessibilityState={{ checked: target === id }} accessibilityLabel={label} style={[s.segItem, target === id && { backgroundColor: colors.focus }]}>
+              <Pressable key={id} onPress={() => { tapSelection(); setTarget(id); }} accessibilityRole="radio" accessibilityState={{ checked: target === id }} accessibilityLabel={label} style={[s.segItem, target === id && { backgroundColor: colors.accentFill }]}>
                 <Text style={{ color: target === id ? '#FFFFFF' : colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '700' }}>{label}</Text>
               </Pressable>
             ))}
@@ -111,7 +111,7 @@ export function ImportCenter({ onImportFavorites, onAddOwned, ownedCount }: {
             </View>
           )}
 
-          <Pressable onPress={run} disabled={!titles.length} accessibilityRole="button" accessibilityLabel={titles.length ? `Importar ${titles.length} juegos` : 'Importar'} style={[s.go, { backgroundColor: titles.length ? colors.focus : colors.surfaceAlt }]}>
+          <Pressable onPress={run} disabled={!titles.length} accessibilityRole="button" accessibilityLabel={titles.length ? `Importar ${titles.length} juegos` : 'Importar'} style={[s.go, { backgroundColor: titles.length ? colors.accentFill : colors.surfaceAlt }]}>
             <Icon symbol="square.and.arrow.down" glyph="⇩" size={16} color={titles.length ? '#FFFFFF' : colors.textMuted} />
             <Text style={{ color: titles.length ? '#FFFFFF' : colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.md, fontWeight: '700' }}>{titles.length ? `Importar ${titles.length} juegos` : 'Importar'}</Text>
           </Pressable>

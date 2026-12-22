@@ -1,6 +1,6 @@
 import { storeFetchJson } from '../lib/http';
 import { StoreError } from './errors';
-import { isSuspectNintendoDiscount } from './nintendoGuard';
+import { isSuspectNintendoDiscount, trustedNintendoRegular } from './nintendoGuard';
 import type { StoreAdapter, Offer } from './types';
 
 // Sin API oficial: buscador Solr público que usa la web europea de Nintendo (`searching.nintendo-europe.com`).
@@ -26,6 +26,7 @@ function parseNintendoDoc(d: unknown, now: string): Offer | null {
   if (price === null) return null;
   const regular = positive(d.price_regular_f);
   if (isSuspectNintendoDiscount(price, regular)) return null; // descuento inverosímil: el feed no es fiable
+  const announced = typeof d.price_discount_percentage_f === 'number' ? d.price_discount_percentage_f : null;
   const path = typeof d.url === 'string' && d.url.startsWith('/') ? d.url : null;
   const nsuid = Array.isArray(d.nsuid_txt) && typeof d.nsuid_txt[0] === 'string' ? d.nsuid_txt[0] : null;
   if (!path) return null; // sin ficha a la que enlazar
@@ -35,7 +36,7 @@ function parseNintendoDoc(d: unknown, now: string): Offer | null {
     gameTitle: d.title.trim(),
     storeGameId: nsuid ?? path,
     price,
-    regularPrice: regular !== null && regular >= price ? regular : null,
+    regularPrice: trustedNintendoRegular(price, regular, d.price_has_discount_b === true, announced),
     currency: 'EUR',
     url: `https://www.nintendo.com${path}`,
     imageUrl: image && /^https:\/\//i.test(image) ? image : undefined,

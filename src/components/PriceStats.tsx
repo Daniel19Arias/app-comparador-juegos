@@ -4,7 +4,7 @@ import { formatMoney } from '../features/money';
 import type { GameResult } from '../services/grouping';
 import { fonts, useTheme } from '../theme/tokens';
 
-/** Tres datos de un vistazo bajo la cabecera de la ficha (iPhone): cuánto ahorras, el mínimo histórico y en cuántas tiendas está. */
+/** Tres datos de un vistazo bajo la cabecera de la ficha (iPhone): cuánto ahorras, el mínimo registrado y en cuántas tiendas está. */
 export function PriceStats({ game, lowest, lowestCurrency }: { game: GameResult; lowest: number | null; lowestCurrency: string | null }) {
   const { colors } = useTheme();
   const best = game.best;
@@ -20,7 +20,7 @@ export function PriceStats({ game, lowest, lowestCurrency }: { game: GameResult;
   return (
     <View style={s.row}>
       {tile('arrow.down.circle.fill', '↓', '#34C759', saved != null && best ? formatMoney(saved, best.currency) : '—', 'Ahorras')}
-      {tile('chart.line.downtrend.xyaxis', '↘', colors.focus, lowest != null && lowestCurrency ? formatMoney(lowest, lowestCurrency) : '—', 'Mínimo histórico')}
+      {tile('chart.line.downtrend.xyaxis', '↘', colors.focus, lowest != null && lowestCurrency ? formatMoney(lowest, lowestCurrency) : '—', 'Mínimo registrado')}
       {tile('cart.fill', '🛒', '#FF9F0A', String(stores), stores === 1 ? 'Tienda' : 'Tiendas')}
     </View>
   );

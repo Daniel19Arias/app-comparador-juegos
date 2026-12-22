@@ -22,21 +22,15 @@ export const DEFAULT_FILTERS: FilterState = { sort: 'relevance', stores: [], hid
 export const SORT_LABELS: Record<SortMode, string> = {
   relevance: 'Relevancia',
   price: 'Precio más bajo',
-  savings: 'Mayor ahorro',
+  savings: 'Mayor descuento',
 };
 
-/** Ahorro % entre la oferta más cara y la mejor (solo misma moneda). null si no aplica. */
-export function savingsPercent(game: GameResult): number | null {
+/** Rebaja de la mejor oferta sobre el precio normal de su propia tienda (%). null si la tienda no da un precio normal más alto. */
+export function discountPercent(game: Pick<GameResult, 'best'>): number | null {
   const best = game.best;
-  if (!best || best.price == null) return null;
-  const prices = game.offers
-    .filter((o) => o.price != null && o.currency === best.currency)
-    .map((o) => o.price as number);
-  if (prices.length < 2) return null;
-  const max = Math.max(...prices);
-  if (max <= 0) return null;
-  const pct = Math.round(((max - best.price) / max) * 100);
-  return pct >= 5 ? pct : null;
+  if (!best || best.price == null || best.regularPrice == null || best.regularPrice <= best.price) return null;
+  const pct = Math.round((1 - best.price / best.regularPrice) * 100);
+  return pct >= 1 ? pct : null;
 }
 
 /** Tiendas presentes en los resultados, en orden de aparición. */
@@ -88,8 +82,8 @@ export function applyFilters(games: GameResult[], f: FilterState): GameResult[] 
     });
   } else {
     indexed.sort((a, b) => {
-      const sa = savingsPercent(a.g) ?? -1;
-      const sb = savingsPercent(b.g) ?? -1;
+      const sa = discountPercent(a.g) ?? -1;
+      const sb = discountPercent(b.g) ?? -1;
       return sa === sb ? a.i - b.i : sb - sa;
     });
   }

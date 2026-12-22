@@ -132,19 +132,29 @@ export function historyVerdict(stats: HistoryStats): 'at-low' | 'above-low' {
   return stats.current <= stats.lowest ? 'at-low' : 'above-low';
 }
 
+/** Días de seguimiento a partir de los que un mínimo dice algo. Con menos no se pone la insignia ni se aconseja comprar. */
+export const LOW_MIN_DAYS = 90;
+
+/** Días enteros desde el primer precio registrado; null sin historial. */
+export function trackedDays(series: BestPoint[], now: number): number | null {
+  return series.length > 0 ? Math.max(0, Math.floor((now - series[0].at) / DAY_MS)) : null;
+}
+
 /** ¿El precio vivo iguala o mejora el mínimo registrado? Solo si hay historia y la moneda coincide. */
 export function isHistoricLow(stats: HistoryStats | null, price: number | null, currency: string, historyCurrency: string | null): boolean {
   return stats != null && price != null && currency === historyCurrency && price <= stats.lowest;
 }
 
 /**
- * Claves de los juegos cuyo mejor precio vivo iguala el mínimo de su historial.
+ * Claves de los juegos cuyo mejor precio vivo iguala el mínimo de su historial, con al menos `minDays` días de seguimiento.
  * `games`: clave (título normalizado) + mejor precio vivo; `normalize` iguala títulos entre tiendas.
  */
 export function historicLowKeys(
   games: { key: string; price: number | null; currency: string }[],
   points: HistoryPoint[],
   normalize: (title: string) => string,
+  minDays = LOW_MIN_DAYS,
+  now = Date.now(),
 ): Set<string> {
   const byGame = new Map<string, HistoryPoint[]>();
   for (const p of points) {
@@ -156,11 +166,12 @@ export function historicLowKeys(
   }
   const out = new Set<string>();
   for (const g of games) {
-    const pts = byGame.get(g.key);
+    const pts = byGame.get(normalize(g.key));
     if (!pts) continue;
     const currency = historyCurrency(pts);
     if (!currency) continue;
-    if (isHistoricLow(historyStats(bestOverTime(pts, currency)), g.price, g.currency, currency)) out.add(g.key);
+    const series = bestOverTime(pts, currency);
+    if ((trackedDays(series, now) ?? 0) >= minDays && isHistoricLow(historyStats(series), g.price, g.currency, currency)) out.add(g.key);
   }
   return out;
 }

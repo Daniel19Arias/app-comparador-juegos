@@ -95,7 +95,7 @@ function DemoFavorite() {
           accessibilityLabel={saved ? 'Quitar de favoritos' : 'Añadir a favoritos'}
           accessibilityState={{ selected: saved }}
           hitSlop={8}
-          style={[s.fav, { backgroundColor: saved ? colors.focus : colors.surfaceAlt }]}
+          style={[s.fav, { backgroundColor: saved ? colors.accentFill : colors.surfaceAlt }]}
         >
           <Icon symbol={(saved ? 'bookmark.fill' : 'bookmark') as SFSymbol} glyph={saved ? '★' : '☆'} size={20} color={saved ? '#FFFFFF' : colors.text} />
         </Pressable>
@@ -105,7 +105,7 @@ function DemoFavorite() {
           {options.map((o) => {
             const on = alert === o;
             return (
-              <Pressable key={o} onPress={() => { tapSelection(); setAlert(o); }} accessibilityRole="radio" accessibilityState={{ selected: on }} style={[s.chip, { backgroundColor: on ? colors.focus : colors.surfaceAlt }]}>
+              <Pressable key={o} onPress={() => { tapSelection(); setAlert(o); }} accessibilityRole="radio" accessibilityState={{ selected: on }} style={[s.chip, { backgroundColor: on ? colors.accentFill : colors.surfaceAlt }]}>
                 <Text style={{ color: on ? '#FFFFFF' : colors.text, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '700' }}>{o}</Text>
               </Pressable>
             );
@@ -168,7 +168,7 @@ function DemoImport() {
         {Object.keys(tips).map((k) => {
           const on = src === k;
           return (
-            <Pressable key={k} onPress={() => { tapSelection(); setSrc(k); }} accessibilityRole="radio" accessibilityState={{ selected: on }} style={[s.chip, { backgroundColor: on ? colors.focus : colors.surfaceAlt, flex: 1, alignItems: 'center' }]}>
+            <Pressable key={k} onPress={() => { tapSelection(); setSrc(k); }} accessibilityRole="radio" accessibilityState={{ selected: on }} style={[s.chip, { backgroundColor: on ? colors.accentFill : colors.surfaceAlt, flex: 1, alignItems: 'center' }]}>
               <Text style={{ color: on ? '#FFFFFF' : colors.text, fontFamily: fonts.body, fontSize: fontSize.md, fontWeight: '800' }}>{k}</Text>
             </Pressable>
           );
@@ -290,13 +290,13 @@ export function OnboardingPager() {
         {steps.map((st, i) => (
           <Animated.View
             key={st.key}
-            style={[s.dot, { backgroundColor: colors.focus, opacity: x.interpolate({ inputRange: [(i - 1) * width, i * width, (i + 1) * width], outputRange: [0.25, 1, 0.25], extrapolate: 'clamp' }) }]}
+            style={[s.dot, { backgroundColor: colors.accentFill, opacity: x.interpolate({ inputRange: [(i - 1) * width, i * width, (i + 1) * width], outputRange: [0.25, 1, 0.25], extrapolate: 'clamp' }) }]}
           />
         ))}
       </View>
       {last && ACCOUNTS_ENABLED ? (
         <View style={s.actions}>
-          <PressableScale onPress={login} accessibilityRole="button" accessibilityLabel="Iniciar sesión o crear cuenta" style={[s.btn, { backgroundColor: colors.focus }]}>
+          <PressableScale onPress={login} accessibilityRole="button" accessibilityLabel="Iniciar sesión o crear cuenta" style={[s.btn, { backgroundColor: colors.accentFill }]}>
             <Text style={s.btnText}>Iniciar sesión o crear cuenta</Text>
           </PressableScale>
           <PressableScale onPress={dismiss} accessibilityRole="button" accessibilityLabel="Ahora no, empezar sin cuenta" style={[s.btn, { backgroundColor: colors.surfaceAlt }]}>
@@ -306,7 +306,7 @@ export function OnboardingPager() {
         </View>
       ) : (
         <View style={s.actions}>
-          <PressableScale onPress={next} accessibilityRole="button" accessibilityLabel={last ? 'Empezar' : 'Siguiente'} style={[s.btn, { backgroundColor: colors.focus }]}>
+          <PressableScale onPress={next} accessibilityRole="button" accessibilityLabel={last ? 'Empezar' : 'Siguiente'} style={[s.btn, { backgroundColor: colors.accentFill }]}>
             <Text style={s.btnText}>{last ? 'Empezar' : 'Siguiente'}</Text>
           </PressableScale>
         </View>
