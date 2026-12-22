@@ -31,6 +31,25 @@ const noImage = {
 };
 const wrap = (elements: unknown) => ({ data: { Catalog: { searchStore: { elements } } } });
 
+describe('precio habitual del gratis (migración 0020)', () => {
+  const priced = (total: unknown) => ({ ...free, price: { totalPrice: total } });
+  it('guarda el original REAL en unidades y su moneda', () => {
+    const [g] = parseEpicFreeGames(wrap([priced({ discountPrice: 0, originalPrice: 1699, currencyCode: 'EUR', currencyInfo: { decimals: 2 } })]), NOW);
+    expect(g).toMatchObject({ regularPrice: 16.99, currency: 'EUR' });
+    expect(buildFreeGameRow(g, 'x')).toMatchObject({ regular_price: 16.99, currency: 'EUR' });
+  });
+  it('sin original, a 0 o sin moneda válida: null (nada que mostrar)', () => {
+    for (const t of [{ discountPrice: 0 }, { discountPrice: 0, originalPrice: 0, currencyCode: 'EUR' }, { discountPrice: 0, originalPrice: 999 }, { discountPrice: 0, originalPrice: 999, currencyCode: 'euros' }]) {
+      const [g] = parseEpicFreeGames(wrap([priced(t)]), NOW);
+      expect(g).toMatchObject({ regularPrice: null, currency: null });
+    }
+  });
+  it('decimales distintos de 2 se respetan', () => {
+    const [g] = parseEpicFreeGames(wrap([priced({ discountPrice: 0, originalPrice: 1500, currencyCode: 'JPY', currencyInfo: { decimals: 0 } })]), NOW);
+    expect(g).toMatchObject({ regularPrice: 1500, currency: 'JPY' });
+  });
+});
+
 describe('parseEpicFreeGames', () => {
   it('devuelve los gratis ahora y los anunciados (con starts_at futuro); excluye rebajas parciales', () => {
     const r = parseEpicFreeGames(wrap([free, upcoming, partial, noImage]), NOW);
@@ -70,7 +89,7 @@ describe('filas de upsert', () => {
     expect(buildFreeGameRow(g, '2026-11-25T12:00:00.000Z')).toEqual({
       store_id: 'epic', store_game_id: 'a1', title: 'Juego Gratis', image_url: 'https://img/wide.jpg',
       url: 'https://store.epicgames.com/es-ES/p/juego-gratis', starts_at: '2026-11-20T16:00:00Z',
-      ends_at: '2026-11-27T16:00:00Z', last_seen_at: '2026-11-25T12:00:00.000Z',
+      ends_at: '2026-11-27T16:00:00Z', last_seen_at: '2026-11-25T12:00:00.000Z', regular_price: 19.99, currency: 'EUR',
     });
   });
 });

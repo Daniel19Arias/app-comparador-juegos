@@ -17,6 +17,8 @@ describe('enlaces de compartir', () => {
     const now = at(2026, 12, 22, 9);
     expect(freeShareParts('Demonic Mahjong', 'epic', at(2026, 12, 22, 17), now, 'https://g.test/')).toEqual({ text: 'Demonic Mahjong está GRATIS en Epic Games. Termina hoy a las 17:00. Más juegos gratis en Gangazo.', url: 'https://g.test/gratis' });
     expect(freeShareParts('X', 'epic', null, now, 'https://g.test').text).toBe('X está GRATIS en Epic Games. Más juegos gratis en Gangazo.');
+    expect(freeShareParts('X', 'epic', null, now, 'https://g.test', { regularPrice: 16.99, currency: 'EUR' }).text).toContain('(antes 16,99');
+    expect(freeShareParts('X', 'epic', null, now, 'https://g.test', { regularPrice: null, currency: null }).text).not.toContain('antes');
     expect(shareMessage({ text: 'a', url: 'b' })).toBe('a\nb');
   });
 });

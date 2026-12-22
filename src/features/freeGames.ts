@@ -1,6 +1,8 @@
 import type { StoreId } from '../stores/types';
 import { STORE_NAMES } from '../theme/stores';
 import { isHttpUrl, isStoreId } from './deals';
+import { endsAtText } from './freshness';
+import { formatMoney } from './money';
 
 /** Juego gratis vigente ya validado (vista pública `current_free_games`). */
 export interface FreeGame {
@@ -11,6 +13,9 @@ export interface FreeGame {
   imageUrl?: string;
   /** Fin de la promoción en ms epoch; null si la tienda no da fecha. */
   endsAt: number | null;
+  /** Precio habitual real (migración 0020); null/ausente si la fuente no lo dio. */
+  regularPrice?: number | null;
+  currency?: string | null;
 }
 
 const DAY_MS = 86_400_000;
@@ -19,6 +24,13 @@ function parseDate(v: unknown): number | null {
   if (typeof v !== 'string' || v.trim() === '') return null;
   const t = Date.parse(v);
   return Number.isFinite(t) ? t : null;
+}
+
+/** Precio habitual solo si es un número > 0 con moneda ISO; si no, nada (nunca se inventa). */
+function regular(r: Record<string, unknown>): { regularPrice: number; currency: string } | Record<string, never> {
+  const p = typeof r.regular_price === 'string' ? Number(r.regular_price) : r.regular_price;
+  const c = typeof r.currency === 'string' ? r.currency.trim().toUpperCase() : '';
+  return typeof p === 'number' && Number.isFinite(p) && p > 0 && /^[A-Z]{3}$/.test(c) ? { regularPrice: p, currency: c } : {};
 }
 
 /** Valida una fila; null si no sirve o si la promoción ya terminó respecto a `now`. */
@@ -38,6 +50,7 @@ export function parseFreeGame(row: unknown, now: number): FreeGame | null {
     url: r.url,
     imageUrl: isHttpUrl(r.image_url) ? r.image_url : undefined,
     endsAt,
+    ...regular(r),
   };
 }
 
@@ -94,4 +107,15 @@ export function spokenFreeGame(g: FreeGame, now: number): string {
     until = days <= 0 ? ' hasta hoy' : days === 1 ? ' hasta mañana' : wd ? ` hasta el ${wd}` : '';
   }
   return `${g.title}. Gratis${until} en ${store}. Abre la tienda`;
+}
+
+/** «Antes 16,99 €» solo si hay precio habitual real; null si no. */
+export function beforeText(g: Pick<FreeGame, 'regularPrice' | 'currency'>): string | null {
+  return g.regularPrice != null && g.currency ? `Antes ${formatMoney(g.regularPrice, g.currency)}` : null;
+}
+
+/** Línea bajo el título: «Antes 16,99 € · Termina hoy a las 17:00»; cada parte solo si existe. */
+export function freeSubline(g: FreeGame, now: number): string | null {
+  const parts = [beforeText(g), endsAtText(g.endsAt, now)].filter((x): x is string => !!x);
+  return parts.length > 0 ? parts.join(' · ') : null;
 }
