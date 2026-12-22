@@ -14,7 +14,7 @@ export function MyListStrip({ count, onOpen }: { count: number; onOpen: () => vo
         <Text style={{ color: colors.text, fontFamily: fonts.body, fontSize: fontSize.md, fontWeight: '700' }}>{title}</Text>
         <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.sm, lineHeight: 20 }}>{sub}</Text>
       </View>
-      <Text style={{ color: colors.focus, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '700' }}>Abrir ›</Text>
+      <Text style={{ color: colors.focus, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '700' }}>Ver mi lista ›</Text>
     </Pressable>
   );
 }

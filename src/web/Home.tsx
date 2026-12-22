@@ -34,7 +34,7 @@ const ROWS_SHOWN = 3;
 function FreeToday() {
   const { data, failed, retry } = useFreeGames();
   return (
-    <Section className="hero-f" title="Gratis hoy" more={{ href: '/gratis', text: 'Cómo canjear' }}>
+    <Section className="hero-f" title="Gratis hoy" more={{ href: '/gratis#canje', text: 'Cómo canjear' }}>
       {data === null && !failed && <><p className="vh" role="status">Comprobando el gratis de hoy…</p><FreeSkeleton /></>}
       {failed && (
         <div className="card"><Message icon="gift" level={3} title="No hemos podido comprobar el gratis de hoy"><button type="button" className="btn btn-s" onClick={retry}>Reintentar</button></Message></div>

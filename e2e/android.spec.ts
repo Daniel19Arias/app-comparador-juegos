@@ -27,7 +27,7 @@ test('Android: el inicio es una lista de secciones y todas llegan al hacer scrol
   await page.goto('/?android=1');
   await expect(page.getByRole('heading', { name: 'Más vendidos' })).toBeVisible();
   // El pie «Precios orientativos» es la última sección: solo existe si la lista llegó hasta abajo.
-  const footer = page.getByText('Precios orientativos: vale el de la tienda.');
+  const footer = page.getByText('Precios orientativos. Al comprar, manda el precio de la tienda.');
   for (let i = 0; i < 25 && !(await footer.count()); i++) {
     await page.mouse.move(200, 500);
     await page.mouse.wheel(0, 700);

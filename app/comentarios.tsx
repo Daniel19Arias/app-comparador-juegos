@@ -62,12 +62,12 @@ function AppComentarios() {
         </View>
       ) : (
         <View>
-          <Text style={[s.p, { color: colors.textMuted, fontFamily: fonts.body }]}>Déjanos tu comentario, un error o una mejora: lo tendremos en cuenta para seguir progresando.</Text>
+          <Text style={[s.p, { color: colors.textMuted, fontFamily: fonts.body }]}>Cuéntanos un comentario, un error o una mejora. Lo revisamos para mejorar Gangazo.</Text>
           <View style={s.kinds} accessibilityRole="radiogroup">
             {FEEDBACK_KINDS.map((k) => {
               const on = k.kind === kind;
               return (
-                <Pressable key={k.kind} onPress={() => setKind(k.kind)} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={k.label} style={[s.kind, { backgroundColor: on ? colors.accentFill : colors.surface, borderColor: on ? colors.focus : colors.border, borderRadius: pill }]}>
+                <Pressable key={k.kind} onPress={() => setKind(k.kind)} accessibilityRole="radio" aria-checked={on} accessibilityState={{ checked: on }} accessibilityLabel={k.label} style={[s.kind, { backgroundColor: on ? colors.accentFill : colors.surface, borderColor: on ? colors.focus : colors.border, borderRadius: pill }]}>
                   <Text style={{ color: on ? '#FFFFFF' : colors.text, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>{k.label}</Text>
                 </Pressable>
               );

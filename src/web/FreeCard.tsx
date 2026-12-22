@@ -35,6 +35,7 @@ export function FreeCard({ game, compact = false, eager = false }: { game: FreeG
       <h3 className={compact ? 'row-t' : 'h2'}>{game.title}</h3>
       <p className="sm muted">{store} · <span className="b">Gratis</span>{before && <> · <Was>{before}</Was></>}</p>
       {ends && <p className="sm b">{ends}</p>}
+      {!compact && <p className="xs muted">Necesitas una cuenta gratuita de {store}.</p>}
     </div>
   );
   const redeem = (large: boolean) => <Out className={large ? 'btn btn-p btn-l' : 'btn btn-p btn-m'} href={game.url} aria-label={`Canjear ${game.title} gratis en ${store}`}>Canjear en {store}</Out>;
@@ -52,7 +53,7 @@ export function FreeCard({ game, compact = false, eager = false }: { game: FreeG
       <div className="free-i">
         <Cover uri={game.imageUrl} title={game.title} size="lg" eager={eager} />
         {info}
-        <div className="free-a">{redeem(true)}<ShareButtons part={part} what={game.title} /></div>
+        <div className="free-a">{redeem(true)}<span className="xs muted">Compartir</span><ShareButtons part={part} what={game.title} /></div>
       </div>
     </article>
   );

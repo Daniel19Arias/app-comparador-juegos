@@ -16,5 +16,5 @@ test('iPhone: Novedades tiene destacado a lo grande y los próximos llevan hoja 
   await page.goto('/novedades?ios=1');
   await expect(page.getByLabel(/^Destacado: /)).toBeVisible();
   await expect(page.getByText('Próximos lanzamientos')).toBeVisible();
-  await expect(page.getByText('TBA').first()).toBeVisible();
+  await expect(page.getByText('¿?').first()).toBeVisible();
 });

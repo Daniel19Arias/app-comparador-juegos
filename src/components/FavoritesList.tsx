@@ -89,7 +89,7 @@ export function FavoritesList({ items, country = 'ES', getAlert, isOwned, onRemo
         <Text style={{ color: colors.focus, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Compartir lista</Text>
       </Pressable>
       {drops.count > 0 && (
-        <View accessibilityRole="summary" style={[s.dropBanner, { backgroundColor: colors.surface }]}>
+        <View style={[s.dropBanner, { backgroundColor: colors.surface }]}>
           <Icon symbol="arrow.down.circle.fill" glyph="↓" size={18} color="#34C759" />
           <Text style={{ color: colors.text, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '700' }}>{drops.text} desde la última vez</Text>
         </View>
@@ -115,7 +115,7 @@ export function FavoritesList({ items, country = 'ES', getAlert, isOwned, onRemo
       </View>
       <View style={s.sortRow} accessibilityRole="radiogroup">
         {FAV_SORTS.map(([id, label]) => (
-          <Pressable key={id} hitSlop={6} onPress={() => { tapSelection(); setSort(id); }} accessibilityRole="radio" accessibilityState={{ checked: sort === id }} accessibilityLabel={`Ordenar: ${label}`} style={[s.sortChip, { backgroundColor: sort === id ? colors.accentFill : colors.surface }]}>
+          <Pressable key={id} hitSlop={6} onPress={() => { tapSelection(); setSort(id); }} accessibilityRole="radio" aria-checked={sort === id} accessibilityState={{ checked: sort === id }} accessibilityLabel={`Ordenar: ${label}`} style={[s.sortChip, { backgroundColor: sort === id ? colors.accentFill : colors.surface }]}>
             <Text style={{ color: sort === id ? '#FFFFFF' : colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs, fontWeight: '700' }}>{label}</Text>
           </Pressable>
         ))}
@@ -124,7 +124,7 @@ export function FavoritesList({ items, country = 'ES', getAlert, isOwned, onRemo
         <View style={s.empty}>
           <Icon symbol="bell.slash" glyph="🔕" size={34} color={colors.textMuted} />
           <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.md, textAlign: 'center', marginTop: 10 }}>
-            {tab === 'sale' ? 'Ningún favorito está en oferta ahora mismo.' : 'Ningún favorito tiene aviso de precio. Ábrelo y toca «Avísame cuando».'}
+            {tab === 'sale' ? 'Ningún favorito está en oferta ahora mismo.' : 'Ningún favorito tiene aviso de precio. Ábrelo y elige cuándo avisarte.'}
           </Text>
         </View>
       ) : mode === 'grid' ? (

@@ -11,7 +11,7 @@ describe('buyVerdict', () => {
   it('en su mínimo: buen momento', () => {
     const v = buyVerdict({ ...base, price: 10, stats, historyCurrency: 'EUR' });
     expect(v?.tone).toBe('buy');
-    expect(v?.title).toBe('Buen momento para comprar');
+    expect(v?.title).toBe('Precio mínimo registrado');
   });
   it('en su mínimo con poco seguimiento: no aconseja comprar, dice cuánto llevamos mirando', () => {
     const v = buyVerdict({ ...base, price: 10, stats, historyCurrency: 'EUR', days: 6 });

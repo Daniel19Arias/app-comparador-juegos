@@ -74,7 +74,7 @@ function Segment({ label, selected, first, onPress }: { label: string; selected:
       onPress={onPress}
       {...handlers}
       accessibilityRole="radio"
-      accessibilityState={{ checked: selected }}
+      aria-checked={selected} accessibilityState={{ checked: selected }}
       accessibilityLabel={label}
       style={(st: PressState) => [
         s.segment,
@@ -135,7 +135,7 @@ function Switch({ label, value, onChange }: { label: string; value: boolean; onC
       onPress={() => onChange(!value)}
       {...handlers}
       accessibilityRole="switch"
-      accessibilityState={{ checked: value }}
+      aria-checked={value} accessibilityState={{ checked: value }}
       accessibilityLabel={label}
       style={[s.switchRow, APPLE && s.compact, focusRing(colors.focus, focused)]}
     >
@@ -230,7 +230,7 @@ export function FilterBar(p: FilterBarProps) {
             </>
           )}
           <Divider />
-          <Switch label={APPLE ? 'Ocultar extras' : 'Ocultar bandas sonoras y DLC'} value={f.hideExtras} onChange={(v) => p.onChange({ ...f, hideExtras: v })} />
+          <Switch label="Ocultar DLC y bandas sonoras" value={f.hideExtras} onChange={(v) => p.onChange({ ...f, hideExtras: v })} />
         </>
       )}
     </>

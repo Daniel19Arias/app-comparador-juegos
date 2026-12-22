@@ -58,15 +58,15 @@ export function PriceAlertBox({ game, current, onSet, onClear }: { game: GameRes
 
   return (
     <View style={[s.box, { borderColor: colors.border, borderRadius: radius.plate }, APPLE && s.boxApple, APPLE && { backgroundColor: colors.surface, borderRadius: radius.cover }, APPLE && depth.card]}>
-      <Text style={[s.line, text1]}>Avísame cuando</Text>
+      <Text style={[s.line, text1]}>Avísame si</Text>
       <View style={s.kinds} accessibilityRole="radiogroup">
-        {([['price', 'baje de un precio'], ['low', 'llegue a su mínimo'], ['discount', 'tenga un descuento']] as const).map(([k, label]) => (
+        {([['price', 'baja de un precio'], ['low', 'llega a su mínimo'], ['discount', 'tiene un descuento']] as const).map(([k, label]) => (
           <Pressable
             key={k}
             onPress={() => { setKind(k); setInvalid(false); setText(''); }}
             accessibilityRole="radio"
-            accessibilityLabel={`Avísame cuando ${label}`}
-            accessibilityState={{ checked: kind === k }}
+            accessibilityLabel={`Avísame si ${label}`}
+            aria-checked={kind === k} accessibilityState={{ checked: kind === k }}
             style={[s.kind, { borderColor: kind === k ? colors.text : colors.border, borderRadius: radius.row }, APPLE && { borderWidth: 0, borderRadius: 999, backgroundColor: kind === k ? colors.accentFill : colors.surfaceAlt, paddingHorizontal: 14 }]}
           >
             <Text style={{ color: APPLE && kind === k ? '#FFFFFF' : kind === k ? colors.text : colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: kind === k ? '700' : '400' }}>{label}</Text>

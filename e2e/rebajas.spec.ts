@@ -8,7 +8,7 @@ test('/rebajas: eventos y ofertas grandes, sin desbordar', async ({ page }) => {
   await mockBackend(page, { deals: [deal('Hades', 80), deal('Celeste', 20), { ...deal('Portal', 90), store: 'gog' }] });
   await page.goto('/rebajas?ios=1&nointro=1');
   await expect(page.getByText('Rebajas de Steam').first()).toBeVisible();
-  await expect(page.getByText('En Steam con -50 % o más ahora')).toBeVisible();
+  await expect(page.getByText('Ofertas de Steam con -50 % o más')).toBeVisible();
   await expect(page.getByText('Hades').first()).toBeVisible();
   await expect(page.getByText('Celeste')).toHaveCount(0);
   await expect(page.getByText('Portal')).toHaveCount(0);

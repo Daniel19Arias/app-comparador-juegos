@@ -115,7 +115,7 @@ export function freeIdea(g: FreeGame, now: number): VideoIdea {
     beats: [
       { at: '0-2,5 s', text: `GRATIS: ${g.title}`, screen: 'Portada del juego a pantalla completa con título y tienda' },
       { at: '2,5-7 s', text: `En ${store}${ends ? ` · ${ends}` : ''}`, screen: '«Gratis esta semana» en la app, con zoom y círculo en «Gratis»' },
-      { at: '7-12 s', text: 'Se queda en tu biblioteca para siempre', screen: 'Tarjeta del juego gratis' },
+      { at: '7-12 s', text: 'Se queda en tu biblioteca', screen: 'Tarjeta del juego gratis' },
       { at: '12-16 s', text: 'Activa el aviso del próximo. Enlace en mi perfil', screen: 'Sección «Gratis esta semana»' },
     ],
     voice: `${g.title} es gratis en ${store}${ends ? `, ${ends}` : ''}. Canjéalo y es tuyo. Activa el aviso en la app y no te pierdas el próximo.`,

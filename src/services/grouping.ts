@@ -99,7 +99,7 @@ export function findGameForKey<G extends { key: string; offers: { gameTitle: str
 export type Edition = 'standard' | 'deluxe' | 'ultimate' | 'complete' | 'goty';
 
 const EDITION_RULES: [Edition, RegExp][] = [
-  ['goty', /\b(goty|game of the year)( edition)?\b/],
+  ['goty', /\b(?:(?:goty|game of the year)(?: edition)?|(?:edicion )?juego del ano)\b/],
   ['ultimate', /\bultimate( edition| bundle)?\b/],
   ['deluxe', /\b(digital )?(deluxe|premium)( edition)?\b/],
   ['complete', /\b(complete|gold|definitive)( edition| collection)?\b/],

@@ -153,7 +153,7 @@ export function EmptyState({
 
       <View style={s.footer}>
         <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs, lineHeight: 18 }}>
-          {APPLE ? 'Precios orientativos: vale el de la tienda.' : 'Comparador independiente de tiendas oficiales. Los precios son orientativos: vale el que aparezca en la tienda.'}
+          {APPLE ? 'Precios orientativos. Al comprar, manda el precio de la tienda.' : 'Comparador independiente de tiendas oficiales. Los precios son orientativos: al comprar, manda el de la tienda.'}
         </Text>
         {!APPLE && FEEDBACK_ENABLED && <Pressable onPress={() => router.push('/comentarios')} accessibilityRole="link" accessibilityLabel="Enviar comentarios" style={s.quickLink}>
           <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.xs, fontWeight: '600' }}>Comentarios y sugerencias</Text>

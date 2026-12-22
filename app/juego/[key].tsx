@@ -44,7 +44,7 @@ import { shortDate } from '../../src/features/freshness';
 function LowBanner({ since }: { since: number }) {
   const { colors, radius } = useTheme();
   return (
-    <View accessible accessibilityRole="summary" style={[s.lowBanner, { backgroundColor: colors.signal, borderRadius: radius.row }, goldGlow]}>
+    <View accessible style={[s.lowBanner, { backgroundColor: colors.signal, borderRadius: radius.row }, goldGlow]}>
       <Gold radius={radius.row} />
       <Text style={{ color: colors.onSignal, fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: '800' }}>Mínimo registrado</Text>
       <Text style={{ color: colors.onSignal, fontFamily: fonts.body, fontSize: fontSize.sm, marginTop: 2 }}>
@@ -97,7 +97,7 @@ function OfferRow({ offer, best, variant = false }: { offer: Offer; best: boolea
       </View>
       <View style={s.rowEnd}>
         <Text style={{ color: fg, fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: '800', fontVariant: ['tabular-nums'], textAlign: 'right' }}>
-          {priced ? formatMoney(offer.price as number, offer.currency) : 'No disponible'}
+          {priced ? formatMoney(offer.price as number, offer.currency) : 'Sin precio ahora'}
         </Text>
         {pct != null && pct >= 1 && (
           <Text style={{ color: best ? colors.onSignal : colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs, textAlign: 'right' }}>

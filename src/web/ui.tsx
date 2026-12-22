@@ -22,7 +22,7 @@ interface FrameProps {
 /** Marco de una página: contenido y pie. Se desplaza por su cuenta porque Expo Router deja montadas las pantallas anteriores. */
 export const PageFrame = forwardRef<HTMLElement, FrameProps & { onScroll?: UIEventHandler<HTMLElement> }>(function PageFrame({ label, width = 'full', children, onScroll }, ref) {
   return (
-    <main ref={ref} className="page" tabIndex={-1} aria-label={label} onScroll={onScroll}>
+    <main ref={ref} id="contenido" className="page" tabIndex={-1} aria-label={label} onScroll={onScroll}>
       <div className={width === 'full' ? 'wrap body' : `wrap body w-${width}`}>{children}</div>
       <Footer />
     </main>

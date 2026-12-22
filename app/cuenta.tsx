@@ -136,7 +136,7 @@ function AppCuenta() {
           <Text style={[s.p, { color: colors.textMuted, fontFamily: fonts.body }]}>Opcional: la app funciona igual sin cuenta. Con ella, tus favoritos, avisos de precio y juegos que ya tienes se guardan en la nube y los ves en todos tus dispositivos.</Text>
           <View style={[s.seg, { backgroundColor: colors.surfaceAlt, borderRadius: APPLE ? 999 : radius.row }]} accessibilityRole="radiogroup">
             {(['login', 'register'] as const).map((m) => (
-              <Pressable key={m} onPress={() => { setMode(m); setMsg(null); }} accessibilityRole="radio" accessibilityState={{ checked: mode === m }} accessibilityLabel={m === 'login' ? 'Entrar' : 'Crear cuenta'} style={[s.segItem, mode === m && { backgroundColor: colors.surface }, { borderRadius: APPLE ? 999 : radius.row }]}>
+              <Pressable key={m} onPress={() => { setMode(m); setMsg(null); }} accessibilityRole="radio" aria-checked={mode === m} accessibilityState={{ checked: mode === m }} accessibilityLabel={m === 'login' ? 'Entrar' : 'Crear cuenta'} style={[s.segItem, mode === m && { backgroundColor: colors.surface }, { borderRadius: APPLE ? 999 : radius.row }]}>
                 <Text style={{ color: colors.text, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: mode === m ? '700' : '500' }}>{m === 'login' ? 'Entrar' : 'Crear cuenta'}</Text>
               </Pressable>
             ))}

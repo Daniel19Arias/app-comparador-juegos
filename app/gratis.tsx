@@ -1,6 +1,7 @@
 import { FreePage } from '../src/web';
 import { Fragment, useState } from 'react';
-import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { RedeemDemo } from '../src/components/RedeemDemo';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ScreenHeader } from '../src/components/ScreenHeader';
 import { TAB_BAR_SPACE } from '../src/components/GlassTabBar';
@@ -20,6 +21,7 @@ function AppGratis() {
   const { colors } = useTheme();
   const router = useRouter();
   const [reload, setReload] = useState(0);
+  const [written, setWritten] = useState(false);
   const { games, status } = useFreeGamesState(reload);
   // Título de la pestaña con el juego y la fecha reales cuando los hay (el HTML prerenderizado lleva el genérico).
   useEffect(() => {
@@ -45,7 +47,11 @@ function AppGratis() {
       <View style={s.block}><PushToggle /></View>
       <Source color="#FF9900" name="Amazon Prime" rule="Solo si eres miembro de Prime: sin suscripción no son gratis." />
       <View style={s.block}><PrimeSection /></View>
-      {REDEEM_SECTIONS.map((sec) => (
+      <View style={s.block}><RedeemDemo /></View>
+      <Pressable onPress={() => setWritten((v) => !v)} accessibilityRole="button" aria-expanded={written} accessibilityState={{ expanded: written }} style={s.block}>
+        <Text style={{ color: colors.focus, fontFamily: fonts.body, fontSize: fontSize.md, fontWeight: '700' }}>{written ? 'Ocultar los pasos por escrito' : 'Leer los pasos por escrito'}</Text>
+      </Pressable>
+      {written && REDEEM_SECTIONS.map((sec) => (
         <Fragment key={sec.title}>
           <Text accessibilityRole="header" aria-level={2} style={[s.h2, { color: colors.text, fontFamily: fonts.body }]}>{sec.title}</Text>
           {sec.body.map((p) => <Text key={p} style={[s.p, { color: colors.text, fontFamily: fonts.body }]}>{p}</Text>)}

@@ -53,6 +53,10 @@ export function Header() {
     // «/» lleva al buscador, como en las webs de tiendas.
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
+      if (t === document.body && ['PageDown', 'PageUp', 'Home', 'End', 'ArrowDown', 'ArrowUp', ' '].includes(e.key)) {
+        visiblePage()?.focus({ preventScroll: true }); // el navegador desplaza la página con esa misma pulsación
+        return;
+      }
       if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || t?.closest('input,textarea,select,[contenteditable]')) return;
       e.preventDefault();
       if (!focusSearch()) setOpen(true);
@@ -74,7 +78,7 @@ export function Header() {
         <div className="hdr-a">
           {home && <button type="button" className="ib only-d" aria-label="Ir al buscador" onClick={focusSearch}><Ico name="search" /></button>}
           {!home && !results && (
-            <button type="button" className="ib below-xl" aria-label="Buscar un juego" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+            <button type="button" className="ib below-xl" aria-label={open ? 'Cerrar el buscador' : 'Abrir el buscador'} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
               <Ico name={open ? 'x' : 'search'} />
             </button>
           )}

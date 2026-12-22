@@ -19,7 +19,6 @@ export function VerdictCard({ verdict }: { verdict: Verdict }) {
   return (
     <View
       accessible
-      accessibilityRole="summary"
       accessibilityLabel={`${verdict.title}. ${verdict.text}`}
       style={[s.box, { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.plate, borderWidth: APPLE ? 0 : 1 }, APPLE && depth.card]}
     >

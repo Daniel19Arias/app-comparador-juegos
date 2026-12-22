@@ -53,7 +53,7 @@ export function AndroidHome({
       case 'sales': return <SalesSection />;
       case 'releases': return <ReleasesRows />;
       case 'footer':
-        return <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs, lineHeight: 18 }}>Precios orientativos: vale el de la tienda.</Text>;
+        return <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs, lineHeight: 18 }}>Precios orientativos. Al comprar, manda el precio de la tienda.</Text>;
     }
   };
   return (
