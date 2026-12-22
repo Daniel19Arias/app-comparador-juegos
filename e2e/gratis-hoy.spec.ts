@@ -68,3 +68,24 @@ test('inicio: acceso a favoritos y avisos sin cuenta; ficha con compartir, pregu
   await expect(page.getByText('¿Cuál es el precio más bajo de Hades?')).toBeVisible();
   await expect(page.getByText(/Todavía no tenemos historial suficiente/)).toBeVisible();
 });
+
+test('«Gratis hoy» y /gratis muestran «Antes 16,99 €» solo cuando el dato existe (y lo comparten)', async ({ page }) => {
+  await mockBackend(page, { free: [{ ...FREE_GAME, regular_price: '16.99', currency: 'EUR' }] });
+  await page.goto('/?ios=1&nointro=1');
+  const free = page.getByLabel('Gratis hoy');
+  await expect(free.getByText(/Antes 16,99.*Termina (hoy|mañana) a las \d\d:\d\d/)).toBeVisible();
+  await expect(free.getByRole('link', { name: /Compartir Mark of the Deep por WhatsApp/ })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  await page.screenshot({ path: '/tmp/gratis-precio.png' });
+  await page.goto('/gratis?ios=1&nointro=1');
+  await expect(page.getByLabel('Gratis ahora en Epic').getByText(/Antes 16,99/)).toBeVisible();
+});
+
+test('sin precio habitual (vista sin las columnas o nulo) no aparece ningún «Antes»', async ({ page }) => {
+  await mockBackend(page, { free: [FREE_GAME, { ...FREE_GAME, title: 'Otro', regular_price: null, currency: null }] });
+  await page.goto('/?ios=1&nointro=1');
+  await expect(page.getByLabel('Gratis hoy').getByText('Mark of the Deep')).toBeVisible();
+  await expect(page.getByText(/Antes \d/)).toHaveCount(0);
+  await page.goto('/gratis?ios=1&nointro=1');
+  await expect(page.getByText(/Antes \d/)).toHaveCount(0);
+});

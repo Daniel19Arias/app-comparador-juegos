@@ -16,7 +16,7 @@ export interface FreeIngestDeps {
 export async function runFreeIngest({ fetchJson, upsert, dryRun, now, log }: FreeIngestDeps): Promise<number> {
   const games = parseEpicFreeGames(await fetchJson(), now);
   const rows = games.map((g) => buildFreeGameRow(g, now.toISOString()));
-  for (const r of rows) log(`  ${dryRun ? '[dry-run] ' : ''}${r.store_id} | ${r.title} | hasta ${r.ends_at ?? '?'} | ${r.url}`);
+  for (const r of rows) log(`  ${dryRun ? '[dry-run] ' : ''}${r.store_id} | ${r.title} | hasta ${r.ends_at ?? '?'} | ${r.regular_price != null ? `habitual ${r.regular_price} ${r.currency}` : 'sin precio habitual'} | ${r.url}`);
   if (!dryRun && rows.length > 0) await upsert(rows);
   return rows.length;
 }

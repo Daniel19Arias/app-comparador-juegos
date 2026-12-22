@@ -8,6 +8,9 @@ export interface FreeGame {
   url: string;
   startsAt: string | null;
   endsAt: string | null;
+  /** Precio habitual real que da Epic (unidades, no céntimos); null si no lo da o es 0. */
+  regularPrice: number | null;
+  currency: string | null;
 }
 
 export interface FreeGameRow {
@@ -19,6 +22,9 @@ export interface FreeGameRow {
   starts_at: string | null;
   ends_at: string | null;
   last_seen_at: string;
+  /** Requiere la migración 0020; null si la fuente no da precio habitual. */
+  regular_price: number | null;
+  currency: string | null;
 }
 
 export const EPIC_FREE_URL =
@@ -114,6 +120,14 @@ export function parseEpicFreeGames(json: unknown, now: Date = new Date()): FreeG
     const zeroPriced = num(total?.discountPrice) === 0 && (num(total?.originalPrice) ?? 0) > 0;
     if (!promo && !zeroPriced) continue;
 
+    const original = num(total?.originalPrice);
+    const code = str(total?.currencyCode)?.toUpperCase() ?? null;
+    const decimals = num((total?.currencyInfo as Obj | undefined)?.decimals) ?? 2;
+    // Solo precio REAL: original > 0 y moneda ISO válida; si no, null (no se muestra nada).
+    const regularPrice = original != null && original > 0 && code && /^[A-Z]{3}$/.test(code) && decimals >= 0 && decimals <= 4
+      ? Math.round(original) / 10 ** decimals
+      : null;
+
     const images = Array.isArray(el.keyImages) ? el.keyImages.filter(isObj) : [];
     const img = images.find((i) => i.type === 'OfferImageWide') ?? images.find((i) => i.type === 'Thumbnail') ?? images[0];
     out.push({
@@ -124,6 +138,8 @@ export function parseEpicFreeGames(json: unknown, now: Date = new Date()): FreeG
       url: slug ? epicStoreUrl(slug) : epicSearchUrl(title),
       startsAt: promo?.start ?? null,
       endsAt: promo?.end ?? null,
+      regularPrice,
+      currency: regularPrice != null ? code : null,
     });
   }
   return out;
@@ -138,4 +154,6 @@ export const buildFreeGameRow = (g: FreeGame, now: string): FreeGameRow => ({
   starts_at: g.startsAt,
   ends_at: g.endsAt,
   last_seen_at: now,
+  regular_price: g.regularPrice,
+  currency: g.currency,
 });

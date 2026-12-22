@@ -31,7 +31,23 @@ async function fetchEpicJson(): Promise<unknown> {
 
 /** Upsert por (store_id, store_game_id). En errores solo se muestra estado y cuerpo, nunca las cabeceras. */
 async function upsert(rows: FreeGameRow[]): Promise<void> {
-  const res = await fetch(`${baseUrl}/rest/v1/free_games?on_conflict=store_id,store_game_id`, {
+  const res = await post(rows);
+  if (res.ok) return;
+  const body = (await res.text()).slice(0, 300);
+  // Migración 0020 sin aplicar: las columnas regular_price/currency no existen. Se guarda igual sin precio habitual
+  // (la ingesta y los avisos push no deben romperse por esto).
+  if (res.status === 400 && /regular_price|currency/.test(body)) {
+    console.warn('AVISO: falta la migración 0020 (precio habitual); se guarda sin precio habitual.');
+    const slim = rows.map(({ regular_price: _p, currency: _c, ...rest }) => rest);
+    const retry = await post(slim as unknown as FreeGameRow[]);
+    if (!retry.ok) throw new Error(`PostgREST POST free_games -> HTTP ${retry.status}: ${(await retry.text()).slice(0, 300)}`);
+    return;
+  }
+  throw new Error(`PostgREST POST free_games -> HTTP ${res.status}: ${body}`);
+}
+
+function post(rows: FreeGameRow[]): Promise<Response> {
+  return fetch(`${baseUrl}/rest/v1/free_games?on_conflict=store_id,store_game_id`, {
     method: 'POST',
     headers: {
       apikey: serviceKey,
@@ -41,7 +57,6 @@ async function upsert(rows: FreeGameRow[]): Promise<void> {
     },
     body: JSON.stringify(rows),
   });
-  if (!res.ok) throw new Error(`PostgREST POST free_games -> HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
 }
 
 const rest = (path: string, init: RequestInit = {}) =>

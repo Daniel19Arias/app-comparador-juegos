@@ -2,7 +2,7 @@ import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { CoverArt } from './CoverArt';
 import { ShareChannels } from './ShareChannels';
-import { endsAtText } from '../features/freshness';
+import { freeSubline } from '../features/freeGames';
 import { freeShareParts } from '../features/shareLinks';
 import type { FreeGame } from '../features/freeGames';
 import { STORE_NAMES } from '../theme/stores';
@@ -32,7 +32,7 @@ export function FreeToday({ games, title = 'Gratis hoy', guide = true }: { games
         )}
       </View>
       {shown.map((g) => {
-        const ends = endsAtText(g.endsAt, now);
+        const ends = freeSubline(g, now);
         const store = STORE_NAMES[g.store];
         return (
           <View key={g.key} style={[s.card, { backgroundColor: colors.surface, borderRadius: APPLE ? 16 : radius.plate }]}>
@@ -54,7 +54,7 @@ export function FreeToday({ games, title = 'Gratis hoy', guide = true }: { games
             >
               <Text style={{ color: '#FFFFFF', fontFamily: fonts.body, fontSize: fontSize.md, fontWeight: '700' }}>Canjear en {store}</Text>
             </Pressable>
-            <ShareChannels part={freeShareParts(g.title, g.store, g.endsAt, now)} label={g.title} />
+            <ShareChannels part={freeShareParts(g.title, g.store, g.endsAt, now, undefined, g)} label={g.title} />
           </View>
         );
       })}

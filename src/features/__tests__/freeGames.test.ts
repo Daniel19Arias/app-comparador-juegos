@@ -66,3 +66,22 @@ describe('spokenFreeGame', () => {
     expect(spokenFreeGame(g, NOW)).toBe('Hades. Gratis en Epic Games. Abre la tienda');
   });
 });
+
+import { beforeText, freeSubline } from '../freeGames';
+describe('precio habitual en la vista (0020)', () => {
+  const NOW2 = new Date(2026, 11, 22, 9).getTime();
+  const row = { title: 'Demonic Mahjong', store: 'epic', url: 'https://store.epicgames.com/x', ends_at: new Date(2026, 11, 22, 17).toISOString() };
+  it('con dato real: «Antes 16,99 € · Termina hoy a las 17:00»', () => {
+    const [g] = parseFreeGames([{ ...row, regular_price: '16.99', currency: 'EUR' }], NOW2);
+    expect(beforeText(g)).toMatch(/^Antes 16,99/);
+    expect(freeSubline(g, NOW2)).toMatch(/^Antes 16,99.*· Termina hoy a las 17:00$/);
+  });
+  it('vista SIN las columnas (migración sin aplicar), nulo, 0 o basura: sin precio y sin romper', () => {
+    for (const extra of [{}, { regular_price: null, currency: null }, { regular_price: 0, currency: 'EUR' }, { regular_price: 9.99, currency: null }, { regular_price: 'abc', currency: 'EUR' }, { regular_price: -3, currency: 'EUR' }]) {
+      const [g] = parseFreeGames([{ ...row, ...extra }], NOW2);
+      expect(g.regularPrice ?? null).toBeNull();
+      expect(beforeText(g)).toBeNull();
+      expect(freeSubline(g, NOW2)).toBe('Termina hoy a las 17:00');
+    }
+  });
+});
