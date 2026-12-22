@@ -254,7 +254,7 @@ Steam, Epic, GOG, PlayStation, Xbox, Nintendo eShop (Europa). Futuro: Instant Ga
 
 ## Arreglos de producción (22-dic-2026)
 - Gratis: `useFreeGamesState` devuelve `status` (loading/ready/error); «no hay ninguno» solo se dice con `ready` y lista vacía. `fetchFreeGamesResult` distingue fallo de vacío.
-- `/instalar` (`app/instalar.tsx`, textos en `features/install.ts`): pasos para añadir a pantalla de inicio (iPhone/Android) y APK de la release `app-latest`; no prometer App Store ni Google Play. La instalación en iPhone/Android reales NO está verificada.
+- `/instalar` (`app/instalar.tsx`, textos en `features/install.ts`): pasos para añadir a pantalla de inicio (iPhone/Android) y APK e `.ipa` (Sideloadly, caduca a los 7 días) de la release `app-latest`; no prometer App Store ni Google Play. La instalación en iPhone/Android reales NO está verificada.
 - Listados de ofertas: `groupDeals` (`features/deals.ts`) = una tarjeta por juego (la más barata; «también en…»). La ficha sigue enlazando cada tienda.
 - Historial: `withLivePrices` añade en pantalla (sin escribir) los precios vivos a la gráfica y al mínimo.
 - Portadas: no usar `label={false}` en listados (sin imagen quedaba un bloque sin nombre); solo el carrusel grande, que ya escribe el título encima.

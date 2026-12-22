@@ -4,7 +4,7 @@ import { useRouter } from 'expo-router';
 import { ScreenHeader } from '../src/components/ScreenHeader';
 import { TAB_BAR_SPACE } from '../src/components/GlassTabBar';
 import { GRID_PADDING } from '../src/components/useGrid';
-import { APK_NOTE, APK_URL, INSTALL_FOOT, INSTALL_SECTIONS } from '../src/features/install';
+import { APK_NOTE, APK_URL, INSTALL_FOOT, INSTALL_SECTIONS, IPA_INTRO, IPA_NOTES, IPA_STEPS, IPA_URL } from '../src/features/install';
 import { GITHUB_URL } from '../src/features/share';
 import { APPLE, fonts, fontSize, useTheme } from '../src/theme/tokens';
 
@@ -30,7 +30,19 @@ export default function Instalar() {
           </View>
         </Fragment>
       ))}
-      <Text style={[s.small, muted, s.gap]}>{APK_NOTE}</Text>
+      <Text accessibilityRole="header" aria-level={2} style={[s.h2, text]}>App para iPhone (.ipa)</Text>
+      <View style={card}>
+        <Text style={[s.p, text]}>{IPA_INTRO}</Text>
+        {IPA_STEPS.map((step, i) => (
+          <Text key={step} style={[s.p, text]}>{i + 1}. {step}</Text>
+        ))}
+        {IPA_NOTES.map((n) => <Text key={n} style={[s.small, muted]}>{n}</Text>)}
+      </View>
+      <Pressable onPress={() => { void Linking.openURL(IPA_URL); }} accessibilityRole="link" accessibilityLabel="Descargar el archivo IPA para iPhone" style={[s.btn, { backgroundColor: colors.focus, borderRadius: APPLE ? 999 : radius.row }]}>
+        <Text style={{ color: '#FFFFFF', fontFamily: fonts.body, fontSize: fontSize.md, fontWeight: '700' }}>Descargar IPA (iPhone)</Text>
+      </Pressable>
+      <Text accessibilityRole="header" aria-level={2} style={[s.h2, text]}>APK para Android</Text>
+      <Text style={[s.small, muted]}>{APK_NOTE}</Text>
       <Pressable onPress={() => { void Linking.openURL(APK_URL); }} accessibilityRole="link" accessibilityLabel="Descargar el APK para Android" style={[s.btn, { backgroundColor: colors.focus, borderRadius: APPLE ? 999 : radius.row }]}>
         <Text style={{ color: '#FFFFFF', fontFamily: fonts.body, fontSize: fontSize.md, fontWeight: '700' }}>Descargar APK (Android)</Text>
       </Pressable>
