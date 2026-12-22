@@ -35,7 +35,7 @@ function FreeCard({ game, width }: { game: FreeGame; width: number }) {
       ]}
     >
       <View style={[s.cover, { borderRadius: radius.cover, backgroundColor: colors.surfaceAlt }]}>
-        <CoverArt uri={game.imageUrl} title={game.title} size="md" label={false} />
+        <CoverArt uri={game.imageUrl} title={game.title} size="md" />
         <Scrim />
         <FreePlate label="Gratis" />
       </View>

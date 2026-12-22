@@ -31,7 +31,7 @@ export function AppHeader({ game, historicLow = false, favorite = false, onToggl
           accessibilityLabel="Ver la imagen más grande"
           style={[s.thumb, { backgroundColor: colors.surfaceAlt }, historicLow && { borderWidth: 2, borderColor: colors.signal }]}
         >
-          <CoverArt uri={game.imageUrl} title={game.title} size="sm" label={false} />
+          <CoverArt uri={game.imageUrl} title={game.title} size="sm" />
         </Pressable>
         <View style={s.info}>
           <Text accessibilityRole="header" style={[s.title, { color: colors.text, fontFamily: fonts.display }]} numberOfLines={3}>{game.title}</Text>

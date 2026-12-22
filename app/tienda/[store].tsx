@@ -1,3 +1,4 @@
+import { groupDeals } from '../../src/features/deals';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StoreRow } from '../../src/components/StoreRow';
@@ -34,7 +35,7 @@ export default function TiendaPage() {
       </ScrollView>
     );
   }
-  const mine = (deals ?? []).filter((d) => d.store === id);
+  const mine = groupDeals((deals ?? []).filter((d) => d.store === id));
   return (
     <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={[s.page, { paddingBottom: 48 + TAB_BAR_SPACE }]}>
       <ScreenHeader title={`Ofertas en ${page.name}`} onBack={back} backLabel="Volver" />

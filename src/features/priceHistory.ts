@@ -47,6 +47,22 @@ export function parseHistory(body: unknown): HistoryPoint[] {
   return out.sort((a, b) => a.at - b.at);
 }
 
+/**
+ * Añade al historial los precios que acabamos de ver en las tiendas (`now`), para que la gráfica y el mínimo incluyan
+ * hoy (el historial guardado solo anota cambios y no todos los juegos se revisan cada día). Solo si ya hay historial,
+ * en su misma moneda y sin Nintendo (su feed no es oficial, igual que en `parseHistory`). No escribe nada.
+ */
+export function withLivePrices(points: HistoryPoint[], offers: { store: StoreId; price: number | null; currency: string }[], now: number): HistoryPoint[] {
+  const currency = historyCurrency(points);
+  if (!currency) return points;
+  const live: HistoryPoint[] = [];
+  for (const o of offers) {
+    if (o.store === 'nintendo' || o.price == null || o.price < 0 || o.currency !== currency) continue;
+    live.push({ store: o.store, price: o.price, currency, at: now });
+  }
+  return live.length > 0 ? [...points, ...live] : points;
+}
+
 /** Moneda con más puntos (la del historial que se muestra). */
 export function historyCurrency(points: HistoryPoint[]): string | null {
   const counts = new Map<string, number>();

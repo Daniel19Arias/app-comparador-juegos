@@ -49,7 +49,7 @@ function Item({ r }: { r: Release }) {
   const body = (
     <>
       <View style={[s.thumb, { borderRadius: radius.row, backgroundColor: colors.surfaceAlt }]}>
-        <CoverArt uri={r.imageUrl} title={r.title} size="sm" label={false} />
+        <CoverArt uri={r.imageUrl} title={r.title} size="sm" />
       </View>
       <View style={s.text}>
         <Text numberOfLines={2} style={{ color: colors.text, fontFamily: fonts.body, fontSize: fontSize.md, fontWeight: '600' }}>{r.title}</Text>
@@ -116,7 +116,7 @@ function Hero({ r, reason }: { r: Release; reason: string }) {
     return (
       <View accessibilityLabel={`Destacado: ${r.title}`} style={[s.aHero, { backgroundColor: colors.surface }]}>
         <View style={[s.aBanner, { backgroundColor: colors.surfaceAlt }]}>
-          <CoverArt uri={r.imageUrl} title={r.title} size="lg" label={false} />
+          <CoverArt uri={r.imageUrl} title={r.title} size="lg" />
           {cd && <View style={s.aPill}><Text style={s.aPillText}>{cd.charAt(0).toUpperCase() + cd.slice(1)}</Text></View>}
         </View>
         <View style={s.aBody}>
@@ -138,7 +138,7 @@ function Hero({ r, reason }: { r: Release; reason: string }) {
   return (
     <View accessibilityLabel={`Destacado: ${r.title}`} style={[s.hero, row && s.heroRow, { borderColor: colors.focus, borderRadius: radius.row, backgroundColor: colors.surface }]}>
       <View style={[s.heroImg, row && s.heroImgRow, !r.imageUrl && (row ? s.heroStripeRow : s.heroStripe), { backgroundColor: colors.surfaceAlt }]}>
-        <CoverArt uri={r.imageUrl} title={r.title} size="lg" label={false} />
+        <CoverArt uri={r.imageUrl} title={r.title} size="lg" />
       </View>
       <View style={[s.heroBody, row && s.heroBodyRow]}>
         <Text accessibilityRole="header" aria-level={3} style={{ color: colors.text, fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: '700' }}>{r.title}</Text>

@@ -1,6 +1,4 @@
 import { useState } from 'react';
-import { Linking } from 'react-native';
-import { GITHUB_URL } from '../features/share';
 import { ACCOUNTS_ENABLED, FEEDBACK_ENABLED } from '../features/accountsConfig';
 import { View, Text, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
 import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, APPLE } from '../theme/tokens';
@@ -29,6 +27,7 @@ import { ReleasesRows } from './ReleasesRows';
 import { ForYouSection } from './ForYouSection';
 import { TopSellersSection } from './TopSellersSection';
 import type { FreeGame } from '../features/freeGames';
+import type { FreeStatus } from '../features/useStoredState';
 import type { Favorite } from '../features/favorites';
 import type { Deal } from '../features/deals';
 import type { StoreId } from '../stores/types';
@@ -38,10 +37,12 @@ const COMPARED: StoreId[] = ['steam', 'epic', 'gog', 'xbox', 'playstation', 'nin
 
 /** Estado vacío inicial: titular, favoritos guardados (si hay), sugerencias en baldosas y tiendas comparadas. */
 export function EmptyState({
-  onPick, favorites, onRemoveFavorite, onShowFavorites, deals = [], freeGames = [], country = 'ES', dealsFailed = false, onRetryDeals, onFocusSearch,
+  onPick, favorites, onRemoveFavorite, onShowFavorites, deals = [], freeGames = [], freeStatus = 'ready', onRetryFree, country = 'ES', dealsFailed = false, onRetryDeals, onFocusSearch,
 }: {
   /** Enfoca el cuadro de búsqueda (botón «Buscar mi juego»). */
   onFocusSearch?: () => void;
+  freeStatus?: FreeStatus;
+  onRetryFree?: () => void;
   /** La petición de ofertas falló: se avisa con «Reintentar» en vez de dejar el inicio vacío. */
   dealsFailed?: boolean;
   onRetryDeals?: () => void;
@@ -77,12 +78,12 @@ export function EmptyState({
             Compara su precio en Steam, Epic, GOG, Xbox, PlayStation y Nintendo. Gratis y sin anuncios.
           </Text>
           <Pressable
-            onPress={() => { void Linking.openURL(GITHUB_URL); }}
+            onPress={() => { router.push('/instalar'); }}
             accessibilityRole="link"
             accessibilityLabel="Instalar la app para Android y iPhone"
             style={s.installLink}
           >
-            <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Instalar la app (Android y iPhone) ↗</Text>
+            <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Instalar la app (Android y iPhone) ›</Text>
           </Pressable>
         </View>
       )}
@@ -97,7 +98,7 @@ export function EmptyState({
 
       {APPLE && <Reveal index={0} style={s.reveal}><HomeHero deals={deals} onSearch={onFocusSearch ?? (() => {})} /></Reveal>}
 
-      {APPLE && <Reveal index={0} style={s.reveal}><FreeToday games={freeGames} /></Reveal>}
+      {APPLE && <Reveal index={0} style={s.reveal}><FreeToday games={freeGames} status={freeStatus} onRetry={onRetryFree} /></Reveal>}
 
       {APPLE && <Reveal index={0} style={s.reveal}><StoreBar /><QuickLinks /></Reveal>}
 

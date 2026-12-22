@@ -10,7 +10,7 @@ import { freeTitleTag } from '../src/features/seo';
 import { PushToggle } from '../src/components/PushToggle';
 import { PrimeSection } from '../src/components/PrimeSection';
 import { REDEEM_SECTIONS } from '../src/features/redeem';
-import { useFreeGames } from '../src/features/useStoredState';
+import { useFreeGamesState } from '../src/features/useStoredState';
 import { STORE_COLORS } from '../src/theme/stores';
 import { fonts, fontSize, useTheme } from '../src/theme/tokens';
 
@@ -18,8 +18,8 @@ import { fonts, fontSize, useTheme } from '../src/theme/tokens';
 export default function Gratis() {
   const { colors } = useTheme();
   const router = useRouter();
-  const [reload] = useState(0);
-  const games = useFreeGames(reload);
+  const [reload, setReload] = useState(0);
+  const { games, status } = useFreeGamesState(reload);
   // Título de la pestaña con el juego y la fecha reales cuando los hay (el HTML prerenderizado lleva el genérico).
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof document === 'undefined') return;
@@ -33,8 +33,8 @@ export default function Gratis() {
       <ScreenHeader title="Juegos gratis y cómo canjearlos" onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))} backLabel="Volver" />
       <Source color={STORE_COLORS.epic} name="Epic Games Store" rule="Gratis para todos: solo necesitas una cuenta de Epic (también gratuita)." />
       <View style={s.block}>
-        {games.length > 0 ? (
-          <FreeToday games={games} title="Gratis ahora en Epic" guide={false} />
+        {status !== 'ready' || games.length > 0 ? (
+          <FreeToday games={games} status={status} onRetry={() => setReload((k) => k + 1)} title="Gratis ahora en Epic" guide={false} />
         ) : (
           <Text style={[s.p, { color: colors.textMuted, fontFamily: fonts.body, marginTop: 0 }]}>
             Ahora mismo no tenemos ningún juego gratis de Epic vigente. Epic cambia sus regalos con frecuencia: vuelve más tarde o activa el aviso de abajo.

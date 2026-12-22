@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, ScrollView, Platform, StyleSheet, LayoutAnimation, type PressableStateCallbackType } from 'react-native';
-import type { Deal } from '../features/deals';
+import { dealGameKey, dealStores, groupDeals, type Deal } from '../features/deals';
 import { formatMoney, spokenBestPrice } from '../features/money';
 import { CoverArt } from './CoverArt';
 import { ANDROID, APPLE, IOS, useReducedMotion, useTheme, useDepth, fonts, fontSize, focusRing, focusVisible, UNDERLINE } from '../theme/tokens';
@@ -35,7 +35,7 @@ function DealCard({ deal, width }: { deal: Deal; width: number }) {
       ]}
     >
       <View style={[s.cover, { borderRadius: radius.cover, backgroundColor: colors.surfaceAlt }]}>
-        <CoverArt uri={deal.imageUrl} title={deal.title} size="md" label={false} />
+        <CoverArt uri={deal.imageUrl} title={deal.title} size="md" />
         <Scrim />
         <SavingTag pct={deal.discountPct} />
         <PricePlate text={formatMoney(deal.price, deal.currency)} label={spokenBestPrice(deal.price, deal.currency, store, deal.discountPct)} narrow={narrow} />
@@ -197,9 +197,11 @@ export function DealsSection({ deals }: { deals: Deal[] | null }) {
   // Mientras cargan, se reserva el hueco del carrusel para que lo de abajo no salte al llegar los datos.
   if (deals === null) return <View accessibilityElementsHidden style={[s.block, { minHeight: 56 + inner / (width >= 640 ? 3.2 : 1.6) }]}><View style={{ height: inner / (width >= 640 ? 3.2 : 1.6), marginTop: 36, borderRadius: radius.cover, backgroundColor: colors.surfaceAlt }} /></View>;
   if (deals.length === 0) return null;
-  const heroes = [...deals.filter((d) => d.imageUrl), ...deals.filter((d) => !d.imageUrl)].slice(0, HERO_COUNT);
+  const games = groupDeals(deals); // una sola tarjeta por juego
+  const heroes = [...games.filter((d) => d.imageUrl), ...games.filter((d) => !d.imageUrl)].slice(0, HERO_COUNT);
+  const heroKeys = new Set(heroes.map((d) => dealGameKey(d.title)));
   const stores = [...new Set(deals.map((d) => d.store))];
-  const filtered = deals.filter((d) => !heroes.includes(d) && (store === 'all' || d.store === store));
+  const filtered = (store === 'all' ? games : groupDeals(deals.filter((d) => d.store === store))).filter((d) => !heroKeys.has(dealGameKey(d.title)));
   const shown = all ? filtered : filtered.slice(0, FIRST_PAGE);
   return (
     <View style={s.block}>
@@ -217,7 +219,7 @@ export function DealsSection({ deals }: { deals: Deal[] | null }) {
             title: d.title,
             price: formatMoney(d.price, d.currency),
             tag: `-${d.discountPct}%`,
-            meta: i === 0 && d.discountPct >= 50 ? `Mayor descuento · ${STORE_NAMES[d.store]}` : STORE_NAMES[d.store],
+            meta: i === 0 && d.discountPct >= 50 ? `Mayor descuento · ${dealStores(d)}` : dealStores(d),
             label: `${d.title}. ${spokenBestPrice(d.price, d.currency, STORE_NAMES[d.store], d.discountPct)}. Abre la ficha`,
             onPress: () => router.push({ pathname: '/juego/[key]', params: { key: normalizeTitle(d.title) } }),
           }))}

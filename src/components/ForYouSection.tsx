@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { StoreRow } from './StoreRow';
 import { SectionHeader } from './SectionHeader';
-import type { Deal } from '../features/deals';
+import { dealStores, groupDeals, type Deal } from '../features/deals';
 import type { Favorite } from '../features/favorites';
 import { formatMoney, spokenBestPrice } from '../features/money';
 import { normalizeTitle } from '../services/grouping';
@@ -13,7 +13,7 @@ export function ForYouSection({ deals, favorites }: { deals: Deal[] | null; favo
   const router = useRouter();
   if (!deals?.length || !favorites.length) return null;
   const keys = new Set(favorites.map((f) => f.key));
-  const mine = deals.filter((d) => keys.has(normalizeTitle(d.title))).slice(0, 4);
+  const mine = groupDeals(deals).filter((d) => keys.has(normalizeTitle(d.title))).slice(0, 4);
   if (!mine.length) return null;
   return (
     <View style={{ width: '100%', gap: 12 }}>
@@ -24,7 +24,7 @@ export function ForYouSection({ deals, favorites }: { deals: Deal[] | null; favo
             key={d.key}
             uri={d.imageUrl}
             title={d.title}
-            subtitle={STORE_NAMES[d.store]}
+            subtitle={dealStores(d)}
             action={formatMoney(d.price, d.currency)}
             badge={`-${d.discountPct}%`}
             onPress={() => router.push({ pathname: '/juego/[key]', params: { key: normalizeTitle(d.title) } })}

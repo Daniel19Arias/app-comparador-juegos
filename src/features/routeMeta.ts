@@ -19,6 +19,7 @@ const PAGES: Record<string, { title: string; description: string; h1: string; no
   '/ofertas': { title: 'Mejores ofertas de videojuegos | Gangazo', description: `Las mayores rebajas del momento en ${STORES}.`, h1: 'Mejores ofertas' },
   '/gratis': { title: 'Juegos gratis y cómo canjearlos | Gangazo', description: 'Los juegos gratis de Epic y Amazon Prime ahora mismo y los pasos para reclamarlos y quedártelos.', h1: 'Juegos gratis y cómo canjearlos' },
   '/rebajas': { title: 'Rebajas de Steam: próximas fechas y ofertas del -50 % | Gangazo', description: 'Solo Steam: fechas oficiales de sus próximas rebajas y sus juegos con -50 % o más ahora mismo.', h1: 'Rebajas de Steam' },
+  '/instalar': { title: 'Instalar Gangazo en iPhone y Android | Gangazo', description: 'Cómo añadir Gangazo a la pantalla de inicio en iPhone y Android, y dónde está el APK. No está en App Store ni Google Play.', h1: 'Instalar Gangazo' },
   '/metodo': { title: 'Cómo comprobamos los precios | Gangazo', description: 'De dónde salen los precios de Gangazo, qué descartamos, qué límites tienen y por qué nadie paga por aparecer.', h1: 'Cómo comprobamos los precios' },
   '/legal': { title: 'Aviso legal y privacidad | Gangazo', description: 'Qué datos guarda Gangazo, qué enlaces son de afiliado y cómo contactar.', h1: 'Aviso legal y privacidad' },
   '/ajustes': { title: 'Ajustes | Gangazo', description: 'País, avisos y datos de la aplicación.', h1: 'Ajustes', noindex: true },

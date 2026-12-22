@@ -1,3 +1,4 @@
+import { dealStores, groupDeals } from '../src/features/deals';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -22,7 +23,7 @@ export default function Ofertas() {
   const { deals, failed } = useFeaturedDeals(country, reload);
   const [store, setStore] = useState<string>('all');
   const stores = useMemo(() => [...new Set((deals ?? []).map((d) => d.store))], [deals]);
-  const shown = (deals ?? []).filter((d) => store === 'all' || d.store === store);
+  const shown = groupDeals((deals ?? []).filter((d) => store === 'all' || d.store === store));
   const chip = (id: string, label: string) => {
     const on = store === id;
     return (
@@ -60,7 +61,7 @@ export default function Ofertas() {
               key={d.key}
               uri={d.imageUrl}
               title={d.title}
-              subtitle={STORE_NAMES[d.store]}
+              subtitle={dealStores(d)}
               action={formatMoney(d.price, d.currency)}
               badge={`-${d.discountPct}%`}
               onPress={() => router.push({ pathname: '/juego/[key]', params: { key: normalizeTitle(d.title) } })}

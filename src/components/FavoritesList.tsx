@@ -173,7 +173,7 @@ export function FavoritesList({ items, country = 'ES', getAlert, isOwned, onRemo
             return (
               <Pressable key={f.key} onPress={() => { tapLight(); router.push({ pathname: '/juego/[key]', params: { key: f.key } }); }} accessibilityRole="link" accessibilityLabel={`${f.title}${l ? `. ${formatMoney(l.price, l.currency)}` : ''}${owned ? '. Ya lo tienes' : ''}. Abrir ficha`} style={s.card}>
                 <View style={[s.cover, { backgroundColor: colors.surfaceAlt }]}>
-                  <CoverArt uri={f.imageUrl} title={f.title} size="sm" label={false} />
+                  <CoverArt uri={f.imageUrl} title={f.title} size="sm" />
                   {l?.saving != null && l.saving > 0 && (
                     <View style={[s.save, { backgroundColor: colors.signal }]}><Text style={{ color: colors.onSignal, fontFamily: fonts.body, fontSize: 12, fontWeight: '800' }}>-{l.saving}%</Text></View>
                   )}

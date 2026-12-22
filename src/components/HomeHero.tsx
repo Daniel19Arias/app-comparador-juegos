@@ -1,8 +1,7 @@
-import { Linking, Pressable, StyleSheet, Text, View, Platform } from 'react-native';
+import { Pressable, StyleSheet, Text, View, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import { latestSeen, type Deal } from '../features/deals';
 import { updatedText } from '../features/freshness';
-import { GITHUB_URL } from '../features/share';
 import { useTheme, fonts, fontSize, APPLE } from '../theme/tokens';
 
 /**
@@ -28,8 +27,8 @@ export function HomeHero({ deals, onSearch }: { deals: Deal[] | null; onSearch: 
       </View>
       {stamp && <Text style={[s.stamp, { color: colors.textMuted, fontFamily: fonts.body }]}>{stamp}</Text>}
       {Platform.OS === 'web' && (
-        <Pressable onPress={() => { void Linking.openURL(GITHUB_URL); }} accessibilityRole="link" accessibilityLabel="Instalar la app para Android y iPhone" style={s.install}>
-          <Text style={{ color: colors.focus, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Instalar la app (Android y iPhone) ↗</Text>
+        <Pressable onPress={() => { router.push('/instalar'); }} accessibilityRole="link" accessibilityLabel="Instalar la app para Android y iPhone" style={s.install}>
+          <Text style={{ color: colors.focus, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Instalar la app (Android y iPhone) ›</Text>
         </Pressable>
       )}
     </View>

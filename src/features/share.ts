@@ -21,5 +21,5 @@ export function appShareText(): string {
 
 /** Mensaje completo: web para probarla al momento y GitHub para instalar la app (Android/iPhone). */
 export function appShareMessage(): string {
-  return `${appShareText()}\n\nPruébalo sin instalar: ${PUBLIC_BASE_URL}\nInstalar la app (Android y iPhone): ${GITHUB_URL}`;
+  return `${appShareText()}\n\nPruébalo sin instalar: ${PUBLIC_BASE_URL}\nInstalar la app (Android y iPhone): ${PUBLIC_BASE_URL}/instalar`;
 }

@@ -35,7 +35,7 @@ test('estilo app: a 320px el título de un resultado no se parte por la mitad', 
   await page.goto('/?ios=1&nointro=1');
   await page.getByLabel('Buscar juego').fill('hades');
   await page.keyboard.press('Enter');
-  const title = page.getByRole('link', { name: /^Hades\./ }).first().getByText('Hades', { exact: true });
+  const title = page.getByRole('link', { name: /^Hades\./ }).first().getByText('Hades', { exact: true }).last();
   await expect(title).toBeVisible();
   expect((await title.boundingBox())!.height).toBeLessThan(26); // una sola línea
 });

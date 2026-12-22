@@ -48,8 +48,8 @@ test.describe('novedades', () => {
     const hero = page.getByLabel('Destacado: Grand Theft Auto VI');
     await expect(hero).toBeVisible();
     await expect(hero.getByText(/Uno de los más esperados/)).toBeVisible();
-    await expect(page.getByText('Grand Theft Auto VI')).toHaveCount(1);
-    await expect(page.getByText('Juego Nuevo')).toBeVisible();
+    await expect(page.getByText('Grand Theft Auto VI')).toHaveCount(2); // 2 = nombre en la portada sin imagen + título del destacado (no sale otra vez en las listas)
+    await expect(page.getByText('Juego Nuevo').last()).toBeVisible();
   });
 
   test('pasadas unas semanas del lanzamiento, GTA VI deja de ser el destacado y sale el siguiente', async ({ page }) => {
@@ -58,7 +58,7 @@ test.describe('novedades', () => {
     await page.goto('/novedades');
     await expect(page.getByLabel('Destacado: Fable')).toBeVisible();
     await expect(page.getByLabel('Destacado: Grand Theft Auto VI')).toHaveCount(0);
-    await expect(page.getByText('Grand Theft Auto VI')).toBeVisible(); // sigue en «Recién salidos» hasta los 45 días
+    await expect(page.getByText('Grand Theft Auto VI').last()).toBeVisible(); // sigue en «Recién salidos» hasta los 45 días
   });
 
   test('un favorito pasa por delante del hype', async ({ page }) => {
@@ -68,7 +68,7 @@ test.describe('novedades', () => {
     const hero = page.getByLabel('Destacado: Juego Nuevo');
     await expect(hero).toBeVisible();
     await expect(hero.getByText(/favoritos/i)).toBeVisible();
-    await expect(page.getByText('Grand Theft Auto VI')).toBeVisible(); // pasa a la lista
+    await expect(page.getByText('Grand Theft Auto VI').last()).toBeVisible(); // pasa a la lista
   });
 
   test('lo buscado se guarda y sube un juego (GTA por su alias)', async ({ page }) => {

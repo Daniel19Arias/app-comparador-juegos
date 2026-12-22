@@ -25,7 +25,7 @@ export function GameHero({ game, historicLow = false }: { game: GameResult; hist
   return (
     <View>
       <View style={[s.cover, { borderRadius: radius.cover, backgroundColor: colors.surfaceAlt }, historicLow && { borderWidth: 3, borderColor: colors.signal }]}>
-        <CoverArt uri={game.imageUrl} title={game.title} size="lg" label={false} />
+        <CoverArt uri={game.imageUrl} title={game.title} size="lg" />
         {priced && !APPLE && (
           <>
             <Scrim />

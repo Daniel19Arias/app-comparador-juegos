@@ -5,6 +5,7 @@ import { ShareChannels } from './ShareChannels';
 import { freeSubline } from '../features/freeGames';
 import { freeShareParts } from '../features/shareLinks';
 import type { FreeGame } from '../features/freeGames';
+import type { FreeStatus } from '../features/useStoredState';
 import { STORE_NAMES } from '../theme/stores';
 import { useTheme, fonts, fontSize, APPLE } from '../theme/tokens';
 
@@ -15,9 +16,27 @@ const MAX = 3;
  * Cada fila: portada, título, tienda, hasta cuándo (solo si la tienda da fecha), botón para canjear en la tienda y compartir.
  * No muestra precio habitual: el feed de gratis no lo trae y no se inventa. Sin juegos vigentes no pinta nada.
  */
-export function FreeToday({ games, title = 'Gratis hoy', guide = true }: { games: FreeGame[]; title?: string; /** Enlace «Cómo canjear» (sobra en /gratis). */ guide?: boolean }) {
+export function FreeToday({ games, status = 'ready', onRetry, title = 'Gratis hoy', guide = true }: { games: FreeGame[]; status?: FreeStatus; onRetry?: () => void; title?: string; /** Enlace «Cómo canjear» (sobra en /gratis). */ guide?: boolean }) {
   const { colors, radius } = useTheme();
   const router = useRouter();
+  if (status !== 'ready') {
+    // Aún no sabemos si hay gratis: nunca se afirma que no hay.
+    return (
+      <View style={s.block} accessibilityLabel={title}>
+        <Text accessibilityRole="header" aria-level={2} style={[s.title, { color: colors.text, fontFamily: fonts.display }]}>{title}</Text>
+        <View style={[s.card, { backgroundColor: colors.surface, borderRadius: APPLE ? 16 : radius.plate }]}>
+          <Text accessibilityLiveRegion="polite" style={[s.sub, { color: colors.textMuted, fontFamily: fonts.body }]}>
+            {status === 'loading' ? 'Comprobando el gratis de hoy…' : 'No hemos podido comprobar el gratis de hoy.'}
+          </Text>
+          {status === 'error' && onRetry && (
+            <Pressable onPress={onRetry} accessibilityRole="button" accessibilityLabel="Reintentar" style={[s.cta, { backgroundColor: colors.focus, borderRadius: APPLE ? 999 : radius.row }]}>
+              <Text style={{ color: '#FFFFFF', fontFamily: fonts.body, fontSize: fontSize.md, fontWeight: '700' }}>Reintentar</Text>
+            </Pressable>
+          )}
+        </View>
+      </View>
+    );
+  }
   if (games.length === 0) return null;
   const now = Date.now();
   const shown = games.slice(0, MAX);
@@ -38,7 +57,7 @@ export function FreeToday({ games, title = 'Gratis hoy', guide = true }: { games
           <View key={g.key} style={[s.card, { backgroundColor: colors.surface, borderRadius: APPLE ? 16 : radius.plate }]}>
             <View style={s.top}>
               <View style={[s.thumb, { borderRadius: APPLE ? 12 : radius.cover, backgroundColor: colors.surfaceAlt }]}>
-                <CoverArt uri={g.imageUrl} title={g.title} size="md" label={false} />
+                <CoverArt uri={g.imageUrl} title={g.title} size="sm" />
               </View>
               <View style={s.info}>
                 <Text style={[s.name, { color: colors.text, fontFamily: fonts.body }]} numberOfLines={2}>{g.title}</Text>

@@ -7,7 +7,7 @@ import { compareGame } from '../../src/services/compare';
 import { recallGame } from '../../src/services/gameStore';
 import { findGameForKey, type GameResult } from '../../src/services/grouping';
 import { fetchPriceHistory } from '../../src/services/priceHistory';
-import { bestOverTime, historyCurrency, historyStats, historyVerdict, isHistoricLow, lowestWithin, saleStats, storeHistory, type HistoryPoint } from '../../src/features/priceHistory';
+import { bestOverTime, historyCurrency, historyStats, historyVerdict, isHistoricLow, lowestWithin, saleStats, storeHistory, withLivePrices, type HistoryPoint } from '../../src/features/priceHistory';
 import { gameTitleTag } from '../../src/features/seo';
 import { TrackButton } from '../../src/components/TrackButton';
 import { DetailSkeleton } from '../../src/components/DetailSkeleton';
@@ -42,7 +42,7 @@ import { shortDate } from '../../src/features/freshness';
 const CHART_H = 132;
 
 /** Gráfico en escalones: el precio se mantiene hasta el siguiente cambio. Eje desde cerca del mínimo para que se vea la bajada. */
-function PriceChart({ series, currency }: { series: { at: number; price: number }[]; currency: string }) {
+function PriceChart({ series, currency, checkedNow }: { series: { at: number; price: number }[]; currency: string; /** El precio de hoy se acaba de ver en las tiendas: la línea llega hasta hoy. */ checkedNow: boolean }) {
   const { colors } = useTheme();
   const max = Math.max(...series.map((p) => p.price));
   const min = Math.min(...series.map((p) => p.price));
@@ -56,11 +56,12 @@ function PriceChart({ series, currency }: { series: { at: number; price: number 
   const weights = series.map((p, i) => Math.max(((series[i + 1]?.at ?? end) - p.at) / total, 0.1));
   const wsum = weights.reduce((a, b) => a + b, 0);
   const date = (at: number) => madridDate(at, { day: 'numeric', month: 'short', year: '2-digit' });
+  const endLabel = checkedNow ? 'hoy' : date(last.at);
   const label = { color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs, fontVariant: ['tabular-nums' as const] };
   return (
     <View
       accessible
-      accessibilityLabel={`Historial del mejor precio, del ${date(series[0].at)} al ${date(last.at)}: de ${spokenMoney(series[0].price, currency)} a ${spokenMoney(last.price, currency)}, máximo ${spokenMoney(max, currency)}, mínimo ${spokenMoney(min, currency)}`}
+      accessibilityLabel={`Historial del mejor precio, del ${date(series[0].at)} al ${checkedNow ? 'día de hoy' : date(last.at)}: de ${spokenMoney(series[0].price, currency)} a ${spokenMoney(last.price, currency)}, máximo ${spokenMoney(max, currency)}, mínimo ${spokenMoney(min, currency)}`}
       style={s.chartBox}
     >
       <Text style={{ color: colors.text, fontFamily: fonts.display, fontSize: fontSize.xxl, lineHeight: 44, fontWeight: '800', fontVariant: ['tabular-nums'] }}>{formatMoney(last.price, currency)}</Text>
@@ -82,7 +83,9 @@ function PriceChart({ series, currency }: { series: { at: number; price: number 
                 return (
                   <Text
                     style={{
-                      position: 'absolute', left: inside ? 8 : 0, bottom: inside ? 8 : y(p.price) * CHART_H + 6,
+                      position: 'absolute',
+                      // El último tramo puede ser muy estrecho (el precio de hoy): su etiqueta crece hacia la izquierda.
+                      ...(inside || i < series.length - 1 ? { left: inside ? 8 : 0 } : { right: 0 }), bottom: inside ? 8 : y(p.price) * CHART_H + 6,
                       color: inside && isMin ? colors.onSignal : colors.text, fontFamily: fonts.display, fontSize: fontSize.sm, fontWeight: '800',
                       fontVariant: ['tabular-nums'], ...(Platform.OS === 'web' ? ({ whiteSpace: 'nowrap' } as object) : {}),
                     }}
@@ -97,7 +100,7 @@ function PriceChart({ series, currency }: { series: { at: number; price: number 
       </View>
       <View style={s.axis}>
         <Text style={label}>{date(series[0].at)}</Text>
-        <Text style={label}>{date(last.at)}</Text>
+        <Text style={label}>{endLabel}</Text>
       </View>
     </View>
   );
@@ -238,8 +241,12 @@ export default function GameDetail() {
     return () => { document.title = prev; };
   }, [game]);
 
-  const currency = useMemo(() => historyCurrency(history), [history]);
-  const series = useMemo(() => (currency ? bestOverTime(history, currency) : []), [history, currency]);
+  // Último cambio GUARDADO y, encima, los precios que vemos ahora en las tiendas.
+  const lastRecorded = history.length > 0 ? history[history.length - 1].at : null;
+  const merged = useMemo(() => (game ? withLivePrices(history, game.offers, Date.now()) : history), [history, game]);
+  const checkedNow = merged.length > history.length;
+  const currency = useMemo(() => historyCurrency(merged), [merged]);
+  const series = useMemo(() => (currency ? bestOverTime(merged, currency) : []), [merged, currency]);
   const stats = useMemo(() => historyStats(series), [series]);
 
   const periods = useMemo(() => {
@@ -250,7 +257,7 @@ export default function GameDetail() {
     ].filter((x): x is { label: string; low: { price: number; at: number } } => x.low != null);
   }, [series]);
   const sales = useMemo(() => saleStats(series), [series]);
-  const perStore = useMemo(() => (currency ? storeHistory(history, currency) : []), [history, currency]);
+  const perStore = useMemo(() => (currency ? storeHistory(merged, currency) : []), [merged, currency]);
 
   const verdict = useMemo(
     () => (game?.best ? buyVerdict({ price: game.best.price, currency: game.best.currency, regularPrice: game.best.regularPrice ?? null, stats, historyCurrency: currency, drops: sales?.drops ?? null }) : null),
@@ -366,7 +373,14 @@ export default function GameDetail() {
           <Section title="Historial de precios">
           {stats && currency ? (
             <>
-              <PriceChart series={series} currency={currency} />
+              <PriceChart series={series} currency={currency} checkedNow={checkedNow} />
+              {lastRecorded != null && (
+                <Text style={[s.note, muted]}>
+                  {checkedNow
+                    ? `Último cambio de precio registrado: ${shortDate(lastRecorded)}. La gráfica incluye el precio que vemos hoy en las tiendas.`
+                    : `Último punto registrado: ${shortDate(lastRecorded)}. No tenemos el precio de hoy para añadirlo.`}
+                </Text>
+              )}
               <Text style={[s.note, text]}>
                 {historyVerdict(stats) === 'at-low'
                   ? 'Ahora está en su precio más bajo registrado.'

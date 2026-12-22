@@ -1,7 +1,7 @@
 {
   "name": "Gangazo · Comparador de precios",
   "short_name": "Gangazo",
-  "description": "Compara el precio de cualquier videojuego entre Steam, Epic, GOG y Xbox.",
+  "description": "Compara el precio de cualquier videojuego entre Steam, Epic, GOG, Xbox, PlayStation y Nintendo.",
   "lang": "es",
   "start_url": "/",
   "scope": "/",
