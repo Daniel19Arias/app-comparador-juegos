@@ -56,3 +56,15 @@ test('Ajustes: enlace a la descarga de la app y a la guía', async ({ page }) =>
   await expect(page.getByRole('link', { name: 'Descargar la app (Android y iPhone)' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Ver la guía de bienvenida' })).toBeVisible();
 });
+
+test('inicio: acceso a favoritos y avisos sin cuenta; ficha con compartir, preguntas y desde cuándo hay historial', async ({ page }) => {
+  await mockBackend(page, { free: [] });
+  await page.goto('/?ios=1&nointro=1');
+  await expect(page.getByRole('link', { name: 'Ver favoritos y avisos de precio' })).toBeVisible();
+  await page.goto('/juego/hades?ios=1&nointro=1');
+  await expect(page.getByRole('link', { name: /Compartir Hades por WhatsApp/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Compartir Hades por Telegram/ })).toBeVisible();
+  await expect(page.getByText('¿Dónde está más barato Hades?')).toBeVisible();
+  await expect(page.getByText('¿Cuál es el precio más bajo de Hades?')).toBeVisible();
+  await expect(page.getByText(/Todavía no tenemos historial suficiente/)).toBeVisible();
+});

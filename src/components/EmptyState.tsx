@@ -14,6 +14,7 @@ import { DealsSection } from './DealsSection';
 import { FreeGamesSection } from './FreeGamesSection';
 import { FreeToday } from './FreeToday';
 import { HomeHero } from './HomeHero';
+import { MyListStrip } from './MyListStrip';
 import { useRouter } from 'expo-router';
 import { PushToggle } from './PushToggle';
 import { ActionPill } from './ActionPill';
@@ -99,6 +100,8 @@ export function EmptyState({
       {APPLE && <Reveal index={0} style={s.reveal}><FreeToday games={freeGames} /></Reveal>}
 
       {APPLE && <Reveal index={0} style={s.reveal}><StoreBar /><QuickLinks /></Reveal>}
+
+      {APPLE && <Reveal index={1} style={s.reveal}><MyListStrip count={favorites.length} onOpen={onShowFavorites} /></Reveal>}
 
       {APPLE && <Reveal index={1} style={s.reveal}><ForYouSection deals={deals} favorites={favorites} /></Reveal>}
 

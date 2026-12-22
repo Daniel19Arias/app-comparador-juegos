@@ -33,6 +33,10 @@ import { buyVerdict } from '../../src/features/verdict';
 import { StickyBuy } from '../../src/components/StickyBuy';
 import { StoreLogo } from '../../src/components/StoreLogo';
 import { InstantGamingLink } from '../../src/components/InstantGamingLink';
+import { ShareChannels } from '../../src/components/ShareChannels';
+import { gameShareParts } from '../../src/features/shareLinks';
+import { gameFaq } from '../../src/features/faq';
+import { shortDate } from '../../src/features/freshness';
 
 const CHART_H = 132;
 
@@ -251,6 +255,7 @@ export default function GameDetail() {
     () => (game?.best ? buyVerdict({ price: game.best.price, currency: game.best.currency, regularPrice: game.best.regularPrice ?? null, stats, historyCurrency: currency, drops: sales?.drops ?? null }) : null),
     [game, stats, currency, sales],
   );
+  const faq = useMemo(() => (game ? gameFaq(game.title, game.offers, game.best, stats, currency, series.length > 0 ? series[0].at : null) : []), [game, stats, currency, series]);
   const historicLow = game?.best ? isHistoricLow(stats, game.best.price, game.best.currency, currency) : false;
 
   const alertBox = game && !owned.isOwned(game.key) ? <PriceAlertBox game={game} current={alerts.get(game.key)} onSet={alerts.set} onClear={() => alerts.clear(game.key)} /> : null;
@@ -333,6 +338,13 @@ export default function GameDetail() {
 
           </View>
 
+          <View style={{ marginTop: 8 }}>
+            <ShareChannels
+              label={game.title}
+              part={gameShareParts(game.title, game.best?.price != null ? formatMoney(game.best.price, game.best.currency) : null, game.best ? game.best.store : null, game.key)}
+            />
+          </View>
+
           {!APPLE && alertBox}
 
           <Section title="Dónde comprarlo">
@@ -359,6 +371,7 @@ export default function GameDetail() {
                   ? 'Ahora está en su precio más bajo registrado.'
                   : `Mínimo registrado: ${formatMoney(stats.lowest, currency)} (${new Date(stats.lowestAt).toLocaleDateString('es-ES')}). Máximo: ${formatMoney(stats.highest, currency)}.`}
               </Text>
+              <Text style={[s.note, muted]}>Registramos los precios de este juego desde el {shortDate(series[0].at)}.</Text>
               {periods.map((x) => (
                 <Text key={x.label} style={[s.note, text]}>{x.label}: mínimo de {formatMoney(x.low.price, currency)}.</Text>
               ))}
@@ -379,6 +392,15 @@ export default function GameDetail() {
               <TrackButton gameKey={game.key} title={game.title} />
             </>
           )}
+          </Section>
+
+          <Section title="Preguntas frecuentes">
+            {faq.map((f) => (
+              <View key={f.q} style={{ marginTop: 8 }}>
+                <Text style={[s.note, text, { fontWeight: '700', marginTop: 0 }]}>{f.q}</Text>
+                <Text style={[s.note, muted, { marginTop: 2 }]}>{f.a}</Text>
+              </View>
+            ))}
           </Section>
         </>
       )}
