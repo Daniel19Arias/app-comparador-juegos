@@ -1,0 +1,58 @@
+import { test, expect } from '@playwright/test';
+import { mockBackend, FREE_GAME } from './helpers';
+
+test.use({ viewport: { width: 390, height: 844 } });
+
+const deal = (seen: string) => ({
+  country: 'ES', currency: 'EUR', discount_pct: 60, game_title: 'Hades', image_url: null, last_seen_at: seen,
+  price: 9.99, regular_price: 24.99, store: 'gog', url: 'https://www.gog.com/game/hades',
+});
+
+test('inicio: titular claro, dos botones y «Gratis hoy» arriba con fecha real, canjear y compartir', async ({ page }) => {
+  await mockBackend(page, { free: [FREE_GAME], deals: [deal(new Date(Date.now() - 3600_000).toISOString())] });
+  await page.goto('/?ios=1&nointro=1');
+  await expect(page.getByRole('heading', { name: 'Compara precios y caza el gratis de hoy' })).toBeVisible();
+  const free = page.getByLabel('Gratis hoy');
+  await expect(free.getByText('Mark of the Deep')).toBeVisible();
+  await expect(free.getByText(/Termina (hoy|mañana) a las \d\d:\d\d/)).toBeVisible();
+  await expect(free.getByRole('link', { name: 'Canjear Mark of the Deep gratis en Epic Games' })).toBeVisible();
+  await expect(free.getByRole('link', { name: /por WhatsApp/ })).toBeVisible();
+  await expect(free.getByRole('link', { name: /por Telegram/ })).toBeVisible();
+  // El sello sale de la última revisión real de precios.
+  await expect(page.getByText(/Precios revisados (hoy|ayer) a las \d\d:\d\d/)).toBeVisible();
+  // Descarga de la app visible en web.
+  await expect(page.getByRole('link', { name: 'Instalar la app para Android y iPhone' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+});
+
+test('inicio: sin dato de revisión no hay sello y sin gratis no hay bloque «Gratis hoy»', async ({ page }) => {
+  await mockBackend(page, { free: [], deals: [{ ...deal('x'), last_seen_at: undefined }] });
+  await page.goto('/?ios=1&nointro=1');
+  await expect(page.getByRole('heading', { name: 'Compara precios y caza el gratis de hoy' })).toBeVisible();
+  await expect(page.getByText(/Precios revisados/)).toHaveCount(0);
+  await expect(page.getByLabel('Gratis hoy')).toHaveCount(0);
+});
+
+test('«Buscar mi juego» enfoca el buscador y «Ver gratis de hoy» abre /gratis', async ({ page }) => {
+  await mockBackend(page, { free: [FREE_GAME] });
+  await page.goto('/?ios=1&nointro=1');
+  await page.getByRole('button', { name: 'Buscar mi juego' }).click();
+  await expect(page.getByLabel('Buscar juego')).toBeFocused();
+  await page.getByRole('button', { name: 'Ver gratis de hoy' }).click();
+  await expect(page).toHaveURL(/\/gratis/);
+  await expect(page.getByLabel('Gratis ahora en Epic').getByText('Mark of the Deep')).toBeVisible();
+  await expect(page.getByText('Solo si eres miembro de Prime: sin suscripción no son gratis.')).toBeVisible();
+});
+
+test('/gratis sin juego de Epic vigente: lo dice en vez de quedarse vacío', async ({ page }) => {
+  await mockBackend(page, { free: [] });
+  await page.goto('/gratis?ios=1&nointro=1');
+  await expect(page.getByText(/no tenemos ningún juego gratis de Epic vigente/)).toBeVisible();
+});
+
+test('Ajustes: enlace a la descarga de la app y a la guía', async ({ page }) => {
+  await mockBackend(page);
+  await page.goto('/ajustes?ios=1&nointro=1');
+  await expect(page.getByRole('link', { name: 'Descargar la app (Android y iPhone)' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Ver la guía de bienvenida' })).toBeVisible();
+});

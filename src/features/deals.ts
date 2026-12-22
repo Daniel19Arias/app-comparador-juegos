@@ -13,6 +13,8 @@ export interface Deal {
   currency: string;
   url: string;
   imageUrl?: string;
+  /** Última vez que la ingesta vio esta oferta (`last_seen_at`, ms epoch); null si la fila no lo trae. */
+  seenAt?: number | null;
 }
 
 export const isStoreId = (v: unknown): v is StoreId => typeof v === 'string' && Object.prototype.hasOwnProperty.call(STORE_NAMES, v);
@@ -55,7 +57,21 @@ export function parseDeal(row: unknown): Deal | null {
     currency,
     url: r.url,
     imageUrl: isHttpUrl(r.image_url) ? r.image_url : undefined,
+    seenAt: parseSeenAt(r.last_seen_at),
   };
+}
+
+function parseSeenAt(v: unknown): number | null {
+  if (typeof v !== 'string' || v.trim() === '') return null;
+  const t = Date.parse(v);
+  return Number.isFinite(t) ? t : null;
+}
+
+/** Marca de la revisión de precios más reciente entre las ofertas (la última ejecución de la ingesta); null si ninguna la trae. */
+export function latestSeen(deals: Deal[] | null | undefined): number | null {
+  let best: number | null = null;
+  for (const d of deals ?? []) if (d.seenAt != null && (best == null || d.seenAt > best)) best = d.seenAt;
+  return best;
 }
 
 /** Valida la respuesta completa: descarta filas inválidas y duplicados; [] si no es una lista. */

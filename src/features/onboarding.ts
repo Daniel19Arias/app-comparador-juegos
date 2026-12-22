@@ -43,3 +43,25 @@ export function useOnboarding() {
   }, []);
   return { show: seen === false, dismiss };
 }
+
+const guideListeners = new Set<(open: boolean) => void>();
+
+/** Abre la guía de bienvenida a pantalla completa (Ajustes > «Ver la guía»). Ya no se abre sola en la primera visita. */
+export function openGuide(): void {
+  guideListeners.forEach((l) => l(true));
+}
+
+/** Estado de la guía a pantalla completa: solo se abre cuando alguien la pide, nunca bloquea la primera pantalla. */
+export function useGuide() {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    guideListeners.add(setOpen);
+    return () => { guideListeners.delete(setOpen); };
+  }, []);
+  const close = useCallback(() => {
+    track('onboarding_done');
+    setOpen(false);
+    Promise.resolve(getAppStorage().setItem(ONBOARDED_KEY, '1')).catch(() => {});
+  }, []);
+  return { open, close };
+}

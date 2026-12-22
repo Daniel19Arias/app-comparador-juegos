@@ -5,7 +5,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from './Icon';
 import { PressableScale } from './PressableScale';
-import { useOnboarding } from '../features/onboarding';
+import { useGuide } from '../features/onboarding';
 import { ACCOUNT_BENEFITS, favoriteDemoMessage, tourSteps, type TourStep } from '../features/tour';
 import { tapLight, tapSelection, tapSuccess } from '../lib/haptics';
 import { ACCOUNTS_ENABLED } from '../features/accountsConfig';
@@ -214,7 +214,7 @@ function demoFor(step: TourStep): ReactNode {
  */
 export function OnboardingPager() {
   const { colors } = useTheme();
-  const { show, dismiss } = useOnboarding();
+  const { open: show, close: dismiss } = useGuide();
   const router = useRouter();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
