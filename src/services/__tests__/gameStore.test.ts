@@ -6,6 +6,10 @@ const g = (key: string): GameResult => ({ key, title: key, offers: [], best: nul
 
 describe('gameStore', () => {
   beforeEach(() => clearGameStore());
+  it('recuerda de qué país son los precios', () => {
+    rememberGames([g('hades')], 1000, { country: 'ES' });
+    expect(recallSearch('hades', 1001)?.country).toBe('ES');
+  });
   it('recuerda un juego y caduca a los 10 minutos', () => {
     rememberGames([g('hades')], 1000);
     expect(recallGame('hades', 2000)?.key).toBe('hades');

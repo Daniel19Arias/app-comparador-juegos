@@ -8,7 +8,7 @@ import { FAV_ALERTS_KEY } from '../features/favAlerts';
 import { loadFavorites } from '../features/favorites';
 import { loadCountry } from '../features/country';
 import { formatMoney } from '../features/money';
-import { loadOwned } from '../features/owned';
+import { isOwnedIn, loadOwned } from '../features/owned';
 import { getAppStorage } from '../features/storage';
 import { checkAlerts } from './alerts';
 import { checkFavorites, checkLaunches } from './favAlerts';
@@ -43,7 +43,7 @@ async function runCheck(): Promise<boolean> {
   const favOn = (await storage.getItem(FAV_ALERTS_KEY)) === '1';
   const favs = favOn ? await loadFavorites(storage) : [];
   const [hits, free, favHits, launches] = await Promise.all([
-    checkAlerts(alerts.filter((a) => !owned.includes(a.key)), country),
+    checkAlerts(alerts.filter((a) => !isOwnedIn(owned, a.key)), country),
     fetchFreeGames(),
     favOn ? checkFavorites(favs, owned, country) : Promise.resolve([]),
     favOn ? checkLaunches(favs, owned) : Promise.resolve([]),

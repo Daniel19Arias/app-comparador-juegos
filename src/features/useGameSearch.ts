@@ -46,6 +46,7 @@ export function useGameSearch(country: string, onFound: (query: string) => void)
   const foundRef = useRef(onFound);
   foundRef.current = onFound;
 
+  const resultCountry = useRef(country); // país de los resultados que hay en pantalla
   async function run(query: string, cc: string = countryRef.current) {
     abortRef.current?.abort();
     const ctrl = new AbortController();
@@ -57,10 +58,12 @@ export function useGameSearch(country: string, onFound: (query: string) => void)
       track('search');
       const res = await compareGame(query, cc, ctrl.signal, undefined, undefined, (partial) => {
         if (ctrl.signal.aborted) return;
+        resultCountry.current = cc;
         setResult(partial);
         setGotPartial(true);
       });
       if (ctrl.signal.aborted) return;
+      resultCountry.current = cc;
       setResult(res);
       announce(resultsAnnouncement(res.games.length));
       if (res.games.length > 0) foundRef.current(query);
@@ -121,7 +124,7 @@ export function useGameSearch(country: string, onFound: (query: string) => void)
   const games = useMemo(() => result?.games ?? [], [result]);
   const visible = useMemo(() => applyFilters(games, filters), [games, filters]);
   const stores = useMemo(() => availableStores(games), [games]);
-  useEffect(() => { if (result && games.length > 0) rememberGames(games, Date.now(), { failed: result.failed, complete: !loading }); }, [games, result, loading]);
+  useEffect(() => { if (result && games.length > 0) rememberGames(games, Date.now(), { failed: result.failed, complete: !loading, country: resultCountry.current }); }, [games, result, loading]);
 
   /** Busca un título ya (sugerencias, enlaces), sin esperar a que se deje de teclear. */
   const searchNow = (title: string) => {

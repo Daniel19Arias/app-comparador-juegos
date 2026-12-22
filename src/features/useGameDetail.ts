@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import salesJson from '../../data/sales.json';
 import { compareGame, type StoreFailure } from '../services/compare';
 import { recallSearch } from '../services/gameStore';
 import { baseVariantKey, findGameForKey, isAddOn, relevance, type GameResult } from '../services/grouping';
 import { fetchPriceHistoryResult, type HistoryResult } from '../services/priceHistory';
 import { gameFaq } from './faq';
-import { bestOverTime, historyCurrency, historyStats, isHistoricLow, LOW_MIN_DAYS, lowestWithin, saleStats, storeHistory, trackedDays, withLivePrices, type HistoryPoint } from './priceHistory';
+import { bestOverTime, historyCurrency, historyStats, isHistoricLow, LOW_MIN_DAYS, lowestWithin, oneVersionPerStore, saleStats, storeHistory, trackedDays, withLivePrices, type HistoryPoint } from './priceHistory';
 import { parseSales, saleEndsText } from './sales';
 import { titleForKey } from './staticGames';
 import { useCountry } from './useStoredState';
@@ -30,6 +30,7 @@ export function useGameDetail(key: string) {
   const [checkedAt, setCheckedAt] = useState<number | null>(null);
   const [history, setHistory] = useState<HistoryResult | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const shown = useRef(''); // juego y país que ya están en pantalla
 
   useEffect(() => {
     if (!key) { setState('missing'); return; }
@@ -39,9 +40,11 @@ export function useGameDetail(key: string) {
       setFailed(lost);
       setCheckedAt(Date.now());
       setState('ready');
+      shown.current = `${key}|${country}`;
     };
     // Venimos de una búsqueda: la ficha se abre al instante con las mismas ofertas de la tarjeta.
-    const known = attempt === 0 ? recallSearch(key) : null;
+    const remembered = attempt === 0 ? recallSearch(key) : null;
+    const known = remembered && (!remembered.country || remembered.country === country) ? remembered : null;
     if (known) {
       show(known.game, known.failed);
       if (known.complete) return;
@@ -55,13 +58,15 @@ export function useGameDetail(key: string) {
         const g = findGameForKey(r.games, key);
         if (g) { show(g, r.failed); return; }
         if (known) return;
+        // Reintentar sin suerte no borra lo que ya se veía.
+        if (shown.current === `${key}|${country}`) { setFailed(r.failed); return; }
         const q = baseVariantKey(key);
         const near = r.games.filter((x) => !isAddOn(x.title) && relevance(x.key, q) < 3).slice(0, MAX_SIMILAR);
         setSimilar(near);
         setFailed(r.failed);
         setState(near.length > 0 ? 'similar' : r.failed.length > 0 ? 'error' : 'missing');
       })
-      .catch(() => { if (!ctrl.signal.aborted && !known) setState('error'); })
+      .catch(() => { if (!ctrl.signal.aborted && !known && shown.current !== `${key}|${country}`) setState('error'); })
       .finally(() => { if (!ctrl.signal.aborted) setRefreshing(false); });
     return () => ctrl.abort();
   }, [key, country, attempt]);
@@ -78,7 +83,11 @@ export function useGameDetail(key: string) {
 
   const points = history?.points ?? NO_POINTS;
   // Último cambio GUARDADO y, encima, los precios que vemos ahora en las tiendas.
-  const merged = useMemo(() => (game ? withLivePrices(points, game.offers, Date.now()) : points), [points, game]);
+  const merged = useMemo(() => {
+    if (!game) return points;
+    const titles = Object.fromEntries(game.offers.map((o) => [o.store, o.gameTitle]));
+    return withLivePrices(oneVersionPerStore(points, titles), game.offers, Date.now());
+  }, [points, game]);
   const derived = useMemo(() => {
     const now = Date.now();
     const currency = historyCurrency(merged);
@@ -111,7 +120,7 @@ export function useGameDetail(key: string) {
     name: game?.title ?? titleForKey(key) ?? key,
     history: history == null ? ('loading' as const) : history.failed ? ('error' as const) : ('ready' as const),
     lastRecorded: points.length > 0 ? points[points.length - 1].at : null,
-    checkedNow: merged.length > points.length,
+    checkedNow: merged.some((p) => p.title == null),
     retry: () => setAttempt((n) => n + 1),
   };
 }

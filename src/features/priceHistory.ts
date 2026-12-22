@@ -48,6 +48,23 @@ export function parseHistory(body: unknown): HistoryPoint[] {
 }
 
 /**
+ * Una tienda puede tener varias versiones del mismo juego (Xbox One y Series X|S, PS4 y PS5), cada una con su precio. Mezclarlas
+ * inventaría bajadas y mínimos: se deja una por tienda, la de la oferta que se ve (`titles`) o, si no está, la del dato más reciente.
+ */
+export function oneVersionPerStore(points: HistoryPoint[], titles: Partial<Record<StoreId, string>> = {}): HistoryPoint[] {
+  const version = (t: string) => t.trim().toLowerCase();
+  const chosen = new Map<StoreId, { version: string; at: number; shown: boolean }>();
+  for (const p of points) {
+    if (p.title == null) continue;
+    const v = version(p.title);
+    const shown = v === version(titles[p.store] ?? '');
+    const cur = chosen.get(p.store);
+    if (!cur || (shown && !cur.shown) || (shown === cur.shown && p.at >= cur.at)) chosen.set(p.store, { version: v, at: p.at, shown });
+  }
+  return points.filter((p) => p.title == null || chosen.get(p.store)?.version === version(p.title));
+}
+
+/**
  * Añade al historial los precios que acabamos de ver en las tiendas (`now`), para que la gráfica y el mínimo incluyan
  * hoy (el historial guardado solo anota cambios y no todos los juegos se revisan cada día). Solo si ya hay historial,
  * en su misma moneda y sin Nintendo (su feed no es oficial, igual que en `parseHistory`). No escribe nada.
@@ -170,7 +187,7 @@ export function historicLowKeys(
     if (!pts) continue;
     const currency = historyCurrency(pts);
     if (!currency) continue;
-    const series = bestOverTime(pts, currency);
+    const series = bestOverTime(oneVersionPerStore(pts), currency);
     if ((trackedDays(series, now) ?? 0) >= minDays && isHistoricLow(historyStats(series), g.price, g.currency, currency)) out.add(g.key);
   }
   return out;

@@ -266,4 +266,4 @@ Steam, Epic, GOG, PlayStation, Xbox, Nintendo eShop (Europa). Futuro: Instant Ga
 - Páginas nuevas: `/juegos` (índice A-Z, en el sitemap). JSON-LD: ruta y `AggregateOffer` solo con precios en pantalla (`features/jsonLd.ts`). Precios: «Mayor descuento» = rebaja real de la mejor oferta; «mínimo» exige 90 días de historial; Nintendo solo se fía de datos desde `NINTENDO_TRUSTED_SINCE`.
 - Iconos y og.png: `node scripts/brand/render.cjs` desde `public/icon.svg`.
 - Pruebas: `e2e/web-nueva.spec.ts` (`?web=1`); los demás e2e usan la compilación con `EXPO_PUBLIC_WEB_APP_STYLE=0`.
-
+- Favoritos, avisos y «Ya lo tengo» comparan con `sameGame` (la clave puede llevar la plataforma). El historial usa una sola versión por tienda (`oneVersionPerStore`): mezclar Xbox One y Series X|S inventaba bajadas.

@@ -11,12 +11,14 @@ interface Remembered {
   failed: StoreFailure[];
   /** La búsqueda había terminado: si no, pueden faltar tiendas. */
   complete: boolean;
+  /** País de los precios: con otro país no sirve. */
+  country?: string;
 }
 
 const store = new Map<string, Remembered & { at: number }>();
 
-export function rememberGames(games: GameResult[], now = Date.now(), { failed = [], complete = true }: { failed?: StoreFailure[]; complete?: boolean } = {}): void {
-  for (const game of games) store.set(game.key, { game, failed, complete, at: now });
+export function rememberGames(games: GameResult[], now = Date.now(), { failed = [], complete = true, country }: { failed?: StoreFailure[]; complete?: boolean; country?: string } = {}): void {
+  for (const game of games) store.set(game.key, { game, failed, complete, country, at: now });
   if (store.size > 200) for (const k of [...store.keys()].slice(0, store.size - 200)) store.delete(k);
 }
 

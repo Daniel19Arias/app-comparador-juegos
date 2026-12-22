@@ -1,3 +1,4 @@
+import { sameGame } from '../services/grouping';
 import { track } from '../services/track';
 import { announce } from '../lib/announce';
 import { setAlertBadge } from './badgeStore';
@@ -13,7 +14,7 @@ import type { Deal } from './deals';
 import { fetchFreeGamesResult } from '../services/freeGames';
 import type { FreeGame } from './freeGames';
 import { loadAlerts, removeAlert, saveAlerts, upsertAlert, type AlertHit, type PriceAlert } from './alerts';
-import { addOwned, loadOwned, saveOwned, toggleOwned } from './owned';
+import { isOwnedIn, addOwned, loadOwned, saveOwned, toggleOwned } from './owned';
 import { checkAlerts } from '../services/alerts';
 import { addSearch, loadSearches, saveSearches, SEARCHES_KEY } from './searches';
 import type { Profile } from './featured';
@@ -202,7 +203,7 @@ export function useAlerts(country: string) {
     const ctrl = new AbortController();
     // Lo que ya tienes no avisa.
     loadOwned(getAppStorage())
-      .then((owned) => checkAlerts(listRef.current.filter((a) => !owned.includes(a.key)), country, ctrl.signal))
+      .then((owned) => checkAlerts(listRef.current.filter((a) => !isOwnedIn(owned, a.key)), country, ctrl.signal))
       .then((h) => { if (!ctrl.signal.aborted) setHits(h); });
     return () => ctrl.abort();
   }, [loaded, country]);
@@ -223,12 +224,12 @@ export function useAlerts(country: string) {
     const next = removeAlert(listRef.current, key);
     listRef.current = next;
     setList(next);
-    setHits((h) => h.filter((x) => x.alert.key !== key));
+    setHits((h) => h.filter((x) => !sameGame(x.alert.key, key)));
     void saveAlerts(getAppStorage(), next);
     publishLive(ALERTS_KEY, next, me);
   }, [me]);
 
-  return { alerts: list, hits, set, clear, get: (key: string) => list.find((a) => a.key === key) };
+  return { alerts: list, hits, set, clear, get: (key: string) => list.find((a) => sameGame(a.key, key)) };
 }
 
 /** Historial de búsquedas local (solo este dispositivo): se usa para elegir el juego destacado en Novedades. */
@@ -362,5 +363,5 @@ export function useOwned() {
     publishLive(OWNED_KEY, next, me);
     return added;
   }, [me]);
-  return { owned: list, addMany, isOwned: (key: string) => list.includes(key), toggle };
+  return { owned: list, addMany, isOwned: (key: string) => isOwnedIn(list, key), toggle };
 }

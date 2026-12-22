@@ -1,3 +1,4 @@
+import { sameGame } from '../services/grouping';
 import type { FavoritesStorage } from './favorites';
 import { normalizeTitle } from '../services/grouping';
 
@@ -16,8 +17,10 @@ export function parseOwned(raw: string | null): string[] {
   }
 }
 
+export const isOwnedIn = (list: string[], key: string): boolean => list.some((k) => sameGame(k, key));
+
 export const toggleOwned = (list: string[], key: string): string[] =>
-  list.includes(key) ? list.filter((k) => k !== key) : [key, ...list].slice(0, MAX_OWNED);
+  isOwnedIn(list, key) ? list.filter((k) => !sameGame(k, key)) : [key, ...list].slice(0, MAX_OWNED);
 
 /** Añade claves sin duplicar; devuelve la lista y cuántas eran nuevas. */
 export function addOwned(list: string[], keys: string[]): { list: string[]; added: number } {

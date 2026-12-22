@@ -44,6 +44,9 @@ export function baseVariantKey(title: string): string {
   return key;
 }
 
+/** ¿Dos claves de favorito, aviso o «Ya lo tengo» son el mismo juego? La clave puede llevar la plataforma según qué tiendas respondieron. */
+export const sameGame = (a: string, b: string): boolean => a === b || baseVariantKey(a) === baseVariantKey(b);
+
 const PLATFORM_NAMES: [RegExp, string][] = [
   [/\bps4\b|\bplaystation 4\b/, 'PS4'],
   [/\bps5\b|\bplaystation 5\b/, 'PS5'],

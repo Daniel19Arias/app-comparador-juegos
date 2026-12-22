@@ -52,3 +52,12 @@ test('web: guardar un juego lo lleva a Favoritos', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Favoritos' })).toBeVisible();
   await expect(page.locator('main.page:visible').getByRole('link', { name: /Hades/ }).first()).toBeVisible();
 });
+
+test('web: los filtros de ofertas no se arrastran a otra página de ofertas', async ({ page }) => {
+  await mockBackend(page, { deals: DEALS });
+  await page.goto(web('/ofertas?max=5'));
+  await expect(page.getByRole('combobox', { name: 'Precio máximo' })).toHaveValue('5');
+  await page.locator('main.page:visible').locator('footer').getByRole('link', { name: 'GOG' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Ofertas de GOG' })).toBeVisible();
+  await expect(page.locator('main.page:visible').getByRole('combobox', { name: 'Precio máximo' })).toHaveValue('');
+});

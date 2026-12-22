@@ -1,3 +1,4 @@
+import { sameGame } from '../services/grouping';
 import type { GameResult } from '../services/grouping';
 
 /**
@@ -46,7 +47,7 @@ export function parseFavorites(raw: string | null): Favorite[] {
   }
 }
 
-export const isFavorite = (list: Favorite[], key: string): boolean => list.some((f) => f.key === key);
+export const isFavorite = (list: Favorite[], key: string): boolean => list.some((f) => sameGame(f.key, key));
 
 /** Añade al principio (lo más reciente primero); si ya existe, no duplica. */
 export function addFavorite(list: Favorite[], fav: Favorite): Favorite[] {
@@ -55,7 +56,7 @@ export function addFavorite(list: Favorite[], fav: Favorite): Favorite[] {
 }
 
 export const removeFavorite = (list: Favorite[], key: string): Favorite[] =>
-  list.some((f) => f.key === key) ? list.filter((f) => f.key !== key) : list;
+  isFavorite(list, key) ? list.filter((f) => !sameGame(f.key, key)) : list;
 
 export const toggleFavorite = (list: Favorite[], fav: Favorite): Favorite[] =>
   isFavorite(list, fav.key) ? removeFavorite(list, fav.key) : addFavorite(list, fav);

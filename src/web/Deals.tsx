@@ -1,3 +1,4 @@
+import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import salesJson from '../../data/sales.json';
 import { DEAL_SORTS, DEFAULT_DEAL_QUERY, dealQueryString, dealStoresCount, listDeals, MIN_DISCOUNTS, parseDealQuery, PRICE_CAPS, type DealQuery, type DealSort } from '../features/dealList';
@@ -21,13 +22,6 @@ import { useFocused } from './useFocused';
 import { useMounted } from './useMounted';
 
 const PAGE = 24;
-/** Filtros de la dirección. */
-function urlQuery(): DealQuery {
-  const params: Record<string, string> = {};
-  new URLSearchParams(window.location.search).forEach((value, name) => { params[name] = value; });
-  return parseDealQuery(params);
-}
-
 /**
  * Todas las ofertas vigentes con sus filtros, que viven en la dirección (`/ofertas?tienda=xbox&max=10`) para poder compartirlos.
  * `store`: solo las de una tienda (`/tienda/<id>`, `/rebajas`). `minimum`: descuento mínimo fijo de la página.
@@ -37,7 +31,8 @@ function DealBrowser({ store, minimum, empty }: { store?: StoreId; minimum?: num
   const { data, failed, retry } = useAllDeals(country);
   const focused = useFocused();
   const boot = useBoot();
-  const [query, setQuery] = useState<DealQuery>(() => (boot ? DEFAULT_DEAL_QUERY : urlQuery()));
+  const params = useLocalSearchParams<Record<string, string>>(); // los de ESTA pantalla: `location` aún puede ser la anterior
+  const [query, setQuery] = useState<DealQuery>(() => (boot ? DEFAULT_DEAL_QUERY : parseDealQuery(params)));
   const [shown, setShown] = useState(PAGE);
   const q = useMemo<DealQuery>(() => ({ ...query, store: store ?? query.store, min: minimum ?? query.min }), [query, store, minimum]);
   const change = (next: Partial<DealQuery>) => { setQuery((old) => ({ ...old, ...next })); setShown(PAGE); };
