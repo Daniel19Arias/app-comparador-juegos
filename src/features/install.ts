@@ -6,7 +6,7 @@ export const APK_URL = `${GITHUB_URL}/releases/download/app-latest/Gangazo-andro
 export const IPA_URL = `${GITHUB_URL}/releases/download/app-latest/Gangazo-iPhone.ipa`;
 
 /** Instalar el .ipa con un Apple ID gratuito (Sideloadly). Solo pasos generales: no prometer que funcione en todos. */
-export const IPA_INTRO = 'Instalar la app en iPhone con el archivo .ipa (avanzado). No está en App Store: hace falta un ordenador (Windows o Mac), un cable y un Apple ID. Con un Apple ID gratuito la app deja de abrirse a los 7 días y hay que volver a instalarla. Si solo quieres usar Gangazo, añade la web a la pantalla de inicio.';
+export const IPA_INTRO = 'Solo si te manejas bien con el ordenador: es la app en un archivo .ipa que instalas tú. No está en App Store, así que hace falta un ordenador (Windows o Mac), un cable y un Apple ID. Con un Apple ID gratuito deja de abrirse a los 7 días y hay que renovarla. Para usar Gangazo te basta con añadir la web a la pantalla de inicio.';
 
 export const IPA_STEPS = [
   'Instala Sideloadly en el ordenador (sideloadly.io). En Windows pide además iTunes e iCloud descargados de la web de Apple.',
@@ -19,7 +19,7 @@ export const IPA_STEPS = [
 
 export const IPA_NOTES = [
   'Sideloadly es un programa de terceros que te pide tu Apple ID y contraseña. Si no te convence, usa un Apple ID secundario.',
-  'Para renovarla, repite el paso 4 antes o después de los 7 días, sin borrar la app: así conservas tus favoritos.',
+  'Para renovarla, repite el paso 4 antes de que pasen 7 días, sin borrar la app.',
   'Un Apple ID gratuito permite como máximo 3 apps instaladas así. Necesita iOS 15.1 o posterior.',
 ];
 
@@ -44,11 +44,11 @@ export const INSTALL_SECTIONS: InstallSection[] = [
   },
   {
     title: 'Android',
-    intro: 'La forma más sencilla: instalar la web desde Chrome.',
+    intro: 'Añade Gangazo a tu pantalla de inicio desde Chrome. Se abre como una app.',
     steps: [
       'Abre esta web en Chrome. Si has llegado desde Instagram u otra app, elige antes «Abrir en el navegador».',
       'Pulsa el menú ⋮ de arriba a la derecha.',
-      'Elige «Instalar aplicación» o «Añadir a pantalla de inicio».',
+      'Elige «Añadir a pantalla de inicio» o «Instalar aplicación».',
     ],
   },
 ];

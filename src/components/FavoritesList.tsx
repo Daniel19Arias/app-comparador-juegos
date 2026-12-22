@@ -1,13 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Swipeable } from 'react-native-gesture-handler';
 import { StoreRow } from './StoreRow';
 import { CoverArt } from './CoverArt';
 import type { SFSymbol } from 'expo-symbols';
-import { compareGame } from '../services/compare';
-import { findGameForKey } from '../services/grouping';
-import { discountPercent } from '../features/filters';
 import { STORE_NAMES } from '../theme/stores';
 import { Icon } from './Icon';
 import { ruleText, type PriceAlert } from '../features/alerts';
@@ -17,47 +14,12 @@ import { tapLight, tapSelection } from '../lib/haptics';
 import { fonts, fontSize, useTheme } from '../theme/tokens';
 import { useSyncTick } from '../services/sync';
 import { sortFavorites, parseFavSort, FAV_SORTS, FAV_SORT_KEY, type FavSort } from '../features/favSort';
-import { ageText, changeText, dropsSummary, loadLastPrices, saveLastPrices, withLastPrice, type LastPrices } from '../features/lastPrices';
+import { ageText, changeText, dropsSummary } from '../features/lastPrices';
+import { useLivePrices, type LivePrice as Live } from '../features/useLivePrices';
 import { getAppStorage } from '../features/storage';
 
 type Tab = 'all' | 'alert' | 'sale';
 type Mode = 'list' | 'grid';
-
-interface Live { price: number; currency: string; store: keyof typeof STORE_NAMES; saving: number | null }
-
-/** Mejor precio actual de los primeros favoritos (de uno en uno, con la caché de `compareGame`). Los fallos se ignoran. */
-function useLivePrices(items: Favorite[], country: string, isOwned: (k: string) => boolean): { live: Record<string, Live>; saved: LastPrices } {
-  const [live, setLive] = useState<Record<string, Live>>({});
-  const [saved, setSaved] = useState<LastPrices>({});
-  const savedRef = useRef<LastPrices>({});
-  useEffect(() => {
-    void loadLastPrices(getAppStorage()).then((s) => { savedRef.current = { ...s, ...savedRef.current }; setSaved(savedRef.current); });
-  }, []);
-  const sig = items.slice(0, 8).map((f) => f.key).join('|') + country;
-  useEffect(() => {
-    const ctrl = new AbortController();
-    (async () => {
-      for (const f of items.slice(0, 8)) {
-        if (ctrl.signal.aborted) return;
-        if (isOwned(f.key)) continue;
-        try {
-          const res = await compareGame(f.title, country, ctrl.signal);
-          const g = findGameForKey(res.games, f.key);
-          if (g?.best && g.best.price != null && !ctrl.signal.aborted) {
-            const best = g.best;
-            const saving = discountPercent(g);
-            setLive((prev) => ({ ...prev, [f.key]: { price: best.price as number, currency: best.currency, store: best.store, saving } }));
-            savedRef.current = withLastPrice(savedRef.current, f.key, { price: best.price as number, currency: best.currency, store: best.store, saving, at: Date.now() });
-            void saveLastPrices(getAppStorage(), savedRef.current);
-          }
-        } catch { /* sin precio para este favorito */ }
-      }
-    })();
-    return () => ctrl.abort();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sig]);
-  return { live, saved };
-}
 
 /**
  * Lista de favoritos en iPhone: título grande con contador, selector «Todos / Con aviso» y filas en una tarjeta agrupada

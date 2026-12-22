@@ -82,9 +82,9 @@ export async function fetchAllDeals(country: string, signal?: AbortSignal, timeo
 }
 
 /** Descuento mínimo de las ofertas de la portada. */
-export const TOP_MIN_PCT = 60;
+export const TOP_MIN_PCT = 50;
 
 /** Candidatas a la portada: las más caras de fábrica entre las que bajan `TOP_MIN_PCT` % o más (una petición pequeña). Nunca lanza. */
 export async function fetchTopDeals(country: string, signal?: AbortSignal, timeoutMs = DEALS_TIMEOUT_MS): Promise<{ deals: Deal[]; failed: boolean }> {
-  return readDeals(country, `&discount_pct=gte.${TOP_MIN_PCT}`, 80, signal, timeoutMs, 'regular_price.desc.nullslast');
+  return readDeals(country, `&discount_pct=gte.${TOP_MIN_PCT}`, 160, signal, timeoutMs, 'regular_price.desc.nullslast');
 }

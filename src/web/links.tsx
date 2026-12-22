@@ -1,4 +1,4 @@
-import type { AnchorHTMLAttributes, MouseEvent } from 'react';
+import { forwardRef, type AnchorHTMLAttributes, type MouseEvent } from 'react';
 import { useRouter } from 'expo-router';
 import { outboundName } from '../features/track';
 import { track } from '../services/track';
@@ -19,7 +19,7 @@ export function A({ href, onClick, ...rest }: Anchor) {
         onClick?.(e);
         if (!plainClick(e)) return;
         e.preventDefault();
-        if (href === window.location.pathname + window.location.search) visiblePage()?.scrollTo({ top: 0, behavior: 'smooth' });
+        if (href === window.location.pathname + window.location.search) visiblePage()?.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
         else router.push(href as never);
       }}
       {...rest}
@@ -28,9 +28,10 @@ export function A({ href, onClick, ...rest }: Anchor) {
 }
 
 /** Enlace a una tienda u otra web: pestaña nueva y clic contado (solo el dominio). `sponsored`: enlace de afiliado. */
-export function Out({ href, sponsored = false, onClick, ...rest }: Anchor & { sponsored?: boolean }) {
+export const Out = forwardRef<HTMLAnchorElement, Anchor & { sponsored?: boolean }>(function Out({ href, sponsored = false, onClick, ...rest }, ref) {
   return (
     <a
+      ref={ref}
       href={href}
       target="_blank"
       rel={sponsored ? 'sponsored noopener' : 'noopener'}
@@ -42,7 +43,7 @@ export function Out({ href, sponsored = false, onClick, ...rest }: Anchor & { sp
       {...rest}
     />
   );
-}
+});
 
 /** Dirección de la ficha de un juego y de una búsqueda. */
 export const gameHref = (key: string): string => `/juego/${encodeURIComponent(key)}`;

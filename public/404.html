@@ -4,13 +4,65 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1C1C1E" media="(prefers-color-scheme: dark)" />
     <title>Página no encontrada | Gangazo</title>
-    <style>body{font-family:system-ui,sans-serif;background:#F2F2F0;color:#111;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0;text-align:center}a{color:#111;font-weight:600}@media(prefers-color-scheme:dark){body{background:#111;color:#f2f2f0}a{color:#f2f2f0}}</style>
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- Página estática: no carga la app. Colores y medidas de src/web/css.ts. -->
+    <style>
+      @font-face { font-family: 'Archivo'; font-weight: 400; font-display: swap; src: url(/fonts/archivo-400.woff2) format('woff2'); }
+      @font-face { font-family: 'Archivo'; font-weight: 700; font-display: swap; src: url(/fonts/archivo-700.woff2) format('woff2'); }
+      @font-face { font-family: 'Archivo'; font-weight: 800; font-display: swap; src: url(/fonts/archivo-800.woff2) format('woff2'); }
+      :root { --bg: #F2F2F7; --surface: #FFF; --line: #DEDEE4; --border: #D1D1D6; --text: #000; --muted: #636366; --link: #4B40D6; --fill: #4B40D6; }
+      @media (prefers-color-scheme: dark) {
+        :root { --bg: #000; --surface: #1C1C1E; --line: #2C2C2E; --border: #38383A; --text: #FFF; --muted: #98989F; --link: #9D97FF; --fill: #5A50E8; }
+      }
+      * { box-sizing: border-box; margin: 0; }
+      body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; background: var(--bg); color: var(--text); font: 16px/24px 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased; }
+      a { color: inherit; text-decoration: none; }
+      a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+      header { background: var(--surface); border-bottom: 1px solid var(--line); }
+      header div { display: flex; align-items: center; height: 64px; max-width: 1168px; margin: 0 auto; padding: 0 24px; }
+      header a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: 22px; line-height: 28px; font-weight: 800; letter-spacing: -.02em; border-radius: 8px; }
+      main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 32px 24px; }
+      section { width: 100%; max-width: 528px; padding: 48px 32px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; text-align: center; }
+      svg { display: block; margin: 0 auto 12px; color: var(--muted); }
+      h1 { font-size: 32px; line-height: 38px; font-weight: 800; letter-spacing: -.02em; text-wrap: balance; }
+      p { margin-top: 8px; color: var(--muted); text-wrap: balance; }
+      nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 24px; }
+      nav a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border: 1px solid var(--border); border-radius: 999px; font-size: 15px; line-height: 20px; font-weight: 700; }
+      nav a:hover { border-color: var(--link); color: var(--link); }
+      nav a:first-child { background: var(--fill); border-color: var(--fill); color: #FFF; }
+      nav a:first-child:hover { filter: brightness(1.12); }
+      @media (max-width: 899px) {
+        header div { height: 56px; padding: 0 16px; }
+        header a { gap: 8px; font-size: 20px; }
+        main { padding: 20px 16px; }
+        h1 { font-size: 26px; line-height: 31px; }
+      }
+      @media (max-width: 479px) {
+        section { padding: 40px 20px 24px; }
+        nav { flex-direction: column; }
+      }
+    </style>
   </head>
   <body>
+    <header>
+      <div><a href="/"><img src="/icon.svg" width="32" height="32" alt="" />Gangazo</a></div>
+    </header>
     <main>
-      <h1>Esta página no existe</h1>
-      <p><a href="/">Ir al inicio</a></p>
+      <section>
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="M21 21l-4.3-4.3" /></svg>
+        <h1>No encontramos esta página</h1>
+        <p>Puede que el enlace esté mal escrito o que la página ya no exista.</p>
+        <nav aria-label="Seguir en Gangazo">
+          <a href="/">Ir al inicio</a>
+          <a href="/ofertas">Ver mejores ofertas</a>
+        </nav>
+      </section>
     </main>
   </body>
 </html>

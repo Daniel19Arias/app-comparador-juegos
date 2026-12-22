@@ -1,3 +1,4 @@
+import { Page } from '../src/web';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -8,10 +9,10 @@ import { TAB_BAR_SPACE } from '../src/components/GlassTabBar';
 import { CONTACT_MAX, FEEDBACK_KINDS, FEEDBACK_MAX, cleanFeedback, type FeedbackKind } from '../src/features/feedback';
 import { sendFeedback } from '../src/services/feedback';
 import { tapSuccess } from '../src/lib/haptics';
-import { APPLE, focusRing, focusVisible, fonts, fontSize, radius, UNDERLINE, useTheme } from '../src/theme/tokens';
+import { APPLE, focusRing, focusVisible, fonts, fontSize, radius, UNDERLINE, useTheme, WEB_APP } from '../src/theme/tokens';
 
 /** «Déjanos tu comentario, error o mejora»: llega a una tabla privada de Supabase que solo lee el dueño. */
-export default function Comentarios() {
+function AppComentarios() {
   const { colors } = useTheme();
   const router = useRouter();
   const [kind, setKind] = useState<FeedbackKind>('comentario');
@@ -119,3 +120,7 @@ const s = StyleSheet.create({
   ghost: { borderWidth: 1 },
   btnText: { color: '#FFFFFF', fontSize: fontSize.md, fontWeight: '700' },
 });
+
+export default function Comentarios() {
+  return WEB_APP ? <Page label="Enviar comentarios" width="form"><AppComentarios /></Page> : <AppComentarios />;
+}

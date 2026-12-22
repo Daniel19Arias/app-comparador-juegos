@@ -10,7 +10,8 @@ import { pickFeatured, reasonText, type Profile } from '../src/features/featured
 import { useProfile } from '../src/features/useStoredState';
 import { formatMoney } from '../src/features/money';
 import { STORE_NAMES } from '../src/theme/stores';
-import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, APPLE } from '../src/theme/tokens';
+import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, APPLE, WEB_APP } from '../src/theme/tokens';
+import { NewsPage } from '../src/web';
 import { CoverArt } from '../src/components/CoverArt';
 import { GRID_MAX_WIDTH, GRID_PADDING } from '../src/components/useGrid';
 import { releaseCountdown } from '../src/features/sales';
@@ -164,7 +165,7 @@ function Hero({ r, reason }: { r: Release; reason: string }) {
   );
 }
 
-export default function News() {
+function AppNews() {
   const { colors } = useTheme();
   const router = useRouter();
   const [stores, setStores] = useState<Release[] | null>(null);
@@ -260,3 +261,7 @@ const s = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
   text: { flex: 1, gap: 2 },
 });
+
+export default function News() {
+  return WEB_APP ? <NewsPage /> : <AppNews />;
+}

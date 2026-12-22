@@ -3,7 +3,7 @@ import { STORE_PAGES, isStorePageId } from './storePages';
 import { titleForKey } from './staticGames';
 
 export const SITE = 'https://app-comparador-juegos.vercel.app';
-const STORES = 'Steam, Epic, GOG, Xbox, PlayStation y Nintendo';
+const STORES = 'Steam, Epic Games, GOG, Xbox, PlayStation y Nintendo';
 
 export interface RouteMeta {
   title: string;
@@ -14,26 +14,35 @@ export interface RouteMeta {
   noindex?: boolean;
 }
 
+/** Lo que enseña un buscador: títulos de 60 caracteres como mucho y descripciones de 120 a 160 (lo comprueba `routeMeta.test.ts`). */
 const PAGES: Record<string, { title: string; description: string; h1: string; noindex?: boolean }> = {
-  '/novedades': { title: 'Novedades y próximos lanzamientos de videojuegos | Gangazo', description: 'Juegos recién salidos y próximos lanzamientos, con la fecha y las tiendas donde comprarlos.', h1: 'Novedades y próximos lanzamientos' },
-  '/ofertas': { title: 'Mejores ofertas de videojuegos | Gangazo', description: `Las mayores rebajas del momento en ${STORES}.`, h1: 'Mejores ofertas' },
-  '/gratis': { title: 'Juegos gratis y cómo canjearlos | Gangazo', description: 'Los juegos gratis de Epic y Amazon Prime ahora mismo y los pasos para reclamarlos y quedártelos.', h1: 'Juegos gratis y cómo canjearlos' },
-  '/rebajas': { title: 'Rebajas de Steam: próximas fechas y ofertas del -50 % | Gangazo', description: 'Solo Steam: fechas oficiales de sus próximas rebajas y sus juegos con -50 % o más ahora mismo.', h1: 'Rebajas de Steam' },
-  '/instalar': { title: 'Instalar Gangazo en iPhone y Android | Gangazo', description: 'Cómo añadir Gangazo a la pantalla de inicio en iPhone y Android, y dónde está el APK. No está en App Store ni Google Play.', h1: 'Instalar Gangazo' },
-  '/metodo': { title: 'Cómo comprobamos los precios | Gangazo', description: 'De dónde salen los precios de Gangazo, qué descartamos, qué límites tienen y por qué nadie paga por aparecer.', h1: 'Cómo comprobamos los precios' },
-  '/legal': { title: 'Aviso legal y privacidad | Gangazo', description: 'Qué datos guarda Gangazo, qué enlaces son de afiliado y cómo contactar.', h1: 'Aviso legal y privacidad' },
-  '/ajustes': { title: 'Ajustes | Gangazo', description: 'País, avisos y datos de la aplicación.', h1: 'Ajustes', noindex: true },
-  '/cuenta': { title: 'Cuenta | Gangazo', description: 'Cuenta opcional para sincronizar favoritos y avisos.', h1: 'Cuenta', noindex: true },
-  '/comentarios': { title: 'Déjanos tu comentario | Gangazo', description: 'Cuéntanos un comentario, un error o una mejora.', h1: 'Déjanos tu comentario', noindex: true },
+  '/novedades': { title: 'Novedades y próximos lanzamientos de videojuegos | Gangazo', description: 'Juegos recién salidos y próximos lanzamientos, con su fecha y las tiendas donde comprarlos. Si una fecha no está confirmada, te lo decimos.', h1: 'Novedades y próximos lanzamientos' },
+  '/ofertas': { title: 'Mejores ofertas de videojuegos | Gangazo', description: 'Rebajas de videojuegos en Steam, GOG, Xbox, PlayStation y Nintendo, con su precio y su descuento. Compara cada juego antes de comprar.', h1: 'Mejores ofertas' },
+  '/gratis': { title: 'Juegos gratis y cómo canjearlos | Gangazo', description: 'Los juegos que regala Epic Games y los que se canjean con Amazon Prime, con los pasos para reclamarlos y quedártelos en tu cuenta.', h1: 'Juegos gratis y cómo canjearlos' },
+  '/rebajas': { title: 'Rebajas de Steam: fechas y ofertas | Gangazo', description: 'Fechas oficiales de las próximas rebajas de Steam y juegos con un 50\u00A0% de descuento o más. Solo Steam: las demás tiendas están en Ofertas.', h1: 'Rebajas de Steam' },
+  '/juegos': { title: 'Todos los juegos que seguimos, de la A a la Z | Gangazo', description: 'Lista de los juegos cuyo precio seguimos, ordenada por letra. Abre uno para comparar lo que cuesta en Steam, Epic Games, GOG, Xbox, PlayStation y Nintendo.', h1: 'Todos los juegos' },
+  '/instalar': { title: 'Instalar la app en iPhone y Android | Gangazo', description: 'Añade Gangazo a la pantalla de inicio de tu iPhone o de tu Android desde el navegador, paso a paso. En Android también hay un APK.', h1: 'Instalar Gangazo' },
+  '/metodo': { title: 'Cómo comprobamos los precios | Gangazo', description: 'De dónde salen los precios de Gangazo, cada cuánto los revisamos, qué ofertas descartamos y qué límites tienen. También, qué enlace es de afiliado.', h1: 'Cómo comprobamos los precios' },
+  '/legal': { title: 'Aviso legal y privacidad | Gangazo', description: 'Qué datos guarda Gangazo y cuáles no, qué enlace es de afiliado y cómo contactar. Empieza con un resumen de cuatro frases.', h1: 'Aviso legal y privacidad' },
+  '/ajustes': { title: 'Ajustes | Gangazo', description: 'Elige tu país, las tiendas que consultas, el aspecto de Gangazo y tus avisos. Aquí están también la ayuda, el aviso legal y el contacto.', h1: 'Ajustes', noindex: true },
+  '/cuenta': { title: 'Cuenta | Gangazo', description: 'Cuenta opcional para tener tus favoritos y avisos en todos tus dispositivos. Gangazo funciona igual sin ella y puedes borrarla cuando quieras.', h1: 'Cuenta', noindex: true },
+  '/comentarios': { title: 'Enviar comentarios | Gangazo', description: 'Cuéntanos qué te pasa o qué mejorarías: un comentario, un error o una idea. El correo es opcional, solo por si quieres que te respondamos.', h1: 'Enviar comentarios', noindex: true },
 };
+
+/** Descripción de la ficha de un juego. Con un título largo se acorta la segunda frase para no pasar de 160 caracteres. */
+function gameDescription(title: string): string {
+  const base = `Compara el precio de ${title} en ${STORES}.`;
+  const full = `${base} Mira sus descuentos y su historial antes de comprar.`;
+  return full.length <= 160 ? full : `${base} Mira su historial.`;
+}
 
 /** Metadatos de una ruta a partir de su dirección (se usa tanto en el HTML prerenderizado como en el navegador). */
 export function metaForPath(pathname: string): RouteMeta {
   const path = pathname.replace(/\/+$/, '') || '/';
   if (path === '/') {
     return {
-      title: `Gangazo: compara precios de videojuegos en ${STORES}`,
-      description: 'Busca un videojuego y compara su precio en Steam, Epic Games, GOG, Xbox y PlayStation. Ofertas del momento, juegos gratis e historial de precios.',
+      title: 'Gangazo: compara precios de videojuegos',
+      description: `Busca un videojuego y compara su precio en ${STORES}. Ofertas, juegos gratis e historial, sin cuenta ni anuncios.`,
       canonical: `${SITE}/`,
       h1: 'Gangazo: compara precios de videojuegos',
     };
@@ -45,12 +54,12 @@ export function metaForPath(pathname: string): RouteMeta {
     if (title) {
       return {
         title: gameTitleTag(title, null),
-        description: `Compara el precio de ${title} en ${STORES}, con historial de precios y mínimo histórico.`,
+        description: gameDescription(title),
         canonical: `${SITE}/juego/${encodeURIComponent(key)}`,
         h1: title,
       };
     }
-    return { title: 'Ficha de juego | Gangazo', description: `Precio de un juego en ${STORES}, con historial.`, canonical: `${SITE}/`, h1: 'Ficha de juego', noindex: true };
+    return { title: 'Ficha de juego | Gangazo', description: `Compara el precio de un videojuego en ${STORES}, con sus descuentos y, si lo seguimos, su historial de precios.`, canonical: `${SITE}/`, h1: 'Ficha de juego', noindex: true };
   }
   if (path.startsWith('/tienda/')) {
     const id = path.slice('/tienda/'.length);
@@ -58,14 +67,14 @@ export function metaForPath(pathname: string): RouteMeta {
     if (st) {
       return {
         title: `Ofertas de videojuegos en ${st.name} | Gangazo`,
-        description: `${st.intro.split('. ')[0]}. Ofertas detectadas hoy y comparación con el resto de tiendas.`,
+        description: st.description,
         canonical: `${SITE}${path}`,
-        h1: `Ofertas en ${st.name}`,
+        h1: `Ofertas de ${st.name}`,
       };
     }
-    return { title: 'Tienda | Gangazo', description: `Compara el precio de un videojuego en ${STORES}.`, canonical: `${SITE}/`, h1: 'Tienda', noindex: true };
+    return { title: 'Tienda | Gangazo', description: `Tiendas que compara Gangazo: ${STORES}. Elige una para ver sus ofertas y cómo consultamos sus precios.`, canonical: `${SITE}/`, h1: 'Tienda', noindex: true };
   }
   const page = PAGES[path];
   if (page) return { ...page, canonical: `${SITE}${path}` };
-  return { title: 'Gangazo', description: `Compara el precio de un videojuego en ${STORES}.`, canonical: `${SITE}/`, h1: 'Gangazo' };
+  return { title: 'Página no encontrada | Gangazo', description: `Esta dirección no lleva a ninguna página. Desde el inicio puedes buscar un juego y comparar su precio en ${STORES}.`, canonical: `${SITE}/`, h1: 'No encontramos esta página' };
 }

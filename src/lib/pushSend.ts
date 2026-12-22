@@ -26,7 +26,7 @@ export function untilText(endsAt: string | null): string {
 }
 
 export function buildPayload(g: PendingGame): string {
-  return JSON.stringify({ title: 'Gratis en Epic', body: `${g.title}${untilText(g.ends_at)}`, url: '/' });
+  return JSON.stringify({ title: 'Gratis en Epic Games', body: `${g.title}${untilText(g.ends_at)}`, url: '/' });
 }
 
 /**

@@ -1,6 +1,44 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect width="512" height="512" fill="#111111"/>
-  <rect x="116" y="116" width="280" height="280" rx="52" fill="#EDEDED"/>
-  <rect x="177" y="194" width="140" height="44" rx="9" fill="#111111"/>
-  <rect x="177" y="273" width="88" height="44" rx="9" fill="#111111"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Marca de Gangazo, dibujo maestro: los PNG, el .ico y og.png salen de aquí con «node scripts/brand/render.cjs». -->
+  <!-- En la pestaña se simplifica solo para que se lea: .g completo, .m por debajo de 48 px, .s por debajo de 28 px. -->
+  <style>
+    @media (max-width:47px){.g{display:none}.m{display:inline}#etiqueta{transform:translate(512px,512px) scale(1.16) translate(-513px,-516px)}}
+    @media (max-width:27px){.m:not(.s){display:none}.s{display:inline}}
+  </style>
+  <defs>
+    <linearGradient id="noche" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2B2A66"/>
+      <stop offset=".5" stop-color="#17153F"/>
+      <stop offset="1" stop-color="#2A2378"/>
+    </linearGradient>
+    <mask id="recorte">
+      <rect width="1024" height="1024" fill="#fff"/>
+      <g class="g"><circle cx="725" cy="261" r="119"/><circle cx="239" cy="647" r="31"/></g>
+      <circle class="m s" display="none" cx="725" cy="261" r="140"/>
+    </mask>
+  </defs>
+  <rect id="fondo" width="1024" height="1024" rx="232" fill="url(#noche)"/>
+  <g id="etiqueta">
+    <path mask="url(#recorte)" fill="#FFD60A" d="M224 385 L753 254 Q782 247 789 276 L899 716 Q906 745 877 752 L349 884 Q320 891 300 869 L140 699 Q120 678 127 649 L188 421 Q195 392 224 385Z"/>
+    <g fill="#0C0F2D"><circle cx="392" cy="692" r="80"/><circle cx="667" cy="623" r="81"/></g>
+    <path d="M394 600 L623 543" stroke="#0C0F2D" stroke-width="182" stroke-linecap="round"/>
+    <g class="g">
+      <path d="M339 597 L395 583 M360 562 L374 618" stroke="#FFD60A" stroke-width="21" stroke-linecap="round"/>
+      <g fill="#FFD60A"><circle cx="617" cy="505" r="16"/><circle cx="663" cy="528" r="16"/><circle cx="588" cy="547" r="16"/><circle cx="633" cy="570" r="16"/></g>
+      <circle cx="725" cy="261" r="106" fill="#FF3B30"/>
+      <path d="M758 196 L693 325" stroke="#FFF" stroke-width="21"/>
+      <g fill="none" stroke="#FFF" stroke-width="20"><circle cx="674" cy="230" r="18"/><circle cx="776" cy="291" r="18"/></g>
+    </g>
+    <g class="m" display="none">
+      <path d="M327 600 L407 580 M357 550 L377 630" stroke="#FFD60A" stroke-width="34"/>
+      <circle cx="628" cy="538" r="34" fill="#FFD60A"/>
+      <circle cx="725" cy="261" r="122" fill="#FF3B30"/>
+      <path d="M764 184 L686 338" stroke="#FFF" stroke-width="34"/>
+      <g fill="#FFF"><circle cx="668" cy="222" r="26"/><circle cx="782" cy="300" r="26"/></g>
+    </g>
+    <g class="s" display="none">
+      <circle cx="725" cy="261" r="122" fill="#FF3B30"/>
+      <path d="M768 176 L682 346" stroke="#FFF" stroke-width="52"/>
+    </g>
+  </g>
 </svg>

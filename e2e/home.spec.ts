@@ -26,7 +26,7 @@ test.describe('inicio', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await mockBackend(page, {});
     await page.goto('/?ios=1');
-    const prime = page.getByText(/Hace falta Prime para canjearlos/);
+    const prime = page.getByText(/Hace falta Amazon Prime activo para canjearlos/);
     await expect(prime).toBeVisible({ timeout: 15000 });
     const box = await prime.boundingBox();
     expect(box!.x + box!.width).toBeLessThanOrEqual(390);
@@ -81,7 +81,7 @@ test('«Con Amazon Prime» muestra lo canjeable con su tienda y lo que llega', a
   await mockBackend(page);
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Con Amazon Prime' })).toBeVisible();
-  await expect(page.getByRole('link', { name: /ABRISS: Build to Destroy\. Disponible desde el 10 dic\. Se canjea en Epic Games Store/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /ABRISS: Build to Destroy\. Disponible desde el 10 dic 2026\. Se canjea en Epic Games con Amazon Prime/ })).toBeVisible();
   await expect(page.getByRole('link', { name: /The Coma 2B: Catacomb\. Llega el 17 dic/ })).toBeVisible();
   await expect(page.getByRole('link', { name: /Unrailed!\. Llega el 22 dic/ })).toBeVisible();
   await expect(page.getByText('Construction Simulator 3')).toHaveCount(0); // faltan 17 días: aún no
@@ -152,7 +152,7 @@ test('el aviso legal se abre desde el pie del inicio y una ruta inexistente mues
   await expect(page.getByText(/No hay publicidad ni cookies de seguimiento/)).toBeVisible();
   await expect(page.getByRole("link", { name: /Contacto: danielsetita29@gmail.com/ })).toBeVisible();
   await page.goto('/esto/no/existe');
-  await expect(page.getByRole('heading', { name: 'Esta página no existe' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'No encontramos esta página' })).toBeVisible();
   await page.getByRole('link', { name: 'Ir al inicio' }).click();
   await expect(page.getByLabel('Buscar juego')).toBeVisible();
 });

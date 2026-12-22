@@ -1,14 +1,15 @@
+import { LegalPage } from '../src/web';
 import { Fragment, useState } from 'react';
 import { Text, Pressable, ScrollView, StyleSheet, Linking } from 'react-native';
 import { useRouter } from 'expo-router';
 import { LEGAL_SECTIONS, CONTACT_EMAIL } from '../src/features/legal';
-import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, APPLE } from '../src/theme/tokens';
+import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, APPLE, WEB_APP } from '../src/theme/tokens';
 import { GRID_PADDING } from '../src/components/useGrid';
 import { ScreenHeader } from '../src/components/ScreenHeader';
 import { TAB_BAR_SPACE } from '../src/components/GlassTabBar';
 
 /** Aviso legal y privacidad. */
-export default function Legal() {
+function AppLegal() {
   const { colors } = useTheme();
   const router = useRouter();
   const [focused, setFocused] = useState(false);
@@ -33,7 +34,7 @@ export default function Legal() {
       )}
       {LEGAL_SECTIONS.map((sec) => (
         <Fragment key={sec.title}>
-          <Text accessibilityRole="header" style={[s.h2, { color: colors.text, fontFamily: fonts.body }]}>{sec.title}</Text>
+          <Text accessibilityRole="header" aria-level={2} style={[s.h2, { color: colors.text, fontFamily: fonts.body }]}>{sec.title}</Text>
           {sec.body.map((p) => (
             <Text key={p} style={[s.p, { color: colors.text, fontFamily: fonts.body }]}>{p}</Text>
           ))}
@@ -55,3 +56,7 @@ const s = StyleSheet.create({
   h2: { fontSize: fontSize.lg, fontWeight: '700', marginTop: 24, marginBottom: 4 },
   p: { fontSize: fontSize.md, lineHeight: 24, marginTop: 8 },
 });
+
+export default function Legal() {
+  return WEB_APP ? <LegalPage /> : <AppLegal />;
+}

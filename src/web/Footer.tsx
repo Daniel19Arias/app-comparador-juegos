@@ -1,4 +1,3 @@
-import { useId } from 'react';
 import { FEEDBACK_ENABLED } from '../features/accountsConfig';
 import { GITHUB_URL } from '../features/share';
 import { STORE_PAGE_IDS } from '../features/storePages';
@@ -35,13 +34,12 @@ function Column({ title, links, children }: { title: string; links: { href: stri
 
 /** Pie de todas las páginas. Va dentro de cada una (`Page`), al final de su contenido. */
 export function Footer() {
-  const mark = useId();
   return (
     <footer className="ftr">
       <div className="wrap">
         <div className="ftr-g">
           <div>
-            <A className="brand" href="/"><BrandMark id={mark} size={28} />Gangazo</A>
+            <A className="brand" href="/"><BrandMark size={28} />Gangazo</A>
             <p>Compara precios de videojuegos en tiendas oficiales. Sin cuenta, sin anuncios y sin cookies.</p>
           </div>
           <Column title="Comparar" links={COMPARE} />

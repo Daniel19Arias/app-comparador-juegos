@@ -61,7 +61,7 @@ export function ImportCenter({ onImportFavorites, onAddOwned, ownedCount }: {
 
   return (
     <View style={s.wrap}>
-      <Text accessibilityRole="header" style={[s.title, { color: colors.text, fontFamily: fonts.display }]}>Importar</Text>
+      <Text accessibilityRole="header" aria-level={2} style={[s.title, { color: colors.text, fontFamily: fonts.display }]}>Importar</Text>
       <Text style={[s.sub, muted]}>Trae tu lista de deseos o tu biblioteca para seguir precios sin escribir nada.</Text>
 
       <View style={s.sources}>

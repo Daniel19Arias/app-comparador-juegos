@@ -1,3 +1,4 @@
+import { Page } from '../src/web';
 import { useCallback, useEffect, useState } from 'react';
 import { madridDateTime } from '../src/lib/tz';
 import { ActivityIndicator, Alert, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -10,12 +11,12 @@ import { ACCOUNTS_ENABLED, GOOGLE_LOGIN_ENABLED } from '../src/features/accounts
 import { isValidEmail, isValidPassword } from '../src/features/session';
 import { deleteAccount, googleAuthUrl, recoverPassword, signIn, signOut, signUp, useSession } from '../src/services/auth';
 import { lastSync, resetSyncState, syncNow } from '../src/services/sync';
-import { APPLE, focusRing, focusVisible, fonts, fontSize, radius, UNDERLINE, useTheme } from '../src/theme/tokens';
+import { APPLE, focusRing, focusVisible, fonts, fontSize, radius, UNDERLINE, useTheme, WEB_APP } from '../src/theme/tokens';
 
 type Mode = 'login' | 'register';
 
 /** Cuenta opcional: entrar o crear cuenta (correo y contraseña, o Google) para sincronizar favoritos, avisos y «ya lo tengo». */
-export default function Cuenta() {
+function AppCuenta() {
   const { colors } = useTheme();
   const router = useRouter();
   const { session, ready } = useSession();
@@ -178,3 +179,7 @@ const s = StyleSheet.create({
   btnText: { color: '#FFFFFF', fontSize: fontSize.md, fontWeight: '700' },
   linkBtn: { minHeight: 44, alignItems: 'center', justifyContent: 'center', marginTop: 8 },
 });
+
+export default function Cuenta() {
+  return WEB_APP ? <Page label="Cuenta" width="form"><AppCuenta /></Page> : <AppCuenta />;
+}

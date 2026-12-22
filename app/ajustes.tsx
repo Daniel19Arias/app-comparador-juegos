@@ -1,3 +1,4 @@
+import { Page } from '../src/web';
 import { track } from '../src/services/track';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Linking, Platform, Share, ScrollView, Switch, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -28,14 +29,14 @@ import { setAppearance, useAppearance } from '../src/features/appearance';
 import { ACCENTS, TEXT_SCALES, TOPICS, type TopicId } from '../src/features/appearanceCore';
 import { adapters } from '../src/stores';
 import { STORE_NAMES } from '../src/theme/stores';
-import { ANDROID, APPLE, fonts, fontSize, useDepth, useTheme } from '../src/theme/tokens';
+import { ANDROID, APPLE, fonts, fontSize, useDepth, useTheme, WEB_APP } from '../src/theme/tokens';
 
 function Group({ title, footer, children }: { title: string; footer?: string; children: ReactNode }) {
   const { colors, radius } = useTheme();
   const depth = useDepth();
   return (
     <View style={s.group}>
-      <Text accessibilityRole="header" style={[s.groupTitle, { color: colors.textMuted, fontFamily: fonts.body }]}>{title}</Text>
+      <Text accessibilityRole="header" aria-level={2} style={[s.groupTitle, { color: colors.textMuted, fontFamily: fonts.body }]}>{title}</Text>
       <View style={[s.card, { backgroundColor: colors.surface, borderRadius: radius.plate, borderColor: colors.border, borderWidth: APPLE ? 0 : 1 }, APPLE && depth.card]}>{children}</View>
       {footer ? <Text style={[s.footer, { color: colors.textMuted, fontFamily: fonts.body }]}>{footer}</Text> : null}
     </View>
@@ -88,7 +89,7 @@ function Chips({ label, options, selected, onToggle }: { label: string; options:
 }
 
 /** Ajustes: país, datos, avisos, actualización y aviso legal agrupados (pestaña de la barra inferior en iPhone). */
-export default function Ajustes() {
+function AppAjustes() {
   const { colors } = useTheme();
   const router = useRouter();
   const [country, setCountry] = useCountry();
@@ -304,3 +305,7 @@ const s = StyleSheet.create({
   rowTitle: { flex: 1, fontSize: fontSize.md, fontWeight: '500' },
   padded: { paddingHorizontal: 14, paddingVertical: 6 },
 });
+
+export default function Ajustes() {
+  return WEB_APP ? <Page label="Ajustes" width="form"><AppAjustes /></Page> : <AppAjustes />;
+}

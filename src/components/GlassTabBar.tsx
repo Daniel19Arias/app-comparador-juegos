@@ -8,7 +8,7 @@ import { PressableScale } from './PressableScale';
 import { Icon } from './Icon';
 import type { SFSymbol } from 'expo-symbols';
 import { tapSelection } from '../lib/haptics';
-import { ANDROID, APPLE, fonts, fontSize, useReducedMotion, useTheme } from '../theme/tokens';
+import { ANDROID, APPLE, WEB_APP, fonts, fontSize, useReducedMotion, useTheme } from '../theme/tokens';
 
 type TabKey = 'buscar' | 'favoritos' | 'novedades' | 'ajustes';
 
@@ -20,7 +20,7 @@ const TABS: { key: TabKey; label: string; symbol: SFSymbol; glyph: string }[] = 
 ];
 
 /** Espacio que ocupa la barra flotante: súmalo al final del contenido de cada pantalla para que nada quede debajo. */
-export const TAB_BAR_SPACE = ANDROID ? 88 : APPLE ? 100 : 0;
+export const TAB_BAR_SPACE = WEB_APP ? 0 : ANDROID ? 88 : APPLE ? 100 : 0;
 
 /** Barra de pestañas flotante de vidrio (estilo iOS). Solo en el estilo Apple; en la web normal no se pinta. */
 export function GlassTabBar() {

@@ -1,6 +1,4 @@
 import { useMemo } from 'react';
-import upcomingJson from '../../data/upcoming.json';
-import primeJson from '../../data/prime.json';
 import salesJson from '../../data/sales.json';
 import { TOP_MIN_PCT } from '../services/deals';
 import { normalizeTitle } from '../services/grouping';
@@ -8,23 +6,27 @@ import { showcaseDeals } from '../features/dealList';
 import { latestSeen } from '../features/deals';
 import { updatedText } from '../features/freshness';
 import { formatMoney } from '../features/money';
-import { parsePrime, PRIME_REDEEM_NAMES, primeWhen } from '../features/prime';
-import { mergeUpcoming, parseUpcomingList, releaseStatus } from '../features/releases';
+import { mergeUpcoming } from '../features/releases';
 import { parseSales, saleRange } from '../features/sales';
 import { STORE_PAGE_IDS } from '../features/storePages';
+import { titleForKey } from '../features/staticGames';
 import { useAlerts, useCountry, useFavorites } from '../features/useStoredState';
 import { STORE_NAMES } from '../theme/stores';
 import { AlertHits } from './AlertHits';
+import { useBoot } from './boot';
+import { PopularGames } from './Docs';
 import { focusSearch } from './focus';
 import { FreeCard, FreeSkeleton } from './FreeCard';
+import { PrimeRows } from './Free';
 import { useFreeGames, useReleases, useTopDeals, useTopSellers } from './feeds';
 import { Ico, StoreMark } from './icons';
 import { A, gameHref } from './links';
+import { MANUAL_RELEASES, UpcomingRow } from './News';
 import { SearchBox } from './SearchBox';
 import { DealGrid, Tile } from './Tile';
-import { Cover, Message, Page, RowSkeletons, Section, TileSkeletons } from './ui';
+import { Message, Page, RowSkeletons, Section, TileSkeletons } from './ui';
+import { useMounted } from './useMounted';
 
-const MANUAL = parseUpcomingList(upcomingJson);
 const DEALS_SHOWN = 8;
 const SELLERS_SHOWN = 4;
 const ROWS_SHOWN = 3;
@@ -71,7 +73,8 @@ function TopSellers({ country }: { country: string }) {
 
 /** Rebajas oficiales de Steam en marcha o a punto de empezar. */
 function SaleBand() {
-  const event = useMemo(() => parseSales(salesJson, Date.now())[0], []);
+  const mounted = useMounted();
+  const event = useMemo(() => (mounted ? parseSales(salesJson, Date.now())[0] : undefined), [mounted]);
   if (!event) return null;
   return (
     <section className="sec" aria-label="Rebajas de Steam">
@@ -86,59 +89,46 @@ function SaleBand() {
 }
 
 function Prime() {
-  const { games } = useMemo(() => parsePrime(primeJson, Date.now()), []);
-  if (games.length === 0) return null;
   return (
     <Section className="" title="Con Amazon Prime" sub="Solo para quien ya paga Prime." more={{ href: '/gratis#prime', text: 'Ver todos' }}>
-      <ul className="rows" role="list">
-        {games.slice(0, ROWS_SHOWN).map((g) => (
-          <li key={g.key} className="row">
-            <Cover className="thumb" title={g.title} size="sm" />
-            <div className="grow">
-              <p className="row-t clamp2">{g.title}</p>
-              <p className="xs muted">{primeWhen(g)} · se canjea en {PRIME_REDEEM_NAMES[g.redeemOn]}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
+      <PrimeRows limit={ROWS_SHOWN} />
     </Section>
   );
 }
 
 function Upcoming() {
   const { data } = useReleases();
-  const rows = useMemo(() => mergeUpcoming(MANUAL, data ?? []).filter((r) => r.releaseDate).slice(0, ROWS_SHOWN), [data]);
+  const mounted = useMounted();
+  // En la portada, solo juegos conocidos: los de la lista manual y los que seguimos.
+  const rows = useMemo(() => {
+    const known = (data ?? []).filter((r) => titleForKey(r.title));
+    return mounted ? mergeUpcoming(MANUAL_RELEASES, known).filter((r) => r.releaseDate).slice(0, ROWS_SHOWN) : [];
+  }, [data, mounted]);
   if (data !== null && rows.length === 0) return null;
   return (
     <Section className="" title="Próximos lanzamientos" sub="Con fecha dada por la tienda." more={{ href: '/novedades', text: 'Ver todos' }}>
-      {data === null ? <RowSkeletons count={ROWS_SHOWN} /> : (
-        <ul className="rows" role="list">
-          {rows.map((r) => (
-            <li key={r.key} className="row">
-              <Cover className="thumb" uri={r.imageUrl} title={r.title} size="sm" />
-              <div className="grow">
-                <h3 className="row-t clamp2"><A className="stretch" href={gameHref(normalizeTitle(r.title))}>{r.title}</A></h3>
-                <p className="xs muted">{[releaseStatus(r), r.store ? STORE_NAMES[r.store] : null].filter(Boolean).join(' · ')}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
+      {data === null ? <RowSkeletons count={ROWS_SHOWN} /> : <ul className="rows" role="list">{rows.map((r) => <UpcomingRow key={r.key} r={r} buttons={false} />)}</ul>}
     </Section>
   );
 }
 
-/** Portada: qué es Gangazo, el buscador, el gratis de hoy y las mejores ofertas. */
-export function Home() {
+/** Avisos de precio cumplidos (consulta las tiendas: nunca en el HTML guardado). */
+function Alerts({ country }: { country: string }) {
+  const { hits, clear } = useAlerts(country);
+  return <AlertHits hits={hits} onDismiss={clear} />;
+}
+
+/** Contenido de la portada. Sirve también para el HTML guardado al desplegar (`Shell.tsx`). */
+export function HomeBody() {
+  const boot = useBoot();
   const [country] = useCountry();
   const { favorites } = useFavorites();
-  const { hits, clear } = useAlerts(country);
   const top = useTopDeals(country);
   const deals = useMemo(() => showcaseDeals(top.data ?? [], DEALS_SHOWN), [top.data]);
   const seal = updatedText(latestSeen(top.data), Date.now(), 'Precios revisados');
   return (
-    <Page label="Inicio">
-      <AlertHits hits={hits} onDismiss={clear} />
+    <>
+      {!boot && <Alerts country={country} />}
       <div className="hero">
         <div>
           <h1 className="hero-h">Compara precios y caza el gratis de hoy</h1>
@@ -161,7 +151,7 @@ export function Home() {
         <FreeToday />
       </div>
 
-      <Section title="Mejores ofertas" sub={`Las que más dinero ahorran, con -${TOP_MIN_PCT}\u00A0% o más.`} more={{ href: '/ofertas', text: 'Ver todas' }}>
+      <Section title="Mejores ofertas" sub={`Juegos conocidos con -${TOP_MIN_PCT}\u00A0% o más: primero, los que más dinero ahorran.`} more={{ href: '/ofertas', text: 'Ver todas' }}>
         {top.failed ? (
           <div className="card">
             <Message icon="wifi-off" level={3} alert title="No hemos podido cargar las ofertas" text="Comprueba tu conexión e inténtalo de nuevo."><button type="button" className="btn btn-s" onClick={top.retry}>Reintentar</button></Message>
@@ -185,6 +175,10 @@ export function Home() {
           <Ico name="chevron-right" />
         </A>
       </section>
-    </Page>
+      <PopularGames />
+    </>
   );
 }
+
+/** Portada: qué es Gangazo, el buscador, el gratis de hoy y las mejores ofertas. */
+export const Home = () => <Page label="Inicio"><HomeBody /></Page>;

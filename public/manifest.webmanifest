@@ -1,23 +1,25 @@
 {
-  "name": "Gangazo · Comparador de precios",
+  "name": "Gangazo: compara precios de videojuegos",
   "short_name": "Gangazo",
-  "description": "Compara el precio de cualquier videojuego entre Steam, Epic, GOG, Xbox, PlayStation y Nintendo.",
+  "description": "Compara precios de videojuegos en Steam, Epic Games, GOG, Xbox, PlayStation y Nintendo. Con ofertas, juegos gratis e historial de precios.",
   "lang": "es",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "theme_color": "#111111",
-  "background_color": "#111111",
+  "theme_color": "#F2F2F7",
+  "background_color": "#F2F2F7",
   "id": "/",
   "categories": ["games", "shopping"],
   "shortcuts": [
-    { "name": "Novedades", "url": "/novedades", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+    { "name": "Ofertas", "url": "/ofertas", "icons": [{ "src": "/icon-192.png?v=2", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Juegos gratis", "url": "/gratis", "icons": [{ "src": "/icon-192.png?v=2", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Novedades", "url": "/novedades", "icons": [{ "src": "/icon-192.png?v=2", "sizes": "192x192", "type": "image/png" }] }
   ],
   "icons": [
-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
-    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    { "src": "/icon-192.png?v=2", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icon.svg?v=2", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ]
 }

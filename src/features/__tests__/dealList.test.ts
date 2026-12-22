@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Deal } from '../deals';
-import { DEFAULT_DEAL_QUERY, dealQueryString, dealStoresCount, isAddOn, isAdultTitle, listDeals, parseDealQuery, showcaseDeals } from '../dealList';
+import { DEFAULT_DEAL_QUERY, dealQueryString, dealStoresCount, isAdultTitle, listDeals, parseDealQuery, showcaseDeals } from '../dealList';
+import { isAddOn } from '../../services/grouping';
 
 const deal = (title: string, store: Deal['store'], price: number, discountPct: number): Deal => ({
   key: `${store}|${title.toLowerCase()}`, title, store, price, regularPrice: null, discountPct, currency: 'EUR', url: 'https://x/',
@@ -43,8 +44,9 @@ describe('listDeals', () => {
     deal('Hades', 'steam', 12.49, 50), deal('Hades', 'gog', 11.99, 52), deal('SCUM Supporter Pack', 'steam', 0.5, 95), deal('Celeste & Luna: Hentai Puzzle 18+', 'steam', 0.99, 80),
   ];
 
-  it('por defecto: mayor descuento, sin complementos ni títulos para adultos, una tarjeta por juego', () => {
-    expect(titles(listDeals(rows, q()))).toEqual(['CONTROL', 'Celeste', 'Hades']);
+  it('por defecto: los más conocidos primero (orden de la lista seguida), sin complementos ni títulos para adultos, una tarjeta por juego', () => {
+    expect(titles(listDeals(rows, q()))).toEqual(['Hades', 'Celeste', 'CONTROL']);
+    expect(titles(listDeals(rows, q({ sort: 'discount' })))).toEqual(['CONTROL', 'Celeste', 'Hades']);
   });
 
   it('ordena por precio y por título', () => {
@@ -53,7 +55,7 @@ describe('listDeals', () => {
   });
 
   it('el tope de precio mira el mejor precio del juego', () => {
-    expect(titles(listDeals(rows, q({ max: 5 })))).toEqual(['CONTROL', 'Celeste']);
+    expect(titles(listDeals(rows, q({ max: 5 })))).toEqual(['Celeste', 'CONTROL']);
     expect(listDeals(rows, q({ max: 12 })).find((d) => d.title === 'Hades')?.price).toBe(11.99);
   });
 
@@ -66,7 +68,7 @@ describe('listDeals', () => {
 
   it('los complementos se pueden pedir, y la lista original no cambia', () => {
     const before = titles(rows);
-    expect(titles(listDeals(rows, q({ addOns: true })))[0]).toBe('SCUM Supporter Pack');
+    expect(titles(listDeals(rows, q({ addOns: true, sort: 'discount' })))[0]).toBe('SCUM Supporter Pack');
     expect(titles(rows)).toEqual(before);
   });
 });
@@ -77,14 +79,14 @@ describe('mayor ahorro y escaparate de la portada', () => {
     priced('Dying Light 2: Stay Human Digital Extras Edition', 6.99, 69.99), priced('Dying Light 2 Stay Human: Reloaded Edition', 5.99, 59.99),
   ];
   it('ordena por lo que se deja de pagar, no por el porcentaje', () => {
-    expect(titles(listDeals(rows, q()))[0]).toBe('Dying Light 2: Stay Human Digital Extras Edition');
+    expect(titles(listDeals(rows, q({ sort: 'saving' })))[0]).toBe('Dying Light 2: Stay Human Digital Extras Edition');
     expect(titles(listDeals(rows, q())).at(-1)).toBe('Barato pero minúsculo');
   });
   it('descuento mínimo', () => {
     expect(titles(listDeals(rows, q({ min: 90 })))).not.toContain('STAR WARS Jedi: Survivor™'); // −85 %
   });
   it('el escaparate no enseña dos veces el mismo juego', () => {
-    expect(titles(showcaseDeals(rows, 3))).toEqual(['Dying Light 2: Stay Human Digital Extras Edition', 'STAR WARS Jedi: Survivor™', 'Battlefield™ 2042']);
+    expect(titles(showcaseDeals(rows, 3))).toEqual(['STAR WARS Jedi: Survivor™', 'Battlefield™ 2042', 'Dying Light 2: Stay Human Digital Extras Edition']); // primero los conocidos
   });
 });
 

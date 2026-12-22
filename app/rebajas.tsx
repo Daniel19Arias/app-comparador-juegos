@@ -10,10 +10,11 @@ import { GRID_MAX_WIDTH, GRID_PADDING } from '../src/components/useGrid';
 import { formatMoney, spokenBestPrice } from '../src/features/money';
 import { useCountry, useFeaturedDeals } from '../src/features/useStoredState';
 import { STORE_NAMES } from '../src/theme/stores';
-import { fonts, fontSize, useTheme } from '../src/theme/tokens';
+import { fonts, fontSize, useTheme, WEB_APP } from '../src/theme/tokens';
+import { SalesPage } from '../src/web';
 
 /** «Rebajas de Steam»: SOLO Steam: sus eventos oficiales y sus ofertas con -50 % o más. */
-export default function Rebajas() {
+function AppRebajas() {
   const { colors } = useTheme();
   const router = useRouter();
   const [country] = useCountry();
@@ -57,3 +58,7 @@ const s = StyleSheet.create({
   page: { width: '100%', maxWidth: GRID_MAX_WIDTH, alignSelf: 'center', padding: GRID_PADDING },
   block: { marginTop: 8 },
 });
+
+export default function Rebajas() {
+  return WEB_APP ? <SalesPage /> : <AppRebajas />;
+}

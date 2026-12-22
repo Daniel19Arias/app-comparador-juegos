@@ -14,7 +14,7 @@ test.describe('prerenderizado', () => {
   test('las páginas de tienda y de método traen su titular en el HTML', async ({ request }) => {
     const steam = await (await request.get('/tienda/steam')).text();
     expect(steam).toContain('<title data-rh="true">Ofertas de videojuegos en Steam | Gangazo</title>');
-    expect(steam).toMatch(/<h1[^>]*>Ofertas en Steam<\/h1>/);
+    expect(steam).toMatch(/<h1[^>]*>Ofertas de Steam<\/h1>/);
     const metodo = await (await request.get('/metodo')).text();
     expect(metodo).toMatch(/<h1[^>]*>Cómo comprobamos los precios<\/h1>/);
     const gratis = await (await request.get('/gratis')).text();

@@ -66,7 +66,7 @@ export function Header() {
     <header className="hdr">
       <a className="skip" href="#contenido" onClick={(e) => { e.preventDefault(); visiblePage()?.focus(); }}>Saltar al contenido</a>
       <div className="wrap hdr-in">
-        <A className="brand" href="/"><BrandMark id="marca-cabecera" />Gangazo</A>
+        <A className="brand" href="/"><BrandMark />Gangazo</A>
         <nav className="hdr-nav" aria-label="Principal">
           {NAV.map((n) => <A key={n.href} href={n.href} aria-current={path === n.href ? 'page' : undefined}>{n.text}</A>)}
         </nav>

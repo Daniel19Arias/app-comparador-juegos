@@ -9,7 +9,8 @@ test('inicio → Gratis: guía de canje con pasos', async ({ page }) => {
   await page.getByRole('link', { name: 'Gratis', exact: true }).first().click();
   await expect(page).toHaveURL(/gratis/);
   await expect(page.getByText('Juegos gratis y cómo canjearlos').first()).toBeVisible();
-  await expect(page.getByText('Juegos gratis de Epic Games Store')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Juegos gratis de Epic Games' })).toBeVisible();
+  await expect(page.getByText('1. Pulsa «Canjear en Epic Games»: se abre el juego en su tienda.')).toBeVisible();
   await expect(page.getByText('Juegos con Amazon Prime')).toBeVisible();
   await expect(page.getByText('Gratis para todos: solo necesitas una cuenta de Epic (también gratuita).')).toBeVisible();
   await expect(page.getByText('Solo si eres miembro de Prime: sin suscripción no son gratis.')).toBeVisible();

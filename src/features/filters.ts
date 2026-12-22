@@ -1,5 +1,5 @@
 import type { Offer, StoreId } from '../stores/types';
-import { byPrice, dominantCurrency, isExtra, type GameResult } from '../services/grouping';
+import { byPrice, dominantCurrency, isAddOn, isExtra, type GameResult } from '../services/grouping';
 
 export type PlatformFilter = 'all' | 'pc' | 'console';
 export const PLATFORM_LABELS: Record<PlatformFilter, string> = { all: 'Todas', pc: 'PC', console: 'Consola' };
@@ -63,7 +63,7 @@ const STORES_OF = (g: GameResult, p: PlatformFilter): StoreId[] => [...new Set(g
 export function applyFilters(games: GameResult[], f: FilterState): GameResult[] {
   const visible: GameResult[] = [];
   for (const g of games) {
-    if (f.hideExtras && isExtra(g.title)) continue;
+    if (f.hideExtras && (isExtra(g.title) || isAddOn(g.title))) continue;
     let base: GameResult | null = g;
     if (f.platform !== 'all') {
       const ids = STORES_OF(g, f.platform);

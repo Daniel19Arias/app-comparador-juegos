@@ -1,11 +1,14 @@
+import tracked from '../../data/tracked-games.json';
 import type { StoreId } from '../stores/types';
-import { normalizeTitle } from '../services/grouping';
+import { isAddOn, normalizeTitle } from '../services/grouping';
 import { groupDeals, isStoreId, type Deal } from './deals';
+import { dealGameKey } from './dealVariants';
 
 /** Listado completo de ofertas (`/ofertas`, `/tienda/<id>`, `/rebajas`): qué se enseña y en qué orden. Todo se calcula en el dispositivo. */
 
-export type DealSort = 'saving' | 'discount' | 'price' | 'title';
+export type DealSort = 'popular' | 'saving' | 'discount' | 'price' | 'title';
 export const DEAL_SORTS: { id: DealSort; label: string }[] = [
+  { id: 'popular', label: 'Populares' },
   { id: 'saving', label: 'Mayor ahorro' },
   { id: 'discount', label: 'Mayor descuento' },
   { id: 'price', label: 'Precio más bajo' },
@@ -28,25 +31,7 @@ export interface DealQuery {
   addOns: boolean;
 }
 
-export const DEFAULT_DEAL_QUERY: DealQuery = { store: 'all', sort: 'saving', max: null, min: null, addOns: false };
-
-/**
- * Contenido que no es un juego: packs, mejoras, pases, trajes, temas… Solo con palabras inequívocas y en su sitio (al final o tras
- * un guion o dos puntos): «Minecraft Legends» o «Disco Elysium - The Final Cut» son juegos.
- */
-const ADD_ON = [
-  /\b(?:dlc|soundtrack|artbook|art book|skins?|costumes?|supporter|cosmetics?|cosmeticos?|atuendos?|vestimenta|pegatinas|music pack|weapon pack|character pack|expansion pack|starter (?:set|kit)|season pass|expansion pass|character pass|access pass|pase de (?:temporada|expansion|personajes))\b/,
-  /\b(?:upgrade|mejora)\b(?! your)/,
-  /\bpacks?(?: (?:pt)?\d+)?$/,
-  /\bpack de\b/,
-  /\b(?:theme|kit|job set|items pack \d+)$/,
-];
-
-/** ¿Es un complemento (pack, mejora, traje…) y no un juego? */
-export function isAddOn(title: string): boolean {
-  const t = normalizeTitle(title);
-  return ADD_ON.some((re) => re.test(t));
-}
+export const DEFAULT_DEAL_QUERY: DealQuery = { store: 'all', sort: 'popular', max: null, min: null, addOns: false };
 
 /** Títulos explícitos para adultos: no se enseñan en los listados. */
 const ADULT = /\b(?:hentai|nsfw|porno?|xxx|futanari|ecchi)\b|(?:^|\s)18\s?\+/i;
@@ -56,7 +41,19 @@ const collator = new Intl.Collator('es', { sensitivity: 'base', numeric: true })
 /** Lo que se deja de pagar respecto al precio habitual de la tienda. */
 export const savedAmount = (d: Deal): number => (d.regularPrice == null ? 0 : d.regularPrice - d.price);
 
+/**
+ * Puesto de cada juego en la lista que seguimos (`tracked-games.json`: primero los más conocidos y después los más vendidos de Steam).
+ * Los que no están van al final.
+ */
+const RANK = new Map<string, number>();
+(tracked as { games: string[] }).games.forEach((title, i) => {
+  const k = dealGameKey(title);
+  if (!RANK.has(k)) RANK.set(k, i);
+});
+export const popularity = (title: string): number => RANK.get(dealGameKey(title)) ?? RANK.size;
+
 const SORTERS: Record<DealSort, (a: Deal, b: Deal) => number> = {
+  popular: (a, b) => popularity(a.title) - popularity(b.title) || savedAmount(b) - savedAmount(a),
   saving: (a, b) => savedAmount(b) - savedAmount(a) || b.discountPct - a.discountPct,
   discount: (a, b) => b.discountPct - a.discountPct || a.price - b.price,
   price: (a, b) => a.price - b.price || b.discountPct - a.discountPct,
@@ -71,21 +68,21 @@ export function listDeals(deals: Deal[], q: DealQuery): Deal[] {
   return games.sort((a, b) => SORTERS[q.sort](a, b) || collator.compare(a.title, b.title));
 }
 
+/** Hasta qué puesto de la lista cuenta como juego conocido en la portada. */
+const SHOWCASE_RANK = 150;
+
 /**
- * Escaparate de la portada: las que más dinero ahorran, una por juego. Dos productos del mismo juego («Dying Light 2…» en dos
- * ediciones) comparten las cuatro primeras palabras: solo sale el primero.
+ * Escaparate de la portada: de los juegos más conocidos, los que más dinero ahorran, una tarjeta por juego (dos ediciones comparten las
+ * cuatro primeras palabras: solo sale la primera). Si no llegan a `count`, se completa con los demás.
  */
 export function showcaseDeals(deals: Deal[], count: number): Deal[] {
   const seen = new Set<string>();
-  const out: Deal[] = [];
-  for (const d of listDeals(deals, DEFAULT_DEAL_QUERY)) {
+  const all = listDeals(deals, { ...DEFAULT_DEAL_QUERY, sort: 'saving' }).filter((d) => {
     const k = normalizeTitle(d.title).split(' ').slice(0, 4).join(' ');
-    if (seen.has(k)) continue;
-    seen.add(k);
-    out.push(d);
-    if (out.length === count) break;
-  }
-  return out;
+    return !seen.has(k) && !!seen.add(k);
+  });
+  const known = all.filter((d) => popularity(d.title) < SHOWCASE_RANK);
+  return [...known, ...all.filter((d) => !known.includes(d))].slice(0, count);
 }
 
 const SORT_IDS = DEAL_SORTS.map((x) => x.id);

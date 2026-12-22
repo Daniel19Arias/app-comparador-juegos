@@ -19,6 +19,8 @@ export const WEB_CSS = `
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){${DARK}}}
 :root[data-theme=dark]{${DARK}}
 
+html[data-boot] .page{visibility:hidden}
+
 /* Base */
 .page,.hdr,.tabs{font-family:'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:16px;line-height:24px;color:var(--text);-webkit-font-smoothing:antialiased}
 .page *,.hdr *,.tabs *{box-sizing:border-box}
@@ -103,7 +105,7 @@ export const WEB_CSS = `
 .tile-p{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:4px}
 .price{font-size:20px;line-height:24px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 .was{font-size:13px;line-height:18px;color:var(--muted);text-decoration:line-through;font-variant-numeric:tabular-nums;white-space:nowrap}
-.tile-p .tag{margin-left:auto}
+.tile .tile-p .tag{margin-left:auto}
 .tile .cover .tag{display:none}
 .stretch::after{content:'';position:absolute;inset:0}
 .tile:has(.stretch:focus-visible){outline:2px solid var(--link);outline-offset:2px}
@@ -115,6 +117,8 @@ export const WEB_CSS = `
 .rows{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .rows>li+li,.rows>.row+.row{border-top:1px solid var(--line)}
 .row{position:relative;display:flex;align-items:center;gap:16px;padding:12px 16px;min-height:64px}
+.page .grow,.hdr .grow{flex:1;min-width:0}
+.page .end{flex:none;text-align:right}
 .row .grow{flex:1;min-width:0}
 .row .end{flex:none;text-align:right}
 .row-t{font-size:16px;line-height:21px;font-weight:700;overflow-wrap:anywhere}
@@ -236,6 +240,27 @@ export const WEB_CSS = `
 .hit{text-decoration:underline;text-underline-offset:3px}
 .band{display:flex;align-items:center;gap:16px;padding:14px 16px}
 
+/* Formularios y avisos */
+.acts-l{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.lbl{display:block;margin-top:12px;margin-bottom:4px;font-size:14px;line-height:20px;font-weight:600}
+.inp{width:100%;height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--border)!important;background:var(--bg)!important;font-size:16px!important}
+.inp[aria-invalid=true]{border-color:var(--danger)!important}
+.err{color:var(--danger);font-weight:600;margin-top:6px}
+.verdict{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:10px;background:var(--soft)}
+.verdict svg{flex:none;color:var(--link)}
+.more-d{margin-top:12px}
+.more-d summary{display:inline-flex;align-items:center;gap:6px;min-height:40px;font-size:14px;font-weight:600;color:var(--link);cursor:pointer;list-style:none}
+.more-d summary::-webkit-details-marker{display:none}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;line-height:20px}
+.tbl th,.tbl td{text-align:right;padding:8px 4px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.tbl th:first-child{text-align:left}
+.tbl thead th{border-top:0;color:var(--muted);font-weight:600}
+.buybar{display:none}
+
+.day{display:flex;flex-direction:column;align-items:center;justify-content:center;width:52px;height:52px;flex:none;border-radius:10px;background:var(--alt);font-size:12px;line-height:14px;color:var(--muted);font-weight:600;text-align:center}
+.day b{font-size:20px;line-height:22px;color:var(--text);font-weight:800}
+.doc{margin-top:32px}
+
 /* Ficha */
 .g-top{display:grid;grid-template-columns:minmax(0,480px) minmax(0,1fr);gap:32px;padding:24px;align-items:center}
 .g-top .cover{border-radius:12px}
@@ -311,6 +336,7 @@ export const WEB_CSS = `
 .g-price .price{font-size:32px;line-height:38px}
 .g-buy{width:100%;min-width:0}
 .g-cols{grid-template-columns:minmax(0,1fr);gap:16px;margin-top:20px}
+.buybar{position:sticky;bottom:0;z-index:20;display:flex;align-items:center;gap:12px;margin:16px -16px 0;padding:8px 16px;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(16,16,32,.08)}
 .stack{gap:16px}
 .btn-m{min-height:44px}
 .btn-i.btn-m{width:44px;min-height:44px}
@@ -327,7 +353,7 @@ export const WEB_CSS = `
 .tile-t{font-size:14px;line-height:18px;min-height:36px}
 .tile .price{font-size:18px;line-height:22px}
 .tile .cover .tag{display:inline-flex}
-.tile-p .tag{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
+.tile .tile-p .tag{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
 .res{grid-template:'t m f' auto 't p f' auto/96px minmax(0,1fr) 44px;gap:4px 12px}
 .res>.thumb{width:96px;align-self:start;margin-top:2px}
 .res>.end{text-align:left}

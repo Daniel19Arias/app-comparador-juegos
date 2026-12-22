@@ -20,7 +20,8 @@ import { AndroidHome } from '../src/components/AndroidHome';
 import { FavoritesGrid } from '../src/components/FavoriteCard';
 import { FavoritesList } from '../src/components/FavoritesList';
 import { useGrid, GRID_MAX_WIDTH, GRID_PADDING } from '../src/components/useGrid';
-import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, ANDROID, APPLE, IOS, useDepth, useReducedMotion } from '../src/theme/tokens';
+import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, ANDROID, APPLE, IOS, useDepth, useReducedMotion, WEB_APP } from '../src/theme/tokens';
+import { FavoritesPage, Home, Results } from '../src/web';
 import { DEFAULT_FILTERS, hasActiveFilters } from '../src/features/filters';
 import { POPULAR } from '../src/features/suggest';
 import { Icon } from '../src/components/Icon';
@@ -65,7 +66,7 @@ function FailedStores({ summary, detail, onRetry }: { summary: string; detail: s
 
 const CATALOG: string[] = (trackedJson as { games: string[] }).games;
 
-export default function Search() {
+function AppSearch() {
   const { colors, radius } = useTheme();
   const depth = useDepth();
   const { width } = useWindowDimensions();
@@ -434,3 +435,10 @@ const s = StyleSheet.create({
   offline: { fontSize: fontSize.sm, fontWeight: '600', paddingHorizontal: 16, paddingVertical: 8 },
   favNote: { fontSize: fontSize.sm, marginBottom: 20 },
 });
+
+/** `/` es la portada; con `?q=`, los resultados de esa búsqueda, y con `?fav=1`, los favoritos. En las apps, todo vive en una pantalla. */
+export default function Search() {
+  const { fav, q } = useLocalSearchParams<{ fav?: string; q?: string }>();
+  if (!WEB_APP) return <AppSearch />;
+  return fav === '1' ? <FavoritesPage /> : q ? <Results query={q} /> : <Home />;
+}

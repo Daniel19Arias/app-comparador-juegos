@@ -124,6 +124,25 @@ const EXTRA_RE =
 /** Heurística: banda sonora / DLC / complemento. */
 export const isExtra = (title: string): boolean => EXTRA_RE.test(normalizeTitle(title));
 
+/**
+ * Contenido que no es un juego: packs, mejoras, pases, trajes, temas… Solo con palabras inequívocas y en su sitio (al final o tras
+ * un guion o dos puntos): «Minecraft Legends» o «Disco Elysium - The Final Cut» son juegos.
+ */
+const ADD_ON = [
+  /\b(?:dlc|soundtrack|artbook|art book|skins?|costumes?|supporter|cosmetics?|cosmeticos?|atuendos?|vestimenta|pegatinas|music pack|weapon pack|character pack|expansion pack|starter (?:set|kit)|season pass|expansion pass|character pass|access pass|pase de (?:temporada|expansion|personajes))\b/,
+  /\b(?:upgrade|mejora)\b(?! your)/,
+  /\bpacks?(?: (?:pt)?\d+)?$/,
+  /\bpack de\b/,
+  /\b(?:theme|kit|job set|items pack \d+)$/,
+  /\b(?:demo|fc points|final hours|bundle de ampliacion|redkit|modding tools?|sdk|riot bundle)\b/,
+];
+
+/** ¿Es un complemento (pack, mejora, traje…) y no un juego? */
+export function isAddOn(title: string): boolean {
+  const t = normalizeTitle(title);
+  return ADD_ON.some((re) => re.test(t));
+}
+
 /** 0 = igual, 1 = empieza por la query, 2 = contiene como palabra, 3 = resto. */
 export function relevance(key: string, q: string): number {
   if (!q) return 3;
@@ -211,8 +230,9 @@ export function groupOffers(all: Offer[], query: string, { joinVariants = false 
   });
 
   const q = normalizeTitle(query);
+  const notGame = (title: string) => isExtra(title) || (joinVariants && isAddOn(title));
   games.sort((a, b) => {
-    const ex = Number(isExtra(a.title)) - Number(isExtra(b.title));
+    const ex = Number(notGame(a.title)) - Number(notGame(b.title));
     if (ex) return ex;
     const rel = relevance(a.key, q) - relevance(b.key, q);
     if (rel) return rel;

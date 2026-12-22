@@ -47,7 +47,8 @@ function attach(video: HTMLVideoElement, t: Trailer, onFail: () => void): () => 
   return () => { dead = true; hls?.destroy(); };
 }
 
-function WebPlayer({ trailer, title, steamUrl }: { trailer: Trailer; title: string; steamUrl: string }) {
+/** Reproductor de la web, bajo demanda. */
+export function WebPlayer({ trailer, title, steamUrl }: { trailer: Trailer; title: string; steamUrl: string }) {
   const { colors, radius } = useTheme();
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);

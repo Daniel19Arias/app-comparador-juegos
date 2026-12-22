@@ -4,6 +4,7 @@ import Head from 'expo-router/head';
 import { CoverArt } from '../components/CoverArt';
 import type { IconName } from '../components/iconPaths';
 import type { CoverSize } from '../lib/imageSize';
+import { useBoot } from './boot';
 import { Footer } from './Footer';
 import { Ico } from './icons';
 import { A } from './links';
@@ -35,6 +36,10 @@ let entered = false; // la primera página la abre el navegador: ahí no se toca
  * por dónde ibas. `title`: título de la pestaña cuando depende de lo que se ve (una búsqueda, los favoritos).
  */
 export function Page({ title, ...frame }: FrameProps & { title?: string }) {
+  return useBoot() ? <PageFrame {...frame} /> : <LivePage title={title} {...frame} />;
+}
+
+function LivePage({ title, ...frame }: FrameProps & { title?: string }) {
   const ref = useRef<HTMLElement>(null);
   const top = useRef(0);
   const focused = useFocused();

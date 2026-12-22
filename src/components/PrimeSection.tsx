@@ -41,29 +41,28 @@ function PrimeCard({ game, url, width }: { game: PrimeGame; url: string; width: 
   );
 }
 
-/** «Con Amazon Prime»: juegos de PC que se canjean con la suscripción y se quedan para siempre. Lista manual en data/prime.json. */
+/** «Con Amazon Prime»: juegos de PC que se canjean con la suscripción y se quedan en la cuenta de la tienda. Lista manual en data/prime.json. */
 export function PrimeSection() {
   const { colors } = useTheme();
-  const { width, numColumns, gap } = useGrid();
+  const { width, gap } = useGrid();
   const { games, claimUrl } = parsePrime(primeJson, Date.now());
   if (games.length === 0) return null;
   const grid = width >= 640;
   if (APPLE) {
-    const list = games.slice(0, 4);
     return (
       <View style={s.block}>
         <Text accessibilityRole="header" aria-level={2} style={[s.sectionTitle, { color: colors.text, fontFamily: fonts.display }, appleTitle]}>Con Amazon Prime</Text>
-        <Text style={[s.note, { color: colors.textMuted, fontFamily: fonts.body }]}>Hace falta Prime para canjearlos. Son tuyos para siempre.</Text>
+        <Text style={[s.note, { color: colors.textMuted, fontFamily: fonts.body }]}>Hace falta Amazon Prime activo para canjearlos. Después se quedan en tu cuenta de la tienda.</Text>
         <View>
-          {list.map((g, i) => (
+          {games.map((g, i) => (
             <StoreRow
               key={g.key}
               title={g.title}
               subtitle={`Se canjea en ${PRIME_REDEEM_NAMES[g.redeemOn]} · ${primeWhen(g)}`}
-              action="Canjear"
+              action={g.available ? 'Canjear' : 'Ver'}
               onPress={() => Linking.openURL(claimUrl)}
               label={`${g.title}. ${primeWhen(g)}. Se canjea en ${PRIME_REDEEM_NAMES[g.redeemOn]} con Amazon Prime`}
-              last={i === list.length - 1}
+              last={i === games.length - 1}
             />
           ))}
         </View>
@@ -74,11 +73,11 @@ export function PrimeSection() {
     <View style={s.block}>
       <Text accessibilityRole="header" aria-level={2} style={[s.sectionTitle, { color: colors.text, fontFamily: fonts.display }, APPLE && appleTitle]}>Con Amazon Prime</Text>
       <Text style={[s.note, { color: colors.textMuted, fontFamily: fonts.body }]}>
-        Hace falta Prime para canjearlos. Si los canjeas, son tuyos para siempre, aunque canceles después.
+        Hace falta Amazon Prime activo para canjearlos. Después se quedan en tu cuenta de la tienda.
       </Text>
       {grid ? (
         <View style={[s.grid, { gap }]}>
-          {games.slice(0, numColumns).map((g) => <PrimeCard key={g.key} game={g} url={claimUrl} width={WIDE_CARD_WIDTH} />)}
+          {games.map((g) => <PrimeCard key={g.key} game={g} url={claimUrl} width={WIDE_CARD_WIDTH} />)}
         </View>
       ) : (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.bleed} contentContainerStyle={[s.row, { gap }]}>
