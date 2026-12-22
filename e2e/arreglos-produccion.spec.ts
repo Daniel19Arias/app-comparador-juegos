@@ -51,3 +51,26 @@ test('ofertas: el mismo juego en varias tiendas sale una sola vez', async ({ pag
   await expect(page.getByRole('link', { name: /^CONTROL Ultimate Edition\./ })).toHaveCount(1);
   await expect(page.getByText('Steam · también en Xbox y PlayStation')).toBeVisible();
 });
+
+test('ofertas: plataformas y ediciones salen en una tarjeta y la ficha conserva cada versión', async ({ page }) => {
+  const deal = (store: string, t: string, price: number) => ({ country: 'ES', currency: 'EUR', discount_pct: 90, game_title: t, image_url: null, last_seen_at: new Date().toISOString(), price, regular_price: 59.99, store, url: `https://x.test/${store}/${price}` });
+  await mockBackend(page, {
+    deals: [
+      deal('xbox', 'Hades para Xbox One', 3.49),
+      deal('xbox', 'Hades para Xbox One y Xbox Series X|S', 3.99),
+      deal('gog', 'Hades', 2.99),
+      deal('steam', 'Hades - Pack de aspectos', 0.99),
+      deal('steam', 'Hades II', 9.99),
+    ],
+  });
+  await page.goto('/ofertas?ios=1&nointro=1');
+  // Una tarjeta para las tres variantes; el pack y la secuela siguen aparte.
+  await expect(page.getByRole('link', { name: /^Hades/ })).toHaveCount(3);
+  await expect(page.getByText('GOG · también en Xbox')).toBeVisible();
+  await page.getByRole('link', { name: /^Hades\. Mejor precio/ }).click();
+  await expect(page).toHaveURL(/\/juego\/hades/);
+  await expect(page.getByText('Otras versiones en oferta')).toBeVisible();
+  await expect(page.getByRole('link', { name: /^Hades para Xbox One\./ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /^Hades para Xbox One y Xbox Series/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /^Hades II\..*Abre la tienda/ })).toHaveCount(0);
+});

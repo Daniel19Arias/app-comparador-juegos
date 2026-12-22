@@ -1,3 +1,4 @@
+import { dealFichaKey } from '../../src/features/dealVariants';
 import { groupDeals } from '../../src/features/deals';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -8,7 +9,6 @@ import { GRID_MAX_WIDTH, GRID_PADDING } from '../../src/components/useGrid';
 import { formatMoney, spokenBestPrice } from '../../src/features/money';
 import { STORE_PAGES, STORE_PAGE_IDS, isStorePageId } from '../../src/features/storePages';
 import { useCountry, useFeaturedDeals } from '../../src/features/useStoredState';
-import { normalizeTitle } from '../../src/services/grouping';
 import { STORE_NAMES } from '../../src/theme/stores';
 import { fonts, fontSize, useTheme } from '../../src/theme/tokens';
 
@@ -57,7 +57,7 @@ export default function TiendaPage() {
               subtitle={STORE_NAMES[d.store]}
               action={formatMoney(d.price, d.currency)}
               badge={`-${d.discountPct}%`}
-              onPress={() => router.push({ pathname: '/juego/[key]', params: { key: normalizeTitle(d.title) } })}
+              onPress={() => router.push({ pathname: '/juego/[key]', params: { key: dealFichaKey(d.title) } })}
               label={`${d.title}. ${spokenBestPrice(d.price, d.currency, STORE_NAMES[d.store], d.discountPct)}. Abre la ficha`}
               last={i === mine.length - 1}
             />

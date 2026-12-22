@@ -110,4 +110,9 @@ describe('findGameForKey', () => {
     expect(findGameForKey([mk('hades ii', 'a'), mk('hades iii', 'b')], 'hades')).toBeNull();
     expect(findGameForKey([mk('portal', 'Portal')], 'hades')).toBeNull();
   });
+  it('enlace de oferta sin plataforma: encuentra el juego aunque la tienda solo lo tenga con «para Xbox…»', () => {
+    const games = [mk('battlefield 2042 para xbox one', 'Battlefield™ 2042 para Xbox One'), mk('battlefield 2042 para xbox one y xbox series x s', 'Battlefield™ 2042 para Xbox One y Xbox Series X|S')];
+    expect(findGameForKey(games, 'battlefield 2042')?.key).toBe('battlefield 2042 para xbox one');
+    expect(findGameForKey([mk('green hell vr', 'Green Hell VR'), mk('green hell xbox series x s', 'Green Hell Xbox Series X|S')], 'green hell')?.key).toBe('green hell xbox series x s');
+  });
 });
