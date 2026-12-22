@@ -56,7 +56,7 @@ export function SteamImport({ onImport }: { onImport: (favs: Favorite[]) => numb
           <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Importar</Text>
         </Pressable>
       </View>
-      <Pressable onPress={() => setTrack(!track)} accessibilityRole="checkbox" accessibilityState={{ checked: track }} accessibilityLabel={`Seguir también su precio (hasta ${MAX_TRACK_BATCH} juegos)`} style={s.chk}>
+      <Pressable onPress={() => setTrack(!track)} accessibilityRole="checkbox" aria-checked={track} accessibilityState={{ checked: track }} accessibilityLabel={`Seguir también su precio (hasta ${MAX_TRACK_BATCH} juegos)`} style={s.chk}>
         <Text style={t}>{track ? '☑' : '☐'} Seguir también su precio (hasta {MAX_TRACK_BATCH} juegos)</Text>
       </Pressable>
       {msg ? <Text accessibilityRole="alert" style={[s.hint, { color: colors.textMuted, fontFamily: fonts.body }]}>{msg}</Text> : null}

@@ -51,7 +51,7 @@ test.describe('pantalla de juego', () => {
     await page.goto('/juego/hades');
     await expect(page.getByText(/Lo seguimos desde hace 6 días/)).toBeVisible();
     await expect(page.getByText('Mínimo registrado', { exact: true })).toHaveCount(0);
-    await expect(page.getByText('Buen momento para comprar')).toHaveCount(0);
+    await expect(page.getByText('Precio mínimo registrado')).toHaveCount(0);
   });
 
   test('la ficha resume cuántas veces ha bajado y los mínimos por periodo', async ({ page }) => {

@@ -38,7 +38,7 @@ function Option({ code, selected, onPress }: { code: string; selected: boolean; 
       onFocus={(e) => setFocused(focusVisible(e))}
       onBlur={() => setFocused(false)}
       accessibilityRole="radio"
-      accessibilityState={{ checked: selected }}
+      aria-checked={selected} accessibilityState={{ checked: selected }}
       accessibilityLabel={`${c.name}, moneda ${c.currency}`}
       style={(st: PressState) => [
         s.option,
@@ -84,7 +84,7 @@ export function CountrySelect({
         onBlur={() => setFocused(false)}
         accessibilityRole="button"
         accessibilityLabel={`País: ${current.name}, moneda ${current.currency}. Cambiar`}
-        accessibilityState={{ expanded: open }}
+        aria-expanded={open} accessibilityState={{ expanded: open }}
         {...(Platform.OS === 'web' ? { 'aria-haspopup': 'true' } : {})}
         style={(st: PressState) => [
           s.button,

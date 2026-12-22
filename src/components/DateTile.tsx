@@ -18,7 +18,7 @@ export function DateTile({ iso, confirmed = true }: { iso: string | null; confir
   return (
     <View accessibilityElementsHidden importantForAccessibility="no" style={[s.tile, { backgroundColor: colors.surfaceAlt }]}>
       <View style={[s.top, { backgroundColor: confirmed ? '#FF3B30' : colors.textMuted }]}>
-        <Text style={[s.month, { fontFamily: fonts.body }]}>{p?.month ?? 'TBA'}</Text>
+        <Text style={[s.month, { fontFamily: fonts.body }]}>{p?.month ?? '¿?'}</Text>
       </View>
       <Text style={[s.day, { color: colors.text, fontFamily: fonts.display }]}>{p?.day ?? '–'}</Text>
     </View>

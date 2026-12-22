@@ -34,7 +34,7 @@ function verdictOf({ price, currency, regularPrice, stats, historyCurrency, drop
     if (price <= stats.lowest) {
       return short
         ? { tone: 'ok', title: 'Su precio más bajo desde que lo seguimos', text: short }
-        : { tone: 'buy', title: 'Buen momento para comprar', text: `Está en el precio más bajo que hemos registrado (${low}).` };
+        : { tone: 'buy', title: 'Precio mínimo registrado', text: `Es el precio más bajo que hemos visto (${low}).` };
     }
     const above = Math.round(((price - stats.lowest) / stats.lowest) * 100);
     if (above <= 10) return { tone: short ? 'ok' : 'buy', title: 'Cerca de su precio más bajo', text: `Solo un ${above}\u00A0% por encima de su mínimo registrado (${low}).${short ? ` ${short}` : ''}` };

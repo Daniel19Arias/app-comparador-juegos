@@ -70,6 +70,8 @@ export function SearchBox({ large = false }: { large?: boolean }) {
       action="/"
       method="get"
       className={large ? 'sb sb-l' : 'sb'}
+      // Al salir del buscador entero (no solo del cuadro): así «Borrar» se alcanza con el tabulador.
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) { setOpen(false); setActive(-1); } }}
       onSubmit={(e) => {
         e.preventDefault();
         go(active >= 0 && items[active] ? items[active].title : text);
@@ -96,7 +98,6 @@ export function SearchBox({ large = false }: { large?: boolean }) {
           value={text}
           onChange={(e) => write(e.target.value)}
           onFocus={() => setOpen(true)}
-          onBlur={() => { setOpen(false); setActive(-1); }}
           onKeyDown={onKeyDown}
         />
         {text !== '' && (
@@ -106,13 +107,14 @@ export function SearchBox({ large = false }: { large?: boolean }) {
         )}
         {large && <button type="submit" className="btn btn-p btn-m">Buscar mi juego</button>}
       </div>
+      <span className="vh" role="status">{expanded ? `${items.length} ${items.length === 1 ? 'sugerencia' : 'sugerencias'}. Elige con las flechas.` : ''}</span>
       {expanded && (
         // `mousedown`: que el clic en una sugerencia no quite antes el foco del cuadro (se cerraría la lista).
         <div className="sb-p" onMouseDown={(e) => e.preventDefault()}>
           {text.trim() === '' && (
             <div className="sb-h">
               <span>{recent.length > 0 ? 'Recientes' : 'Populares'}</span>
-              {recent.length > 0 && <button type="button" className="link" aria-label="Borrar las búsquedas recientes" onClick={clear}>Borrar</button>}
+              {recent.length > 0 && <button type="button" className="link" aria-label="Borrar las búsquedas recientes" onClick={() => { clear(); input.current?.focus(); }}>Borrar</button>}
             </div>
           )}
           <ul role="listbox" id={listId} aria-label="Sugerencias">

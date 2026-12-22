@@ -12,7 +12,7 @@ export const METHOD_SECTIONS: { title: string; body: string[] }[] = [
   {
     title: 'Cada cuánto los revisamos',
     body: [
-      'También guardamos el precio en España de unos 680 juegos populares. Los revisamos por partes a lo largo de la semana y, los 40 más pedidos, cada día. De ahí salen las listas de ofertas y el historial de cada ficha.',
+      'También guardamos el precio en España de unos 680 juegos populares. Los revisamos cada dos días y, los 40 más pedidos, cada día. De ahí salen las listas de ofertas y el historial de cada ficha.',
       'Una oferta guardada se enseña como mucho 72 horas después de la última vez que la vimos. En ese tiempo la tienda puede cambiarla: al comprar, manda su precio.',
       'Epic Games es la excepción: bloquea las comprobaciones automáticas, así que sus ofertas no se revisan a diario. En la ficha de cada juego sí consultamos su precio en el momento.',
       'El «mínimo registrado» es el precio más bajo desde que seguimos ese juego, no el de toda su historia. No cuenta los precios de Nintendo eShop.',

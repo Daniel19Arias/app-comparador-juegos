@@ -293,6 +293,28 @@ html[data-boot] .page{visibility:hidden}
 .steps li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:999px;background:var(--alt);color:var(--text);font-size:14px;line-height:28px;font-weight:800;text-align:center}
 .steps li>span{padding-top:2px}
 
+/* Demostración de canje */
+.demo{margin-top:32px;padding:16px;display:grid;justify-items:center;gap:12px;text-align:center}
+.demo .h2{justify-self:start;text-align:left}
+.demo-tabs,.demo-ctl{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.demo-tabs .chip[aria-pressed=true]{background:var(--text);color:var(--bg);border-color:var(--text)}
+.demo-phone{width:100%;max-width:300px;border:2px solid var(--border);border-radius:24px;overflow:hidden;background:var(--bg)}
+.demo-bar{padding:8px;font-size:14px;line-height:20px;font-weight:700;color:var(--muted);border-bottom:1px solid var(--border)}
+.demo-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:250px;padding:16px}
+.demo-title{font-size:20px;line-height:26px;font-weight:800}
+.demo-field{align-self:stretch;padding:8px;border-radius:8px;background:var(--alt);color:var(--muted);font-size:14px;line-height:20px}
+.demo-ok{font-size:44px;line-height:48px;color:var(--good);font-weight:800}
+.demo-cta{position:relative;align-self:stretch}
+.demo-finger{position:absolute;right:14px;bottom:-12px;width:28px;height:28px;border-radius:999px;background:rgba(127,127,127,.35);border:2px solid var(--text);pointer-events:none}
+.demo-cap{min-height:44px;max-width:44ch}
+.demo-dots{display:flex;gap:6px}
+.demo-dots i{width:22px;height:4px;border-radius:2px;background:var(--border)}
+.demo-dots i[data-on=true]{background:var(--fill)}
+.demo-ctl .btn:disabled{opacity:.4;cursor:default}
+.demo-ctl .demo-arrow{width:44px;padding:0;font-size:22px}
+@media (prefers-reduced-motion:no-preference){.demo-screen{animation:demo-in .25s ease}.demo-finger{animation:demo-tap 1.2s ease-in-out infinite}
+@keyframes demo-in{from{opacity:0;transform:translateY(6px)}}@keyframes demo-tap{50%{transform:scale(.7)}}}
+
 @media (min-width:900px){.hero-a .btn-p{background:var(--surface);border-color:var(--border);color:var(--text)}.hero-a .btn-p:hover{border-color:var(--link);color:var(--link);filter:none}}
 @media (max-width:1139px){
 .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}

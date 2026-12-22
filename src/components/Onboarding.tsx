@@ -3,7 +3,7 @@ import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { useOnboarding, ONBOARDING_STEPS } from '../features/onboarding';
 import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, APPLE } from '../theme/tokens';
 
-/** Bienvenida breve la primera vez; «Entendido» la cierra para siempre en este dispositivo. */
+/** Bienvenida breve la primera vez; «Entendido» la cierra en este dispositivo. */
 export function Onboarding() {
   const { colors, radius } = useTheme();
   const { show, dismiss } = useOnboarding();

@@ -19,5 +19,5 @@ export const STORE_ERROR_MESSAGES: Record<StoreErrorKind, string> = {
   http: 'La tienda respondió con un error',
   parse: 'Respuesta inesperada de la tienda',
   timeout: 'Tiempo de espera agotado',
-  network: 'Sin conexión con la tienda',
+  network: 'La tienda no ha respondido',
 };

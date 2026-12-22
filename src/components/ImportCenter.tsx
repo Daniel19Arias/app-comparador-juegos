@@ -93,7 +93,7 @@ export function ImportCenter({ onImportFavorites, onAddOwned, ownedCount }: {
 
           <View style={[s.seg, { backgroundColor: colors.surfaceAlt }]}>
             {([['wishlist', 'Lista de deseos'], ['library', 'Biblioteca']] as [Target, string][]).map(([id, label]) => (
-              <Pressable key={id} onPress={() => { tapSelection(); setTarget(id); }} accessibilityRole="radio" accessibilityState={{ checked: target === id }} accessibilityLabel={label} style={[s.segItem, target === id && { backgroundColor: colors.accentFill }]}>
+              <Pressable key={id} onPress={() => { tapSelection(); setTarget(id); }} accessibilityRole="radio" aria-checked={target === id} accessibilityState={{ checked: target === id }} accessibilityLabel={label} style={[s.segItem, target === id && { backgroundColor: colors.accentFill }]}>
                 <Text style={{ color: target === id ? '#FFFFFF' : colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '700' }}>{label}</Text>
               </Pressable>
             ))}

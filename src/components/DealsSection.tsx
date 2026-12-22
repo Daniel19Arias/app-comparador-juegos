@@ -220,7 +220,7 @@ export function DealsSection({ deals }: { deals: Deal[] | null }) {
             title: d.title,
             price: formatMoney(d.price, d.currency),
             tag: `-${d.discountPct}%`,
-            meta: i === 0 && d.discountPct >= 50 ? `Mayor descuento · ${dealStores(d)}` : dealStores(d),
+            meta: dealStores(d),
             label: `${d.title}. ${spokenBestPrice(d.price, d.currency, STORE_NAMES[d.store], d.discountPct)}. Abre la ficha`,
             onPress: () => router.push({ pathname: '/juego/[key]', params: { key: dealFichaKey(d.title) } }),
           }))}

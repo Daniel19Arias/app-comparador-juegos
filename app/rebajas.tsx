@@ -27,7 +27,7 @@ function AppRebajas() {
         Esta página es solo de Steam. Las ofertas de las demás tiendas están en «Ofertas».
       </Text>
       <View style={s.block}><SalesSection /></View>
-      <Text accessibilityRole="header" aria-level={2} style={{ color: colors.text, fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: '700', marginTop: 28 }}>En Steam con -50 % o más ahora</Text>
+      <Text accessibilityRole="header" aria-level={2} style={{ color: colors.text, fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: '700', marginTop: 28 }}>Ofertas de Steam con -50 % o más</Text>
       {deals !== null && big.length === 0 ? (
         <Text style={{ color: colors.textMuted, fontFamily: fonts.body, marginTop: 12 }}>Ahora mismo no hay ofertas de Steam de ese tamaño.</Text>
       ) : (

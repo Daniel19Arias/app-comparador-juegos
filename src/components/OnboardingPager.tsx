@@ -105,7 +105,7 @@ function DemoFavorite() {
           {options.map((o) => {
             const on = alert === o;
             return (
-              <Pressable key={o} onPress={() => { tapSelection(); setAlert(o); }} accessibilityRole="radio" accessibilityState={{ selected: on }} style={[s.chip, { backgroundColor: on ? colors.accentFill : colors.surfaceAlt }]}>
+              <Pressable key={o} onPress={() => { tapSelection(); setAlert(o); }} accessibilityRole="radio" aria-checked={on} accessibilityState={{ checked: on }} style={[s.chip, { backgroundColor: on ? colors.accentFill : colors.surfaceAlt }]}>
                 <Text style={{ color: on ? '#FFFFFF' : colors.text, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '700' }}>{o}</Text>
               </Pressable>
             );
@@ -128,7 +128,7 @@ function DemoVerdict() {
       </View>
       <View style={[s.verdict, { backgroundColor: colors.surfaceAlt }]}>
         <Text style={{ color: '#30D158', fontSize: 18, fontWeight: '800' }}>✓</Text>
-        <Text style={{ color: colors.text, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '700', flex: 1 }}>Buen momento: está cerca de su mínimo histórico.</Text>
+        <Text style={{ color: colors.text, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '700', flex: 1 }}>Está cerca de su precio mínimo registrado.</Text>
       </View>
     </View>
   );
@@ -168,7 +168,7 @@ function DemoImport() {
         {Object.keys(tips).map((k) => {
           const on = src === k;
           return (
-            <Pressable key={k} onPress={() => { tapSelection(); setSrc(k); }} accessibilityRole="radio" accessibilityState={{ selected: on }} style={[s.chip, { backgroundColor: on ? colors.accentFill : colors.surfaceAlt, flex: 1, alignItems: 'center' }]}>
+            <Pressable key={k} onPress={() => { tapSelection(); setSrc(k); }} accessibilityRole="radio" aria-checked={on} accessibilityState={{ checked: on }} style={[s.chip, { backgroundColor: on ? colors.accentFill : colors.surfaceAlt, flex: 1, alignItems: 'center' }]}>
               <Text style={{ color: on ? '#FFFFFF' : colors.text, fontFamily: fonts.body, fontSize: fontSize.md, fontWeight: '800' }}>{k}</Text>
             </Pressable>
           );

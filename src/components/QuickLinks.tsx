@@ -18,7 +18,7 @@ export function QuickLinks() {
     { label: 'Novedades', symbol: 'sparkles' as SFSymbol, glyph: '✦', color: '#BF5AF2', go: () => router.push('/novedades') },
   ];
   return (
-    <View style={s.row} accessibilityRole="menu">
+    <View style={s.row}>
       {items.map((it) => (
         <View key={it.label} style={s.cell}>
         <PressableScale onPress={() => { tapLight(); it.go(); }} accessibilityRole="link" accessibilityLabel={it.label} scaleTo={0.94}

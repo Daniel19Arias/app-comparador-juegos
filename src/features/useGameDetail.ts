@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import salesJson from '../../data/sales.json';
 import { compareGame, type StoreFailure } from '../services/compare';
 import { recallSearch } from '../services/gameStore';
+import { aliasFor } from './aliases';
 import { baseVariantKey, findGameForKey, isAddOn, relevance, type GameResult } from '../services/grouping';
 import { fetchPriceHistoryResult, type HistoryResult } from '../services/priceHistory';
 import { gameFaq } from './faq';
@@ -55,7 +56,8 @@ export function useGameDetail(key: string) {
     setRefreshing(true);
     compareGame(key, country, ctrl.signal)
       .then((r) => {
-        const g = findGameForKey(r.games, key);
+        const alias = aliasFor(key);
+        const g = findGameForKey(r.games, key) ?? (alias ? findGameForKey(r.games, alias) : null);
         if (g) { show(g, r.failed); return; }
         if (known) return;
         // Reintentar sin suerte no borra lo que ya se veía.

@@ -67,16 +67,16 @@ function Row({ symbol, glyph, color, title, onPress, first, children }: {
 }
 
 /** Fila de opciones en cápsulas (una elegida, o varias con `multi`). */
-function Chips({ label, options, selected, onToggle }: { label: string; options: { id: string; label: string; swatch?: string }[]; selected: string[]; onToggle: (id: string) => void }) {
+function Chips({ label, options, selected, onToggle, multi = false }: { label: string; options: { id: string; label: string; swatch?: string }[]; selected: string[]; onToggle: (id: string) => void; multi?: boolean }) {
   const { colors } = useTheme();
   return (
     <View style={s.chipsBox}>
       <Text style={[s.rowTitle, { color: colors.text, fontFamily: fonts.body }]}>{label}</Text>
-      <View style={s.chips} accessibilityRole="radiogroup">
+      <View style={s.chips} accessibilityRole={multi ? undefined : 'radiogroup'}>
         {options.map((o) => {
           const on = selected.includes(o.id);
           return (
-            <PressableScale key={o.id} onPress={() => onToggle(o.id)} accessibilityRole="radio" aria-checked={on} accessibilityLabel={o.label} scaleTo={0.96}
+            <PressableScale key={o.id} onPress={() => onToggle(o.id)} accessibilityRole={multi ? 'checkbox' : 'radio'} aria-checked={on} accessibilityLabel={o.label} scaleTo={0.96}
               style={[s.chip, { borderColor: on ? colors.focus : colors.border, backgroundColor: on ? colors.surfaceAlt : 'transparent' }]}>
               {o.swatch ? <View style={[s.swatch, { backgroundColor: o.swatch }]} /> : null}
               <Text style={{ color: colors.text, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: on ? '700' : '500' }}>{o.label}</Text>
@@ -189,7 +189,7 @@ function AppAjustes() {
       </Group>
 
       <Group title="Tiendas que consulto" footer="Las desmarcadas no se consultan ni salen en los resultados. Siempre queda al menos una.">
-        <Chips label="Buscar en" selected={adapters.map((a) => a.id).filter((id) => !ap.hiddenStores.includes(id))}
+        <Chips multi label="Buscar en" selected={adapters.map((a) => a.id).filter((id) => !ap.hiddenStores.includes(id))}
           onToggle={(id) => {
             const hide = ap.hiddenStores.includes(id as never) ? ap.hiddenStores.filter((x) => x !== id) : [...ap.hiddenStores, id as never];
             if (hide.length < adapters.length) setAppearance({ hiddenStores: hide });
@@ -197,8 +197,8 @@ function AppAjustes() {
           options={adapters.map((a) => ({ id: a.id, label: STORE_NAMES[a.id] }))} />
       </Group>
 
-      <Group title="Novedades a tu gusto" footer="Filtra Novedades por el título del juego (las tiendas no dan género, así que acierta con sagas conocidas). Sin nada marcado se ve todo.">
-        <Chips label="Temas" selected={ap.topics} onToggle={(id) => setAppearance({ topics: ap.topics.includes(id as TopicId) ? ap.topics.filter((t) => t !== id) : [...ap.topics, id as TopicId] })}
+      <Group title="Novedades a tu gusto" footer="Filtra Novedades por el título, porque las tiendas no indican el género: acierta con sagas conocidas. Sin nada marcado se ve todo.">
+        <Chips multi label="Géneros" selected={ap.topics} onToggle={(id) => setAppearance({ topics: ap.topics.includes(id as TopicId) ? ap.topics.filter((t) => t !== id) : [...ap.topics, id as TopicId] })}
           options={TOPICS.map((t) => ({ id: t.id, label: t.label }))} />
         <View style={s.chipsBox}>
           <Text style={[s.rowTitle, { color: colors.text, fontFamily: fonts.body }]}>Palabras propias</Text>
@@ -263,7 +263,7 @@ function AppAjustes() {
       </Group>
 
       {FEEDBACK_ENABLED && (
-        <Group title="Ayúdanos a mejorar" footer="Cuéntanos un comentario, un error o una mejora. Los leemos todos.">
+        <Group title="Ayúdanos a mejorar" footer="Cuéntanos un comentario, un error o una mejora. Lo revisamos para mejorar Gangazo.">
           <Row first symbol="bubble.left.fill" glyph="✎" color="#34C759" title="Enviar comentarios" onPress={() => router.push('/comentarios')} />
         </Group>
       )}

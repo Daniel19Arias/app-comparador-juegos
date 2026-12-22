@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import primeJson from '../../data/prime.json';
 import { PushToggle } from '../components/PushToggle';
 import { parsePrime, PRIME_REDEEM_NAMES, primeWhen } from '../features/prime';
@@ -9,6 +9,7 @@ import { TextSections } from './Docs';
 import { FreeCard, FreeSkeleton } from './FreeCard';
 import { useFreeGames } from './feeds';
 import { Out } from './links';
+import { RedeemDemo } from './RedeemDemo';
 import { Cover, Message, Page, Section } from './ui';
 import { useMounted } from './useMounted';
 
@@ -36,10 +37,16 @@ export function FreePage() {
   const { data, failed, retry } = useFreeGames();
   const boot = useBoot();
   const title = data ? freeTitleTag(data, Date.now()) : null;
+  // «/gratis#canje» y «#prime»: la página se pinta tras cargar, así que el salto del navegador no llega.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (id && !boot) document.getElementById(id)?.scrollIntoView();
+  }, [boot]);
   return (
     <Page label="Juegos gratis" title={title ?? undefined}>
       <h1 className="h1">Juegos gratis y cómo canjearlos</h1>
       <p className="lead">Juegos de pago que una tienda regala por tiempo limitado. Una vez canjeados, se quedan en tu cuenta.</p>
+      <p><a className="link" href="#canje">▶ Ver cómo se canjea</a></p>
       <div className="g-cols">
         <Section className="" title="Gratis hoy" sub="Gratis para todos, con una cuenta gratuita de la tienda.">
           {data === null && !failed && <><p className="vh" role="status">Comprobando el gratis de hoy…</p><FreeSkeleton /></>}
@@ -55,7 +62,11 @@ export function FreePage() {
           </Section>
         </div>
       </div>
-      <div className="w-text" style={{ marginTop: 32 }}><TextSections sections={REDEEM_SECTIONS} /></div>
+      <RedeemDemo />
+      <details className="more-d w-text">
+        <summary>Leer los pasos por escrito</summary>
+        <TextSections sections={REDEEM_SECTIONS} />
+      </details>
     </Page>
   );
 }
