@@ -15,13 +15,14 @@ import { StoreError } from '../src/stores/errors';
 import type { Offer } from '../src/stores/types';
 import { groupOffers, isExtra, relevance, normalizeTitle } from '../src/services/grouping';
 import {
-  buildGameRow, buildOfferRow, mergeTracked, offerKey, parseShard, parseTrackedGames, runPool, selectShard, shouldInsertPricePoint, topTitles, withRetry,
-  type OfferRow, type PriceSnapshot,
+  buildGameRow, buildOfferRow, mergeTracked, offerKey, parseShard, parseSteamKind, parseTrackedGames, steamAppId, runPool, selectShard, shouldInsertPricePoint, topTitles, withRetry,
+  type GameKind, type OfferRow, type PriceSnapshot,
 } from '../src/lib/ingest';
 
 const COUNTRIES = ['ES']; // luego US, GB, MX
 const SEARCH_TIMEOUT_MS = 20000;
 const MAX_REQUESTED_TITLES = 30; // títulos pedidos por usuarios que se suman a la lista fija
+const MAX_KIND_CHECKS = 120; // títulos sin tipo que se preguntan a Steam por ejecución (corta a ~200 peticiones cada 5 min)
 const MAX_GAMES_PER_QUERY = 3; // "elden ring" puede traer también "elden ring nightreign"
 
 const args = process.argv.slice(2);
@@ -82,12 +83,38 @@ async function fetchOffers(query: string, country: string): Promise<Offer[]> {
   return all;
 }
 
-interface IdRow { id: string; slug: string }
+interface IdRow { id: string; slug: string; kind?: GameKind | null }
 interface ExistingOffer extends PriceSnapshot { id: string; store_id: string; store_game_id: string; country: string }
 
 const inList = (vals: string[]) => `in.(${vals.map((v) => `"${v.replace(/"/g, '')}"`).join(',')})`;
 
-const stats = { games: 0, offers: 0, pricePoints: 0, failedTitles: 0 };
+const stats = { games: 0, offers: 0, pricePoints: 0, kinds: 0, failedTitles: 0 };
+
+let kindChecks = MAX_KIND_CHECKS;
+
+/**
+ * Juego o complemento, según Steam. Solo se pregunta una vez por título (lo ya sabido no se toca) y es un dato secundario: si Steam no
+ * responde o falta la migración 0021 (`kind` no viene en la fila), se deja para otro día sin afectar a los precios.
+ */
+async function saveKind(saved: IdRow, title: string, offers: Offer[]): Promise<void> {
+  const appId = offers.map(steamAppId).find((x) => x !== null);
+  if (saved.kind !== null || !appId || kindChecks <= 0) return;
+  kindChecks--;
+  try {
+    const res = await fetch(`https://store.steampowered.com/api/appdetails?appids=${appId}&filters=basic`, { signal: AbortSignal.timeout(SEARCH_TIMEOUT_MS) });
+    if (!res.ok) {
+      kindChecks = 0; // límite de Steam: no se insiste en esta ejecución
+      console.warn(`  tipo de los títulos: Steam responde HTTP ${res.status}, se sigue otro día`);
+      return;
+    }
+    const kind = parseSteamKind(await res.json(), appId);
+    if (!kind) return;
+    await rest('POST', 'games?on_conflict=slug', [{ ...buildGameRow(title), kind }], 'resolution=merge-duplicates,return=minimal');
+    stats.kinds++;
+  } catch (e) {
+    console.warn(`  tipo de "${title}": ${e instanceof Error ? e.message : String(e)}`);
+  }
+}
 
 async function ingestTitle(title: string, country: string): Promise<void> {
   const offers = await fetchOffers(title, country);
@@ -157,6 +184,11 @@ async function ingestTitle(title: string, country: string): Promise<void> {
     await rest('POST', 'price_points', points, 'return=minimal');
     stats.pricePoints += points.length;
   }
+  // 5) Juego o DLC, solo de los títulos que aún no lo tienen.
+  for (const [i, g] of groups.entries()) {
+    const row = saved.find((r) => r.slug === gameRows[i].slug);
+    if (row) await saveKind(row, g.title, g.offers);
+  }
   console.log(`  ${groups.map((g) => g.title).join(' / ')}: ${upserted.length} ofertas, ${points.length} cambios de precio`);
 }
 
@@ -194,7 +226,7 @@ async function main(): Promise<void> {
       }
     }
   });
-  console.log(`\nResumen: ${stats.games} juegos, ${stats.offers} ofertas, ${stats.pricePoints} price_points, ${stats.failedTitles} títulos con error`);
+  console.log(`\nResumen: ${stats.games} juegos, ${stats.offers} ofertas, ${stats.pricePoints} price_points, ${stats.kinds} tipos, ${stats.failedTitles} títulos con error`);
   // Si TODO falló (p. ej. migración no aplicada o clave inválida) se marca el job como fallido.
   if (!dryRun && stats.failedTitles === titles.length * COUNTRIES.length && titles.length > 0) process.exit(1);
 }

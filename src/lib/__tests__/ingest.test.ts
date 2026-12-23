@@ -147,3 +147,19 @@ describe('ahorro de minutos', () => {
     expect(peak).toBeLessThanOrEqual(3);
   });
 });
+
+import { parseSteamKind, steamAppId } from '../ingest';
+describe('tipo de cada título según Steam', () => {
+  it('juego, complemento o desconocido', () => {
+    const kind = (type?: unknown) => parseSteamKind({ 10: { success: true, data: { type } } }, '10');
+    expect([kind('game'), kind('dlc'), kind('music'), kind('demo'), kind(undefined), kind('')]).toEqual(['game', 'extra', 'extra', 'extra', null, null]);
+    expect(parseSteamKind({ 10: { success: false } }, '10')).toBeNull();
+    expect(parseSteamKind(null, '10')).toBeNull();
+    expect(parseSteamKind({ 10: null }, '10')).toBeNull();
+  });
+  it('solo las fichas de Steam: ni paquetes ni otras tiendas', () => {
+    expect(steamAppId({ store: 'steam', storeGameId: '1959430' })).toBe('1959430');
+    expect(steamAppId({ store: 'steam', storeGameId: 'sub:65812' })).toBeNull();
+    expect(steamAppId({ store: 'gog', storeGameId: '123' })).toBeNull();
+  });
+});

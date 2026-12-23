@@ -3,9 +3,9 @@ import { FREE_GAME, hasNoHorizontalOverflow, mockBackend } from './helpers';
 
 test.use({ viewport: { width: 390, height: 844 } });
 
-const row = (game_title: string, store: string, price: number, image_url: string | null = null) => ({
+const row = (game_title: string, store: string, price: number, image_url: string | null = null, kind: string | null = null) => ({
   country: 'ES', currency: 'EUR', discount_pct: 60, game_title, image_url, last_seen_at: new Date(Date.now() - 3600_000).toISOString(),
-  price, regular_price: price * 2.5, store, url: `https://x.test/${store}`,
+  price, regular_price: price * 2.5, store, url: `https://x.test/${store}`, kind,
 });
 // Lo que Epic responde de verdad: la ficha en venta con su precio normal y, aparte, la oferta del regalo a 0.
 const EPIC = [{ title: FREE_GAME.title, price: 0, regular: 1349 }, { title: FREE_GAME.title, price: 0, regular: 0 }];
@@ -41,8 +41,8 @@ for (const [ui, before] of [['web', /antes 13,49/], ['ios', /Antes 13,49/]] as c
 
 test('/ofertas A-Z: ni variantes ni DLC; con la casilla vuelven', async ({ page }) => {
   await mockBackend(page, { deals: [
-    row('7 Days to Die', 'steam', 18.53), row('7 Days to Die - Console Edition (Game Preview)', 'xbox', 14.99), row('A Little to the Left: Cupboards & Drawers', 'steam', 4.49),
-    row('A Little to the Left', 'steam', 5.99), row('Age of Empires IV:  The Sultans Ascend', 'steam', 5.24), row('Hollow Knight: Silksong', 'steam', 15.99),
+    row('7 Days to Die', 'steam', 18.53), row('7 Days to Die - Console Edition (Game Preview)', 'xbox', 14.99), row('A Little to the Left: Cupboards & Drawers', 'steam', 4.49, null, 'extra'),
+    row('A Little to the Left', 'steam', 5.99), row('Age of Empires IV:  The Sultans Ascend', 'steam', 5.24, null, 'extra'), row('Hollow Knight: Silksong', 'steam', 15.99),
   ] });
   await page.goto('/ofertas?web=1&orden=title');
   await expect(page.locator('.tile-t')).toHaveText([/^7 Days to Die/, 'A Little to the Left', 'Hollow Knight: Silksong']);

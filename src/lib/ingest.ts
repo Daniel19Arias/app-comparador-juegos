@@ -94,6 +94,18 @@ export function buildOfferRow(offer: Offer, gameId: string, country: string, now
   };
 }
 
+export type GameKind = 'game' | 'extra';
+
+/** Tipo que da la ficha de Steam (`appdetails`): juego u otra cosa (DLC, banda sonora, demo…); null si no lo dice. */
+export function parseSteamKind(json: unknown, appId: string): GameKind | null {
+  const entry = typeof json === 'object' && json !== null ? (json as Record<string, { data?: { type?: unknown } } | null>)[appId] : null;
+  const type = entry?.data?.type;
+  return typeof type === 'string' && type ? (type === 'game' ? 'game' : 'extra') : null;
+}
+
+/** Número de app de una oferta de Steam; null en las ediciones («sub:123», que son paquetes) y en las demás tiendas. */
+export const steamAppId = (o: Pick<Offer, 'store' | 'storeGameId'>): string | null => (o.store === 'steam' && /^\d+$/.test(o.storeGameId) ? o.storeGameId : null);
+
 /** Clave única de una oferta, igual que el unique (store_id, store_game_id, country). */
 export const offerKey = (r: Pick<OfferRow, 'store_id' | 'store_game_id' | 'country'>): string =>
   `${r.store_id}|${r.store_game_id}|${r.country}`;

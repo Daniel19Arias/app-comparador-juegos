@@ -16,6 +16,8 @@ export interface Deal {
   imageUrl?: string;
   /** Última vez que la ingesta vio esta oferta (`last_seen_at`, ms epoch); null si la fila no lo trae. */
   seenAt?: number | null;
+  /** Steam lo clasifica como DLC, banda sonora, demo… (`games.kind`). */
+  extra?: boolean;
   /** Otras tiendas con el mismo juego en oferta (solo tras `groupDeals`). */
   alsoIn?: StoreId[];
   /** Hay más de una edición en oferta (solo tras `groupDeals`). */
@@ -65,6 +67,7 @@ export function parseDeal(row: unknown): Deal | null {
     url: r.url,
     imageUrl: isHttpUrl(r.image_url) ? r.image_url : undefined,
     seenAt,
+    ...(r.kind === 'extra' && { extra: true }),
   };
 }
 
