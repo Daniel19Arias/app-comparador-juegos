@@ -4,6 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { CoverArt, swatchFor } from './CoverArt';
 import { discountPercent } from '../features/filters';
 import { gapToNext } from '../features/gap';
+import { bestStoresText } from '../features/ties';
 import { formatMoney } from '../features/money';
 import { STORE_NAMES } from '../theme/stores';
 import { tapLight } from '../lib/haptics';
@@ -34,13 +35,13 @@ export function AppHeader({ game, historicLow = false }: { game: GameResult; his
         </Pressable>
         <View style={s.info}>
           <Text accessibilityRole="header" style={[s.title, { color: colors.text, fontFamily: fonts.display }]} numberOfLines={3}>{game.title}</Text>
-          {best && <Text style={[s.sub, { color: colors.textMuted, fontFamily: fonts.body }]}>{priced ? `Mejor precio en ${store}` : `En ${store}`}</Text>}
+          {best && <Text style={[s.sub, { color: colors.textMuted, fontFamily: fonts.body }]}>{priced ? `Mejor precio en ${bestStoresText(game)}` : `En ${store}`}</Text>}
           {gap && <Text style={[s.sub, { color: colors.textMuted, fontFamily: fonts.body }]}>{formatMoney(gap.amount, gap.currency)} menos que en {STORE_NAMES[gap.store as keyof typeof STORE_NAMES]}</Text>}
         </View>
       </View>
       {best && priced && (
         <View style={s.buyRow}>
-          <View style={s.priceCol} accessible accessibilityLabel={`Mejor precio ${formatMoney(best.price as number, best.currency)} en ${store}${saving ? `, ${saving} % menos` : ''}`}>
+          <View style={s.priceCol} accessible accessibilityLabel={`Mejor precio ${formatMoney(best.price as number, best.currency)} en ${bestStoresText(game)}${saving ? `, ${saving} % menos` : ''}`}>
             <View style={s.priceLine}>
               <Text style={[s.price, { color: colors.text, fontFamily: fonts.display }]}>{formatMoney(best.price as number, best.currency)}</Text>
               {saving != null && (

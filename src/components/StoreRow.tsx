@@ -10,7 +10,7 @@ export const ROW_THUMB_W = 96;
  * un botón-cápsula con el precio (o «Gratis»). Los separadores empiezan tras la miniatura.
  */
 export function StoreRow({
-  uri, title, subtitle, action, badge, onPress, onLongPress, label, last = false, trailing, thumb,
+  uri, title, subtitle, action, badge, onPress, onLongPress, label, last = false, trailing, thumb, wholeTitle = false,
 }: {
   uri?: string | null;
   title: string;
@@ -26,6 +26,8 @@ export function StoreRow({
   trailing?: React.ReactNode;
   /** Sustituye a la miniatura (p. ej. un calendario con la fecha de salida). */
   thumb?: React.ReactNode;
+  /** El título se escribe entero aunque ocupe más de dos líneas. */
+  wholeTitle?: boolean;
 }) {
   const { colors } = useTheme();
   // En pantallas muy estrechas (320-380 px) una miniatura más pequeña deja sitio al título y al precio.
@@ -39,7 +41,7 @@ export function StoreRow({
       )}
       <View style={[s.main, !last && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border }]}>
         <View style={s.info}>
-          <Text style={[s.title, { color: colors.text, fontFamily: fonts.body }]} numberOfLines={2}>{title}</Text>
+          <Text style={[s.title, { color: colors.text, fontFamily: fonts.body }]} numberOfLines={wholeTitle ? undefined : 2}>{title}</Text>
           {!!subtitle && <Text style={[s.sub, { color: colors.textMuted, fontFamily: fonts.body }]} numberOfLines={2}>{subtitle}</Text>}
         </View>
         {action != null && (

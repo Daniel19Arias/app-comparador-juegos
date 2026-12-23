@@ -9,6 +9,7 @@ import type { GameResult } from '../services/grouping';
 import { getAppStorage } from './storage';
 import { DEFAULT_PREFS, loadPrefs, savePrefs, type ListPrefs } from './prefs';
 import { DEFAULT_VIEW_MODE, loadViewMode, saveViewMode, type ViewMode } from './viewMode';
+import { useRegularPrices } from './useRegularPrices';
 import { fetchFreeGamesResult } from '../services/freeGames';
 import type { FreeGame } from './freeGames';
 import { loadAlerts, removeAlert, saveAlerts, upsertAlert, type AlertHit, type PriceAlert } from './alerts';
@@ -153,7 +154,9 @@ export function useFreeGamesState(reload = 0): { games: FreeGame[]; status: Free
     });
     return () => ctrl.abort();
   }, [reload]);
-  return state;
+  const [country] = useCountry();
+  const games = useRegularPrices(state.games, country);
+  return { games, status: state.status };
 }
 
 /** Alertas de precio locales + las ya cumplidas (se comprueban una vez al abrir y al cambiar de país). */

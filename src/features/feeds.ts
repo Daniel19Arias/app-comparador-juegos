@@ -3,6 +3,8 @@ import type { Deal } from './deals';
 import type { FreeGame } from './freeGames';
 import type { Release } from './releases';
 import type { TopSeller } from './topSellers';
+import { useRegularPrices } from './useRegularPrices';
+import { useCountry } from './useStoredState';
 import { fetchAllDeals, fetchTopDeals } from '../services/deals';
 import { fetchFreeGamesResult } from '../services/freeGames';
 import { fetchReleasesResult } from '../services/releases';
@@ -70,6 +72,8 @@ export const useReleases = (): Feed<Release[]> => useFeed('releases', () => fetc
 /** Juegos gratis vigentes. Si alguno termina con la página abierta, deja de salir. */
 export function useFreeGames(): Feed<FreeGame[]> {
   const feed = useFeed('free', () => fetchFreeGamesResult().then((r) => ({ data: r.games, failed: r.failed })));
+  const [country] = useCountry();
+  const games = useRegularPrices(feed.data, country);
   const now = Date.now();
-  return { ...feed, data: feed.data?.filter((g) => g.endsAt == null || g.endsAt > now) ?? null };
+  return { ...feed, data: games?.filter((g) => g.endsAt == null || g.endsAt > now) ?? null };
 }

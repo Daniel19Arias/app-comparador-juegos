@@ -1,6 +1,6 @@
 import type { Offer } from '../stores/types';
-import { STORE_NAMES } from '../theme/stores';
 import { formatMoney } from './money';
+import { bestOffers, storeNames } from './ties';
 import { shortDate } from './freshness';
 import type { HistoryStats } from './priceHistory';
 
@@ -15,13 +15,17 @@ export function gameFaq(title: string, offers: Offer[], best: Offer | null, stat
   const out: FaqItem[] = [];
   const priced = offers.filter((o) => o.price != null);
   if (best && best.price != null) {
-    const others = priced.filter((o) => o !== best && o.currency === best.currency);
+    const tied = bestOffers(offers, best);
+    const others = priced.filter((o) => !tied.includes(o) && o.currency === best.currency && (o.price as number) > (best.price as number));
     const next = others.length > 0 ? Math.min(...others.map((o) => o.price as number)) : null;
-    const gap = next != null && next > best.price ? ` (la siguiente tienda cobra ${formatMoney(next, best.currency)})` : '';
-    out.push({ q: `¿Dónde está más barato ${title}?`, a: `Ahora mismo, en ${STORE_NAMES[best.store]} por ${formatMoney(best.price, best.currency)}${gap}. Comparamos ${priced.length} ${priced.length === 1 ? 'tienda' : 'tiendas'} con este juego; el precio que vale es el de la tienda al comprar.` });
-    if (best.regularPrice != null && best.regularPrice > best.price) {
-      const pct = Math.round(((best.regularPrice - best.price) / best.regularPrice) * 100);
-      out.push({ q: `¿${title} está en oferta?`, a: `Sí: ${STORE_NAMES[best.store]} lo vende un ${pct} % por debajo de su precio normal (${formatMoney(best.regularPrice, best.currency)}).` });
+    const gap = next != null ? ` (la siguiente tienda cobra ${formatMoney(next, best.currency)})` : '';
+    out.push({ q: `¿Dónde está más barato ${title}?`, a: `Ahora mismo, en ${storeNames(tied.map((o) => o.store))}${tied.length > 1 ? ', al mismo precio:' : ' por'} ${formatMoney(best.price, best.currency)}${gap}. Comparamos ${priced.length} ${priced.length === 1 ? 'tienda' : 'tiendas'} con este juego; el precio que vale es el de la tienda al comprar.` });
+    // Con empate, la rebaja puede estar solo en alguna de las tiendas: se nombran las que comparten ese precio normal.
+    const regular = Math.max(0, ...tied.map((o) => o.regularPrice ?? 0));
+    if (regular > best.price) {
+      const sellers = tied.filter((o) => o.regularPrice === regular).map((o) => o.store);
+      const pct = Math.round(((regular - best.price) / regular) * 100);
+      out.push({ q: `¿${title} está en oferta?`, a: `Sí: ${storeNames(sellers)} lo ${sellers.length > 1 ? 'venden' : 'vende'} un ${pct} % por debajo de su precio normal (${formatMoney(regular, best.currency)}).` });
     } else {
       out.push({ q: `¿${title} está en oferta?`, a: 'No hemos detectado ningún descuento ahora mismo: las tiendas no informan de un precio normal más alto.' });
     }

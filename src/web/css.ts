@@ -100,7 +100,7 @@ html[data-boot] .page{visibility:hidden}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
 .tile{position:relative;display:flex;flex-direction:column;height:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;transition:border-color .12s,box-shadow .12s,transform .12s}
 .tile-b{display:flex;flex-direction:column;gap:4px;padding:12px;flex:1}
-.tile-t{font-size:16px;line-height:20px;font-weight:600;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:40px;overflow-wrap:anywhere}
+.tile-t{font-size:16px;line-height:20px;font-weight:600;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;min-height:40px;overflow-wrap:anywhere}
 .tile-s{font-size:13px;line-height:18px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile-p{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:4px}
 .price{font-size:20px;line-height:24px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}

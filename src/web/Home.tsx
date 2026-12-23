@@ -125,7 +125,7 @@ export function HomeBody() {
   const { favorites } = useFavorites();
   const top = useTopDeals(country);
   const deals = useMemo(() => showcaseDeals(top.data ?? [], DEALS_SHOWN), [top.data]);
-  const seal = updatedText(latestSeen(top.data), Date.now(), 'Precios revisados');
+  const seal = updatedText(latestSeen(top.data), Date.now(), 'Ofertas revisadas');
   return (
     <>
       {!boot && <Alerts country={country} />}
@@ -139,7 +139,7 @@ export function HomeBody() {
             <button type="button" className="btn btn-s btn-l only-m" onClick={focusSearch}>Buscar mi juego</button>
           </div>
           <p className="hero-n">
-            {seal && <span>{seal} · </span>}
+            {seal && <span>{seal}. Al abrir un juego, miramos su precio en ese momento.<br /></span>}
             <A className="link" href="/instalar">Instalar la app (Android y iPhone)</A>
           </p>
           <ul className="stores only-db" role="list" aria-label="Tiendas que comparamos">

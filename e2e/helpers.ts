@@ -25,6 +25,10 @@ export interface Backend {
   library?: unknown;
   /** Nintendo eShop devuelve Hades (24,99 €); sin esto responde sin resultados. */
   nintendo?: boolean;
+  /** Fichas que devuelve la búsqueda de Epic; sin esto responde con un fallo. */
+  epic?: { title: string; price: number; regular: number }[];
+  /** Precio de Hades en GOG (12,49 € si no se dice). */
+  gogPrice?: string;
 }
 
 export const FREE_GAME = {
@@ -81,13 +85,17 @@ export async function mockBackend(page: Page, o: Backend = {}): Promise<void> {
       return json(r, regional ? { items: [{ id: 1145360, name: 'Hades', price: regional }] } : { items: [{ id: 1145360, name: 'Hades', price: { final: 1749, initial: 2499, currency: 'EUR' } }] });
     }
     if (target.includes('catalog.gog.com')) {
-      return json(r, { products: [{ id: '1', title: 'Hades', storeLink: 'https://www.gog.com/game/hades', price: { finalMoney: { amount: '12.49', currency: 'EUR' }, baseMoney: { amount: '24.99' } } }] });
+      return json(r, { products: [{ id: '1', title: 'Hades', storeLink: 'https://www.gog.com/game/hades', price: { finalMoney: { amount: o.gogPrice ?? '12.49', currency: 'EUR' }, baseMoney: { amount: '24.99' } } }] });
     }
     if (target.includes('searching.nintendo-europe.com')) {
       const docs = o.nintendo
         ? [{ title: 'Hades', url: '/es-es/Juegos/Programas-descargables-Nintendo-Switch/Hades-1821819.html', nsuid_txt: ['70010000033132'], price_regular_f: 24.99, price_lowest_f: 24.99, system_names_txt: ['Nintendo Switch'] }]
         : [];
       return json(r, { response: { numFound: docs.length, start: 0, docs } });
+    }
+    if (target.includes('epicgames') && o.epic) {
+      const elements = o.epic.map((g, i) => ({ title: g.title, id: `e${i}`, productSlug: null, urlSlug: 'x', keyImages: [], price: { totalPrice: { discountPrice: g.price, originalPrice: g.regular, currencyCode: 'EUR', currencyInfo: { decimals: 2 } } } }));
+      return json(r, { data: { Catalog: { searchStore: { elements } } } });
     }
     // Epic y Xbox: sin resultados; el resto de tiendas que fallen no debe romper nada.
     return r.fulfill({ status: 500, headers: CORS, body: 'x' });
