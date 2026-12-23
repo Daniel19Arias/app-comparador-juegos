@@ -8,7 +8,7 @@ const DEALS_LIMIT = 24;
 const GAME_DEALS_LIMIT = 60;
 
 /** Solo las columnas que se usan: la mitad de peso que `*`. */
-const COLUMNS = 'game_title,store,price,regular_price,discount_pct,currency,url,image_url,last_seen_at';
+const COLUMNS = 'game_title,store,price,regular_price,discount_pct,currency,url,image_url,last_seen_at,kind';
 
 /** Una lectura de la vista pública `featured_deals` (Supabase REST, clave publishable). Nunca lanza. */
 async function readDeals(country: string, filter: string, limit: number, signal: AbortSignal | undefined, timeoutMs: number, order = 'discount_pct.desc'): Promise<{ deals: Deal[]; failed: boolean; rows?: number }> {
