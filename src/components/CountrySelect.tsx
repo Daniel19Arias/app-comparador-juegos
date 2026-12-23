@@ -20,7 +20,7 @@ function Chevron({ color, open }: { color: string; open: boolean }) {
 function MenuBox({ style, children }: { style: object; children: React.ReactNode }) {
   if (APPLE) {
     return (
-      <Glass style={[style, { borderWidth: StyleSheet.hairlineWidth }]} intensity={100}>
+      <Glass solid style={[style, { borderWidth: StyleSheet.hairlineWidth }]} intensity={100}>
         <View accessibilityRole="radiogroup" accessibilityLabel="País de las tiendas">{children}</View>
       </Glass>
     );

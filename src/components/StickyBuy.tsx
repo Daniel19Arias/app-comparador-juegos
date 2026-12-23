@@ -26,7 +26,7 @@ export function StickyBuy({ title, best, visible }: { title: string; best: Offer
       pointerEvents={visible ? 'auto' : 'none'}
       style={[s.wrap, { opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [-24, 0] }) }] }]}
     >
-      <Glass style={s.bar} intensity={80}>
+      <Glass solid style={s.bar} intensity={80}>
         <View style={s.info}>
           <Text numberOfLines={1} style={{ color: colors.text, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '700' }}>{title}</Text>
           <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs }}>

@@ -6,14 +6,14 @@ import { APPLE, fonts, useTheme } from '../theme/tokens';
  * Cabecera de pantalla en iPhone: botón de volver circular y título grande (estilo «large title» de iOS).
  * En la web no se usa (cada pantalla conserva su «‹ Volver» subrayado).
  */
-export function ScreenHeader({ title, onBack, backLabel = 'Volver' }: { title: string; onBack: () => void; backLabel?: string }) {
+export function ScreenHeader({ title, onBack, backLabel = 'Volver' }: { title: string; /** Sin él no hay botón de volver: las pestañas de la barra inferior no lo llevan. */ onBack?: () => void; backLabel?: string }) {
   const { colors } = useTheme();
   if (!APPLE) return null;
   return (
     <View>
-      <Pressable onPress={onBack} accessibilityRole="button" accessibilityLabel={backLabel} style={[s.back, { backgroundColor: colors.surface }]}>
+      {onBack && <Pressable onPress={onBack} accessibilityRole="button" accessibilityLabel={backLabel} style={[s.back, { backgroundColor: colors.surface }]}>
         <Icon symbol="chevron.left" glyph="‹" size={18} color={colors.focus} weight="bold" />
-      </Pressable>
+      </Pressable>}
       <Text accessibilityRole="header" style={[s.title, { color: colors.text, fontFamily: fonts.display }]}>{title}</Text>
     </View>
   );

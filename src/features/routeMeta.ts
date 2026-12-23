@@ -25,6 +25,7 @@ const PAGES: Record<string, { title: string; description: string; h1: string; no
   '/metodo': { title: 'Cómo comprobamos los precios | Gangazo', description: 'De dónde salen los precios de Gangazo, cada cuánto los revisamos, qué ofertas descartamos y qué límites tienen. También, qué enlace es de afiliado.', h1: 'Cómo comprobamos los precios' },
   '/legal': { title: 'Aviso legal y privacidad | Gangazo', description: 'Qué datos guarda Gangazo y cuáles no, qué enlace es de afiliado y cómo contactar. Empieza con un resumen de cuatro frases.', h1: 'Aviso legal y privacidad' },
   '/ajustes': { title: 'Ajustes | Gangazo', description: 'Elige tu país, las tiendas que consultas, el aspecto de Gangazo y tus avisos. Aquí están también la ayuda, el aviso legal y el contacto.', h1: 'Ajustes', noindex: true },
+  '/mis-listas': { title: 'Mis avisos y juegos | Gangazo', description: 'Tus avisos de precio y los juegos que ya tienes, en un solo sitio. Revisa qué regla tiene cada uno y quita los que ya no te hagan falta.', h1: 'Mis avisos y juegos', noindex: true },
   '/cuenta': { title: 'Cuenta | Gangazo', description: 'Cuenta opcional para tener tus favoritos y avisos en todos tus dispositivos. Gangazo funciona igual sin ella y puedes borrarla cuando quieras.', h1: 'Cuenta', noindex: true },
   '/comentarios': { title: 'Enviar comentarios | Gangazo', description: 'Cuéntanos qué te pasa o qué mejorarías: un comentario, un error o una idea. El correo es opcional, solo por si quieres que te respondamos.', h1: 'Enviar comentarios', noindex: true },
 };

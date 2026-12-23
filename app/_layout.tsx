@@ -38,6 +38,8 @@ export function ErrorBoundary({ error, retry }: { error: Error; retry: () => voi
 /** El HTML guardado al desplegar se pinta en el servidor, donde no se sabe qué estilo ha pedido quien visita: ahí manda la configuración. */
 const SERVER_WEB = process.env.EXPO_PUBLIC_WEB_APP_STYLE === '1';
 
+const TAB_SCREENS = ['index', 'novedades', 'ajustes'];
+
 export default function Layout() {
   const { colors, isDark } = useTheme();
   const insets = useSafeAreaInsets();
@@ -79,7 +81,10 @@ export default function Layout() {
       <StatusBar style={isDark ? 'light' : 'dark'} />
       {/* La cabecera (wordmark + buscador) es propia y vive en app/index.tsx. */}
       <WebNav place="top" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
+        {/* Pestañas de la barra inferior: se cambia de una a otra sin deslizar ni gesto de volver (no son páginas apiladas). */}
+        {TAB_SCREENS.map((name) => <Stack.Screen key={name} name={name} options={{ animation: 'none', gestureEnabled: false }} />)}
+      </Stack>
       <WebNav place="bottom" />
       <AccountLinks />
       <GlassTabBar />

@@ -1,7 +1,7 @@
 import * as BackgroundFetch from 'expo-background-fetch';
 import * as Notifications from 'expo-notifications';
 import * as TaskManager from 'expo-task-manager';
-import { Linking } from 'react-native';
+import { Linking, Platform } from 'react-native';
 import { loadAlerts } from '../features/alerts';
 import { BG_ENABLED_KEY, NOTIFIED_KEY, parseSeen, planNotices } from '../features/bgNotify';
 import { FAV_ALERTS_KEY } from '../features/favAlerts';
@@ -33,6 +33,13 @@ Notifications.addNotificationResponseReceivedListener((res) => {
   if (typeof url === 'string' && /^https?:\/\//.test(url)) void Linking.openURL(url);
 });
 
+const CHANNEL = 'avisos';
+/** Android 13 o posterior no enseña el permiso de notificaciones hasta que la app tiene un canal; iPhone no los usa. */
+async function ensureChannel(): Promise<void> {
+  if (Platform.OS !== 'android') return;
+  await Notifications.setNotificationChannelAsync(CHANNEL, { name: 'Precios y juegos gratis', importance: Notifications.AndroidImportance.DEFAULT });
+}
+
 /** Comprueba avisos de precio y juegos gratis y notifica lo nuevo. Se ejecuta en segundo plano (y al activar). */
 async function runCheck(): Promise<boolean> {
   const storage = getAppStorage();
@@ -49,8 +56,9 @@ async function runCheck(): Promise<boolean> {
     favOn ? checkLaunches(favs, owned) : Promise.resolve([]),
   ]);
   const { notices, seen } = planNotices({ hits, free, seen: parseSeen(seenRaw), favHits, launches }, formatMoney);
+  if (notices.length > 0) await ensureChannel();
   for (const n of notices) {
-    await Notifications.scheduleNotificationAsync({ content: { title: n.title, body: n.body, data: { url: n.url } }, trigger: null });
+    await Notifications.scheduleNotificationAsync({ content: { title: n.title, body: n.body, data: { url: n.url } }, trigger: Platform.OS === 'android' ? { channelId: CHANNEL } : null });
   }
   await storage.setItem(NOTIFIED_KEY, JSON.stringify(seen));
   return notices.length > 0;
@@ -74,6 +82,7 @@ export const isBackgroundEnabled = async (): Promise<boolean> => (await getAppSt
 
 /** Pide permiso de notificaciones, registra la tarea y marca como vistos los gratis de ahora (solo avisa de lo que llegue después). */
 export async function enableBackground(): Promise<BgResult> {
+  await ensureChannel();
   const cur = await Notifications.getPermissionsAsync();
   const perm = cur.granted ? cur : await Notifications.requestPermissionsAsync();
   if (!perm.granted) return 'denied';
@@ -102,12 +111,13 @@ export async function registerIfEnabled(): Promise<void> {
 
 /** Notificación local de prueba a los 8 s (da tiempo a bloquear el móvil o salir de la app). Pide permiso si falta. */
 export async function sendTestNotification(): Promise<boolean> {
+  await ensureChannel();
   const cur = await Notifications.getPermissionsAsync();
   const perm = cur.granted ? cur : await Notifications.requestPermissionsAsync();
   if (!perm.granted) return false;
   await Notifications.scheduleNotificationAsync({
     content: { title: 'Prueba de Gangazo', body: 'Así te avisaremos cuando un juego llegue a tu precio o haya uno gratis.' },
-    trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 8 },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 8, ...(Platform.OS === 'android' ? { channelId: CHANNEL } : {}) },
   });
   return true;
 }

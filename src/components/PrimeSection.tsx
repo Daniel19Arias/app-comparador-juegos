@@ -2,7 +2,7 @@ import { appleTitle } from './SectionHeader';
 import { useState } from 'react';
 import { View, Text, Pressable, ScrollView, StyleSheet, Linking, type PressableStateCallbackType } from 'react-native';
 import primeJson from '../../data/prime.json';
-import { parsePrime, primeWhen, redeemStoreId, PRIME_REDEEM_NAMES, type PrimeGame } from '../features/prime';
+import { parsePrime, primeWhen, primeWhenShort, redeemStoreId, PRIME_REDEEM_NAMES, type PrimeGame } from '../features/prime';
 import { CoverArt } from './CoverArt';
 import { APPLE, useTheme, fonts, fontSize, focusRing, focusVisible } from '../theme/tokens';
 import { STORE_COLORS } from '../theme/stores';
@@ -58,7 +58,7 @@ export function PrimeSection() {
             <StoreRow
               key={g.key}
               title={g.title}
-              subtitle={`Se canjea en ${PRIME_REDEEM_NAMES[g.redeemOn]} · ${primeWhen(g)}`}
+              subtitle={`${PRIME_REDEEM_NAMES[g.redeemOn]}\n${primeWhenShort(g)}`}
               action={g.available ? 'Canjear' : 'Ver'}
               onPress={() => Linking.openURL(claimUrl)}
               label={`${g.title}. ${primeWhen(g)}. Se canjea en ${PRIME_REDEEM_NAMES[g.redeemOn]} con Amazon Prime`}

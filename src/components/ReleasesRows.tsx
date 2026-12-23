@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { View, Text, Pressable, ScrollView, StyleSheet, Linking, type PressableStateCallbackType } from 'react-native';
 import upcomingJson from '../../data/upcoming.json';
 import { fetchReleases } from '../services/releases';
-import { dedupeNew, mergeUpcoming, parseUpcomingList, releaseStatus, type Release } from '../features/releases';
+import { dedupeNew, mergeUpcoming, parseUpcomingList, releaseFavorite, releaseStatus, type Release } from '../features/releases';
 import { CoverArt } from './CoverArt';
 import { STORE_NAMES } from '../theme/stores';
 import { APPLE, useTheme, fonts, fontSize, focusRing, focusVisible } from '../theme/tokens';
@@ -93,8 +93,8 @@ export function ReleasesRows() {
                 uri={r.imageUrl}
                 title={r.title}
                 subtitle={[releaseStatus(r), r.store ? STORE_NAMES[r.store] : null].filter(Boolean).join(' · ')}
-                onPress={url ? () => Linking.openURL(url) : undefined}
-                label={`${releaseStatus(r)}. ${r.title}${url ? '. Abre la página' : ''}`}
+                onPress={r.kind === 'new' ? () => router.push({ pathname: '/juego/[key]', params: { key: releaseFavorite(r).key } }) : url ? () => Linking.openURL(url) : undefined}
+                label={`${releaseStatus(r)}. ${r.title}${r.kind === 'new' ? '. Abre la ficha' : url ? '. Abre la página' : ''}`}
                 last={i === rows.length - 1}
               />
             );

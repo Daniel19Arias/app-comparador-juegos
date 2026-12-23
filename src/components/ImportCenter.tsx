@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SteamImport } from './SteamImport';
 import { LibraryImport } from './LibraryImport';
 import { Icon } from './Icon';
+import { StoreLogo } from './StoreLogo';
 import { favoritesFromTitles, parsePastedTitles } from '../features/importList';
 import { normalizeTitle } from '../services/grouping';
 import type { Favorite } from '../features/favorites';
@@ -12,10 +13,10 @@ import { fonts, fontSize, useDepth, useTheme } from '../theme/tokens';
 type Source = 'steam' | 'epic' | 'gog';
 type Target = 'wishlist' | 'library';
 
-const SOURCES: { id: Source; label: string; color: string }[] = [
-  { id: 'steam', label: 'Steam', color: '#2A475E' },
-  { id: 'epic', label: 'Epic', color: '#313131' },
-  { id: 'gog', label: 'GOG', color: '#86328A' },
+const SOURCES: { id: Source; label: string }[] = [
+  { id: 'steam', label: 'Steam' },
+  { id: 'epic', label: 'Epic' },
+  { id: 'gog', label: 'GOG' },
 ];
 
 /** Pasos para copiar la lista desde cada tienda (no hay API pública ni inicio de sesión: no se guardan contraseñas). */
@@ -68,8 +69,9 @@ export function ImportCenter({ onImportFavorites, onAddOwned, ownedCount }: {
         {SOURCES.map((o) => {
           const on = source === o.id;
           return (
-            <Pressable key={o.id} onPress={() => { tapSelection(); setSource(o.id); setMsg(''); }} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`Importar desde ${o.label}`} style={[s.src, { backgroundColor: o.color, opacity: on ? 1 : 0.45, borderColor: on ? colors.focus : 'transparent' }]}>
-              <Text style={s.srcText}>{o.label}</Text>
+            <Pressable key={o.id} onPress={() => { tapSelection(); setSource(o.id); setMsg(''); }} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`Importar desde ${o.label}`} style={[s.src, { backgroundColor: on ? colors.accentFill : colors.surface }]}>
+              <StoreLogo store={o.id} size={24} />
+              <Text style={[s.srcText, { color: on ? '#FFFFFF' : colors.text }]}>{o.label}</Text>
             </Pressable>
           );
         })}
@@ -113,7 +115,7 @@ export function ImportCenter({ onImportFavorites, onAddOwned, ownedCount }: {
 
           <Pressable onPress={run} disabled={!titles.length} accessibilityRole="button" accessibilityLabel={titles.length ? `Importar ${titles.length} juegos` : 'Importar'} style={[s.go, { backgroundColor: titles.length ? colors.accentFill : colors.surfaceAlt }]}>
             <Icon symbol="square.and.arrow.down" glyph="⇩" size={16} color={titles.length ? '#FFFFFF' : colors.textMuted} />
-            <Text style={{ color: titles.length ? '#FFFFFF' : colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.md, fontWeight: '700' }}>{titles.length ? `Importar ${titles.length} juegos` : 'Importar'}</Text>
+            <Text style={{ color: titles.length ? '#FFFFFF' : colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.md, fontWeight: '700' }}>{titles.length ? `Importar ${titles.length} ${titles.length === 1 ? 'juego' : 'juegos'}` : 'Importar'}</Text>
           </Pressable>
           {msg ? <Text accessibilityRole="alert" style={[s.hint, muted]}>{msg}</Text> : null}
         </View>
@@ -127,8 +129,8 @@ const s = StyleSheet.create({
   title: { fontSize: 28, lineHeight: 34, fontWeight: '800', letterSpacing: -0.6 },
   sub: { fontSize: fontSize.sm, lineHeight: 20, marginTop: 4 },
   sources: { flexDirection: 'row', gap: 8, marginTop: 14 },
-  src: { flex: 1, minHeight: 56, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: 2 },
-  srcText: { color: '#FFFFFF', fontSize: fontSize.md, fontWeight: '800' },
+  src: { flex: 1, minHeight: 48, borderRadius: 14, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
+  srcText: { fontSize: fontSize.md, fontWeight: '800' },
   card: { borderRadius: 14, padding: 16, marginTop: 16, gap: 10 },
   cardTitle: { fontSize: fontSize.lg, fontWeight: '700' },
   step: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },

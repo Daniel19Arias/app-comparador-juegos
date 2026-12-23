@@ -50,3 +50,6 @@ export async function saveOwned(storage: FavoritesStorage, list: string[]): Prom
     return false;
   }
 }
+
+/** Título legible a partir de la clave guardada («hollow knight» → «Hollow Knight»), para los juegos que no están en nuestra lista. */
+export const titleFromKey = (key: string): string => key.replace(/(^|\s)\p{L}/gu, (m) => m.toUpperCase());

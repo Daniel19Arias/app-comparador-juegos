@@ -1,3 +1,4 @@
+import type { Favorite } from './favorites';
 import type { StoreId } from '../stores/types';
 import { normalizeTitle } from '../services/grouping';
 import { isHttpUrl, isStoreId } from './deals';
@@ -161,3 +162,6 @@ export function releaseStatus(r: Release, today: string = new Date().toISOString
   if (!r.confirmed) return `Fecha anunciada: ${d} (sin confirmar)`;
   return r.releaseDate > today ? `Sale el ${d}` : `Salió el ${d}`;
 }
+
+/** Un lanzamiento como favorito: así se sigue desde Novedades y se avisa cuando sale (`launchedFavorites`). */
+export const releaseFavorite = (r: Release): Favorite => ({ key: normalizeTitle(r.title), title: r.title, ...(r.imageUrl ? { imageUrl: r.imageUrl } : {}) });

@@ -5,9 +5,9 @@ import upcomingJson from '../data/upcoming.json';
 import { useAppearance } from '../src/features/appearance';
 import { matchesTopics, topicWords } from '../src/features/appearanceCore';
 import { fetchReleases } from '../src/services/releases';
-import { dedupeNew, mergeUpcoming, parseUpcomingList, releaseStatus, type Release } from '../src/features/releases';
+import { dedupeNew, mergeUpcoming, parseUpcomingList, releaseFavorite, releaseStatus, type Release } from '../src/features/releases';
 import { pickFeatured, reasonText, type Profile } from '../src/features/featured';
-import { useProfile } from '../src/features/useStoredState';
+import { useFavorites, useProfile } from '../src/features/useStoredState';
 import { formatMoney } from '../src/features/money';
 import { STORE_NAMES } from '../src/theme/stores';
 import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, APPLE, WEB_APP } from '../src/theme/tokens';
@@ -18,12 +18,17 @@ import { releaseCountdown } from '../src/features/sales';
 import { ScreenHeader } from '../src/components/ScreenHeader';
 import { TAB_BAR_SPACE } from '../src/components/GlassTabBar';
 import { StoreRow } from '../src/components/StoreRow';
+import { FavoriteButton } from '../src/components/FavoriteButton';
+import { useAndroidBack } from '../src/lib/useAndroidBack';
 import { DateTile } from '../src/components/DateTile';
 import { appleTitle } from '../src/components/SectionHeader';
 
 const MANUAL = parseUpcomingList(upcomingJson);
 
-function Item({ r }: { r: Release }) {
+type Favs = ReturnType<typeof useFavorites>;
+
+function Item({ r, favs }: { r: Release; favs: Favs }) {
+  const router = useRouter();
   const { colors, radius } = useTheme();
   const [focused, setFocused] = useState(false);
   const store = r.store ? STORE_NAMES[r.store] : null;
@@ -34,16 +39,19 @@ function Item({ r }: { r: Release }) {
   if (APPLE) {
     const first = r.links?.[0]?.url ?? r.url ?? null;
     const detail = [status, r.platforms.join(', ') || null, store].filter(Boolean).join(' · ');
+    const fav = releaseFavorite(r);
     const cd = countdown ? countdown.charAt(0).toUpperCase() + countdown.slice(1) : null;
     return (
       <StoreRow
         uri={r.imageUrl}
         thumb={!r.imageUrl && r.kind === 'upcoming' ? <DateTile iso={r.releaseDate} confirmed={r.confirmed} /> : undefined}
         title={r.title}
-        subtitle={[cd, detail].filter(Boolean).join(' · ') || undefined}
-        action={price ?? (first ? 'Ver' : null)}
-        onPress={first ? () => Linking.openURL(first) : undefined}
-        label={`${r.title}${detail ? `. ${detail}` : ''}${price ? `. ${price}` : ''}${first ? '. Abre la tienda' : ''}`}
+        subtitle={(cd ? `${cd}\n${detail.replace(/^Sale el /, '')}` : detail) || undefined}
+        action={price ?? (first || r.kind === 'new' ? 'Ver' : null)}
+        // Ya a la venta: a su ficha, que compara todas las tiendas. Sin salir todavía: a la página de la tienda.
+        onPress={r.kind === 'new' ? () => router.push({ pathname: '/juego/[key]', params: { key: fav.key } }) : first ? () => Linking.openURL(first) : undefined}
+        label={`${r.title}${detail ? `. ${detail}` : ''}${price ? `. ${price}` : ''}${r.kind === 'new' ? '. Abre la ficha' : first ? '. Abre la tienda' : ''}`}
+        trailing={<FavoriteButton active={favs.has(fav.key)} onPress={() => favs.toggle(fav)} />}
       />
     );
   }
@@ -104,7 +112,7 @@ function Item({ r }: { r: Release }) {
 const EMPTY_PROFILE: Profile = { favorites: [], alerts: [], searches: [] };
 
 /** Juego destacado: el que más encaja con lo que el usuario guarda o busca; si no, el más esperado. */
-function Hero({ r, reason }: { r: Release; reason: string }) {
+function Hero({ r, reason, favs }: { r: Release; reason: string; favs: Favs }) {
   const { colors, radius } = useTheme();
   const { width } = useWindowDimensions();
   const row = width >= 700; // pantalla ancha: imagen a la izquierda y texto a la derecha
@@ -113,6 +121,7 @@ function Hero({ r, reason }: { r: Release; reason: string }) {
   const price = r.price != null && r.currency ? formatMoney(r.price, r.currency) : null;
   const links = r.links?.length ? r.links : r.url ? [{ label: r.store ? STORE_NAMES[r.store] : 'Ver tienda', url: r.url }] : [];
   if (APPLE) {
+    const fav = releaseFavorite(r);
     const cd = r.kind === 'upcoming' ? releaseCountdown(r.releaseDate, r.confirmed) : null;
     return (
       <View accessibilityLabel={`Destacado: ${r.title}`} style={[s.aHero, { backgroundColor: colors.surface }]}>
@@ -131,6 +140,9 @@ function Hero({ r, reason }: { r: Release; reason: string }) {
                 <Text style={{ color: '#FFFFFF', fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '800' }}>{l.label}</Text>
               </Pressable>
             ))}
+            <View style={{ borderRadius: 22, backgroundColor: colors.surfaceAlt }}>
+              <FavoriteButton active={favs.has(fav.key)} onPress={() => favs.toggle(fav)} notch={colors.surfaceAlt} color={colors.focus} label={favs.has(fav.key) ? 'En favoritos' : 'Seguir'} />
+            </View>
           </View>
         </View>
       </View>
@@ -171,6 +183,8 @@ function AppNews() {
   const [stores, setStores] = useState<Release[] | null>(null);
   const [backFocused, setBackFocused] = useState(false);
   const profile = useProfile();
+  const favs = useFavorites();
+  useAndroidBack(() => { router.navigate({ pathname: '/', params: { fav: '0' } }); return true; });
 
   useEffect(() => {
     const ctrl = new AbortController();
@@ -197,7 +211,7 @@ function AppNews() {
   return (
     <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={[s.page, { paddingBottom: 48 + TAB_BAR_SPACE }]}>
       {APPLE ? (
-        <ScreenHeader title="Novedades" onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))} backLabel="Volver a la búsqueda" />
+        <ScreenHeader title="Novedades" />
       ) : (
         <>
       <Pressable
@@ -213,13 +227,13 @@ function AppNews() {
       <Text accessibilityRole="header" style={[s.title, { color: colors.text, fontFamily: fonts.display }]}>Novedades</Text>
         </>
       )}
-      {featured && profile && <Hero r={featured.release} reason={reasonText(featured, profile)} />}
+      {featured && profile && <Hero favs={favs} r={featured.release} reason={reasonText(featured, profile)} />}
 
       <Text accessibilityRole="header" aria-level={2} style={[s.h2, { color: colors.text, fontFamily: fonts.body }, APPLE && appleTitle]}>Próximos lanzamientos</Text>
-      {upcoming.length === 0 ? <Text style={[s.note, muted]}>No hay próximos lanzamientos por ahora.</Text> : upcoming.map((r) => <Item key={r.key} r={r} />)}
+      {upcoming.length === 0 ? <Text style={[s.note, muted]}>No hay próximos lanzamientos por ahora.</Text> : upcoming.map((r) => <Item key={r.key} r={r} favs={favs} />)}
 
       <Text accessibilityRole="header" aria-level={2} style={[s.h2, { color: colors.text, fontFamily: fonts.body }, APPLE && appleTitle]}>Recién salidos</Text>
-      {recent.map((r) => <Item key={r.key} r={r} />)}
+      {recent.map((r) => <Item key={r.key} r={r} favs={favs} />)}
       {stores === null ? (
         <Text style={[s.note, muted]}>Cargando…</Text>
       ) : filtering && recent.length === 0 && upcoming.length === 0 ? (
@@ -246,7 +260,7 @@ const s = StyleSheet.create({
   aPill: { position: 'absolute', left: 12, bottom: 12, backgroundColor: 'rgba(0,0,0,0.6)', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
   aPillText: { color: '#FFFFFF', fontSize: 13, fontWeight: '800' },
   aBody: { padding: 16, gap: 6 },
-  aBtn: { minHeight: 40, borderRadius: 20, paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center' },
+  aBtn: { minHeight: 44, borderRadius: 22, paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center' },
   hero: { borderWidth: 1, marginTop: 16, overflow: 'hidden' },
   heroStripe: { aspectRatio: undefined, height: 10 },
   heroStripeRow: { width: 10, aspectRatio: undefined, height: 'auto', alignSelf: 'stretch' },

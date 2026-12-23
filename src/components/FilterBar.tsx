@@ -177,6 +177,34 @@ export function FilterBar(p: FilterBarProps) {
   const { filters: f } = p;
   const Divider = () => (APPLE ? null : <View style={[s.divider, { backgroundColor: colors.border }]} />);
 
+  const sortControl = (
+          <View
+            accessibilityRole="radiogroup"
+            accessibilityLabel="Ordenar por"
+            style={[s.segmented, { borderColor: colors.border, backgroundColor: APPLE ? colors.surface : colors.bg }, APPLE && s.segmentedApple]}
+          >
+            {SORTS.map((m, i) => (
+              <Segment key={m} label={APPLE ? SHORT_SORT[m] : SORT_LABELS[m]} first={i === 0} selected={f.sort === m} onPress={() => p.onChange({ ...f, sort: m })} />
+            ))}
+          </View>
+  );
+  const platformControl = p.stores.length > 1 ? (
+              <View accessibilityRole="radiogroup" accessibilityLabel="Plataforma" style={[s.segmented, { borderColor: colors.border, backgroundColor: APPLE ? colors.surface : colors.bg }, APPLE && s.segmentedApple]}>
+                {PLATFORMS.map((m, i) => (
+                  <Segment key={m} label={PLATFORM_LABELS[m]} first={i === 0} selected={f.platform === m} onPress={() => p.onChange({ ...f, platform: m })} />
+                ))}
+              </View>
+  ) : null;
+  const storeChips = p.stores.length > 1 ? p.stores.map((id) => (
+                  <Chip
+                    key={id}
+                    label={STORE_NAMES[id]}
+                    dot={STORE_COLORS[id]}
+                    selected={f.stores.includes(id)}
+                    onPress={() => p.onChange({ ...f, stores: toggleStore(f.stores, id) })}
+                  />
+                )) : null;
+
   const content = (
     <>
       {!APPLE && (
@@ -194,38 +222,18 @@ export function FilterBar(p: FilterBarProps) {
           {!APPLE && <Divider />}
           {!APPLE && <ViewToggle value={p.viewMode} onChange={p.onViewModeChange} />}
           {!APPLE && <Divider />}
-          <View
-            accessibilityRole="radiogroup"
-            accessibilityLabel="Ordenar por"
-            style={[s.segmented, { borderColor: colors.border, backgroundColor: APPLE ? colors.surface : colors.bg }, APPLE && s.segmentedApple]}
-          >
-            {SORTS.map((m, i) => (
-              <Segment key={m} label={APPLE ? SHORT_SORT[m] : SORT_LABELS[m]} first={i === 0} selected={f.sort === m} onPress={() => p.onChange({ ...f, sort: m })} />
-            ))}
-          </View>
+          {sortControl}
           {p.stores.length > 1 && (
             <>
               <Divider />
-              <View accessibilityRole="radiogroup" accessibilityLabel="Plataforma" style={[s.segmented, { borderColor: colors.border, backgroundColor: APPLE ? colors.surface : colors.bg }, APPLE && s.segmentedApple]}>
-                {PLATFORMS.map((m, i) => (
-                  <Segment key={m} label={PLATFORM_LABELS[m]} first={i === 0} selected={f.platform === m} onPress={() => p.onChange({ ...f, platform: m })} />
-                ))}
-              </View>
+              {platformControl}
             </>
           )}
           {p.stores.length > 1 && (
             <>
               <Divider />
               <View accessibilityRole="toolbar" accessibilityLabel="Filtrar por tienda" style={[s.group, wrap && s.groupWrap]}>
-                {p.stores.map((id) => (
-                  <Chip
-                    key={id}
-                    label={STORE_NAMES[id]}
-                    dot={STORE_COLORS[id]}
-                    selected={f.stores.includes(id)}
-                    onPress={() => p.onChange({ ...f, stores: toggleStore(f.stores, id) })}
-                  />
-                ))}
+                {storeChips}
               </View>
             </>
           )}
@@ -235,6 +243,22 @@ export function FilterBar(p: FilterBarProps) {
       )}
     </>
   );
+
+  // Apps en el móvil: dos líneas que se deslizan. Repartidos en varias líneas, los filtros ocupaban media pantalla.
+  if (APPLE && !wide && p.showResultFilters) {
+    return (
+      <View style={[s.outer, { gap: 8 }]}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={[s.row, { paddingHorizontal: GRID_PADDING }]}>
+          {sortControl}
+          {platformControl}
+        </ScrollView>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={[s.row, { paddingHorizontal: GRID_PADDING }]}>
+          <Chip label="Sin DLC" a11yLabel="Ocultar DLC y bandas sonoras" selected={f.hideExtras} onPress={() => p.onChange({ ...f, hideExtras: !f.hideExtras })} />
+          {storeChips}
+        </ScrollView>
+      </View>
+    );
+  }
 
   return (
     <View style={s.outer}>

@@ -13,6 +13,7 @@ import { TrackButton } from '../../src/components/TrackButton';
 import { GameRow } from '../../src/components/GameRow';
 import { PriceChart } from '../../src/components/PriceChart';
 import { DetailSkeleton } from '../../src/components/DetailSkeleton';
+import { FavoriteButton } from '../../src/components/FavoriteButton';
 import { GameHero } from '../../src/components/GameHero';
 import { AppHeader } from '../../src/components/AppHeader';
 import { PriceStats } from '../../src/components/PriceStats';
@@ -174,6 +175,7 @@ function AppGameDetail() {
       scrollEventThrottle={ANDROID ? 100 : 16}
       onScroll={APPLE ? Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: Platform.OS !== 'web', listener: (e: { nativeEvent: { contentOffset: { y: number } } }) => { const y = e.nativeEvent.contentOffset.y; setScrolled((was) => (was ? y > 220 : y > 300)); } }) : undefined}
     >
+      <View style={APPLE ? s.topBar : undefined}>
       <Pressable
         onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
         onFocus={(e) => setBackFocused(focusVisible(e))}
@@ -188,6 +190,18 @@ function AppGameDetail() {
           <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>‹ Volver</Text>
         )}
       </Pressable>
+      {APPLE && game && state === 'ready' && (
+        <View style={[s.favPill, { backgroundColor: favs.has(game.key) ? colors.accentFill : colors.surface }]}>
+          <FavoriteButton
+            active={favs.has(game.key)}
+            onPress={() => favs.toggleGame(game)}
+            notch={favs.has(game.key) ? colors.accentFill : colors.surface}
+            color={favs.has(game.key) ? '#FFFFFF' : colors.focus}
+            label={favs.has(game.key) ? 'En favoritos' : 'Favorito'}
+          />
+        </View>
+      )}
+      </View>
 
       {state === 'loading' && <DetailSkeleton />}
       {(state === 'missing' || state === 'error' || state === 'similar') && (
@@ -215,7 +229,7 @@ function AppGameDetail() {
       {game && state === 'ready' && (
         <>
           {APPLE ? (
-            <AppHeader game={game} historicLow={historicLow} favorite={favs.has(game.key)} onToggleFavorite={() => favs.toggleGame(game)} />
+            <AppHeader game={game} historicLow={historicLow} />
           ) : (
             <>
               <GameHero game={game} historicLow={historicLow} />
@@ -364,7 +378,9 @@ const s = StyleSheet.create({
   page: { width: '100%', maxWidth: GRID_MAX_WIDTH, alignSelf: 'center', padding: GRID_PADDING, paddingBottom: 48 },
   actions: { flexDirection: 'row', alignItems: 'stretch', gap: 12, marginTop: 14 },
   retry: { minHeight: 44, borderWidth: 1, paddingHorizontal: 14, justifyContent: 'center', alignSelf: 'flex-start', marginTop: 12 },
-  backApple: { width: 40, height: 40, minHeight: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
+  topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8, zIndex: 1 },
+  favPill: { borderRadius: 22 },
+  backApple: { width: 40, height: 40, minHeight: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   back: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
   title: { fontSize: fontSize.xl, fontWeight: '800', marginTop: 16 },
   group: { marginTop: 24 },

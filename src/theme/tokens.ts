@@ -59,8 +59,8 @@ export const appleDark: Palette = {
   textMuted: '#98989F',
   signal: '#FFD60A',
   onSignal: '#1C1500',
-  focus: '#6C63FF',
-  accentFill: '#6C63FF',
+  focus: '#9D97FF',
+  accentFill: '#5A50E8',
   danger: '#FF453A',
 };
 
@@ -89,8 +89,8 @@ const androidDark: Palette = {
   textMuted: '#C3C6CF',
   signal: '#FFC531',
   onSignal: '#241A00',
-  focus: '#6C63FF',
-  accentFill: '#6C63FF',
+  focus: '#9D97FF',
+  accentFill: '#5A50E8',
   danger: '#F2B8B5',
 };
 
@@ -144,10 +144,10 @@ export const ANDROID = STYLE === 'android';
 export const APPLE = IOS || ANDROID;
 
 /**
- * En la web, el índigo de los enlaces sobre fondo oscuro se aclara (el de la app se queda en 3,9:1, por debajo del mínimo legible de
+ * El índigo de los enlaces sobre fondo oscuro se aclara (el de día se queda por debajo del mínimo legible de
  * 4,5:1) y el de los botones se oscurece un poco para que el texto blanco se lea (5,6:1).
  */
-export const WEB_DARK_ACCENT = { focus: '#9D97FF', accentFill: '#5A50E8' };
+export const WEB_DARK_ACCENT = { focus: appleDark.focus, accentFill: appleDark.accentFill };
 
 /** Los enlaces de iOS no se subrayan: van en el azul del sistema. */
 export const UNDERLINE: 'none' | 'underline' = APPLE ? 'none' : 'underline';
@@ -208,9 +208,9 @@ export function useTheme(): Theme {
   const isDark = ap.scheme === 'system' ? system : ap.scheme === 'dark';
   const base = ANDROID ? (isDark ? androidDark : androidLight) : IOS ? (isDark ? appleDark : appleLight) : isDark ? darkPalette : lightPalette;
   const accent = accentColor(ap.accent, isDark);
-  // Sobre los tonos claros del modo oscuro el texto blanco no se lee: en la web, los botones usan el tono de día.
-  const fill = accent && WEB_APP ? accentColor(ap.accent, false) ?? accent : accent;
-  const colors = accent ? { ...base, focus: accent, accentFill: fill ?? accent } : WEB_APP && isDark ? { ...base, ...WEB_DARK_ACCENT } : base;
+  // Sobre los tonos claros del modo oscuro el texto blanco no se lee: los botones usan el tono de día.
+  const fill = accent && APPLE ? accentColor(ap.accent, false) ?? accent : accent;
+  const colors = accent ? { ...base, focus: accent, accentFill: fill ?? accent } : base;
   return { colors, spacing, radius, isDark };
 }
 

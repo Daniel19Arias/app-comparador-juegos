@@ -1,3 +1,4 @@
+import { pctText } from '../features/pct';
 import { dealFichaKey, gameKeyer } from '../features/dealVariants';
 import { useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, ScrollView, Platform, StyleSheet, LayoutAnimation, type PressableStateCallbackType } from 'react-native';
@@ -219,7 +220,7 @@ export function DealsSection({ deals }: { deals: Deal[] | null }) {
             uri: d.imageUrl,
             title: d.title,
             price: formatMoney(d.price, d.currency),
-            tag: `-${d.discountPct}%`,
+            tag: pctText(d.discountPct),
             meta: dealStores(d),
             label: `${d.title}. ${spokenBestPrice(d.price, d.currency, STORE_NAMES[d.store], d.discountPct)}. Abre la ficha`,
             onPress: () => router.push({ pathname: '/juego/[key]', params: { key: dealFichaKey(d.title) } }),
