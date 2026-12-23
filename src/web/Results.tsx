@@ -86,6 +86,7 @@ export function Results({ query }: { query: string }) {
       <h1 className="h1">{text.length >= MIN_QUERY ? `Resultados para «${text}»` : 'Busca un juego'}</h1>
       <p className="lead" role="status">{text.length >= MIN_QUERY ? status : 'Escribe al menos dos letras en el buscador.'}</p>
 
+      {s.result?.searched && total > 0 && <p className="sm muted">Te enseñamos los resultados de «{s.result.searched}».</p>}
       {!online && <p className="note" role="alert" style={{ marginTop: 16 }}>Sin conexión. Cuando vuelva, repite la búsqueda.</p>}
 
       {total > 0 && (

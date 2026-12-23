@@ -96,6 +96,19 @@ export function findGameForKey<G extends { key: string; offers: { gameTitle: str
   return prefixed.length === 1 ? prefixed[0] : null;
 }
 
+/** Coletillas que unas tiendas traducen y otras no; sin esto el mismo juego sale en dos tarjetas. */
+const TRANSLATED: [RegExp, string][] = [
+  [/\bversion del director\b/, 'director s cut'],
+  [/\bremasterizad[oa]\b/, 'remastered'],
+  [/\bparte (?=(?:\d|i{1,3})\b)/, 'part '],
+  [/\bedicion ((?:digital )?(?:deluxe|premium)|ultimate|gold|complete)\b/, '$1 edition'],
+  [/\bedicion completa\b/, 'complete edition'],
+  // La firma del autor va delante, detrás o no va, según la tienda.
+  [/^(?:sid meier|tom clancy) s /, ''],
+  [/ de sid meier$/, ''],
+];
+const translateTitle = (normalized: string): string => TRANSLATED.reduce((t, [re, to]) => t.replace(re, to), normalized);
+
 export type Edition = 'standard' | 'deluxe' | 'ultimate' | 'complete' | 'goty';
 
 const EDITION_RULES: [Edition, RegExp][] = [
@@ -155,6 +168,46 @@ export function relevance(key: string, q: string): number {
   return 3;
 }
 
+const ROMAN = new Map(['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x', 'xi', 'xii', 'xiii', 'xiv', 'xv', 'xvi'].map((r, i) => [r, String(i + 1)]));
+/** Palabras de un título para compararlo con lo escrito: sin tildes ni signos, con las siglas juntas («S.T.A.L.K.E.R.» = «stalker») y los números romanos en cifras («III» = «3»). */
+export const matchWords = (text: string): string[] =>
+  normalizeTitle(text).replace(/\b[a-z](?: [a-z]\b){2,}/g, (m) => m.replace(/ /g, '')).split(' ').filter(Boolean).map((w) => ROMAN.get(w) ?? w);
+
+const SWITCH_2_EDITION = /\bnintendo switch 2 edition$/;
+
+/** Palabras que no dicen de qué juego se trata. */
+const FILLER = new Set(['the', 'of', 'a', 'an', 'and', 'de', 'del', 'la', 'el', 'los', 'las', 'y', 'en', 'to', 'for', 's']);
+/** Desde aquí el título ya no contiene todo lo escrito. */
+export const MATCH_ALL = 3;
+
+/**
+ * Cuánto encaja un título con lo que se busca: 0 = es el mismo, 1 = empieza por ello, 2 = lo contiene seguido, 3 = tiene todas las palabras
+ * (a medias o con una errata), 4 = más de la mitad, 5 = no tiene que ver. «spiderman» encaja con «Spider-Man» y «dark souls 3» con «DARK SOULS III».
+ */
+export function matchRank(title: string, query: string): number {
+  const t = matchWords(title);
+  const q = matchWords(query);
+  if (q.length === 0 || t.length === 0) return 5;
+  const [ts, qs] = [t.join(' '), q.join(' ')];
+  if (ts === qs) return 0;
+  if (ts.startsWith(`${qs} `)) return 1;
+  if (` ${ts} `.includes(` ${qs} `)) return 2;
+  const [tc, qc] = [t.join(''), q.join('')];
+  if (qc.length >= 6 && !/\d$/.test(qc) && tc.includes(qc)) return tc === qc ? 0 : tc.startsWith(qc) ? 1 : 2;
+  const real = q.filter((w) => !FILLER.has(w));
+  const wanted = real.length > 0 ? real : q;
+  const hits = wanted.filter((w) => t.some((x) => x === w || (w.length >= 3 && x.startsWith(w)) || (w.length >= 4 && sameWord(w, x)))).length;
+  if (hits === wanted.length) return MATCH_ALL;
+  return hits * 2 > wanted.length ? 4 : 5;
+}
+
+/** Quita lo que no tiene que ver con lo buscado, siempre que haya algo que sí encaje del todo. */
+export function dropUnrelated(games: GameResult[], query: string): GameResult[] {
+  const rank = (g: GameResult) => Math.min(...[g.key, ...g.offers.map((o) => o.gameTitle)].map((x) => matchRank(x, query)));
+  const ranked = games.map((g) => ({ g, r: rank(g) }));
+  return ranked.some((x) => x.r <= MATCH_ALL) ? ranked.filter((x) => x.r < 5).map((x) => x.g) : games;
+}
+
 /** Una sola oferta por tienda (la más barata con precio); conserva el orden de entrada. */
 export function dedupeByStore(list: Offer[]): Offer[] {
   const cheapest = new Map<StoreId, Offer>();
@@ -198,7 +251,7 @@ function mergePlayStationUltimate(groups: Map<string, Offer[]>): void {
 export function groupOffers(all: Offer[], query: string, { joinVariants = false }: { joinVariants?: boolean } = {}): GameResult[] {
   const groups = new Map<string, Offer[]>();
   for (const o of all) {
-    const norm = joinVariants ? baseVariantKey(o.gameTitle) : normalizeTitle(o.gameTitle);
+    const norm = joinVariants ? translateTitle(baseVariantKey(o.gameTitle)) : normalizeTitle(o.gameTitle);
     if (!norm) continue;
     const { base, edition } = splitEdition(norm);
     const gk = `${base}|${edition}`;
@@ -232,15 +285,22 @@ export function groupOffers(all: Offer[], query: string, { joinVariants = false 
     };
   });
 
+  // La búsqueda entiende números romanos, erratas y palabras sueltas; la ingesta conserva la comparación literal.
   const q = normalizeTitle(query);
+  const rankOf = joinVariants ? new Map(games.map((g) => [g.key, Math.min(...[g.key, g.title, translateTitle(g.key)].map((t) => matchRank(t, query)))])) : null;
+  const rank = (g: GameResult) => rankOf?.get(g.key) ?? relevance(g.key, q);
   const notGame = (title: string) => isExtra(title) || (joinVariants && isAddOn(title));
   games.sort((a, b) => {
     const ex = Number(notGame(a.title)) - Number(notGame(b.title));
     if (ex) return ex;
-    const rel = relevance(a.key, q) - relevance(b.key, q);
+    const rel = rank(a) - rank(b);
     if (rel) return rel;
+    // «… – Nintendo Switch 2 Edition» suele ser la mejora de pago del juego, no el juego: detrás de él.
+    const upgrade = joinVariants ? Number(SWITCH_2_EDITION.test(a.key)) - Number(SWITCH_2_EDITION.test(b.key)) : 0;
+    if (upgrade) return upgrade;
     const stores = new Set(b.offers.map((o) => o.store)).size - new Set(a.offers.map((o) => o.store)).size;
     if (stores) return stores;
+    if (joinVariants) return 0; // empate: el orden en que lo da su tienda, que pone antes lo más relevante
     return (a.best?.price ?? Infinity) - (b.best?.price ?? Infinity);
   });
   return games;

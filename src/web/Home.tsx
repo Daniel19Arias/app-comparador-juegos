@@ -18,7 +18,7 @@ import { PopularGames } from './Docs';
 import { focusSearch } from './focus';
 import { FreeCard, FreeSkeleton } from './FreeCard';
 import { PrimeRows } from './Free';
-import { useFreeGames, useReleases, useTopDeals, useTopSellers } from './feeds';
+import { useFreeGames, useReleases, useTopDeals, useTopSellers } from '../features/feeds';
 import { Ico, StoreMark } from './icons';
 import { A, gameHref } from './links';
 import { MANUAL_RELEASES, UpcomingRow } from './News';

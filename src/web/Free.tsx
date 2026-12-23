@@ -7,7 +7,7 @@ import { freeTitleTag } from '../features/seo';
 import { useBoot } from './boot';
 import { TextSections } from './Docs';
 import { FreeCard, FreeSkeleton } from './FreeCard';
-import { useFreeGames } from './feeds';
+import { useFreeGames } from '../features/feeds';
 import { Out } from './links';
 import { RedeemDemo } from './RedeemDemo';
 import { Cover, Message, Page, Section } from './ui';

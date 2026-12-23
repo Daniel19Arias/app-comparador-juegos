@@ -12,6 +12,7 @@ import { ReleasesRows } from './ReleasesRows';
 import { ForYouSection } from './ForYouSection';
 import { TopSellersSection } from './TopSellersSection';
 import type { ReactNode } from 'react';
+import { useShowcase } from '../features/dealList';
 import type { Deal } from '../features/deals';
 import type { FreeGame } from '../features/freeGames';
 import type { FreeStatus } from '../features/useStoredState';
@@ -41,11 +42,12 @@ export function AndroidHome({
   onRefresh: () => void;
 }) {
   const { colors } = useTheme();
+  const showcase = useShowcase(deals);
   const render = (id: SectionId): ReactNode => {
     switch (id) {
       case 'banner': return banner;
       case 'forYou': return <ForYouSection deals={deals} favorites={favorites} />;
-      case 'deals': return dealsFailed ? <StateMessage text="No hemos podido cargar las ofertas" detail="Comprueba tu conexión e inténtalo de nuevo." onRetry={onRetryDeals} icon={{ symbol: 'wifi.slash', glyph: '!' }} /> : <DealsSection deals={deals} />;
+      case 'deals': return dealsFailed ? <StateMessage text="No hemos podido cargar las ofertas" detail="Comprueba tu conexión e inténtalo de nuevo." onRetry={onRetryDeals} icon={{ symbol: 'wifi.slash', glyph: '!' }} /> : <DealsSection deals={showcase} />;
       case 'hero': return <HomeHero deals={deals} onSearch={onFocusSearch ?? (() => {})} />;
       case 'free': return <FreeToday games={freeGames} status={freeStatus} onRetry={onRetryFree} />;
       case 'top': return <TopSellersSection country={country} />;

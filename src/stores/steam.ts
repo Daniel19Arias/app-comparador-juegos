@@ -1,6 +1,6 @@
 import { storeFetchJson } from '../lib/http';
 import { StoreError } from './errors';
-import { normalizeTitle, splitEdition } from '../services/grouping';
+import { MATCH_ALL, matchRank, normalizeTitle, splitEdition } from '../services/grouping';
 import type { StoreAdapter, Offer } from './types';
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
@@ -76,7 +76,8 @@ export const steam: StoreAdapter = {
     const offers = parseSteam(await storeFetchJson('steam', url, { signal }));
     // Ediciones: un fallo aquí (límite de Steam, red) no debe estropear la búsqueda principal.
     const extra = await Promise.all(
-      offers.slice(0, EDITION_LOOKUPS).map(async (o) => {
+      // Solo de los que encajan con lo buscado: Steam limita las peticiones y las de juegos sin relación no sirven.
+      offers.filter((o) => matchRank(o.gameTitle, query) <= MATCH_ALL).slice(0, EDITION_LOOKUPS).map(async (o) => {
         try {
           const json = await storeFetchJson('steam', `https://store.steampowered.com/api/appdetails?appids=${o.storeGameId}&cc=${country}&l=spanish&filters=packages,package_groups`, { signal });
           return parseSteamEditions(json, o.storeGameId, o);

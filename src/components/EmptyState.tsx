@@ -29,6 +29,7 @@ import { TopSellersSection } from './TopSellersSection';
 import type { FreeGame } from '../features/freeGames';
 import type { FreeStatus } from '../features/useStoredState';
 import type { Favorite } from '../features/favorites';
+import { useShowcase } from '../features/dealList';
 import type { Deal } from '../features/deals';
 import type { StoreId } from '../stores/types';
 
@@ -57,6 +58,7 @@ export function EmptyState({
   freeGames?: FreeGame[];
 }) {
   const { colors, radius } = useTheme();
+  const showcase = useShowcase(dealsFailed ? [] : deals);
   const { width, numColumns } = useGrid();
   const [focused, setFocused] = useState(false);
   const { height } = useWindowDimensions();
@@ -107,7 +109,7 @@ export function EmptyState({
       {APPLE && <Reveal index={1} style={s.reveal}><ForYouSection deals={deals} favorites={favorites} /></Reveal>}
 
       {dealsFailed && <StateMessage text="No hemos podido cargar las ofertas" detail="Comprueba tu conexión e inténtalo de nuevo." onRetry={onRetryDeals} icon={{ symbol: 'wifi.slash', glyph: '!' }} />}
-      <Reveal index={1} style={s.reveal}><DealsSection deals={deals} /></Reveal>
+      <Reveal index={1} style={s.reveal}><DealsSection deals={showcase} /></Reveal>
 
       {APPLE && <Reveal index={1} style={s.reveal}><HomeStats deals={deals} freeGames={freeGames} /></Reveal>}
 

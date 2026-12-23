@@ -64,8 +64,8 @@ test('ofertas: plataformas y ediciones salen en una tarjeta y la ficha conserva 
     ],
   });
   await page.goto('/ofertas?ios=1&nointro=1');
-  // Una tarjeta para las tres variantes; el pack y la secuela siguen aparte.
-  await expect(page.getByRole('link', { name: /^Hades/ })).toHaveCount(3);
+  // Una tarjeta para las tres variantes y otra para la secuela; el pack de aspectos no es un juego y no sale.
+  await expect(page.getByRole('link', { name: /^Hades/ })).toHaveCount(2);
   await expect(page.getByText('GOG · también en Xbox')).toBeVisible();
   await page.getByRole('link', { name: /^Hades\. Mejor precio/ }).click();
   await expect(page).toHaveURL(/\/juego\/hades/);

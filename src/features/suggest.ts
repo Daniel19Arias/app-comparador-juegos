@@ -1,4 +1,5 @@
-import { normalizeTitle } from '../services/grouping';
+import { matchRank, normalizeTitle } from '../services/grouping';
+import { correctQuery, expandNickname } from '../services/searchQuery';
 
 export interface Suggestion { title: string; kind: 'recent' | 'game' }
 
@@ -34,5 +35,8 @@ export function suggest(query: string, recent: string[], catalog: string[], max 
   for (const r of recent) if (matches(r)) push(r, 'recent');
   const rank = (t: string) => (normalizeTitle(t).startsWith(q) ? 0 : 1);
   for (const t of [...catalog].filter(matches).sort((a, b) => rank(a) - rank(b) || a.length - b.length)) push(t, 'game');
+  // Apodos («bg3») y, si no ha salido nada, erratas («sequiro») y números en cifras («dark souls 3»).
+  const other = expandNickname(query) ?? (out.length === 0 && q.length >= 4 ? correctQuery(query) ?? query : null);
+  if (other) for (const t of catalog.filter((x) => matchRank(x, other) <= 2)) push(t, 'game');
   return out;
 }

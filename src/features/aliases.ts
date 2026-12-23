@@ -25,6 +25,8 @@ const PAIRS: Array<[string, string]> = [
   ['Dragon Quest XI S', 'DRAGON QUEST XI S: Ecos de un pasado perdido – Edición definitiva'],
   ['Diablo II: Resurrected', 'Diablo II: Resurrected – Infernal Edition'],
   ['Age of Empires IV', 'Age of Empires IV: Anniversary Edition'],
+  ['Civilization VI', "Sid Meier's Civilization VI"],
+  ['Overwatch 2', 'Overwatch'],
   ['Civilization VII', "Sid Meier's Civilization VII"],
   ['Death Stranding 2', 'DEATH STRANDING 2: ON THE BEACH'],
   ['Shadow of War', 'Middle-earth: Shadow of War Definitive Edition'],

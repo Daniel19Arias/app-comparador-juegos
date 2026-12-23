@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Deal } from '../features/deals';
-import type { FreeGame } from '../features/freeGames';
-import type { Release } from '../features/releases';
-import type { TopSeller } from '../features/topSellers';
+import type { Deal } from './deals';
+import type { FreeGame } from './freeGames';
+import type { Release } from './releases';
+import type { TopSeller } from './topSellers';
 import { fetchAllDeals, fetchTopDeals } from '../services/deals';
 import { fetchFreeGamesResult } from '../services/freeGames';
 import { fetchReleasesResult } from '../services/releases';
@@ -55,7 +55,7 @@ function useFeed<T>(key: string, load: () => Promise<Loaded<T>>): Feed<T> {
     return () => { alive = false; };
   }, [key, turn]);
   const now = state.key === key ? state : { data: fresh<T>(key), failed: false }; // al cambiar de país no se ven los datos del anterior
-  return { data: now.data, failed: now.failed, retry: () => setTurn((n) => n + 1) };
+  return { data: now.data, failed: now.failed, retry: () => { cache.delete(key); setTurn((n) => n + 1); } };
 }
 
 const deals = (r: { deals: Deal[]; failed: boolean }): Loaded<Deal[]> => ({ data: r.deals, failed: r.failed });

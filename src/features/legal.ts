@@ -45,7 +45,7 @@ const RAW_SECTIONS: LegalSection[] = [
   {
     title: 'Servicios de terceros',
     body: [
-      'Al buscar un juego, tu búsqueda pasa por un servidor intermedio (Supabase) que la reenvía a Steam, Epic Games, GOG, Xbox, PlayStation y Nintendo para obtener los precios. Esas tiendas, y los servicios de alojamiento (Vercel y Supabase), pueden registrar de forma técnica datos de la conexión, como la dirección IP y la fecha, por seguridad y funcionamiento. Se rigen por sus propias políticas de privacidad.',
+      'Al buscar un juego, tu búsqueda pasa por un servidor intermedio (Supabase) que la reenvía a Steam, Epic Games, GOG, Xbox, PlayStation y Nintendo para obtener los precios. En la app del móvil, si ese servidor no recibe respuesta de una tienda, tu teléfono se la pide directamente a ella. Esas tiendas, y los servicios de alojamiento (Vercel y Supabase), pueden registrar de forma técnica datos de la conexión, como la dirección IP y la fecha, por seguridad y funcionamiento. Se rigen por sus propias políticas de privacidad.',
       'Las portadas de los juegos se cargan desde las redes de imágenes de cada tienda.',
     ],
   },

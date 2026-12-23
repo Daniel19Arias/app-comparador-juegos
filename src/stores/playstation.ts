@@ -10,7 +10,7 @@ import type { StoreAdapter, Offer } from './types';
 export const PS_SEARCH_HASH = '4df6284f982e57bec70f23c77e2c219dc792eb19af7fb3d3a81767aa3f1958aa';
 const ENDPOINT = 'https://web.np.playstation.com/api/graphql/v1/op';
 const PAGE_SIZE = 24;
-const MAX_OFFERS = 10;
+const MAX_OFFERS = PAGE_SIZE;
 
 // Solo juegos completos, paquetes y ediciones: se descartan DLC, mapas, trajes, monedas, etc.
 const GAME_KINDS = new Set(['FULL_GAME', 'GAME_BUNDLE', 'PREMIUM_EDITION']);
