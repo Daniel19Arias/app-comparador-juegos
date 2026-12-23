@@ -12,7 +12,7 @@ import type { GameResult } from '../services/grouping';
 import { fonts, useTheme } from '../theme/tokens';
 
 /** Cabecera de la ficha en iPhone, como la de una app en la App Store: miniatura, título, precio y «Comprar». */
-export function AppHeader({ game, historicLow = false }: { game: GameResult; historicLow?: boolean }) {
+export function AppHeader({ game, historicLow = false, partial = false }: { game: GameResult; historicLow?: boolean; /** Faltan tiendas por contestar. */ partial?: boolean }) {
   const { colors, isDark } = useTheme();
   const [zoom, setZoom] = useState(false);
   const { width } = useWindowDimensions();
@@ -35,7 +35,7 @@ export function AppHeader({ game, historicLow = false }: { game: GameResult; his
         </Pressable>
         <View style={s.info}>
           <Text accessibilityRole="header" style={[s.title, { color: colors.text, fontFamily: fonts.display }]} numberOfLines={3}>{game.title}</Text>
-          {best && <Text style={[s.sub, { color: colors.textMuted, fontFamily: fonts.body }]}>{priced ? `Mejor precio en ${bestStoresText(game)}` : `En ${store}`}</Text>}
+          {best && <Text style={[s.sub, { color: colors.textMuted, fontFamily: fonts.body }]}>{priced ? `${partial ? 'De momento, el mejor precio está en' : 'Mejor precio en'} ${bestStoresText(game)}` : `En ${store}`}</Text>}
           {gap && <Text style={[s.sub, { color: colors.textMuted, fontFamily: fonts.body }]}>{formatMoney(gap.amount, gap.currency)} menos que en {STORE_NAMES[gap.store as keyof typeof STORE_NAMES]}</Text>}
         </View>
       </View>

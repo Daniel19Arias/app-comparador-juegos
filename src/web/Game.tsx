@@ -5,6 +5,7 @@ import { useOtherVersions } from '../components/DealVersions';
 import { PriceChart } from '../components/PriceChart';
 import { WebPlayer } from '../components/TrailerSection';
 import { instantGamingSearchUrl } from '../features/affiliate';
+import { coverForKey } from '../features/shareCover';
 import { missingStoresText } from '../features/failures';
 import { discountPercent } from '../features/filters';
 import { shortDate } from '../features/freshness';
@@ -74,7 +75,7 @@ function Stores({ d }: { d: GameDetail }) {
         {missing && <p className="note" style={{ marginTop: 12 }}>{missing} <button type="button" className="link" disabled={d.refreshing} onClick={d.retry}>{d.refreshing ? 'Consultando…' : 'Reintentar'}</button></p>}
       </div>
       <p className="xs muted" style={{ marginTop: 12 }}>
-        {d.refreshing ? 'Consultando las tiendas… ' : d.checkedAt != null ? `Precios consultados a las ${madridClock(d.checkedAt)}. ` : ''}Al comprar, manda el precio de la tienda. <A className="link" href="/metodo">Cómo los comprobamos</A>
+        {d.partial ? 'Faltan tiendas por contestar… ' : d.refreshing ? 'Consultando las tiendas… ' : d.checkedAt != null ? `Precios consultados a las ${madridClock(d.checkedAt)}. ` : ''}Al comprar, manda el precio de la tienda. <A className="link" href="/metodo">Cómo los comprobamos</A>
       </p>
     </section>
   );
@@ -180,11 +181,12 @@ function Related({ gameKey }: { gameKey: string }) {
   );
 }
 
-/** Huecos con la forma de la ficha. */
-export function GameSkeleton() {
+/** Huecos con la forma de la ficha. La portada, si la sabemos, sale ya: va en el HTML guardado y no espera a las tiendas. */
+export function GameSkeleton({ gameKey }: { gameKey: string }) {
+  const cover = coverForKey(gameKey);
   return (
     <div aria-hidden="true">
-      <div className="card g-top"><div className="cover sk" /><div className="g-info"><div className="sk" style={{ width: '45%', height: 16 }} /><div className="sk" style={{ width: '40%', height: 44, marginTop: 14 }} /><div className="sk" style={{ height: 52, marginTop: 16, borderRadius: 999, maxWidth: 320 }} /></div></div>
+      <div className="card g-top"><div className="cover sk">{cover && <img className="sk-i" src={cover} alt="" fetchPriority="high" />}</div><div className="g-info"><div className="sk" style={{ width: '45%', height: 16 }} /><div className="sk" style={{ width: '40%', height: 44, marginTop: 14 }} /><div className="sk" style={{ height: 52, marginTop: 16, borderRadius: 999, maxWidth: 320 }} /></div></div>
       <div className="g-cols"><div className="box"><div className="sk" style={{ width: '50%', height: 24 }} />{[0, 1, 2, 3].map((i) => <div key={i} className="sk" style={{ height: 56, marginTop: 14 }} />)}</div><div className="box"><div className="sk" style={{ height: 220 }} /></div></div>
     </div>
   );
@@ -226,17 +228,17 @@ export function GamePage({ gameKey }: { gameKey: string }) {
       {focused && jsonLd && <Head><script type="application/ld+json">{jsonLd}</script></Head>}
       <nav className="crumbs" aria-label="Estás en"><A href="/">Inicio</A><span aria-hidden="true">›</span><A href="/juegos">Todos los juegos</A><span aria-hidden="true">›</span><span aria-current="page">{name}</span></nav>
 
-      {state === 'loading' && <><h1 className="h1" style={{ marginBottom: 16 }}>{name}</h1><p className="vh" role="status">Consultando las tiendas…</p><GameSkeleton /></>}
+      {state === 'loading' && <><h1 className="h1" style={{ marginBottom: 16 }}>{name}</h1><p className="vh" role="status">Consultando las tiendas…</p><GameSkeleton gameKey={gameKey} /></>}
 
       {ready && (
         <>
           <div className="card g-top">
-            <Cover uri={game.imageUrl} title={game.title} size="lg" eager />
+            <Cover uri={coverForKey(gameKey) ?? game.imageUrl} title={game.title} size="lg" eager />
             <div className="g-info">
               <h1 className="h1">{game.title}</h1>
               {priced ? (
                 <>
-                  <p className="sm muted" style={{ marginTop: 8 }}>Mejor precio en {bestStoresText(game)}{bestOffers(game.offers, best).length === 1 && ` · ${STORE_KIND_LABEL[STORE_KIND[best.store]].toLowerCase()}`}</p>
+                  <p className="sm muted" style={{ marginTop: 8 }}>{d.partial ? 'De momento, el mejor precio está en' : 'Mejor precio en'} {bestStoresText(game)}{bestOffers(game.offers, best).length === 1 && ` · ${STORE_KIND_LABEL[STORE_KIND[best.store]].toLowerCase()}`}</p>
                   <p className="g-price"><span className="price">{priceText}</span>{pct != null && <><Was>{formatMoney(best.regularPrice as number, best.currency)}</Was><span className="tag">{pctText(pct)}</span></>}</p>
                   {gap && <p className="sm muted">{formatMoney(gap.amount, gap.currency)} menos que en {STORE_NAMES[gap.store as keyof typeof STORE_NAMES]}</p>}
                   {d.historicLow && <p style={{ marginTop: 8 }}><span className="pill"><Ico name="trending-down" size={16} />Mínimo registrado</span></p>}

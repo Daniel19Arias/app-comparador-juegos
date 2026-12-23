@@ -153,6 +153,7 @@ html[data-boot] .page{visibility:hidden}
 
 /* Esqueletos */
 .sk{background:var(--alt);border-radius:8px;position:relative;overflow:hidden}
+.sk-i{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover}
 .sk-t{height:16px;margin:2px 0}
 @media (prefers-reduced-motion:no-preference){.sk::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:translateX(-100%);animation:sk 1.4s infinite}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .sk::after{opacity:.2}}
@@ -239,7 +240,7 @@ html[data-boot] .page{visibility:hidden}
 .free-r{display:flex;align-items:center;gap:12px}
 .hits{display:grid;gap:8px;margin-bottom:24px}
 .hit{text-decoration:underline;text-underline-offset:3px}
-.band{display:flex;align-items:center;gap:16px;padding:14px 16px}
+.band{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:0 16px;padding:14px 16px}
 
 /* Formularios y avisos */
 .acts-l{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
@@ -373,6 +374,8 @@ html[data-boot] .page{visibility:hidden}
 @media (max-width:639px){
 .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
 .tile-b{padding:10px}
+.band{grid-template-columns:auto minmax(0,1fr) auto}
+.band>.pill{grid-area:2/2;justify-self:start;margin-top:8px}
 .tile-t{font-size:14px;line-height:18px;min-height:36px}
 .tile .price{font-size:18px;line-height:22px}
 .tile .cover .tag{display:inline-flex}

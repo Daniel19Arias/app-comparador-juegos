@@ -53,7 +53,7 @@ export function FreePage() {
           {failed && <div className="card"><Message icon="wifi-off" level={3} alert title="No hemos podido comprobar el gratis de hoy" text="No sabemos si hay alguno ahora mismo."><button type="button" className="btn btn-p" onClick={retry}>Reintentar</button></Message></div>}
           {data?.length === 0 && <div className="card"><Message icon="gift" level={3} title="Ahora mismo no hay ningún juego gratis" text="Epic Games cambia sus regalos con frecuencia: vuelve a mirar más tarde." /></div>}
           {data?.map((g, i) => <FreeCard key={g.key} game={g} eager={i === 0} />)}
-          {!boot && <div style={{ marginTop: 12 }}><PushToggle /></div>}
+          {!boot && <div style={{ marginTop: 12, display: 'flex' }}><PushToggle /></div>}
         </Section>
         <div id="prime">
           <Section className="" title="Con Amazon Prime" sub="Solo para quien ya paga Prime.">

@@ -1,4 +1,5 @@
 import { gameTitleTag } from './seo';
+import { coverForKey } from './shareCover';
 import { STORE_PAGES, isStorePageId } from './storePages';
 import { titleForKey } from './staticGames';
 
@@ -12,6 +13,8 @@ export interface RouteMeta {
   /** Titular que ven los buscadores y los lectores de pantalla antes de que cargue la app. */
   h1: string;
   noindex?: boolean;
+  /** Portada que sale al compartir la página; sin ella, la imagen general. */
+  cover?: string;
 }
 
 /** Lo que enseña un buscador: títulos de 60 caracteres como mucho y descripciones de 120 a 160 (lo comprueba `routeMeta.test.ts`). */
@@ -53,11 +56,13 @@ export function metaForPath(pathname: string): RouteMeta {
     try { key = decodeURIComponent(key); } catch { /* clave con % suelto: se usa tal cual */ }
     const title = titleForKey(key);
     if (title) {
+      const cover = coverForKey(key);
       return {
         title: gameTitleTag(title, null),
         description: gameDescription(title),
         canonical: `${SITE}/juego/${encodeURIComponent(key)}`,
         h1: title,
+        ...(cover && { cover }),
       };
     }
     return { title: 'Ficha de juego | Gangazo', description: `Compara el precio de un videojuego en ${STORES}, con sus descuentos y, si lo seguimos, su historial de precios.`, canonical: `${SITE}/`, h1: 'Ficha de juego', noindex: true };

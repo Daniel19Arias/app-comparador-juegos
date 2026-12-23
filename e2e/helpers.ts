@@ -29,6 +29,8 @@ export interface Backend {
   epic?: { title: string; price: number; regular: number }[];
   /** Precio de Hades en GOG (12,49 € si no se dice). */
   gogPrice?: string;
+  /** GOG no contesta nunca. */
+  gogHangs?: boolean;
 }
 
 export const FREE_GAME = {
@@ -85,6 +87,7 @@ export async function mockBackend(page: Page, o: Backend = {}): Promise<void> {
       return json(r, regional ? { items: [{ id: 1145360, name: 'Hades', price: regional }] } : { items: [{ id: 1145360, name: 'Hades', price: { final: 1749, initial: 2499, currency: 'EUR' } }] });
     }
     if (target.includes('catalog.gog.com')) {
+      if (o.gogHangs) return new Promise<void>(() => {});
       return json(r, { products: [{ id: '1', title: 'Hades', storeLink: 'https://www.gog.com/game/hades', price: { finalMoney: { amount: o.gogPrice ?? '12.49', currency: 'EUR' }, baseMoney: { amount: '24.99' } } }] });
     }
     if (target.includes('searching.nintendo-europe.com')) {

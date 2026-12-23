@@ -42,7 +42,7 @@ export function ActionPill({ label, icon, symbol, onPress, disabled, accessibili
 
 const s = StyleSheet.create({
   link: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
-  wrap: { alignSelf: 'flex-start', marginVertical: 5 },
+  wrap: { alignSelf: 'flex-start', marginVertical: 5, borderRadius: 23 },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 46, paddingLeft: 6, paddingRight: 18, borderRadius: 23 },
   dot: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   glyph: { color: '#FFFFFF', fontSize: 17, fontWeight: '700', marginTop: -1 },
