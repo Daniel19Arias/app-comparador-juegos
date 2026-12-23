@@ -54,3 +54,13 @@ export function coverSources(url: string, size: CoverSize): string[] {
   } else if (/(^|\.)steamstatic\.com$/.test(host) && /^\/steam\/apps\/\d+\/header\.jpg$/.test(path)) small = base.replace(/header\.jpg$/, STEAM_FILE[size]);
   return small && small !== url ? [small, url] : [url];
 }
+
+/**
+ * Juegos para los que Steam responde en la dirección clásica con un recuadro gris vacío (200, no 404), así que la portada «cargaba» y
+ * nunca se buscaba la buena. Revisadas las 645 portadas de Steam del catálogo el 23-dic-2026: solo Battlefield 6.
+ */
+const GREY_STEAM_APPS = new Set(['2807960']);
+export const isGreyCover = (uri: string): boolean => {
+  const id = /\/steam\/apps\/(\d+)\/(?:header|capsule)[^/]*$/.exec(uri)?.[1];
+  return id != null && GREY_STEAM_APPS.has(id);
+};

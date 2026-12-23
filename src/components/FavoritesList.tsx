@@ -1,5 +1,6 @@
+import { pctText } from '../features/pct';
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Swipeable } from '../lib/gestures';
 import { StoreRow } from './StoreRow';
@@ -15,7 +16,7 @@ import { fonts, fontSize, useTheme } from '../theme/tokens';
 import { useSyncTick } from '../services/sync';
 import { sortFavorites, parseFavSort, FAV_SORTS, FAV_SORT_KEY, type FavSort } from '../features/favSort';
 import { ageText, changeText, dropsSummary } from '../features/lastPrices';
-import { useLivePrices, type LivePrice as Live } from '../features/useLivePrices';
+import { AUTO_PRICES, useLivePrices, type LivePrice as Live } from '../features/useLivePrices';
 import { getAppStorage } from '../features/storage';
 
 type Tab = 'all' | 'alert' | 'sale';
@@ -33,7 +34,9 @@ export function FavoritesList({ items, country = 'ES', getAlert, isOwned, onRemo
   onRemove: (key: string) => void;
 }) {
   const { colors } = useTheme();
-  const { live, saved } = useLivePrices(items, country, isOwned);
+  const [limit, setLimit] = useState(AUTO_PRICES);
+  const { live, saved } = useLivePrices(items, country, isOwned, limit);
+  const pending = items.slice(limit).filter((f) => !isOwned(f.key)).length;
   const router = useRouter();
   const [tab, setTab] = useState<Tab>('all');
   const withAlert = useMemo(() => items.filter((f) => getAlert(f.key)), [items, getAlert]);
@@ -113,13 +116,13 @@ export function FavoritesList({ items, country = 'ES', getAlert, isOwned, onRemo
           ))}
         </View>
       </View>
-      <View style={s.sortRow} accessibilityRole="radiogroup">
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.sortBleed} contentContainerStyle={s.sortRow} accessibilityRole="radiogroup">
         {FAV_SORTS.map(([id, label]) => (
           <Pressable key={id} hitSlop={6} onPress={() => { tapSelection(); setSort(id); }} accessibilityRole="radio" aria-checked={sort === id} accessibilityState={{ checked: sort === id }} accessibilityLabel={`Ordenar: ${label}`} style={[s.sortChip, { backgroundColor: sort === id ? colors.accentFill : colors.surface }]}>
             <Text style={{ color: sort === id ? '#FFFFFF' : colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.xs, fontWeight: '700' }}>{label}</Text>
           </Pressable>
         ))}
-      </View>
+      </ScrollView>
       {shown.length === 0 ? (
         <View style={s.empty}>
           <Icon symbol="bell.slash" glyph="🔕" size={34} color={colors.textMuted} />
@@ -138,7 +141,7 @@ export function FavoritesList({ items, country = 'ES', getAlert, isOwned, onRemo
                 <View style={[s.cover, { backgroundColor: colors.surfaceAlt }]}>
                   <CoverArt uri={f.imageUrl} title={f.title} size="sm" />
                   {l?.saving != null && l.saving > 0 && (
-                    <View style={[s.save, { backgroundColor: colors.signal }]}><Text style={{ color: colors.onSignal, fontFamily: fonts.body, fontSize: 12, fontWeight: '800' }}>-{l.saving}%</Text></View>
+                    <View style={[s.save, { backgroundColor: colors.signal }]}><Text style={{ color: colors.onSignal, fontFamily: fonts.body, fontSize: 12, fontWeight: '800' }}>{pctText(l.saving)}</Text></View>
                   )}
                   <Pressable onPress={() => { tapLight(); onRemove(f.key); }} accessibilityRole="button" accessibilityLabel={`Quitar ${f.title} de favoritos`} hitSlop={6} style={s.star}>
                     <Icon symbol="bookmark.fill" glyph="★" size={15} color="#FFFFFF" />
@@ -177,7 +180,7 @@ export function FavoritesList({ items, country = 'ES', getAlert, isOwned, onRemo
                 title={f.title}
                 subtitle={sub}
                 action={l ? formatMoney(l.price, l.currency) : null}
-                badge={l?.saving != null ? `-${l.saving}%` : null}
+                badge={l?.saving != null ? pctText(l.saving) : null}
                 onPress={() => router.push({ pathname: '/juego/[key]', params: { key: f.key } })}
                 label={`${f.title}. ${sub}${l ? `. ${formatMoney(l.price, l.currency)}` : ''}. Abrir ficha`}
                 last={i === shown.length - 1}
@@ -192,13 +195,22 @@ export function FavoritesList({ items, country = 'ES', getAlert, isOwned, onRemo
           })}
         </View>
       )}
+      {pending > 0 && (
+        <Pressable onPress={() => { tapLight(); setLimit((n) => n + AUTO_PRICES); }} accessibilityRole="button" style={[s.more, { backgroundColor: colors.surface }]}>
+          <Text style={{ color: colors.focus, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '700' }}>
+            {`Consultar el precio de ${pending === 1 ? 'otro juego' : `otros ${Math.min(pending, AUTO_PRICES)} juegos`}`}
+          </Text>
+        </Pressable>
+      )}
     </View>
   );
 }
 
 const s = StyleSheet.create({
   dropBanner: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 12, marginBottom: 12 },
-  sortRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 10 },
+  sortBleed: { marginHorizontal: -16, marginBottom: 10, flexGrow: 0 },
+  sortRow: { flexDirection: 'row', gap: 6, paddingHorizontal: 16 },
+  more: { minHeight: 44, borderRadius: 999, alignItems: 'center', justifyContent: 'center', marginTop: 14 },
   sortChip: { minHeight: 32, paddingHorizontal: 12, borderRadius: 999, justifyContent: 'center' },
   title: { fontSize: 34, lineHeight: 40, fontWeight: '800', letterSpacing: -0.9, marginTop: 4 },
   share: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', marginTop: 6 },

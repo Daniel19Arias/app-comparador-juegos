@@ -205,9 +205,9 @@ export function StateMessage({
           onBlur={() => setFocused(false)}
           accessibilityRole="button"
           accessibilityLabel={actionLabel}
-          style={[s.retry, { borderColor: colors.border, borderRadius: radius.row }, focusRing(colors.focus, focused)]}
+          style={[s.retry, { borderColor: colors.border, borderRadius: radius.row }, APPLE && { borderWidth: 0, borderRadius: 999, paddingHorizontal: 22, backgroundColor: colors.accentFill }, focusRing(colors.focus, focused)]}
         >
-          <Text style={{ color: colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>{actionLabel}</Text>
+          <Text style={{ color: APPLE ? '#FFFFFF' : colors.focus, textDecorationLine: UNDERLINE, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: APPLE ? '700' : '600' }}>{actionLabel}</Text>
         </Pressable>
       )}
     </View>

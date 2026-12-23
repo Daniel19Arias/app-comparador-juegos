@@ -1,3 +1,4 @@
+import { pressTabHome } from '../features/tabHome';
 import { useAlertBadge } from '../features/badgeStore';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
@@ -56,11 +57,12 @@ export function GlassTabBar() {
     tapSelection();
     if (key === 'novedades') router.navigate('/novedades');
     else if (key === 'ajustes') router.navigate('/ajustes');
+    else if (key === 'buscar' && active === 'buscar') pressTabHome();
     else router.navigate({ pathname: '/', params: { fav: key === 'favoritos' ? '1' : '0' } });
   };
   if (ANDROID) {
     // Material 3 NavigationBar: pegada abajo, ancho completo, indicador en píldora tras el icono activo.
-    const indicator = isDark ? '#2F4B7C' : '#D3E3FD';
+    const indicator = isDark ? '#3D3880' : '#DEDBFF';
     return (
       <View style={[s.navBar, { backgroundColor: colors.surface, paddingBottom: Platform.OS === 'web' ? 8 : Math.max(insets.bottom, 8) }]} accessibilityRole="tablist">
         {TABS.map((t) => {
@@ -70,7 +72,7 @@ export function GlassTabBar() {
               key={t.key}
               onPress={() => go(t.key)}
               accessibilityRole="tab"
-              accessibilityState={{ selected: on }}
+              aria-selected={on} accessibilityState={{ selected: on }}
               accessibilityLabel={t.label}
               style={s.navItem}
             >
@@ -92,7 +94,7 @@ export function GlassTabBar() {
   const bottom = Platform.OS === 'web' ? 12 : Math.max(insets.bottom - 14, 10);
   return (
     <View pointerEvents="box-none" style={[s.wrap, { bottom }]}>
-      <Glass style={s.bar} intensity={80}>
+      <Glass solid style={s.bar} intensity={80}>
         {active && measured > 0 && (
           <Animated.View pointerEvents="none" style={[s.pill, { left: px, width: pw, backgroundColor: isDark ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.08)' }]} />
         )}
@@ -104,7 +106,7 @@ export function GlassTabBar() {
               scaleTo={0.9}
               onPress={() => go(t.key)}
               accessibilityRole="tab"
-              accessibilityState={{ selected: on }}
+              aria-selected={on} accessibilityState={{ selected: on }}
               accessibilityLabel={t.label}
               style={[s.tab, { minWidth: tabW, paddingHorizontal: tabW < 76 ? 2 : 8 }]}
             >

@@ -1,3 +1,4 @@
+import { pctText } from '../features/pct';
 import { dealFichaKey, gameKeyer } from '../features/dealVariants';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -27,7 +28,7 @@ export function ForYouSection({ deals, favorites }: { deals: Deal[] | null; favo
             title={d.title}
             subtitle={dealStores(d)}
             action={formatMoney(d.price, d.currency)}
-            badge={`-${d.discountPct}%`}
+            badge={pctText(d.discountPct)}
             onPress={() => router.push({ pathname: '/juego/[key]', params: { key: dealFichaKey(d.title) } })}
             label={`${d.title}, de tus favoritos. ${spokenBestPrice(d.price, d.currency, STORE_NAMES[d.store], d.discountPct)}. Abre la ficha`}
             last={i === mine.length - 1}

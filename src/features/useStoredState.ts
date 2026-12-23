@@ -216,6 +216,26 @@ export function useAlerts(country: string) {
   return { alerts: list, hits, set, clear, get: (key: string) => list.find((a) => sameGame(a.key, key)) };
 }
 
+/** Solo la lista de avisos (sin consultar precios), al día con lo que se cambie en otras pantallas. */
+export function useAlertList(): { alerts: PriceAlert[]; clear: (key: string) => void } {
+  const [list, setList] = useState<PriceAlert[]>([]);
+  const syncTick = useSyncTick();
+  const me = useRef({}).current;
+  useEffect(() => subscribeLive(ALERTS_KEY, (v, from) => { if (from !== me) setList(v as PriceAlert[]); }), [me]);
+  useEffect(() => {
+    let alive = true;
+    void loadAlerts(getAppStorage()).then((saved) => { if (alive) setList(saved); });
+    return () => { alive = false; };
+  }, [syncTick]);
+  const clear = useCallback((key: string) => {
+    const next = removeAlert(list, key);
+    setList(next);
+    void saveAlerts(getAppStorage(), next);
+    publishLive(ALERTS_KEY, next, me);
+  }, [list, me]);
+  return { alerts: list, clear };
+}
+
 /** Historial de búsquedas local (solo este dispositivo): se usa para elegir el juego destacado en Novedades. */
 export function useRecentSearches() {
   const [recent, setRecent] = useState<string[]>([]);

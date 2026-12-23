@@ -42,7 +42,7 @@ export function Suggestions({ items, onPick, heading, onClear }: { items: Sugges
 
 /** Panel de sugerencias: vidrio en el estilo Apple, superficie sólida en el resto. */
 function Wrap({ style, children }: { style: object; children: React.ReactNode }) {
-  return APPLE ? <Glass style={[style, { borderBottomWidth: StyleSheet.hairlineWidth }]} intensity={100}>{children}</Glass> : <View style={style}>{children}</View>;
+  return APPLE ? <Glass solid style={[style, { borderBottomWidth: StyleSheet.hairlineWidth }]} intensity={100}>{children}</Glass> : <View style={style}>{children}</View>;
 }
 
 const s = StyleSheet.create({

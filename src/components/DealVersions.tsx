@@ -1,3 +1,4 @@
+import { pctText } from '../features/pct';
 import { useEffect, useState } from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
 import { StoreRow } from './StoreRow';
@@ -43,7 +44,7 @@ export function DealVersions({ versions }: { versions: Deal[] }) {
           title={d.title}
           subtitle={STORE_NAMES[d.store]}
           action={formatMoney(d.price, d.currency)}
-          badge={`-${d.discountPct}%`}
+          badge={pctText(d.discountPct)}
           onPress={() => { void Linking.openURL(d.url); }}
           label={`${d.title}. ${spokenBestPrice(d.price, d.currency, STORE_NAMES[d.store], d.discountPct)}. Abre la tienda`}
           last={i === versions.length - 1}

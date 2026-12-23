@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { useLocalSearchParams } from 'expo-router';
-import { View, TextInput, FlatList, ScrollView, Text, Pressable, StyleSheet, useWindowDimensions, Platform, RefreshControl, Keyboard, LayoutAnimation, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { View, TextInput, FlatList, ScrollView, Text, Pressable, StyleSheet, useWindowDimensions, Platform, RefreshControl, BackHandler, Keyboard, LayoutAnimation, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { GameCard } from '../src/components/GameCard';
 import { Reveal } from '../src/components/Reveal';
 import { GameRow } from '../src/components/GameRow';
@@ -30,6 +30,9 @@ import { useCountry, useFavorites, useAlerts, useFreeGamesState, useViewMode, us
 import { MIN_QUERY, useGameSearch } from '../src/features/useGameSearch';
 import { TAB_BAR_SPACE } from '../src/components/GlassTabBar';
 import { tapLight } from '../src/lib/haptics';
+import { useAndroidBack } from '../src/lib/useAndroidBack';
+import { homeBackAction } from '../src/features/backAction';
+import { onTabHome } from '../src/features/tabHome';
 
 /** Aviso discreto de tiendas caídas: qué falló y reintento de la búsqueda actual (los fallos no se cachean). */
 function FailedStores({ summary, detail, onRetry }: { summary: string; detail: string; onRetry: () => void }) {
@@ -83,6 +86,14 @@ function AppSearch() {
     if (favParam === '1') setFavView(true);
     else if (favParam === '0') setFavView(false);
   }, [favParam]);
+  // La barra inferior marca la pestaña según la dirección: al pasar de Favoritos a una búsqueda (o al revés) se cambian las dos.
+  const router = useRouter();
+  const showFavorites = (on: boolean) => {
+    setFavView(on);
+    if (APPLE && (favParam === '1') !== on) router.setParams({ fav: on ? '1' : '0' });
+  };
+  const [favSeen, setFavSeen] = useState(false);
+  useEffect(() => { if (favView) setFavSeen(true); }, [favView]);
   const [countryOpen, setCountryOpen] = useState(false);
   const [country, setCountry] = useCountry();
   const [viewMode, setViewMode] = useViewMode();
@@ -132,9 +143,19 @@ function AppSearch() {
     if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url.toString());
   }, [q, qParam]);
 
+  const backToHome = () => { setQ(''); inputRef.current?.blur(); setSuggestOpen(false); };
+  useEffect(() => onTabHome(backToHome));
+  useAndroidBack(() => {
+    const action = homeBackAction({ query: q, favorites: favView });
+    if (action === 'go-home') showFavorites(false);
+    else if (action === 'clear-search') backToHome();
+    else BackHandler.exitApp();
+    return true;
+  });
+
   /** Lanza la búsqueda de un título ya (sugerencias y favoritos), sin esperar al debounce. */
   function pick(title: string) {
-    setFavView(false);
+    showFavorites(false);
     searchNow(title);
   }
 
@@ -175,118 +196,10 @@ function AppSearch() {
   const listMode = APPLE || viewMode === 'list';
   const filtered = hasResults && visible.length === 0;
 
-  return (
-    <View style={[s.c, { backgroundColor: colors.bg }]}>
-      <View style={[s.header, { borderBottomColor: colors.border, backgroundColor: colors.bg }, APPLE && { backgroundColor: 'transparent', borderBottomWidth: 0 }]}>
-        <View style={[s.headerInner, wide && s.headerWide]}>
-          {APPLE && collapsed ? null : <Brand />}
-          <View style={[s.searchRow, wide && s.searchRowWide]}>
-            <View
-              style={[
-                s.inputWrap,
-                { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.plate },
-                APPLE && s.inputApple,
-                APPLE && depth.soft,
-                wide && s.inputWide,
-              ]}
-            >
-              <SearchIcon color={colors.textMuted} />
-              <TextInput
-                ref={inputRef}
-                style={[s.input, { color: colors.text, fontFamily: fonts.body, outlineStyle: 'none' } as object]}
-                placeholder={APPLE ? 'Buscar juegos y ofertas' : 'Buscar un juego'}
-                placeholderTextColor={colors.textMuted}
-                value={q}
-                onChangeText={(text) => {
-                  setQ(text);
-                  setFavView(false);
-                }}
-                onFocus={() => { setInputFocused(true); setSuggestOpen(true); }}
-                onBlur={() => { setInputFocused(false); setTimeout(() => setSuggestOpen(false), 150); }}
-                onSubmitEditing={submit}
-                returnKeyType="search"
-                accessibilityLabel="Buscar juego"
-                autoCorrect={false}
-              />
-              {APPLE && q.length > 0 && !loading && (
-                <Pressable onPress={submit} accessibilityRole="button" accessibilityLabel="Buscar" style={[s.goBtn, { backgroundColor: colors.accentFill }]}>
-                  <Text style={{ color: '#FFFFFF', fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '700' }}>Buscar</Text>
-                </Pressable>
-              )}
-              {q.length > 0 && (
-                <Pressable
-                  onPress={() => setQ('')}
-                  accessibilityRole="button"
-                  accessibilityLabel="Borrar búsqueda"
-                  style={s.clear}
-                >
-                  {APPLE ? <Icon symbol="xmark.circle.fill" glyph="✕" size={18} color={colors.textMuted} /> : <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.sm }}>Borrar</Text>}
-                </Pressable>
-              )}
-              {!APPLE && <View pointerEvents="none" style={[s.line, { backgroundColor: inputFocused ? colors.accentFill : 'transparent' }]} />}
-            </View>
-            {APPLE && inputFocused ? (
-              <Pressable
-                onPress={() => { inputRef.current?.blur(); setSuggestOpen(false); }}
-                accessibilityRole="button"
-                accessibilityLabel="Cancelar la búsqueda"
-                style={s.cancel}
-              >
-                <Text style={{ color: colors.focus, fontFamily: fonts.body, fontSize: fontSize.md }}>Cancelar</Text>
-              </Pressable>
-            ) : (
-              <View style={wide && s.countryWide}>
-                <CountrySelect value={country} onChange={setCountry} open={countryOpen} onOpenChange={setCountryOpen} />
-              </View>
-            )}
-          </View>
-        </View>
-      </View>
-
-      {suggestOpen && !loading && (
-        <Suggestions
-          heading={APPLE && !q ? (recentSearches.length ? 'Recientes' : 'Populares') : undefined}
-          items={suggest(q, recentSearches, CATALOG, undefined, POPULAR)}
-          onClear={APPLE && !q && recentSearches.length ? clearSearches : undefined}
-          onPick={(t) => { setSuggestOpen(false); pick(t); }}
-        />
-      )}
-
-      {countryOpen && (
-        <Pressable
-          onPress={() => setCountryOpen(false)}
-          accessibilityElementsHidden
-          importantForAccessibility="no"
-          tabIndex={-1}
-          style={s.backdrop}
-        />
-      )}
-
-      {showBar && (
-        <FilterBar
-          filters={filters}
-          onChange={setFilters}
-          stores={storesPresent}
-          showResultFilters={hasResults && !favView}
-          favoritesView={favView}
-          favoritesCount={favorites.length}
-          onToggleFavorites={() => setFavView((v) => !v)}
-          viewMode={viewMode}
-          onViewModeChange={setViewMode}
-        />
-      )}
-
-      {!online && (
-        <Text accessibilityRole="alert" style={[s.offline, { color: colors.onSignal, backgroundColor: colors.signal, fontFamily: fonts.body }]}>
-          Sin conexión. Los precios no se actualizan hasta que vuelvas a tener red.
-        </Text>
-      )}
-
-      <View style={s.body}>
-        {favView ? (
+  const favPane = (
           <ScrollView key="favs" contentContainerStyle={[s.inner, { paddingBottom: GRID_PADDING + TAB_BAR_SPACE }]} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" onScroll={IOS ? onScroll : undefined} scrollEventThrottle={16}>
             {favorites.length === 0 ? (
-              <StateMessage icon={{ symbol: 'bookmark', glyph: '★' }} text="Aún no tienes favoritos" detail="Toca el marcador junto al título de un juego para guardarlo aquí." />
+              <StateMessage icon={{ symbol: 'bookmark', glyph: '★' }} text="Aún no tienes favoritos" detail="Toca el marcador junto al título de un juego para guardarlo aquí y ver su mejor precio cada día." actionLabel={APPLE ? 'Ver ofertas' : undefined} onRetry={APPLE ? () => router.push('/ofertas') : undefined} />
             ) : (
               <>
                 {APPLE ? (
@@ -311,13 +224,15 @@ function AppSearch() {
               </>
             )}
           </ScrollView>
-        ) : loading && !gotPartial ? (
+  );
+  const mainPane = loading && !gotPartial ? (
           <View style={s.inner}>
             <GameCardSkeleton count={numColumns * 2} />
           </View>
         ) : ANDROID && !result && !error && !allFailed ? (
           <AndroidHome
-            banner={<AlertsBanner hits={alertHits} onDismiss={clearAlert} />}
+            banner={alertHits.length > 0 ? <AlertsBanner hits={alertHits} onDismiss={clearAlert} /> : null}
+            onShowFavorites={() => showFavorites(true)}
             deals={deals}
             dealsFailed={dealsFailed}
             onRetryDeals={retryDeals}
@@ -397,7 +312,7 @@ function AppSearch() {
                     onRetryFree={() => setReloadKey((k) => k + 1)}
                     favorites={favorites}
                     onRemoveFavorite={remove}
-                    onShowFavorites={() => setFavView(true)}
+                    onShowFavorites={() => showFavorites(true)}
                     onFocusSearch={() => inputRef.current?.focus()}
                   />
                 </>
@@ -405,7 +320,120 @@ function AppSearch() {
             }
             style={s.list}
           />
-        )}
+        );
+
+  return (
+    <View style={[s.c, { backgroundColor: colors.bg }]}>
+      <View style={[s.header, { borderBottomColor: colors.border, backgroundColor: colors.bg }, APPLE && { backgroundColor: 'transparent', borderBottomWidth: 0 }]}>
+        <View style={[s.headerInner, wide && s.headerWide]}>
+          {APPLE && collapsed ? null : <Brand />}
+          <View style={[s.searchRow, wide && s.searchRowWide]}>
+            <View
+              style={[
+                s.inputWrap,
+                { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.plate },
+                APPLE && s.inputApple,
+                APPLE && depth.soft,
+                wide && s.inputWide,
+              ]}
+            >
+              <SearchIcon color={colors.textMuted} />
+              <TextInput
+                ref={inputRef}
+                style={[s.input, { color: colors.text, fontFamily: fonts.body, outlineStyle: 'none' } as object]}
+                placeholder={APPLE ? 'Buscar juegos y ofertas' : 'Buscar un juego'}
+                placeholderTextColor={colors.textMuted}
+                value={q}
+                onChangeText={(text) => {
+                  setQ(text);
+                  if (favView) showFavorites(false);
+                }}
+                onFocus={() => { setInputFocused(true); setSuggestOpen(true); }}
+                onBlur={() => { setInputFocused(false); setTimeout(() => setSuggestOpen(false), 150); }}
+                onSubmitEditing={submit}
+                returnKeyType="search"
+                accessibilityLabel="Buscar juego"
+                autoCorrect={false}
+              />
+              {APPLE && q.length > 0 && !loading && (
+                <Pressable onPress={submit} accessibilityRole="button" accessibilityLabel="Buscar" style={[s.goBtn, { backgroundColor: colors.accentFill }]}>
+                  <Text style={{ color: '#FFFFFF', fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '700' }}>Buscar</Text>
+                </Pressable>
+              )}
+              {q.length > 0 && (
+                <Pressable
+                  onPress={() => setQ('')}
+                  accessibilityRole="button"
+                  accessibilityLabel="Borrar búsqueda"
+                  style={s.clear}
+                >
+                  {APPLE ? <Icon symbol="xmark.circle.fill" glyph="✕" size={18} color={colors.textMuted} /> : <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: fontSize.sm }}>Borrar</Text>}
+                </Pressable>
+              )}
+              {!APPLE && <View pointerEvents="none" style={[s.line, { backgroundColor: inputFocused ? colors.accentFill : 'transparent' }]} />}
+            </View>
+            {APPLE && inputFocused ? (
+              <Pressable
+                onPress={() => { inputRef.current?.blur(); setSuggestOpen(false); }}
+                accessibilityRole="button"
+                accessibilityLabel="Cancelar la búsqueda"
+                style={s.cancel}
+              >
+                <Text style={{ color: colors.focus, fontFamily: fonts.body, fontSize: fontSize.md }}>Cancelar</Text>
+              </Pressable>
+            ) : (
+              <View style={wide && s.countryWide}>
+                <CountrySelect value={country} onChange={setCountry} open={countryOpen} onOpenChange={setCountryOpen} />
+              </View>
+            )}
+          </View>
+        </View>
+      </View>
+
+      {suggestOpen && !loading && (
+        <Suggestions
+          heading={APPLE && !q ? (recentSearches.length ? 'Recientes' : 'Populares') : undefined}
+          items={suggest(q, recentSearches, CATALOG, undefined, POPULAR)}
+          onClear={APPLE && !q && recentSearches.length ? clearSearches : undefined}
+          onPick={(t) => { setSuggestOpen(false); pick(t); }}
+        />
+      )}
+
+      {countryOpen && (
+        <Pressable
+          onPress={() => setCountryOpen(false)}
+          accessibilityElementsHidden
+          importantForAccessibility="no"
+          tabIndex={-1}
+          style={s.backdrop}
+        />
+      )}
+
+      {showBar && (
+        <FilterBar
+          filters={filters}
+          onChange={setFilters}
+          stores={storesPresent}
+          showResultFilters={hasResults && !favView}
+          favoritesView={favView}
+          favoritesCount={favorites.length}
+          onToggleFavorites={() => showFavorites(!favView)}
+          viewMode={viewMode}
+          onViewModeChange={setViewMode}
+        />
+      )}
+
+      {!online && (
+        <Text accessibilityRole="alert" style={[s.offline, { color: colors.onSignal, backgroundColor: colors.signal, fontFamily: fonts.body }]}>
+          Sin conexión. Los precios no se actualizan hasta que vuelvas a tener red.
+        </Text>
+      )}
+
+      <View style={s.body}>
+        {/* Android: Inicio y Favoritos se quedan montados y solo se oculta el que no toca; volver a montarlos en cada cambio de
+            pestaña dejaba el móvil trabado (visto en un Galaxy S8). */}
+        {(favView || (ANDROID && favSeen)) && <View style={favView ? s.pane : s.hidden}>{favPane}</View>}
+        {(!favView || ANDROID) && <View style={favView ? s.hidden : s.pane}>{mainPane}</View>}
       </View>
     </View>
   );
@@ -431,6 +459,8 @@ const s = StyleSheet.create({
   body: { flex: 1 },
   inner: { width: '100%', maxWidth: GRID_MAX_WIDTH, alignSelf: 'center', padding: GRID_PADDING, paddingTop: 20 },
   list: { flex: 1 },
+  pane: { flex: 1 },
+  hidden: { display: 'none' },
   failedCompact: { minHeight: 36, justifyContent: 'center', marginBottom: 12 },
   failed: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, borderWidth: 1, paddingLeft: 12, paddingVertical: 4, paddingRight: 4, marginBottom: 20, maxWidth: 640 },
   failedText: { flex: 1, minWidth: 200, paddingVertical: 4 },

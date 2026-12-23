@@ -1,3 +1,4 @@
+import { pctText } from '../features/pct';
 import { useState } from 'react';
 import { View, Text, Pressable, StyleSheet, useWindowDimensions, type PressableStateCallbackType } from 'react-native';
 import type { GameResult } from '../services/compare';
@@ -39,7 +40,7 @@ export function GameRow({ game, favorite, onToggleFavorite, historicLow = false,
         title={game.title}
         subtitle={has ? sub : 'Sin precio ahora'}
         action={has ? formatMoney(best.price as number, best.currency) : null}
-        badge={saving != null ? `-${saving}\u00A0%` : null}
+        badge={saving != null ? pctText(saving) : null}
         onPress={() => router.push({ pathname: '/juego/[key]', params: { key: game.key } })}
         onLongPress={() => openCardMenu({ game, favorite, onToggleFavorite: () => onToggleFavorite(game), onOpenDetail: () => router.push({ pathname: '/juego/[key]', params: { key: game.key } }) })}
         label={has ? `${game.title}. ${spokenBestPrice(best.price as number, best.currency, STORE_NAMES[best.store], saving)}.${historicLow ? ' En su mínimo registrado.' : ''} Abre la ficha` : game.title}

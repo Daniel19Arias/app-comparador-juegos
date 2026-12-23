@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { View, Text, Pressable, Linking, Modal, StyleSheet, useWindowDimensions } from 'react-native';
-import { FavoriteButton } from './FavoriteButton';
 import { LinearGradient } from 'expo-linear-gradient';
 import { CoverArt, swatchFor } from './CoverArt';
 import { discountPercent } from '../features/filters';
@@ -12,7 +11,7 @@ import type { GameResult } from '../services/grouping';
 import { fonts, useTheme } from '../theme/tokens';
 
 /** Cabecera de la ficha en iPhone, como la de una app en la App Store: miniatura, título, precio y «Comprar». */
-export function AppHeader({ game, historicLow = false, favorite = false, onToggleFavorite }: { game: GameResult; historicLow?: boolean; favorite?: boolean; onToggleFavorite?: () => void }) {
+export function AppHeader({ game, historicLow = false }: { game: GameResult; historicLow?: boolean }) {
   const { colors, isDark } = useTheme();
   const [zoom, setZoom] = useState(false);
   const { width } = useWindowDimensions();
@@ -35,12 +34,6 @@ export function AppHeader({ game, historicLow = false, favorite = false, onToggl
         </Pressable>
         <View style={s.info}>
           <Text accessibilityRole="header" style={[s.title, { color: colors.text, fontFamily: fonts.display }]} numberOfLines={3}>{game.title}</Text>
-          {onToggleFavorite && (
-            <View style={[s.fav, { backgroundColor: favorite ? colors.accentFill : colors.surfaceAlt }]}>
-              <FavoriteButton active={favorite} onPress={onToggleFavorite} notch={favorite ? colors.accentFill : colors.surfaceAlt} />
-              <Text style={{ color: favorite ? '#FFFFFF' : colors.text, fontFamily: fonts.body, fontSize: 14, fontWeight: '700' }}>{favorite ? 'En favoritos' : 'Favorito'}</Text>
-            </View>
-          )}
           {best && <Text style={[s.sub, { color: colors.textMuted, fontFamily: fonts.body }]}>{priced ? `Mejor precio en ${store}` : `En ${store}`}</Text>}
           {gap && <Text style={[s.sub, { color: colors.textMuted, fontFamily: fonts.body }]}>{formatMoney(gap.amount, gap.currency)} menos que en {STORE_NAMES[gap.store as keyof typeof STORE_NAMES]}</Text>}
         </View>
@@ -82,10 +75,9 @@ export function AppHeader({ game, historicLow = false, favorite = false, onToggl
 }
 
 const s = StyleSheet.create({
-  fav: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', borderRadius: 22, paddingRight: 14, marginTop: 6 },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.88)', alignItems: 'center', justifyContent: 'center' },
   wrap: { gap: 16, marginTop: 4 },
-  tint: { position: 'absolute', left: -16, right: -16, top: -40, height: 220 },
+  tint: { position: 'absolute', left: -16, right: -16, top: -72, height: 264 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   thumb: { width: 132, height: 62, borderRadius: 14, overflow: 'hidden' },
   info: { flex: 1, minWidth: 0, gap: 2 },

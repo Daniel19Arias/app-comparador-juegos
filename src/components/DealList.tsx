@@ -1,3 +1,4 @@
+import { pctText } from '../features/pct';
 import { useDeferredValue, useMemo, useState, type ReactElement } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -111,7 +112,7 @@ export function DealList({ store: fixed, minimum = null, header, footer, empty }
           title={d.title}
           subtitle={fixed ? (d.regularPrice != null ? `Antes ${formatMoney(d.regularPrice, d.currency)}` : STORE_NAMES[d.store]) : dealStores(d)}
           action={formatMoney(d.price, d.currency)}
-          badge={`-${d.discountPct}%`}
+          badge={pctText(d.discountPct)}
           onPress={() => router.push({ pathname: '/juego/[key]', params: { key: dealFichaKey(d.title) } })}
           label={`${d.title}. ${spokenBestPrice(d.price, d.currency, STORE_NAMES[d.store], d.discountPct)}. Abre la ficha`}
           last={index === shown.length - 1}

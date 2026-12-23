@@ -1,3 +1,4 @@
+import { pctText } from '../features/pct';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -27,7 +28,7 @@ export function TopSellersSection({ country }: { country: string }) {
           uri: g.imageUrl,
           title: g.title,
           price: g.price != null ? formatMoney(g.price, g.currency) : 'Gratis',
-          tag: g.discountPct > 0 ? `-${g.discountPct}%` : null,
+          tag: g.discountPct > 0 ? pctText(g.discountPct) : null,
           meta: `Nº ${i + 1} en Steam`,
           label: `${g.title}, número ${i + 1} en Steam. Abrir ficha`,
           onPress: () => router.push({ pathname: '/juego/[key]', params: { key: normalizeTitle(g.title) } }),

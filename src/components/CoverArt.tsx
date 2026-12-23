@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { CoverImage } from './CoverImage';
 import { fonts } from '../theme/tokens';
-import type { CoverSize } from '../lib/imageSize';
+import { isGreyCover, type CoverSize } from '../lib/imageSize';
 import { findCover } from '../services/coverLookup';
 
 // Colores mate y oscuros: un juego sin portada recibe siempre el mismo, y el título hace de portada.
@@ -25,7 +25,7 @@ export function CoverArt({ uri, title, size = 'md', label = true, centered = fal
   const [foundFailed, setFoundFailed] = useState(false);
   useEffect(() => setFailed(false), [uri]);
   // Sin imagen (o si falla): se busca la portada por título en Steam.
-  const needs = !uri || failed;
+  const needs = !uri || failed || isGreyCover(uri);
   useEffect(() => {
     setFound(null);
     setFoundFailed(false);

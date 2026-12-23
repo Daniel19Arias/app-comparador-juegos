@@ -69,4 +69,10 @@ export function primeWhen(g: PrimeGame): string {
   return g.available ? `Disponible desde el ${fmt(g.from)}${until}` : `Llega el ${fmt(g.from)}`;
 }
 
+const fmtShort = (ms: number) => new Date(ms).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+
+/** Versión corta para las filas del móvil, donde la larga se cortaba: «Desde el 3 dic» / «Hasta el 5 ene» / «Llega el 29 dic». */
+export const primeWhenShort = (g: PrimeGame): string =>
+  !g.available ? `Llega el ${fmtShort(g.from)}` : g.until != null ? `Hasta el ${fmtShort(g.until)}` : `Desde el ${fmtShort(g.from)}`;
+
 export const redeemStoreId = (r: PrimeRedeem): StoreId | null => (r === 'epic' ? 'epic' : r === 'gog' ? 'gog' : null);

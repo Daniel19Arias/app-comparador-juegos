@@ -4,10 +4,17 @@ import { tapSuccess } from '../lib/haptics';
 import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
 import type { GameResult } from '../services/grouping';
 import { parseTarget, parsePct, ruleText, suggestTargets, type AlertKind, type PriceAlert } from '../features/alerts';
+import { NotifyNudge } from './NotifyNudge';
+import { bgSupported } from '../services/backgroundAlerts';
 import { formatMoney } from '../features/money';
 import { APPLE, useTheme, useDepth, fonts, fontSize, focusRing, focusVisible, UNDERLINE } from '../theme/tokens';
 
-/** Fija o quita el precio objetivo de un juego. Solo se guarda en este dispositivo. */
+/** Cuándo se entera el usuario: la app del móvil también puede avisar cerrada, si activa las notificaciones. */
+const ALERT_WHEN = bgSupported
+  ? 'Lo comprobamos al abrir la app y, con las notificaciones activadas, también con ella cerrada.'
+  : 'Lo comprobamos cada vez que abres Gangazo.';
+
+/** Fija o quita el precio objetivo de un juego. */
 export function PriceAlertBox({ game, current, onSet, onClear }: { game: GameResult; current?: PriceAlert; onSet: (a: PriceAlert) => void; onClear: () => void }) {
   const { colors, radius } = useTheme();
   const depth = useDepth();
@@ -41,7 +48,8 @@ export function PriceAlertBox({ game, current, onSet, onClear }: { game: GameRes
     return (
       <View style={[s.box, { borderColor: colors.border, borderRadius: radius.plate }, APPLE && s.boxApple, APPLE && { backgroundColor: colors.surface, borderRadius: radius.cover }, APPLE && depth.card]}>
         <Text style={[s.line, text1]}>Aviso activo: {ruleText(current, formatMoney)}</Text>
-        <Text style={[s.hint, { color: colors.textMuted, fontFamily: fonts.body }]}>Lo comprobamos cada vez que abres la app. Solo en este dispositivo.</Text>
+        <Text style={[s.hint, { color: colors.textMuted, fontFamily: fonts.body }]}>{ALERT_WHEN}</Text>
+        <NotifyNudge />
         <Pressable
           onPress={onClear}
           onFocus={(e) => setF2(focusVisible(e))}
@@ -113,7 +121,7 @@ export function PriceAlertBox({ game, current, onSet, onClear }: { game: GameRes
         </View>
       )}
       {invalid && <Text style={[s.hint, { color: colors.danger, fontFamily: fonts.body }]}>{kind === 'price' ? 'Escribe un importe válido, por ejemplo 19,99.' : 'Escribe un descuento entre 5 y 95, por ejemplo 30.'}</Text>}
-      <Text style={[s.hint, { color: colors.textMuted, fontFamily: fonts.body }]}>Precio actual: {formatMoney(best.price, best.currency)}. El aviso se muestra al abrir la app y solo vive en este dispositivo.</Text>
+      <Text style={[s.hint, { color: colors.textMuted, fontFamily: fonts.body }]}>Precio actual: {formatMoney(best.price, best.currency)}. {ALERT_WHEN}</Text>
     </View>
   );
 }
