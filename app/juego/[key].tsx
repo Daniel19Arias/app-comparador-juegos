@@ -231,7 +231,7 @@ function AppGameDetail() {
       {game && state === 'ready' && (
         <>
           {APPLE ? (
-            <AppHeader game={game} historicLow={historicLow} />
+            <AppHeader game={game} historicLow={historicLow} partial={d.partial} />
           ) : (
             <>
               <GameHero game={game} historicLow={historicLow} />

@@ -28,6 +28,17 @@ export function parseSteam(json: unknown, now = new Date().toISOString()): Offer
   });
 }
 
+/** «79,99€», «10,--€», «$1,299.00» → número. El último separador con dos cifras (o «--») detrás es el de los decimales. */
+function parseSteamAmount(text: string): number | null {
+  const m = /\d[\d.,\s]*(?:--)?/.exec(text.replace(/&nbsp;/g, ' '));
+  if (!m) return null;
+  const raw = m[0].replace(/--$/, '00').replace(/\s/g, '');
+  const dec = /[.,](\d{2})$/.exec(raw);
+  const whole = (dec ? raw.slice(0, -3) : raw).replace(/\D/g, '');
+  const n = Number(whole) + (dec ? Number(dec[1]) / 100 : 0);
+  return n > 0 ? n : null;
+}
+
 /**
  * Las ediciones de Steam (Deluxe, Ultimate…) no son productos aparte: son opciones de compra de la misma ficha.
  * `appdetails?filters=packages,package_groups` las lista con su precio; aquí se convierten en ofertas propias
@@ -43,19 +54,22 @@ export function parseSteamEditions(json: unknown, appId: string, base: Offer, no
     if (!isObj(g) || !Array.isArray(g.subs)) continue;
     for (const s of g.subs) {
       if (!isObj(s) || typeof s.option_text !== 'string' || typeof s.packageid !== 'number') continue;
-      const name = s.option_text.replace(/\s+-\s+[^-]*\d[^-]*$/, '').trim(); // quita « - 99,99€»
+      // «Edición - 99,99€», «Edición - 10,--€» o, rebajada, «Edición - <span class="discount_original_price">79,99€</span> 53,59€».
+      const name = s.option_text.replace(/\s+-\s+<.*$/s, '').replace(/,--/g, ',00').replace(/\s+-\s+[^-]*\d[^-]*$/, '').trim();
       const norm = normalizeTitle(name);
       if (!norm || norm === baseNorm || splitEdition(norm).edition === 'standard') continue;
       const cents = typeof s.price_in_cents_with_discount === 'number' ? s.price_in_cents_with_discount : null;
       if (cents === null || cents <= 0) continue;
       const pct = typeof s.percent_savings === 'number' ? s.percent_savings : 0;
       const price = cents / 100;
+      // Steam manda `percent_savings: 0` aunque esté rebajada: el precio normal solo viene tachado dentro del texto.
+      const struck = parseSteamAmount(/discount_original_price[^>]*>([^<]*)</.exec(s.option_text)?.[1] ?? '');
       out.push({
         store: 'steam',
         gameTitle: name,
         storeGameId: `sub:${s.packageid}`,
         price,
-        regularPrice: pct > 0 && pct < 100 ? Math.round((price / (1 - pct / 100)) * 100) / 100 : null,
+        regularPrice: struck != null && struck > price ? struck : pct > 0 && pct < 100 ? Math.round((price / (1 - pct / 100)) * 100) / 100 : null,
         currency: base.currency,
         url: `https://store.steampowered.com/sub/${s.packageid}`,
         imageUrl: base.imageUrl,

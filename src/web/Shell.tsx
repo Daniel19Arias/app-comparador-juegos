@@ -33,7 +33,7 @@ function GameShell({ gameKey }: { gameKey: string }) {
     <Page label={title ?? 'Ficha de juego'}>
       <nav className="crumbs" aria-label="Estás en"><A href="/">Inicio</A><span aria-hidden="true">›</span><A href="/juegos">Todos los juegos</A>{title && <><span aria-hidden="true">›</span><span aria-current="page">{title}</span></>}</nav>
       <h1 className="h1" style={{ marginBottom: 16 }}>{title ?? 'Ficha de juego'}</h1>
-      <GameSkeleton />
+      <GameSkeleton gameKey={gameKey} />
       {title && (
         <>
           <p className="lead">Compara el precio de {title} en Steam, Epic Games, GOG, Xbox, PlayStation y Nintendo, con sus descuentos y, si lo seguimos, su historial de precios.</p>

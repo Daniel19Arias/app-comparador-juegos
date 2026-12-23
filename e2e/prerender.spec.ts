@@ -5,7 +5,7 @@ import { mockBackend } from './helpers';
 test.describe('prerenderizado', () => {
   test('la ficha de un juego seguido trae su metadato y su titular en el HTML', async ({ request }) => {
     const html = await (await request.get('/juego/hades')).text();
-    expect(html).toContain('<title data-rh="true">Hades | Gangazo</title>');
+    expect(html).toContain('<title data-rh="true">Hades: precio y ofertas | Gangazo</title>');
     expect(html).toContain('rel="canonical" href="https://app-comparador-juegos.vercel.app/juego/hades"');
     expect(html).toMatch(/<h1[^>]*>Hades<\/h1>/);
     expect(html).toContain('name="description"');
@@ -48,4 +48,10 @@ test.describe('prerenderizado', () => {
       expect(errores).toEqual([]);
     });
   }
+});
+
+test('al compartir una ficha sale la portada del juego; en el resto, la imagen de Gangazo (una sola)', async ({ request }) => {
+  const image = async (path: string) => [...(await (await request.get(path)).text()).matchAll(/property="og:image" content="([^"]*)"/g)].map((m) => m[1]);
+  expect(await image('/juego/hades')).toEqual(['https://cdn.cloudflare.steamstatic.com/steam/apps/1145360/header.jpg']);
+  for (const path of ['/', '/gratis']) expect(await image(path), path).toEqual(['https://app-comparador-juegos.vercel.app/og.png?v=2']);
 });

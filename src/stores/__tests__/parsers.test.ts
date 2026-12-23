@@ -142,6 +142,18 @@ describe('parseSteamEditions', () => {
     expect(e).toHaveLength(1);
     expect(e[0]).toMatchObject({ gameTitle: 'Red Dead Redemption 2: Ultimate Edition', price: 99.99, storeGameId: 'sub:412454', url: 'https://store.steampowered.com/sub/412454' });
   });
+  it('edición rebajada: Steam dice 0 % y el precio normal viene tachado en el texto (formato real, 23-dic-2026)', () => {
+    const sub = (option_text: string, cents: number) => {
+      const j = { '1': { data: { package_groups: [{ subs: [{ packageid: 5, option_text, price_in_cents_with_discount: cents, percent_savings: 0 }] }] } } };
+      const o = parseSteamEditions(j, '1', base)[0];
+      return o && [o.gameTitle, o.price, o.regularPrice];
+    };
+    const was = (t: string) => `<span class="discount_original_price">${t}</span>`;
+    expect(sub(`DEATH STRANDING 2: ON THE BEACH - Digital Deluxe Edition - ${was('89,99€')} 60,29€`, 6029)).toEqual(['DEATH STRANDING 2: ON THE BEACH - Digital Deluxe Edition', 60.29, 89.99]);
+    expect(sub(`X Deluxe Edition - ${was('10,--€')} 5,--€`, 500)).toEqual(['X Deluxe Edition', 5, 10]);
+    expect(sub(`X Deluxe Edition - ${was('Mex$ 1,299.00')} Mex$ 649.50`, 64950)).toEqual(['X Deluxe Edition', 649.5, 1299]);
+    expect(sub('X Deluxe Edition - 10,--€', 1000)).toEqual(['X Deluxe Edition', 10, null]);
+  });
   it('calcula el precio normal con el descuento', () => {
     const j = { '1': { data: { package_groups: [{ subs: [{ packageid: 5, option_text: 'X Deluxe Edition - 15,00€', price_in_cents_with_discount: 1500, percent_savings: 50 }] }] } } };
     expect(parseSteamEditions(j, '1', { ...base, gameTitle: 'X' })[0].regularPrice).toBe(30);

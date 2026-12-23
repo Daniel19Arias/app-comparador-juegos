@@ -34,14 +34,9 @@ export default function Root({ children }: PropsWithChildren) {
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
         <meta property="og:type" content="website" />
-        <meta property="og:image" content="https://app-comparador-juegos.vercel.app/og.png?v=2" />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
-        <meta property="og:image:alt" content="Gangazo: compara precios de videojuegos en Steam, Epic Games, GOG, Xbox, PlayStation y Nintendo" />
         <meta property="og:locale" content="es_ES" />
         <meta property="og:site_name" content="Gangazo" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:image" content="https://app-comparador-juegos.vercel.app/og.png?v=2" />
         <meta name="color-scheme" content="dark light" />
         <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
         <meta name="theme-color" content="#1C1C1E" media="(prefers-color-scheme: dark)" />

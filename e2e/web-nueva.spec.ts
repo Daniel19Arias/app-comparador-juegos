@@ -77,3 +77,24 @@ test('web: con muchos favoritos se puede pedir el precio de todos', async ({ pag
   await page.getByRole('button', { name: 'Consultar el precio de los otros 2' }).click();
   await expect(page.getByRole('button', { name: /Consultar el precio/ })).toHaveCount(0);
 });
+
+for (const style of ['web', 'ios']) {
+  test(`ficha (${style}): una tienda que no contesta no deja la página en blanco`, async ({ page }) => {
+    await mockBackend(page, { gogHangs: true });
+    await page.goto(`/juego/hades?${style}=1&nointro=1`);
+    // Con lo que hay se abre a los 2 s, diciendo que aún puede cambiar; al darla por perdida (8 s) se dice cuál falta.
+    await expect(page.getByText('De momento, el mejor precio está en Steam')).toBeVisible({ timeout: 6000 });
+    await expect(page.getByText('17,49 €').first()).toBeVisible();
+    await expect(page.getByText('Mejor precio en Steam').first()).toBeVisible({ timeout: 9000 });
+    await expect(page.getByText('De momento, el mejor precio está en Steam')).toHaveCount(0);
+  });
+}
+
+test('web: la tarjeta de rebajas de Steam no estruja su título en el móvil', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.clock.setFixedTime(new Date('2026-12-23T18:00:00Z'));
+  await mockBackend(page, { deals: DEALS });
+  await page.goto('/?web=1');
+  const title = page.getByRole('region', { name: 'Rebajas de Steam' }).getByText('Rebajas de invierno de Steam');
+  expect((await title.boundingBox())!.height).toBeLessThan(45); // dos líneas como mucho
+});

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import salesJson from '../../data/sales.json';
-import { compareGame, type StoreFailure } from '../services/compare';
+import { compareGame, type CompareResult, type StoreFailure } from '../services/compare';
 import { recallSearch } from '../services/gameStore';
 import { aliasFor } from './aliases';
 import { baseVariantKey, findGameForKey, isAddOn, relevance, type GameResult } from '../services/grouping';
@@ -15,6 +15,8 @@ import { buyVerdict } from './verdict';
 /** `similar`: no hay un juego con ese nombre exacto, pero sí parecidos. `error`: ninguna tienda ha dado nada y alguna ha fallado. */
 export type DetailState = 'loading' | 'ready' | 'similar' | 'missing' | 'error';
 
+/** Si a los 2 s falta alguna tienda, la ficha se abre con las que ya han contestado (una colgada tarda 8 s en darse por perdida). */
+const SLOW_MS = 2000;
 const MAX_SIMILAR = 6;
 /** Con menos bajadas no se dice a cuánto «suele» quedar. */
 const MIN_DROPS_TYPICAL = 3;
@@ -28,6 +30,7 @@ export function useGameDetail(key: string) {
   const [failed, setFailed] = useState<StoreFailure[]>([]);
   const [state, setState] = useState<DetailState>('loading');
   const [refreshing, setRefreshing] = useState(false);
+  const [partial, setPartial] = useState(false);
   const [checkedAt, setCheckedAt] = useState<number | null>(null);
   const [history, setHistory] = useState<HistoryResult | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -36,7 +39,8 @@ export function useGameDetail(key: string) {
   useEffect(() => {
     if (!key) { setState('missing'); return; }
     const ctrl = new AbortController();
-    const show = (g: GameResult, lost: StoreFailure[]) => {
+    const show = (g: GameResult, lost: StoreFailure[], incomplete = false) => {
+      setPartial(incomplete);
       setGame(g);
       setFailed(lost);
       setCheckedAt(Date.now());
@@ -54,7 +58,16 @@ export function useGameDetail(key: string) {
       setState('loading');
     }
     setRefreshing(true);
-    compareGame(key, country, ctrl.signal)
+    // Solo el juego exacto y solo si no hay nada en pantalla: con media lista de tiendas, un parecido podría ser otro juego.
+    let slow = false;
+    let early: CompareResult | null = null;
+    const empty = !known && shown.current !== `${key}|${country}`;
+    const showEarly = () => {
+      const g = slow && empty && !ctrl.signal.aborted ? early?.games.find((x) => x.key === key && x.best?.price != null) : null;
+      if (g) show(g, [], true);
+    };
+    const timer = setTimeout(() => { slow = true; showEarly(); }, SLOW_MS);
+    compareGame(key, country, ctrl.signal, undefined, undefined, (r) => { early = r; showEarly(); })
       .then((r) => {
         const alias = aliasFor(key);
         const g = findGameForKey(r.games, key) ?? (alias ? findGameForKey(r.games, alias) : null);
@@ -69,8 +82,8 @@ export function useGameDetail(key: string) {
         setState(near.length > 0 ? 'similar' : r.failed.length > 0 ? 'error' : 'missing');
       })
       .catch(() => { if (!ctrl.signal.aborted && !known && shown.current !== `${key}|${country}`) setState('error'); })
-      .finally(() => { if (!ctrl.signal.aborted) setRefreshing(false); });
-    return () => ctrl.abort();
+      .finally(() => { clearTimeout(timer); if (!ctrl.signal.aborted) { setRefreshing(false); setPartial(false); } });
+    return () => { clearTimeout(timer); ctrl.abort(); };
   }, [key, country, attempt]);
 
   // Historial: depende de los títulos, no de los precios (repetir la consulta de tiendas no lo vuelve a pedir).
@@ -117,6 +130,8 @@ export function useGameDetail(key: string) {
 
   return {
     ...derived,
+    /** Faltan tiendas por contestar: el mejor precio puede cambiar. */
+    partial,
     state, game, similar, failed, refreshing, checkedAt, country,
     /** Nombre legible aunque el juego no se haya encontrado. */
     name: game?.title ?? titleForKey(key) ?? key,

@@ -4,7 +4,7 @@ import { gameTitleTag, freeTitleTag } from '../seo';
 
 describe('gameTitleTag', () => {
   it('con precio', () => expect(gameTitleTag(' Hades ', '12,99 €')).toBe('Hades desde 12,99 € | Gangazo'));
-  it('sin precio', () => expect(gameTitleTag('Hades', null)).toBe('Hades | Gangazo'));
+  it('sin precio', () => expect(gameTitleTag('Hades', null)).toBe('Hades: precio y ofertas | Gangazo'));
   it('no pasa de 60 caracteres: primero sobra la marca y después el final del nombre, nunca el precio', () => {
     const name = 'Pathfinder: Wrath of the Righteous - Enhanced Edition';
     expect(gameTitleTag(name, null)).toBe(name);

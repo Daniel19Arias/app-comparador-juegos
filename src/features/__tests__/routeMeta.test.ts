@@ -11,7 +11,7 @@ describe('metadatos por ruta (prerenderizado)', () => {
   });
   it('un juego seguido tiene título, descripción y canónica propios', () => {
     const m = metaForPath('/juego/hades');
-    expect(m.title).toBe('Hades | Gangazo');
+    expect(m.title).toBe('Hades: precio y ofertas | Gangazo');
     expect(m.description).toContain('Hades');
     expect(m.canonical).toBe(`${SITE}/juego/hades`);
     expect(m.noindex).toBeUndefined();
