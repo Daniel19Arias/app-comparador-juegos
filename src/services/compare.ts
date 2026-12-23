@@ -4,7 +4,8 @@ import { StoreError, STORE_ERROR_MESSAGES } from '../stores/errors';
 import type { Offer, StoreAdapter, StoreId } from '../stores/types';
 import { combineSignals, createAbortError } from '../lib/abort';
 import { cacheKey, LruCache } from './cache';
-import { baseVariantKey, closestTitle, groupOffers, normalizeTitle, splitEdition, type GameResult } from './grouping';
+import { baseVariantKey, closestTitle, dropUnrelated, groupOffers, isAddOn, isExtra, MATCH_ALL, matchRank, matchWords, normalizeTitle, splitEdition, type GameResult } from './grouping';
+import { correctQuery, expandNickname } from './searchQuery';
 
 export { normalizeTitle, type GameResult } from './grouping';
 
@@ -28,6 +29,24 @@ export interface StoreFailure {
 export interface CompareResult {
   games: GameResult[];
   failed: StoreFailure[];
+  /** Lo que se ha buscado de verdad, si no es lo escrito: un apodo («bg3») o una errata («sequiro»). */
+  searched?: string;
+}
+
+const RETRY_WAIT_MS = 300;
+/** Fallos que suelen arreglarse solos: sin conexión un instante o error del servidor (5xx). */
+const isPassing = (e: unknown): boolean => e instanceof StoreError && (e.kind === 'network' || (e.kind === 'http' && /HTTP 5\d\d/.test(e.message)));
+
+/** Consulta una tienda; un fallo pasajero se reintenta una vez (dentro del mismo límite de tiempo). */
+async function searchOnceMore(a: StoreAdapter, query: string, country: string, signal: AbortSignal): Promise<Offer[]> {
+  try {
+    return await a.search(query, country, signal);
+  } catch (e) {
+    if (signal.aborted || !isPassing(e)) throw e;
+    await new Promise((r) => setTimeout(r, RETRY_WAIT_MS));
+    if (signal.aborted) throw e;
+    return a.search(query, country, signal);
+  }
 }
 
 /** Ejecuta la búsqueda de una tienda con timeout; al vencer aborta también el fetch. */
@@ -42,7 +61,7 @@ function searchWithTimeout(a: StoreAdapter, query: string, country: string, pare
     const onAbort = () => reject(createAbortError());
     parent?.addEventListener('abort', onAbort, { once: true });
     const done = () => { clearTimeout(t); parent?.removeEventListener('abort', onAbort); cleanup(); };
-    a.search(query, country, signal).then(
+    searchOnceMore(a, query, country, signal).then(
       (v) => { done(); resolve(v); },
       (e) => { done(); reject(e); },
     );
@@ -75,52 +94,69 @@ export async function compareGame(
   const cached = compareCache.get(key);
   if (cached) return cached;
 
-  // Resultados progresivos: cada tienda que responde con juegos dispara onPartial (sin fallos: esos solo salen al final).
-  const early: Offer[] = [];
-  const settled = await Promise.allSettled(
-    storeAdapters.map((a) =>
-      searchWithTimeout(a, query, country, signal, timeoutMs).then((offers) => {
-        if (onPartial && !signal?.aborted && offers.length > 0) {
-          early.push(...offers);
-          onPartial({ games: groupOffers([...early], query, GROUPING), failed: [] });
-        }
-        return offers;
-      }),
-    ),
+  const ask = (list: StoreAdapter[], text: string, onOffers?: (offers: Offer[]) => void) => Promise.allSettled(
+    list.map((a) => searchWithTimeout(a, text, country, signal, timeoutMs).then((offers) => { onOffers?.(offers); return offers; })),
   );
+  const offersOf = (settled: PromiseSettledResult<Offer[]>[]) => settled.flatMap((r) => (r.status === 'fulfilled' ? r.value : []));
+  /** ¿Algún juego (no un complemento) tiene todo lo escrito? */
+  const found = (offers: Offer[], text: string) => offers.some((o) => !isExtra(o.gameTitle) && !isAddOn(o.gameTitle) && matchRank(o.gameTitle, text) <= MATCH_ALL);
+  const group = (offers: Offer[], text: string) => dropUnrelated(groupOffers(offers, text, GROUPING), text);
+
+  const nickname = expandNickname(query);
+  let wanted = nickname ?? query;
+  // Resultados progresivos: cada tienda que responde con juegos dispara onPartial (sin fallos: esos solo salen al final).
+  // Mientras nada encaje con lo escrito no se enseña: puede ser una errata que se corrige enseguida.
+  const early: Offer[] = [];
+  const showEarly = (offers: Offer[]) => {
+    if (!onPartial || signal?.aborted || offers.length === 0) return;
+    early.push(...offers);
+    if (found(early, wanted)) onPartial({ games: group(early, wanted), failed: [], ...(wanted !== query && { searched: wanted }) });
+  };
+  const settled = await ask(storeAdapters, wanted, showEarly);
   if (signal?.aborted) throw createAbortError();
 
   const failed: StoreFailure[] = [];
-  const all: Offer[] = [];
   settled.forEach((r, i) => {
-    if (r.status === 'rejected') {
-      failed.push({ store: storeAdapters[i].id, name: storeAdapters[i].name, reason: reasonOf(r.reason) });
-      return;
-    }
-    all.push(...r.value);
+    if (r.status === 'rejected') failed.push({ store: storeAdapters[i].id, name: storeAdapters[i].name, reason: reasonOf(r.reason) });
   });
+  const answered = storeAdapters.filter((_, i) => settled[i].status === 'fulfilled');
+  let all = offersOf(settled);
 
-  // Segunda vuelta: si el título que mejor encaja con lo escrito (p. ej. «read dead redemption 2» -> «Red Dead Redemption 2»,
-  // que solo PlayStation entiende) no está en alguna tienda que sí respondió, se repite su búsqueda con ese título.
-  const similar = closestTitle(all, query);
-  const canonical = similar ?? groupOffers(all, query, GROUPING)[0]?.title; // sin parecido (p. ej. «rdr2») solo se completa a las tiendas vacías
-  if (canonical && normalizeTitle(canonical) !== normalizeTitle(query)) {
-    const base = splitEdition(baseVariantKey(canonical)).base;
-    const has = (store: StoreId) => all.some((o) => o.store === store && splitEdition(baseVariantKey(o.gameTitle)).base === base);
-    const missing = settled
-      .map((r, i) => (r.status === 'fulfilled' && (similar ? !has(storeAdapters[i].id) : r.value.length === 0) ? storeAdapters[i] : null))
-      .filter((a): a is StoreAdapter => a !== null);
-    if (missing.length > 0) {
-      const again = await Promise.allSettled(missing.map((a) => searchWithTimeout(a, canonical, country, signal, timeoutMs)));
+  // Nada encaja: si parece una errata de un juego conocido, se busca bien escrito.
+  if (!nickname && !found(all, query)) {
+    const fixed = correctQuery(query);
+    if (fixed) {
+      wanted = fixed;
+      early.length = 0;
+      const better = offersOf(await ask(answered, fixed, showEarly));
       if (signal?.aborted) throw createAbortError();
-      again.forEach((r) => { if (r.status === 'fulfilled') all.push(...r.value); });
+      if (found(better, fixed)) all = better;
+      else wanted = query;
     }
   }
 
-  // Con una errata ningún título coincide con lo escrito y todo empata en relevancia (ganaría el más barato, aunque no
-  // tenga relación): se ordena respecto al título corregido.
-  const rankBy = similar && normalizeTitle(similar) !== normalizeTitle(query) ? similar : query;
-  const result: CompareResult = { games: groupOffers(all, rankBy, GROUPING), failed };
+  // Segunda vuelta: el juego que mejor encaja puede faltar en alguna tienda que sí respondió porque no entiende lo escrito
+  // («dark souls 3» en Xbox, «read dead redemption 2» en Steam). Se repite ahí con el título tal como lo escribe otra tienda.
+  const top = groupOffers(all, wanted, GROUPING)[0];
+  const exact = !!top && !isExtra(top.title) && !isAddOn(top.title) && matchRank(top.key, wanted) < MATCH_ALL;
+  const similar = exact ? top.title : closestTitle(all, wanted);
+  const canonical = similar ?? top?.title; // sin parecido solo se completa a las tiendas vacías
+  // Si lo buscado ya lleva la edición (un favorito: «… - GOTY Edition»), a quien no lo encuentra se le pregunta sin ella.
+  const hasEdition = splitEdition(baseVariantKey(wanted)).edition !== 'standard';
+  const again = canonical && (hasEdition ? splitEdition(baseVariantKey(canonical)).base : canonical);
+  if (canonical && again && normalizeTitle(again) !== normalizeTitle(wanted)) {
+    const baseOf = (title: string) => matchWords(splitEdition(baseVariantKey(title)).base).join(' ');
+    const base = baseOf(canonical);
+    const missing = answered.filter((a) => (similar ? !all.some((o) => o.store === a.id && baseOf(o.gameTitle) === base) : !all.some((o) => o.store === a.id)));
+    if (missing.length > 0) {
+      all = [...all, ...offersOf(await ask(missing, again))];
+      if (signal?.aborted) throw createAbortError();
+    }
+  }
+
+  // Con una errata ningún título coincide con lo escrito y todo empata: se ordena respecto al título corregido.
+  const rankBy = !exact && similar && normalizeTitle(similar) !== normalizeTitle(wanted) ? similar : wanted;
+  const result: CompareResult = { games: group(all, rankBy), failed, ...(wanted !== query && { searched: wanted }) };
   if (failed.length === 0) compareCache.set(key, result); // no se cachean errores
   return result;
 }

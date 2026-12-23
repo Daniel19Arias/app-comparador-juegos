@@ -9,7 +9,7 @@ import { releaseCountdown } from '../features/sales';
 import { useProfile } from '../features/useStoredState';
 import { normalizeTitle } from '../services/grouping';
 import { STORE_NAMES } from '../theme/stores';
-import { useReleases } from './feeds';
+import { useReleases } from '../features/feeds';
 import { A, gameHref, Out } from './links';
 import { Tile } from './Tile';
 import { Cover, Message, Page, RowSkeletons, Section, TileSkeletons } from './ui';

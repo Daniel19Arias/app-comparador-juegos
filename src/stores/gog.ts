@@ -55,6 +55,12 @@ export const gog: StoreAdapter = {
     const url =
       'https://catalog.gog.com/v1/catalog?limit=20&order=desc%3Ascore&productType=in%3Agame%2Cpack' +
       `&query=like%3A${encodeURIComponent(query)}&countryCode=${country}&locale=es-ES&currencyCode=${gogCurrency(country)}`;
-    return parseGog(await storeFetchJson('gog', url, { signal }));
+    try {
+      return parseGog(await storeFetchJson('gog', url, { signal }));
+    } catch (e) {
+      // Con algunas palabras («zelda») su buscador responde 400 en vez de una lista vacía: no lo tiene, no es una caída.
+      if (e instanceof StoreError && e.kind === 'http' && /HTTP 400/.test(e.message)) return [];
+      throw e;
+    }
   },
 };

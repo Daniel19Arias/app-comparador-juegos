@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { homeStats } from '../features/homeStats';
 import type { Deal } from '../features/deals';
@@ -7,7 +8,7 @@ import { fonts, useTheme } from '../theme/tokens';
 /** Franja de cifras reales bajo el buscador (estilo producto serio): ofertas activas, mayor descuento, gratis y urgentes. */
 export function HomeStats({ deals, freeGames }: { deals: Deal[] | null | undefined; freeGames: FreeGame[] }) {
   const { colors, radius } = useTheme();
-  const stats = homeStats(deals, freeGames, Date.now());
+  const stats = useMemo(() => homeStats(deals, freeGames, Date.now()), [deals, freeGames]);
   if (stats.length === 0) return null;
   return (
     <View style={[s.row, { backgroundColor: colors.surface, borderRadius: radius.plate }]} accessibilityRole="summary" accessibilityLabel={stats.map((x) => `${x.label}: ${x.value}`).join('. ')}>

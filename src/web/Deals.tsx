@@ -14,7 +14,7 @@ import { useBoot } from './boot';
 import { CalendarButton } from './CalendarButton';
 import { Check, Chip, Select } from './controls';
 import { FreeCard, FreeSkeleton } from './FreeCard';
-import { useAllDeals, useFreeGames } from './feeds';
+import { useAllDeals, useFreeGames } from '../features/feeds';
 import { Ico, StoreMark } from './icons';
 import { A } from './links';
 import { DealGrid } from './Tile';

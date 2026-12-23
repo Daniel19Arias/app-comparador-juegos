@@ -1,6 +1,8 @@
+import { useMemo } from 'react';
 import tracked from '../../data/tracked-games.json';
 import type { StoreId } from '../stores/types';
-import { isAddOn, normalizeTitle } from '../services/grouping';
+import { isAddOn, MATCH_ALL, matchRank, normalizeTitle } from '../services/grouping';
+import { correctQuery, expandNickname } from '../services/searchQuery';
 import { groupDeals, isStoreId, type Deal } from './deals';
 import { dealGameKey } from './dealVariants';
 
@@ -68,6 +70,16 @@ export function listDeals(deals: Deal[], q: DealQuery): Deal[] {
   return games.sort((a, b) => SORTERS[q.sort](a, b) || collator.compare(a.title, b.title));
 }
 
+/** Ofertas de los juegos que encajan con lo escrito (apodos, erratas y números incluidos), de más a menos parecidas. */
+export function searchDeals(list: Deal[], text: string): Deal[] {
+  if (normalizeTitle(text) === '') return list;
+  const find = (wanted: string) => list.map((d) => ({ d, r: matchRank(d.title, wanted) })).filter((x) => x.r <= MATCH_ALL).sort((a, b) => a.r - b.r).map((x) => x.d);
+  const direct = find(expandNickname(text) ?? text);
+  if (direct.length > 0) return direct;
+  const fixed = correctQuery(text);
+  return fixed ? find(fixed) : [];
+}
+
 /** Hasta qué puesto de la lista cuenta como juego conocido en la portada. */
 const SHOWCASE_RANK = 150;
 
@@ -84,6 +96,16 @@ export function showcaseDeals(deals: Deal[], count: number): Deal[] {
   const known = all.filter((d) => popularity(d.title) < SHOWCASE_RANK);
   return [...known, ...all.filter((d) => !known.includes(d))].slice(0, count);
 }
+
+/** Lo que enseña el inicio de la app: juegos conocidos con al menos la mitad de descuento; si no hay bastantes, cualquier oferta. null = cargando. */
+export function useShowcase(deals: Deal[] | null): Deal[] | null {
+  return useMemo(() => {
+    if (!deals) return null;
+    const big = showcaseDeals(deals.filter((d) => d.discountPct >= 50), SHOWCASE_COUNT);
+    return big.length >= 5 ? big : showcaseDeals(deals, SHOWCASE_COUNT);
+  }, [deals]);
+}
+const SHOWCASE_COUNT = 24;
 
 const SORT_IDS = DEAL_SORTS.map((x) => x.id);
 const oneOf = (v: string | undefined, allowed: readonly number[]): number | null => (v && allowed.includes(Number(v)) ? Number(v) : null);

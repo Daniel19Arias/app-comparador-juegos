@@ -1,4 +1,5 @@
-import { groupDeals, type Deal } from './deals';
+import { DEFAULT_DEAL_QUERY, listDeals } from './dealList';
+import type { Deal } from './deals';
 import { madridDayDiff } from '../lib/tz';
 import type { FreeGame } from './freeGames';
 
@@ -20,8 +21,8 @@ export function endingSoonLabel(endsAt: number | null, now: number): string | nu
  */
 export function homeStats(deals: Deal[] | null | undefined, free: FreeGame[], now: number): HomeStat[] {
   const out: HomeStat[] = [];
+  if (deals) deals = listDeals(deals, DEFAULT_DEAL_QUERY); // se cuentan los mismos juegos que enseña «Ofertas»
   if (deals && deals.length > 0) {
-    deals = groupDeals(deals); // se cuentan juegos, como en el listado
     out.push({ label: 'Ofertas activas', value: String(deals.length) });
     const big = deals.filter((d) => d.discountPct >= 50).length;
     if (big > 0) out.push({ label: 'Con -50 % o más', value: String(big) });

@@ -16,12 +16,15 @@ const QUERY = `query($q:String!,$country:String!,$locale:String!){
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
 
+/** Fichas internas de Epic que su buscador deja ver y no se venden («Fortnite Android Audience», «(Pre-release access)»). */
+const INTERNAL = /\baudience\b|generalaudience|\bpre-?release access\b|_QA_/i;
+
 /** Convierte la respuesta GraphQL de Epic en ofertas. Lanza StoreError('parse') si la forma es inválida. */
 export function parseEpic(json: unknown, now = new Date().toISOString()): Offer[] {
   const store = isObj(json) && isObj(json.data) && isObj(json.data.Catalog) ? json.data.Catalog.searchStore : undefined;
   const elements = isObj(store) ? store.elements : undefined;
   if (!Array.isArray(elements)) throw new StoreError('parse', 'epic');
-  return elements.map((e: unknown): Offer => {
+  return elements.filter((e) => !(isObj(e) && typeof e.title === 'string' && INTERNAL.test(e.title))).map((e: unknown): Offer => {
     if (!isObj(e) || typeof e.title !== 'string' || !e.title.trim() || (typeof e.id !== 'string' && typeof e.id !== 'number')) {
       throw new StoreError('parse', 'epic');
     }

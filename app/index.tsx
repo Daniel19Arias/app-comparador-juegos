@@ -23,9 +23,10 @@ import { useGrid, GRID_MAX_WIDTH, GRID_PADDING } from '../src/components/useGrid
 import { useTheme, fonts, fontSize, focusRing, focusVisible, UNDERLINE, ANDROID, APPLE, IOS, useDepth, useReducedMotion, WEB_APP } from '../src/theme/tokens';
 import { FavoritesPage, Home, Results } from '../src/web';
 import { DEFAULT_FILTERS, hasActiveFilters } from '../src/features/filters';
+import { useAllDeals } from '../src/features/feeds';
 import { POPULAR } from '../src/features/suggest';
 import { Icon } from '../src/components/Icon';
-import { useCountry, useFavorites, useAlerts, useFeaturedDeals, useFreeGamesState, useViewMode, useRecentSearches, useOnline, useOwned } from '../src/features/useStoredState';
+import { useCountry, useFavorites, useAlerts, useFreeGamesState, useViewMode, useRecentSearches, useOnline, useOwned } from '../src/features/useStoredState';
 import { MIN_QUERY, useGameSearch } from '../src/features/useGameSearch';
 import { TAB_BAR_SPACE } from '../src/components/GlassTabBar';
 import { tapLight } from '../src/lib/haptics';
@@ -89,7 +90,8 @@ function AppSearch() {
   const { favorites, toggleGame, remove, has, addMany } = useFavorites();
   const [reloadKey, setReloadKey] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
-  const { deals, failed: dealsFailed } = useFeaturedDeals(country, reloadKey);
+  // Todas las ofertas: de ahí salen el escaparate, las de tus favoritos y las cifras del inicio (y la pantalla «Ofertas» ya las tiene).
+  const { data: deals, failed: dealsFailed, retry: retryDeals } = useAllDeals(country);
   const { games: freeGames, status: freeStatus } = useFreeGamesState(reloadKey);
   const { hits: alertHits, clear: clearAlert, get: getAlert } = useAlerts(country);
   const { recent: recentSearches, record: recordSearch, clear: clearSearches } = useRecentSearches();
@@ -110,10 +112,10 @@ function AppSearch() {
   }, []);
   // Enlace compartible (web): la búsqueda vive en la URL (`/?q=hades`). Al abrir con `q` se lanza sola; al buscar se
   // actualiza la dirección sin añadir entradas al historial del navegador.
-  const urlQueryRead = useRef(false);
+  const urlQueryRead = useRef<string | null>(null);
   useEffect(() => {
-    if (urlQueryRead.current || typeof qParam !== 'string') return;
-    urlQueryRead.current = true;
+    if (typeof qParam !== 'string' || urlQueryRead.current === qParam) return;
+    urlQueryRead.current = qParam;
     const wanted = qParam.trim().slice(0, 80);
     if (wanted.length >= MIN_QUERY) {
       setFavView(false);
@@ -122,7 +124,7 @@ function AppSearch() {
   }, [qParam]);
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof window === 'undefined') return;
-    if (!urlQueryRead.current && typeof qParam === 'string' && q === '') return; // aún no se ha aplicado el `q` de la dirección
+    if (urlQueryRead.current === null && typeof qParam === 'string' && q === '') return; // aún no se ha aplicado el `q` de la dirección
     const t = q.trim();
     const url = new URL(window.location.href);
     if (t.length >= MIN_QUERY) url.searchParams.set('q', t);
@@ -148,7 +150,7 @@ function AppSearch() {
     setRefreshing(true);
     tapLight();
     if (result && trimmed) rerun();
-    else setReloadKey((k) => k + 1);
+    else { setReloadKey((k) => k + 1); retryDeals(); }
     setTimeout(() => setRefreshing(false), 900);
   }
 
@@ -318,7 +320,7 @@ function AppSearch() {
             banner={<AlertsBanner hits={alertHits} onDismiss={clearAlert} />}
             deals={deals}
             dealsFailed={dealsFailed}
-            onRetryDeals={() => setReloadKey((k) => k + 1)}
+            onRetryDeals={retryDeals}
             freeGames={freeGames}
             freeStatus={freeStatus}
             onRetryFree={() => setReloadKey((k) => k + 1)}
@@ -357,6 +359,9 @@ function AppSearch() {
             contentContainerStyle={[s.inner, { paddingBottom: GRID_PADDING + TAB_BAR_SPACE }]}
             ListHeaderComponent={
               <View accessibilityLiveRegion="polite">
+                {result?.searched && games.length > 0 && (
+                  <Text style={[s.favNote, { color: colors.textMuted, fontFamily: fonts.body }]}>Resultados de «{result.searched}»</Text>
+                )}
                 {loading && (
                   <Text style={[s.favNote, { color: colors.textMuted, fontFamily: fonts.body }]}>Buscando en más tiendas…</Text>
                 )}
@@ -386,7 +391,7 @@ function AppSearch() {
                     country={country}
                     deals={deals}
                     dealsFailed={dealsFailed}
-                    onRetryDeals={() => setReloadKey((k) => k + 1)}
+                    onRetryDeals={retryDeals}
                     freeGames={freeGames}
                     freeStatus={freeStatus}
                     onRetryFree={() => setReloadKey((k) => k + 1)}

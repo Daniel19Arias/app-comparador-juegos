@@ -9,8 +9,8 @@ import type { StoreAdapter, Offer } from './types';
 // para los países de SUPPORTED; en el resto el adaptador devuelve [] sin hacer la petición.
 const ENDPOINT = 'https://searching.nintendo-europe.com/es/select';
 const FIELDS = 'title,price_regular_f,price_lowest_f,price_discount_percentage_f,price_has_discount_b,nsuid_txt,url,system_names_txt,image_url_sq_s,image_url';
-const ROWS = 20;
-const MAX_OFFERS = 10;
+const ROWS = 60; // muchas filas no se venden (ediciones físicas y juegos de consolas anteriores) y se saltan
+const MAX_OFFERS = 24;
 const SUPPORTED = new Set(['ES']);
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
