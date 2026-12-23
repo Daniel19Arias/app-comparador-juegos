@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { View, TextInput, FlatList, ScrollView, Text, Pressable, StyleSheet, useWindowDimensions, Platform, RefreshControl, BackHandler, Keyboard, LayoutAnimation, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { DISMISS_ON_DRAG } from '../src/lib/keyboard';
 import { GameCard } from '../src/components/GameCard';
 import { Reveal } from '../src/components/Reveal';
 import { GameRow } from '../src/components/GameRow';
@@ -197,7 +198,7 @@ function AppSearch() {
   const filtered = hasResults && visible.length === 0;
 
   const favPane = (
-          <ScrollView key="favs" contentContainerStyle={[s.inner, { paddingBottom: GRID_PADDING + TAB_BAR_SPACE }]} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" onScroll={IOS ? onScroll : undefined} scrollEventThrottle={16}>
+          <ScrollView key="favs" contentContainerStyle={[s.inner, { paddingBottom: GRID_PADDING + TAB_BAR_SPACE }]} keyboardShouldPersistTaps="handled" keyboardDismissMode={DISMISS_ON_DRAG} onScroll={IOS ? onScroll : undefined} scrollEventThrottle={16}>
             {favorites.length === 0 ? (
               <StateMessage icon={{ symbol: 'bookmark', glyph: '★' }} text="Aún no tienes favoritos" detail="Toca el marcador junto al título de un juego para guardarlo aquí y ver su mejor precio cada día." actionLabel={APPLE ? 'Ver ofertas' : undefined} onRetry={APPLE ? () => router.push('/ofertas') : undefined} />
             ) : (
@@ -265,7 +266,7 @@ function AppSearch() {
               )
             }
             keyboardShouldPersistTaps="handled"
-            keyboardDismissMode="on-drag"
+            keyboardDismissMode={DISMISS_ON_DRAG}
             onScroll={IOS ? onScroll : undefined}
             scrollEventThrottle={16}
             initialNumToRender={8}

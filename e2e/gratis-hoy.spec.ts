@@ -104,3 +104,18 @@ test.describe('hora peninsular aunque el navegador esté en UTC', () => {
     await expect(page.getByText(new RegExp(`Ofertas revisadas .* a las ${hhmm(seen)}`))).toBeVisible();
   });
 });
+
+test('«Buscar mi juego»: el buscador sigue activo aunque la página se mueva justo después', async ({ page }) => {
+  await mockBackend(page, { free: [FREE_GAME] });
+  await page.goto('/?ios=1&nointro=1');
+  await page.getByRole('button', { name: 'Buscar mi juego' }).click();
+  const top = await page.getByLabel('Gratis hoy').evaluate((el) => {
+    let n = el.parentElement;
+    while (n && !(n.scrollHeight > n.clientHeight + 50 && /auto|scroll/.test(getComputedStyle(n).overflowY))) n = n.parentElement;
+    n?.scrollBy(0, 60);
+    return n?.scrollTop ?? 0;
+  });
+  expect(top).toBeGreaterThan(0);
+  await page.waitForTimeout(300);
+  await expect(page.getByLabel('Buscar juego')).toBeFocused();
+});

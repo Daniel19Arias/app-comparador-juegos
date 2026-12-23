@@ -1,3 +1,4 @@
+import { DISMISS_ON_DRAG } from '../lib/keyboard';
 import { pctText } from '../features/pct';
 import { useDeferredValue, useMemo, useState, type ReactElement } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -121,7 +122,7 @@ export function DealList({ store: fixed, minimum = null, header, footer, empty }
       ListHeaderComponent={top}
       ListFooterComponent={<View style={s.bottom}>{elsewhere}{footer}</View>}
       keyboardShouldPersistTaps="handled"
-      keyboardDismissMode="on-drag"
+      keyboardDismissMode={DISMISS_ON_DRAG}
       initialNumToRender={10}
       maxToRenderPerBatch={8}
       windowSize={7}

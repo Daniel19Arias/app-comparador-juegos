@@ -1,4 +1,5 @@
 import { FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { DISMISS_ON_DRAG } from '../lib/keyboard';
 import { useTheme, fonts, fontSize } from '../theme/tokens';
 import { GRID_MAX_WIDTH, GRID_PADDING } from './useGrid';
 import { TAB_BAR_SPACE } from './GlassTabBar';
@@ -73,7 +74,7 @@ export function AndroidHome({
       updateCellsBatchingPeriod={90}
       windowSize={3}
       keyboardShouldPersistTaps="handled"
-      keyboardDismissMode="on-drag"
+      keyboardDismissMode={DISMISS_ON_DRAG}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.textMuted} />}
       contentContainerStyle={s.inner}
       style={s.list}
