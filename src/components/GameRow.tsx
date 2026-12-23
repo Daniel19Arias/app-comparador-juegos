@@ -7,6 +7,7 @@ import { APPLE, useTheme, fonts, fontSize, focusRing, focusVisible, cutCorner } 
 import { STORE_NAMES } from '../theme/stores';
 import { FavoriteButton } from './FavoriteButton';
 import { formatMoney, spokenBestPrice } from '../features/money';
+import { bestStoresText } from '../features/ties';
 import { discountPercent } from '../features/filters';
 import { GRID_MAX_WIDTH } from './useGrid';
 import { StoreRow } from './StoreRow';
@@ -43,7 +44,7 @@ export function GameRow({ game, favorite, onToggleFavorite, historicLow = false,
         badge={saving != null ? pctText(saving) : null}
         onPress={() => router.push({ pathname: '/juego/[key]', params: { key: game.key } })}
         onLongPress={() => openCardMenu({ game, favorite, onToggleFavorite: () => onToggleFavorite(game), onOpenDetail: () => router.push({ pathname: '/juego/[key]', params: { key: game.key } }) })}
-        label={has ? `${game.title}. ${spokenBestPrice(best.price as number, best.currency, STORE_NAMES[best.store], saving)}.${historicLow ? ' En su mínimo registrado.' : ''} Abre la ficha` : game.title}
+        label={has ? `${game.title}. ${spokenBestPrice(best.price as number, best.currency, bestStoresText(game), saving)}.${historicLow ? ' En su mínimo registrado.' : ''} Abre la ficha` : game.title}
         trailing={<FavoriteButton active={favorite} onPress={() => onToggleFavorite(game)} />}
       />
     );
@@ -70,7 +71,7 @@ export function GameRow({ game, favorite, onToggleFavorite, historicLow = false,
         <View style={s.priceCol}>
           <View
             accessible
-            accessibilityLabel={spokenBestPrice(best.price, best.currency, STORE_NAMES[best.store], saving)}
+            accessibilityLabel={spokenBestPrice(best.price, best.currency, bestStoresText(game), saving)}
             style={[s.plate, cutCorner, { backgroundColor: colors.signal }]}
           >
             <Text style={[s.plateText, { color: colors.onSignal, fontFamily: fonts.display }]}>{formatMoney(best.price, best.currency)}</Text>
@@ -93,7 +94,7 @@ export function GameRow({ game, favorite, onToggleFavorite, historicLow = false,
           onFocus={(e) => setFocused(focusVisible(e))}
           onBlur={() => setFocused(false)}
           accessibilityRole="link"
-          accessibilityLabel={`${game.title}. ${spokenBestPrice(best.price, best.currency, STORE_NAMES[best.store], saving)}.${historicLow ? ' En su mínimo registrado.' : ''} Abre la ficha`}
+          accessibilityLabel={`${game.title}. ${spokenBestPrice(best.price, best.currency, bestStoresText(game), saving)}.${historicLow ? ' En su mínimo registrado.' : ''} Abre la ficha`}
           style={(st: PressState) => [
             s.link,
             { borderRadius: radius.row },

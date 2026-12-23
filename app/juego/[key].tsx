@@ -37,6 +37,7 @@ import { StoreLogo } from '../../src/components/StoreLogo';
 import { DealVersions, useOtherVersions } from '../../src/components/DealVersions';
 import { InstantGamingLink } from '../../src/components/InstantGamingLink';
 import { ShareChannels } from '../../src/components/ShareChannels';
+import { bestOffers } from '../../src/features/ties';
 import { gameShareParts } from '../../src/features/shareLinks';
 import { madridDate } from '../../src/lib/tz';
 import { shortDate } from '../../src/features/freshness';
@@ -145,6 +146,7 @@ function AppGameDetail() {
   const router = useRouter();
   const d = useGameDetail(key);
   const { game, state, stats, series, currency, verdict, faq, historicLow, country, checkedNow, lastRecorded, perStore, periods } = d;
+  const tied = bestOffers(game?.offers ?? [], game?.best ?? null);
   const alerts = useAlerts(country);
   const owned = useOwned();
   const favs = useFavorites();
@@ -274,7 +276,7 @@ function AppGameDetail() {
 
           <Section title="Dónde comprarlo">
             {game.offers.map((o) => (
-              <OfferRow key={`${o.store}-${o.storeGameId}`} offer={o} best={o === game.best} />
+              <OfferRow key={`${o.store}-${o.storeGameId}`} offer={o} best={o === game.best || tied.includes(o)} />
             ))}
             {game.variants?.map((o) => (
               <OfferRow key={`v-${o.store}-${o.storeGameId}`} offer={o} best={false} variant />

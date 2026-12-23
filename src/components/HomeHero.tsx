@@ -11,7 +11,7 @@ import { useTheme, fonts, fontSize, APPLE } from '../theme/tokens';
 export function HomeHero({ deals, onSearch }: { deals: Deal[] | null; onSearch: () => void }) {
   const { colors, radius } = useTheme();
   const router = useRouter();
-  const stamp = updatedText(latestSeen(deals), Date.now(), 'Precios revisados');
+  const stamp = updatedText(latestSeen(deals), Date.now(), 'Ofertas revisadas');
   const r = APPLE ? 999 : radius.row;
   return (
     <View style={s.wrap}>
@@ -25,7 +25,7 @@ export function HomeHero({ deals, onSearch }: { deals: Deal[] | null; onSearch: 
           <Text style={{ color: colors.focus, fontFamily: fonts.body, fontSize: fontSize.md, fontWeight: '700' }}>Buscar mi juego</Text>
         </Pressable>
       </View>
-      {stamp && <Text style={[s.stamp, { color: colors.textMuted, fontFamily: fonts.body }]}>{stamp}</Text>}
+      {stamp && <Text style={[s.stamp, { color: colors.textMuted, fontFamily: fonts.body }]}>{stamp}. Al abrir un juego, miramos su precio en ese momento.</Text>}
       {Platform.OS === 'web' && (
         <Pressable onPress={() => { router.push('/instalar'); }} accessibilityRole="link" accessibilityLabel="Instalar la app para Android y iPhone" style={s.install}>
           <Text style={{ color: colors.focus, fontFamily: fonts.body, fontSize: fontSize.sm, fontWeight: '600' }}>Instalar la app (Android y iPhone) ›</Text>

@@ -14,7 +14,7 @@ const MAX = 3;
 /**
  * «Gratis hoy»: lo que las tiendas regalan AHORA (vista `current_free_games`, solo juegos confirmados por la tienda).
  * Cada fila: portada, título, tienda, hasta cuándo (solo si la tienda da fecha), botón para canjear en la tienda y compartir.
- * No muestra precio habitual: el feed de gratis no lo trae y no se inventa. Sin juegos vigentes no pinta nada.
+ * Precio habitual, solo si la tienda lo da (`useRegularPrices`). Sin juegos vigentes no pinta nada.
  */
 export function FreeToday({ games, status = 'ready', onRetry, title = 'Gratis hoy', guide = true }: { games: FreeGame[]; status?: FreeStatus; onRetry?: () => void; title?: string; /** Enlace «Cómo canjear» (sobra en /gratis). */ guide?: boolean }) {
   const { colors, radius } = useTheme();

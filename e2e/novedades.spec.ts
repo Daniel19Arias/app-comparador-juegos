@@ -37,7 +37,7 @@ test.describe('novedades', () => {
   test('sin datos de tiendas sigue mostrando la lista manual', async ({ page }) => {
     await mockBackend(page, { releases: [] });
     await page.goto('/novedades');
-    await expect(page.getByText('Grand Theft Auto VI')).toBeVisible();
+    await expect(page.getByText('Grand Theft Auto VI').last()).toBeVisible();
     await expect(page.getByText(/Todavía no hay datos de nuevos lanzamientos/)).toBeVisible();
   });
 

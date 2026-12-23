@@ -19,7 +19,7 @@ test('inicio: titular claro, dos botones y «Gratis hoy» arriba con fecha real,
   await expect(free.getByRole('link', { name: /por WhatsApp/ })).toBeVisible();
   await expect(free.getByRole('link', { name: /por Telegram/ })).toBeVisible();
   // El sello sale de la última revisión real de precios.
-  await expect(page.getByText(/Precios revisados (hoy|ayer) a las \d\d:\d\d/)).toBeVisible();
+  await expect(page.getByText(/Ofertas revisadas (hoy|ayer) a las \d\d:\d\d/)).toBeVisible();
   // Descarga de la app visible en web.
   await expect(page.getByRole('link', { name: 'Instalar la app para Android y iPhone' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
@@ -29,7 +29,7 @@ test('inicio: sin dato de revisión no hay sello y sin gratis no hay bloque «Gr
   await mockBackend(page, { free: [], deals: [{ ...deal('x'), last_seen_at: undefined }] });
   await page.goto('/?ios=1&nointro=1');
   await expect(page.getByRole('heading', { name: 'Compara precios y caza el gratis de hoy' })).toBeVisible();
-  await expect(page.getByText(/Precios revisados/)).toHaveCount(0);
+  await expect(page.getByText(/Ofertas revisadas/)).toHaveCount(0);
   await expect(page.getByLabel('Gratis hoy')).toHaveCount(0);
 });
 
@@ -101,6 +101,6 @@ test.describe('hora peninsular aunque el navegador esté en UTC', () => {
     const free = page.getByLabel('Gratis hoy');
     await expect(free.getByText(new RegExp(`Termina .* a las ${hhmm(end)}$`))).toBeVisible();
     expect(hhmm(end)).not.toBe('16:00'); // en Madrid nunca son las 16:00 UTC
-    await expect(page.getByText(new RegExp(`Precios revisados .* a las ${hhmm(seen)}`))).toBeVisible();
+    await expect(page.getByText(new RegExp(`Ofertas revisadas .* a las ${hhmm(seen)}`))).toBeVisible();
   });
 });

@@ -58,6 +58,7 @@ export function PrimeSection() {
             <StoreRow
               key={g.key}
               title={g.title}
+              wholeTitle
               subtitle={`${PRIME_REDEEM_NAMES[g.redeemOn]}\n${primeWhenShort(g)}`}
               action={g.available ? 'Canjear' : 'Ver'}
               onPress={() => Linking.openURL(claimUrl)}

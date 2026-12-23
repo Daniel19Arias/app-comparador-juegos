@@ -1,8 +1,9 @@
 import { useMemo } from 'react';
 import tracked from '../../data/tracked-games.json';
 import type { StoreId } from '../stores/types';
-import { isAddOn, MATCH_ALL, matchRank, normalizeTitle } from '../services/grouping';
+import { MATCH_ALL, matchRank, normalizeTitle } from '../services/grouping';
 import { correctQuery, expandNickname } from '../services/searchQuery';
+import { isDealExtra } from './dealExtras';
 import { groupDeals, isStoreId, type Deal } from './deals';
 import { dealGameKey } from './dealVariants';
 
@@ -64,7 +65,7 @@ const SORTERS: Record<DealSort, (a: Deal, b: Deal) => number> = {
 
 /** Ofertas que cumplen la consulta, una tarjeta por juego y en el orden pedido. No toca la lista de entrada. */
 export function listDeals(deals: Deal[], q: DealQuery): Deal[] {
-  const rows = deals.filter((d) => (q.store === 'all' || d.store === q.store) && !isAdultTitle(d.title) && (q.addOns || !isAddOn(d.title)));
+  const rows = deals.filter((d) => (q.store === 'all' || d.store === q.store) && !isAdultTitle(d.title) && (q.addOns || !isDealExtra(d.title)));
   // Primero se agrupa y después se mira el precio: el que cuenta es el mejor de cada juego.
   const games = groupDeals(rows).filter((d) => (q.max == null || d.price <= q.max) && (q.min == null || d.discountPct >= q.min));
   return games.sort((a, b) => SORTERS[q.sort](a, b) || collator.compare(a.title, b.title));

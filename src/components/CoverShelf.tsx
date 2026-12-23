@@ -41,7 +41,7 @@ export function CoverShelf({ items }: { items: ShelfItem[] }) {
               </View>
             )}
             <View style={[s.info, !it.tag && { marginTop: 10 }]}>
-              <Text style={[s.title, { color: colors.text, fontFamily: fonts.body }]} numberOfLines={1}>{it.title}</Text>
+              <Text style={[s.title, { color: colors.text, fontFamily: fonts.body }]} numberOfLines={2}>{it.title}</Text>
               <Text style={[s.price, { color: colors.text, fontFamily: fonts.display }]}>{it.price}</Text>
             </View>
             <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: 12 }} numberOfLines={1}>{it.meta}</Text>

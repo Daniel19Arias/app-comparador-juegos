@@ -11,6 +11,7 @@ import { FavoriteButton } from './FavoriteButton';
 import { openCardMenu } from '../features/cardMenu';
 import { discountPercent } from '../features/filters';
 import { formatMoney, spokenMoney, spokenBestPrice } from '../features/money';
+import { bestStoresText } from '../features/ties';
 import { savingsLine } from '../features/savings';
 import { Scrim, SavingTag, PricePlate, StoreChip, LowBand } from './Plates';
 
@@ -35,7 +36,7 @@ function Cover({ game, best, saving, narrow }: { game: GameResult; best: Offer |
       {saving != null && <SavingTag pct={saving} />}
       {best && best.price != null && (
         <>
-          <PricePlate text={formatPrice(best)} label={spokenBestPrice(best.price, best.currency, STORE_NAMES[best.store], saving)} narrow={narrow} />
+          <PricePlate text={formatPrice(best)} label={spokenBestPrice(best.price, best.currency, bestStoresText(game), saving)} narrow={narrow} />
           <StoreChip name={STORE_NAMES[best.store]} top={narrow} />
         </>
       )}
@@ -139,7 +140,7 @@ export function GameCard({ game, favorite, onToggleFavorite, historicLow = false
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           accessibilityRole="link"
-          accessibilityLabel={`${game.title}. ${best.price != null ? spokenBestPrice(best.price, best.currency, STORE_NAMES[best.store], saving) : STORE_NAMES[best.store]}.${historicLow ? ' En su mínimo registrado.' : ''} Abre la ficha`}
+          accessibilityLabel={`${game.title}. ${best.price != null ? spokenBestPrice(best.price, best.currency, bestStoresText(game), saving) : STORE_NAMES[best.store]}.${historicLow ? ' En su mínimo registrado.' : ''} Abre la ficha`}
           style={main}
         >
           {mainBody}

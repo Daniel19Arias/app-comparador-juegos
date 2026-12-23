@@ -23,7 +23,7 @@ export function PrimeRows({ limit }: { limit?: number }) {
       {games.slice(0, limit).map((g) => (
         <li key={g.key} className="row">
           <Cover className="thumb" title={g.title} size="sm" />
-          <div className="grow"><h3 className="row-t clamp2">{g.title}</h3><p className="xs muted">{primeWhen(g)} · se canjea en {PRIME_REDEEM_NAMES[g.redeemOn]}</p></div>
+          <div className="grow"><h3 className="row-t">{g.title}</h3><p className="xs muted">{primeWhen(g)} · se canjea en {PRIME_REDEEM_NAMES[g.redeemOn]}</p></div>
         </li>
       ))}
     </ul>

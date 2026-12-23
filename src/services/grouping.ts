@@ -25,8 +25,8 @@ const PLATFORM = '(?:xbox one|(?:xbox )?series x(?: s)?|ps4|ps5|playstation [45]
 const PLATFORM_LIST = `${PLATFORM}(?: (?:(?:y|and|e) )?${PLATFORM})*`;
 /** «… para Xbox One y Xbox Series X|S», «… PS4 & PS5», «… for Windows», «… Next Gen Edition» al final (normalizado). */
 const PLATFORM_SUFFIX = new RegExp(`\\s(?:(?:(?:para|for) )?${PLATFORM_LIST}|(?:para|for) (?:windows|pc|xbox)|next gen(?: edition)?)$`);
-/** Un paréntesis final que solo nombra plataformas: «(PC)», «(Windows)», «(Xbox One y Xbox Series X|S)». */
-const PLATFORM_PARENS = new RegExp(`^(?:${PLATFORM_LIST}|windows|pc|xbox)$`);
+/** Un paréntesis final que no cambia el juego: plataformas («(PC)», «(Xbox One y Xbox Series X|S)») o acceso anticipado («(Game Preview)»). */
+const PLATFORM_PARENS = new RegExp(`^(?:${PLATFORM_LIST}|windows|pc|xbox|game preview|version preliminar(?: del juego)?)$`);
 /** La edición normal, dicha con todas las letras. */
 const STANDARD_SUFFIX = /\s(?:standard edition|digital edition|edicion estandar|edicion digital|version digital)$/;
 

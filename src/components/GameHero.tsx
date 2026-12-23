@@ -3,6 +3,7 @@ import { View, Text, Linking, StyleSheet, type PressableStateCallbackType } from
 import type { GameResult } from '../services/grouping';
 import { discountPercent } from '../features/filters';
 import { formatMoney, spokenBestPrice } from '../features/money';
+import { bestStoresText } from '../features/ties';
 import { STORE_NAMES } from '../theme/stores';
 import { CoverArt } from './CoverArt';
 import { useTheme, useDepth, fonts, fontSize, focusRing, focusVisible, APPLE, IOS } from '../theme/tokens';
@@ -32,7 +33,7 @@ export function GameHero({ game, historicLow = false }: { game: GameResult; hist
             {saving != null && <SavingTag pct={saving} />}
             <PricePlate
               text={formatMoney(best.price as number, best.currency)}
-              label={spokenBestPrice(best.price as number, best.currency, store, saving)}
+              label={spokenBestPrice(best.price as number, best.currency, bestStoresText(game), saving)}
               narrow={false}
             />
             <StoreChip name={store} top={false} />

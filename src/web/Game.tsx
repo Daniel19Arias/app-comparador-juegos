@@ -15,6 +15,7 @@ import { relatedGames } from '../features/related';
 import { gameTitleTag } from '../features/seo';
 import { gameUrl } from '../features/share';
 import { gameShareParts } from '../features/shareLinks';
+import { bestOffers, bestStoresText } from '../features/ties';
 import type { Trailer } from '../features/trailer';
 import { useGameDetail, type GameDetail } from '../features/useGameDetail';
 import { useAlerts, useFavorites, useOwned } from '../features/useStoredState';
@@ -60,12 +61,13 @@ function OfferRow({ offer, best = false, variant = false }: { offer: Offer; best
 function Stores({ d }: { d: GameDetail }) {
   const game = d.game!;
   const n = new Set(game.offers.map((o) => o.store)).size;
+  const tied = bestOffers(game.offers, game.best);
   const missing = missingStoresText(d.failed);
   return (
     <section className="box" aria-labelledby="tiendas">
       <h2 className="h2" id="tiendas">Dónde comprarlo · {n} {n === 1 ? 'tienda' : 'tiendas'}</h2>
       <ul role="list">
-        {game.offers.map((o) => <OfferRow key={`${o.store}${o.storeGameId}`} offer={o} best={o === game.best} />)}
+        {game.offers.map((o) => <OfferRow key={`${o.store}${o.storeGameId}`} offer={o} best={o === game.best || tied.includes(o)} />)}
         {game.variants?.map((o) => <OfferRow key={`v${o.store}${o.storeGameId}`} offer={o} variant />)}
       </ul>
       <div role="status">
@@ -234,7 +236,7 @@ export function GamePage({ gameKey }: { gameKey: string }) {
               <h1 className="h1">{game.title}</h1>
               {priced ? (
                 <>
-                  <p className="sm muted" style={{ marginTop: 8 }}>Mejor precio en {store} · {STORE_KIND_LABEL[STORE_KIND[best.store]].toLowerCase()}</p>
+                  <p className="sm muted" style={{ marginTop: 8 }}>Mejor precio en {bestStoresText(game)}{bestOffers(game.offers, best).length === 1 && ` · ${STORE_KIND_LABEL[STORE_KIND[best.store]].toLowerCase()}`}</p>
                   <p className="g-price"><span className="price">{priceText}</span>{pct != null && <><Was>{formatMoney(best.regularPrice as number, best.currency)}</Was><span className="tag">{pctText(pct)}</span></>}</p>
                   {gap && <p className="sm muted">{formatMoney(gap.amount, gap.currency)} menos que en {STORE_NAMES[gap.store as keyof typeof STORE_NAMES]}</p>}
                   {d.historicLow && <p style={{ marginTop: 8 }}><span className="pill"><Ico name="trending-down" size={16} />Mínimo registrado</span></p>}

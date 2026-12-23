@@ -11,7 +11,7 @@ const layer: CSSProperties = { position: 'absolute', inset: 0, width: '100%', he
  * y no se recorta si no es apaisada: se ve entera sobre un fondo desenfocado de la propia portada.
  * En nativo, `CoverImage.native.tsx`. Se monta con `key={uri}`: al cambiar de juego empieza de cero.
  */
-export function CoverImage({ uri, size, eager = false, onError }: { uri: string; size: CoverSize; /** Primera portada visible: sin carga diferida y con prioridad. */ eager?: boolean; onError: () => void }) {
+export function CoverImage({ uri, size, eager = false, onLoad, onError }: { uri: string; size: CoverSize; /** Primera portada visible: sin carga diferida y con prioridad. */ eager?: boolean; onLoad: () => void; onError: () => void }) {
   const sources = useMemo(() => coverSources(uri, size), [uri, size]);
   const [index, setIndex] = useState(0);
   const [whole, setWhole] = useState(false);
@@ -20,6 +20,7 @@ export function CoverImage({ uri, size, eager = false, onError }: { uri: string;
   const loaded = (e: SyntheticEvent<HTMLImageElement>) => {
     const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
     setWhole(h > 1 && w / h < MIN_CROP_RATIO);
+    onLoad();
   };
   return (
     <>
