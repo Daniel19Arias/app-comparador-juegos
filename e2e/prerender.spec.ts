@@ -11,6 +11,12 @@ test.describe('prerenderizado', () => {
     expect(html).toContain('name="description"');
   });
 
+  test('la portada lleva la etiqueta de Google Search Console dentro del <head>', async ({ request }) => {
+    const html = await (await request.get('/')).text();
+    const head = html.slice(0, html.indexOf('</head>'));
+    expect(head).toMatch(/<meta name="google-site-verification" content="[\w-]{43}"\/?>/);
+  });
+
   test('las páginas de tienda y de método traen su titular en el HTML', async ({ request }) => {
     const steam = await (await request.get('/tienda/steam')).text();
     expect(steam).toContain('<title data-rh="true">Ofertas de videojuegos en Steam | Gangazo</title>');
