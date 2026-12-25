@@ -33,6 +33,8 @@ export default function Root({ children }: PropsWithChildren) {
         <meta charSet="utf-8" />
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+        {/* Google Search Console: demuestra que la web es nuestra. Si se quita, Google retira la verificación. */}
+        <meta name="google-site-verification" content="OFxUc2YpRVp-Xqp1PatChQJsg_1DFE6YNdRN9owue5w" />
         <meta property="og:type" content="website" />
         <meta property="og:locale" content="es_ES" />
         <meta property="og:site_name" content="Gangazo" />
