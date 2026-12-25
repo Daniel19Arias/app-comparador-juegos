@@ -81,7 +81,7 @@ test('«Con Amazon Prime» muestra lo canjeable con su tienda y lo que llega', a
   await mockBackend(page);
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Con Amazon Prime' })).toBeVisible();
-  await expect(page.getByRole('link', { name: /ABRISS: Build to Destroy\. Disponible desde el 10 dic 2026\. Se canjea en Epic Games con Amazon Prime/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /ABRISS: Build to Destroy\. Disponible desde el 10 dic 2026, hasta el 13 ene 2027\. Se canjea en Epic Games con Amazon Prime/ })).toBeVisible();
   await expect(page.getByRole('link', { name: /The Coma 2B: Catacomb\. Llega el 17 dic/ })).toBeVisible();
   await expect(page.getByRole('link', { name: /Unrailed!\. Llega el 22 dic/ })).toBeVisible();
   await expect(page.getByText('Construction Simulator 3')).toHaveCount(0); // faltan 17 días: aún no
