@@ -28,8 +28,12 @@ const HOSTS: [RegExp, string][] = [
 export function outboundName(url: string): string | null {
   if (/^mailto:|^tel:/i.test(url)) return null;
   let host = '';
-  try { host = new URL(url).hostname.toLowerCase(); } catch { return null; }
+  let path = '';
+  try { const u = new URL(url); host = u.hostname.toLowerCase(); path = u.pathname; } catch { return null; }
   if (!host) return null;
+  // Los archivos de la app se cuentan aparte: son descargas, no visitas a GitHub.
+  if (host === 'github.com' && path.endsWith('.ipa')) return 'download_ios';
+  if (host === 'github.com' && path.endsWith('.apk')) return 'download_android';
   const hit = HOSTS.find(([re]) => re.test(host));
   return `out_${hit ? hit[1] : 'otro'}`;
 }

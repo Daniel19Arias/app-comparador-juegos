@@ -10,6 +10,8 @@ import { TAB_BAR_SPACE } from '../src/components/GlassTabBar';
 import { ACCOUNTS_ENABLED, GOOGLE_LOGIN_ENABLED } from '../src/features/accountsConfig';
 import { isValidEmail, isValidPassword } from '../src/features/session';
 import { deleteAccount, googleAuthUrl, recoverPassword, signIn, signOut, signUp, useSession } from '../src/services/auth';
+import { fetchDownloadStats } from '../src/services/downloadStats';
+import { downloadLine, type DownloadStats } from '../src/features/downloadStats';
 import { lastSync, resetSyncState, syncNow } from '../src/services/sync';
 import { APPLE, focusRing, focusVisible, fonts, fontSize, radius, UNDERLINE, useTheme, WEB_APP } from '../src/theme/tokens';
 
@@ -29,6 +31,16 @@ function AppCuenta() {
   const [focused, setFocused] = useState(false);
 
   useEffect(() => { if (session) void lastSync().then(setSynced); }, [session]);
+
+  // Solo el dueño recibe datos (lo decide el servidor); a los demás no se les pinta nada.
+  const [downloads, setDownloads] = useState<DownloadStats | null>(null);
+  const userToken = session?.accessToken;
+  useEffect(() => {
+    let alive = true;
+    setDownloads(null);
+    if (userToken) void fetchDownloadStats().then((d) => { if (alive) setDownloads(d); });
+    return () => { alive = false; };
+  }, [userToken]);
 
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
@@ -121,6 +133,14 @@ function AppCuenta() {
         <View>
           <Text style={[s.p, { color: colors.text, fontFamily: fonts.body }]}>Has entrado como <Text style={{ fontWeight: '700' }}>{session.email || 'tu cuenta'}</Text>.</Text>
           <Text style={[s.p, { color: colors.textMuted, fontFamily: fonts.body }]}>Tus favoritos, avisos de precio y juegos que ya tienes se sincronizan entre tus dispositivos.{synced ? ` Última sincronización: ${madridDateTime(Date.parse(synced))}.` : ''}</Text>
+          {downloads && (
+            <View style={[s.stats, { backgroundColor: colors.surface, borderRadius: APPLE ? 16 : radius.row }]}>
+              <Text accessibilityRole="header" aria-level={2} style={[s.btnText, { color: colors.text, fontFamily: fonts.body }]}>Descargas de la app</Text>
+              <Text style={[s.stat, { color: colors.text, fontFamily: fonts.body }]}>iPhone: {downloadLine(downloads.ios)}</Text>
+              <Text style={[s.stat, { color: colors.text, fontFamily: fonts.body }]}>Android: {downloadLine(downloads.android)}</Text>
+              <Text style={[s.stat, { color: colors.textMuted, fontFamily: fonts.body }]}>Solo lo ves tú. Son veces que se pulsa el botón de descargar en Gangazo, no personas ni descargas terminadas.</Text>
+            </View>
+          )}
           <PressableScale onPress={syncButton} disabled={busy} accessibilityRole="button" accessibilityLabel="Sincronizar ahora" style={[s.btn, primary, { opacity: busy ? 0.6 : 1 }]}>
             <Text style={s.btnText}>Sincronizar ahora</Text>
           </PressableScale>
@@ -171,6 +191,8 @@ const s = StyleSheet.create({
   back: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
   title: { fontSize: fontSize.xl, fontWeight: '700', marginTop: 8 },
   p: { fontSize: fontSize.sm, lineHeight: 22, marginTop: 12 },
+  stats: { padding: 14, gap: 6, marginTop: 16 },
+  stat: { fontSize: fontSize.sm, lineHeight: 20 },
   seg: { flexDirection: 'row', padding: 3, marginTop: 16 },
   segItem: { flex: 1, minHeight: 40, alignItems: 'center', justifyContent: 'center' },
   input: { minHeight: 48, borderWidth: 1, paddingHorizontal: 14, fontSize: fontSize.md, marginTop: 12 },
