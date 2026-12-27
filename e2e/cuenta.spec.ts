@@ -5,7 +5,7 @@ const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers
 const SESSION = { access_token: 'tok', refresh_token: 'ref', expires_in: 3600, user: { email: 'ana@correo.es' } };
 
 /** Simula Supabase Auth y la tabla user_data. `remote` = filas que ya hay en la nube. */
-async function mockAuth(page: Page, o: { remote?: unknown[]; signupConfirm?: boolean; badLogin?: boolean } = {}) {
+async function mockAuth(page: Page, o: { remote?: unknown[]; signupConfirm?: boolean; badLogin?: boolean; downloads?: unknown } = {}) {
   const calls: string[] = [];
   const uploads: unknown[] = [];
   const fulfill = (r: import('@playwright/test').Route, body: unknown, status = 200) =>
@@ -22,6 +22,7 @@ async function mockAuth(page: Page, o: { remote?: unknown[]; signupConfirm?: boo
     return fulfill(r, o.remote ?? []);
   });
   await page.route('**/rest/v1/rpc/delete_my_account', (r) => { calls.push('delete_my_account'); return fulfill(r, null, 204); });
+  await page.route('**/rest/v1/rpc/download_stats', (r) => fulfill(r, o.downloads ?? null));
   return { calls, uploads };
 }
 
@@ -101,3 +102,23 @@ test('La web muestra el enlace a la cuenta y no al revés al estilo iPhone', asy
   await page.goto('/');
   await expect(page.getByRole('link', { name: 'Cuenta' })).toBeVisible();
 });
+
+for (const owner of [true, false]) {
+  test(`Cuenta: el contador de descargas ${owner ? 'lo ve el dueño' : 'no lo ve otra cuenta'}`, async ({ page }) => {
+    await mockBackend(page);
+    await mockAuth(page, owner ? { downloads: { ios: { today: 2, week: 5, total: 12 }, android: { today: 0, week: 1, total: 3 } } } : {});
+    await page.goto('/cuenta');
+    await page.getByLabel('Correo electrónico').fill('ana@correo.es');
+    await page.getByLabel('Contraseña', { exact: true }).fill('clave-segura-1');
+    const asked = page.waitForResponse((r) => r.url().includes('/rpc/download_stats') && r.request().method() === 'POST');
+    await page.getByRole('button', { name: 'Entrar con correo' }).click();
+    await asked;
+    await expect(page.getByText(/sincronizados/)).toBeVisible();
+    if (owner) {
+      await expect(page.getByText('iPhone: Hoy 2 · 7 días 5 · Total 12')).toBeVisible();
+      await expect(page.getByText('Android: Hoy 0 · 7 días 1 · Total 3')).toBeVisible();
+    } else {
+      await expect(page.getByText('Descargas de la app')).toHaveCount(0);
+    }
+  });
+}
